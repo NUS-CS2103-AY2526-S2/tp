@@ -7,6 +7,7 @@ import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+<<<<<<< Updated upstream:src/main/java/seedu/address/logic/parser/AddressBookParser.java
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.commands.ClearCommand;
@@ -18,6 +19,21 @@ import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
+=======
+import seedu.triplog.commons.core.LogsCenter;
+import seedu.triplog.logic.commands.AddCommand;
+import seedu.triplog.logic.commands.ClearCommand;
+import seedu.triplog.logic.commands.Command;
+import seedu.triplog.logic.commands.DeleteCommand;
+import seedu.triplog.logic.commands.EditCommand;
+import seedu.triplog.logic.commands.ExitCommand;
+import seedu.triplog.logic.commands.FilterCommand;
+import seedu.triplog.logic.commands.FindCommand;
+import seedu.triplog.logic.commands.HelpCommand;
+import seedu.triplog.logic.commands.ListCommand;
+import seedu.triplog.logic.commands.TagCommand;
+import seedu.triplog.logic.parser.exceptions.ParseException;
+>>>>>>> Stashed changes:src/main/java/seedu/triplog/logic/parser/TripLogParser.java
 
 /**
  * Parses user input.
@@ -76,6 +92,9 @@ public class AddressBookParser {
 
         case HelpCommand.COMMAND_WORD:
             return new HelpCommand();
+
+        case FilterCommand.COMMAND_WORD:
+            return new FilterCommandParser().parse(arguments);
 
         default:
             logger.finer("This user input caused a ParseException: " + userInput);
