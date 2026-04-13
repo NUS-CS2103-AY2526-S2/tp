@@ -2,6 +2,7 @@ package seedu.address.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 import static seedu.address.testutil.Assert.assertThrows;
@@ -16,7 +17,9 @@ import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.Person;
 import seedu.address.testutil.AddressBookBuilder;
+import seedu.address.testutil.PersonBuilder;
 
 public class ModelManagerTest {
 
@@ -128,5 +131,156 @@ public class ModelManagerTest {
         UserPrefs differentUserPrefs = new UserPrefs();
         differentUserPrefs.setAddressBookFilePath(Paths.get("differentFilePath"));
         assertFalse(modelManager.equals(new ModelManager(addressBook, differentUserPrefs)));
+    }
+
+    //=========== Tag Registry Tests =============================================================
+    @Test
+    public void addTags_tagsAppearInRegistry() {
+        Person person = new PersonBuilder().withTags("friend").build();
+
+        modelManager.addTags(person);
+
+        String tags = modelManager.getFormattedTags();
+        assertTrue(tags.contains("friend"));
+    }
+
+    @Test
+    public void deleteTags_tagsRemovedFromRegistry() {
+        Person person = new PersonBuilder().withTags("friend").build();
+        modelManager.addTags(person);
+
+        modelManager.deleteTags(person);
+
+        String tags = modelManager.getFormattedTags();
+        assertFalse(tags.contains("friend"));
+    }
+
+    @Test
+    public void updateEditedTags_tagsUpdatedCorrectly() {
+        Person oldPerson = new PersonBuilder().withTags("friend").build();
+        Person editedPerson = new PersonBuilder().withTags("colleague").build();
+
+        modelManager.addTags(oldPerson);
+        modelManager.updateEditedTags(oldPerson, editedPerson);
+
+        String tags = modelManager.getFormattedTags();
+
+        assertFalse(tags.contains("friend"));
+        assertTrue(tags.contains("colleague"));
+    }
+
+    @Test
+    public void clearTagsRegistry_allTagsCleared() {
+        Person person = new PersonBuilder().withTags("friend").build();
+        modelManager.addTags(person);
+
+        modelManager.clearTagsRegistry();
+
+        assertEquals("", modelManager.getFormattedTags());
+    }
+
+    @Test
+    public void getFormattedTags_emptyRegistry_returnsEmptyString() {
+        assertEquals("", modelManager.getFormattedTags());
+    }
+
+    @Test
+    public void setAddressBook_resetsTagsRegistry() {
+        ModelManager model = new ModelManager();
+
+        Person personA = new PersonBuilder().withTags("friend").build();
+        model.addTags(personA);
+
+        AddressBook newBook = new AddressBook();
+        Person personB = new PersonBuilder().withTags("colleague").build();
+        newBook.addPerson(personB);
+
+        model.setAddressBook(newBook);
+
+        String tags = model.getFormattedTags();
+
+        assertFalse(tags.contains("friend"));
+        assertTrue(tags.contains("colleague"));
+    }
+
+    @Test
+    public void updateSortedPersonList_nullComparator_resetsSorting() {
+        modelManager.addPerson(ALICE);
+        modelManager.addPerson(BENSON);
+
+        // Sort by name descending
+        modelManager.updateSortedPersonList((p1, p2) -> p2.getName().fullName.compareTo(p1.getName().fullName));
+        assertEquals(Arrays.asList(BENSON, ALICE), modelManager.getFilteredPersonList());
+
+        // Reset sorting
+        modelManager.updateSortedPersonList(null);
+        assertEquals(Arrays.asList(ALICE, BENSON), modelManager.getFilteredPersonList());
+    }
+
+    @Test
+    public void updateSortedPersonList_validComparator_sortsList() {
+        modelManager.addPerson(ALICE);
+        modelManager.addPerson(BENSON);
+
+        // Sort by name descending
+        modelManager.updateSortedPersonList((p1, p2) -> p2.getName().fullName.compareTo(p1.getName().fullName));
+        assertEquals(Arrays.asList(BENSON, ALICE), modelManager.getFilteredPersonList());
+    }
+
+    @Test
+    public void updateSortedPersonList_withFilter_sortsFilteredList() {
+        modelManager.addPerson(ALICE);
+        modelManager.addPerson(BENSON);
+        modelManager.addPerson(seedu.address.testutil.TypicalPersons.CARL);
+        modelManager.addPerson(seedu.address.testutil.TypicalPersons.DANIEL);
+
+        // Filter by name containing "a" (Alice, Carl, Daniel)
+        modelManager.updateFilteredPersonList(p -> p.getName().fullName.toLowerCase().contains("a"));
+
+        // Sort by name descending (Daniel, Carl, Alice)
+        modelManager.updateSortedPersonList((p1, p2) -> p2.getName().fullName.compareTo(p1.getName().fullName));
+
+        assertEquals(Arrays.asList(
+                seedu.address.testutil.TypicalPersons.DANIEL,
+                seedu.address.testutil.TypicalPersons.CARL,
+                ALICE),
+                modelManager.getFilteredPersonList());
+    }
+
+    @Test
+    public void updateSortedPersonList_filteredList_resetsSortKeepsFilter() {
+        modelManager.addPerson(ALICE);
+        modelManager.addPerson(BENSON);
+        modelManager.addPerson(seedu.address.testutil.TypicalPersons.CARL);
+
+        // Filter only ALICE and BENSON
+        modelManager.updateFilteredPersonList(p ->
+                p.getName().fullName.startsWith("A") || p.getName().fullName.startsWith("B"));
+
+        // Sort descending: Benson, Alice
+        modelManager.updateSortedPersonList((p1, p2) -> p2.getName().fullName.compareTo(p1.getName().fullName));
+        assertEquals(Arrays.asList(BENSON, ALICE), modelManager.getFilteredPersonList());
+
+        // Reset sort: Alice, Benson (Insertion order if added in that order)
+        modelManager.updateSortedPersonList(null);
+        assertEquals(Arrays.asList(ALICE, BENSON), modelManager.getFilteredPersonList());
+    }
+
+    //=========== Undo Tests =============================================================
+
+    @Test
+    public void undoAction_setAndGet() {
+        assertNull(modelManager.getUndoAction());
+
+        Runnable action = () -> { };
+        modelManager.setUndoAction(action);
+        assertEquals(action, modelManager.getUndoAction());
+    }
+
+    @Test
+    public void clearUndoAction_clearsStoredAction() {
+        modelManager.setUndoAction(() -> { });
+        modelManager.clearUndoAction();
+        assertNull(modelManager.getUndoAction());
     }
 }

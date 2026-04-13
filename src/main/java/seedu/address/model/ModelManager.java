@@ -4,14 +4,17 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.model.person.Person;
+import seedu.address.model.tag.TagsRegistry;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -20,20 +23,26 @@ public class ModelManager implements Model {
     private static final Logger logger = LogsCenter.getLogger(ModelManager.class);
 
     private final AddressBook addressBook;
+    private final TagsRegistry tagsRegistry;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final SortedList<Person> sortedPersons;
+    private Runnable undoAction;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
      */
     public ModelManager(ReadOnlyAddressBook addressBook, ReadOnlyUserPrefs userPrefs) {
         requireAllNonNull(addressBook, userPrefs);
+        this.tagsRegistry = new TagsRegistry();
 
         logger.fine("Initializing with address book: " + addressBook + " and user prefs " + userPrefs);
 
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        sortedPersons = new SortedList<>(filteredPersons);
+        this.tagsRegistry.initialize(addressBook.getPersonList());
     }
 
     public ModelManager() {
@@ -80,6 +89,8 @@ public class ModelManager implements Model {
     @Override
     public void setAddressBook(ReadOnlyAddressBook addressBook) {
         this.addressBook.resetData(addressBook);
+        this.tagsRegistry.clear();
+        this.tagsRegistry.initialize(this.addressBook.getPersonList());
     }
 
     @Override
@@ -119,7 +130,12 @@ public class ModelManager implements Model {
      */
     @Override
     public ObservableList<Person> getFilteredPersonList() {
-        return filteredPersons;
+        return sortedPersons;
+    }
+
+    @Override
+    public void updateSortedPersonList(Comparator<Person> comparator) {
+        sortedPersons.setComparator(comparator);
     }
 
     @Override
@@ -142,7 +158,51 @@ public class ModelManager implements Model {
         ModelManager otherModelManager = (ModelManager) other;
         return addressBook.equals(otherModelManager.addressBook)
                 && userPrefs.equals(otherModelManager.userPrefs)
-                && filteredPersons.equals(otherModelManager.filteredPersons);
+                && filteredPersons.equals(otherModelManager.filteredPersons)
+                && sortedPersons.equals(otherModelManager.sortedPersons);
     }
 
+    //=========== Tag Registry Modifiers =============================================================
+
+    @Override
+    public void addTags(Person person) {
+        tagsRegistry.addPerson(person);
+    }
+
+    @Override
+    public void deleteTags(Person person) {
+        tagsRegistry.removePerson(person);
+    }
+
+    @Override
+    public void updateEditedTags(Person oldPerson, Person editedPerson) {
+        tagsRegistry.updatePerson(oldPerson, editedPerson);
+    }
+
+    @Override
+    public void clearTagsRegistry() {
+        tagsRegistry.clear();
+    }
+
+    @Override
+    public String getFormattedTags() {
+        return tagsRegistry.getFormattedTags();
+    }
+
+    //=========== Undo =============================================================
+
+    @Override
+    public void setUndoAction(Runnable undoAction) {
+        this.undoAction = undoAction;
+    }
+
+    @Override
+    public Runnable getUndoAction() {
+        return undoAction;
+    }
+
+    @Override
+    public void clearUndoAction() {
+        this.undoAction = null;
+    }
 }

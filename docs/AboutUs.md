@@ -1,59 +1,45 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 ## Project team
 
-### John Doe
+### Jaeden Thia
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/jaepple.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/jaepple)]
 
-* Role: Project Advisor
+- Role: Code Quality
 
-### Jane Doe
+### Kavish Sathia
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/kavishsathia.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[homepage](https://github.com/kavishsathia)]
+[[github](https://github.com/kavishsathia)]
+[[portfolio](https://starlang.dev)]
 
-* Role: Team Lead
-* Responsibilities: UI
+- Role: Tech Support
 
-### Johnny Doe
+### Eunice Gwee
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/eunicegwee.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/eunicegwee)]
 
-* Role: Developer
-* Responsibilities: Data
+- Role: Developer
+- Responsibilities: UI
 
-### Jean Doe
+### Harron Tan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/tanjy10.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/tanjy10)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: UI
+- Role: Developer

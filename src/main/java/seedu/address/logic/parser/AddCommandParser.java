@@ -20,7 +20,10 @@ import seedu.address.model.person.Phone;
 import seedu.address.model.tag.Tag;
 
 /**
- * Parses input arguments and creates a new AddCommand object
+ * Parses input arguments and creates a new AddCommand object.
+ *
+ * <p>The parser supports the new colon-prefixed command word (":add"). For backward
+ * compatibility the legacy alias ("add") is also accepted by the top-level parser.
  */
 public class AddCommandParser implements Parser<AddCommand> {
 
@@ -45,7 +48,12 @@ public class AddCommandParser implements Parser<AddCommand> {
         Address address = ParserUtil.parseAddress(argMultimap.getValue(PREFIX_ADDRESS).get());
         Set<Tag> tagList = ParserUtil.parseTags(argMultimap.getAllValues(PREFIX_TAG));
 
-        Person person = new Person(name, phone, email, address, tagList);
+        Person person;
+        try {
+            person = new Person(name, phone, email, address, tagList);
+        } catch (IllegalArgumentException e) {
+            throw new ParseException(e.getMessage(), e);
+        }
 
         return new AddCommand(person);
     }

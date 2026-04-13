@@ -3,6 +3,7 @@ package seedu.address.logic.commands;
 import static java.util.Objects.requireNonNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
@@ -10,6 +11,7 @@ import static seedu.address.testutil.TypicalPersons.ALICE;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
@@ -23,6 +25,7 @@ import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
 import seedu.address.model.person.Person;
+import seedu.address.model.tag.TagsRegistry;
 import seedu.address.testutil.PersonBuilder;
 
 public class AddCommandTest {
@@ -42,6 +45,18 @@ public class AddCommandTest {
         assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPerson)),
                 commandResult.getFeedbackToUser());
         assertEquals(Arrays.asList(validPerson), modelStub.personsAdded);
+    }
+
+    @Test
+    public void execute_personWithTagsAcceptedByModel_addSuccessful() throws Exception {
+        ModelStubAcceptingPersonAdded modelStub = new ModelStubAcceptingPersonAdded();
+        Person personWithTags = new PersonBuilder().withTags("friends", "project").build();
+
+        CommandResult commandResult = new AddCommand(personWithTags).execute(modelStub);
+
+        assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(personWithTags)),
+                commandResult.getFeedbackToUser());
+        assertEquals(Arrays.asList(personWithTags), modelStub.personsAdded);
     }
 
     @Test
@@ -75,6 +90,18 @@ public class AddCommandTest {
 
         // different person -> returns false
         assertFalse(addAliceCommand.equals(addBobCommand));
+    }
+
+    @Test
+    public void execute_personAcceptedByModel_setsUndoAction() throws Exception {
+        ModelStubAcceptingPersonAdded modelStub = new ModelStubAcceptingPersonAdded();
+        Person validPerson = new PersonBuilder().build();
+
+        new AddCommand(validPerson).execute(modelStub);
+
+        assertNotNull(modelStub.getUndoAction());
+        modelStub.getUndoAction().run();
+        assertFalse(modelStub.personsAdded.contains(validPerson));
     }
 
     @Test
@@ -154,8 +181,53 @@ public class AddCommandTest {
         }
 
         @Override
+        public void updateSortedPersonList(Comparator<Person> comparator) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
         public void updateFilteredPersonList(Predicate<Person> predicate) {
             throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addTags(Person person) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void deleteTags(Person person) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateEditedTags(Person oldPerson, Person editedPerson) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void clearTagsRegistry() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public String getFormattedTags() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setUndoAction(Runnable undoAction) {
+            // no-op for stub
+        }
+
+        @Override
+        public Runnable getUndoAction() {
+            return null;
+        }
+
+        @Override
+        public void clearUndoAction() {
+            // no-op for stub
         }
     }
 
@@ -182,6 +254,8 @@ public class AddCommandTest {
      */
     private class ModelStubAcceptingPersonAdded extends ModelStub {
         final ArrayList<Person> personsAdded = new ArrayList<>();
+        final TagsRegistry tagsRegistry = new TagsRegistry();
+        private Runnable undoAction;
 
         @Override
         public boolean hasPerson(Person person) {
@@ -193,6 +267,31 @@ public class AddCommandTest {
         public void addPerson(Person person) {
             requireNonNull(person);
             personsAdded.add(person);
+        }
+
+        @Override
+        public void addTags(Person person) {
+            tagsRegistry.addPerson(person);
+        }
+
+        @Override
+        public void deletePerson(Person target) {
+            personsAdded.remove(target);
+        }
+
+        @Override
+        public void deleteTags(Person person) {
+            tagsRegistry.removePerson(person);
+        }
+
+        @Override
+        public void setUndoAction(Runnable undoAction) {
+            this.undoAction = undoAction;
+        }
+
+        @Override
+        public Runnable getUndoAction() {
+            return undoAction;
         }
 
         @Override
