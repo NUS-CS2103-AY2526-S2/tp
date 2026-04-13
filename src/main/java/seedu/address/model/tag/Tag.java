@@ -9,8 +9,9 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  */
 public class Tag {
 
-    public static final String MESSAGE_CONSTRAINTS = "Tags names should be alphanumeric";
-    public static final String VALIDATION_REGEX = "\\p{Alnum}+";
+    public static final String MESSAGE_CONSTRAINTS = "Tag names should be alphanumeric and at most 20 characters long.";
+    public static final String MESSAGE_EMPTY_TAG = "Tag cannot be empty or blank.";
+    public static final String VALIDATION_REGEX = "\\p{Alnum}{1,20}";
 
     public final String tagName;
 
@@ -32,8 +33,32 @@ public class Tag {
         return test.matches(VALIDATION_REGEX);
     }
 
+    /**
+     * Returns the tag name as a string.
+     */
+    public String getTagName() {
+        return tagName;
+    }
+
     @Override
     public boolean equals(Object other) {
+        if (other == this) {
+            return true;
+        }
+
+        // instanceof handles nulls
+        if (!(other instanceof Tag)) {
+            return false;
+        }
+
+        Tag otherTag = (Tag) other;
+        return tagName.equalsIgnoreCase(otherTag.tagName);
+    }
+
+    /**
+     * Checks if the tag name are the same under case-sensitive settings.
+     */
+    public boolean equalsCaseSensitive(Object other) {
         if (other == this) {
             return true;
         }
@@ -49,7 +74,7 @@ public class Tag {
 
     @Override
     public int hashCode() {
-        return tagName.hashCode();
+        return tagName.toLowerCase().hashCode();
     }
 
     /**

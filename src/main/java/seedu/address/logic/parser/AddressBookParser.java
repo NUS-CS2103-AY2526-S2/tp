@@ -1,22 +1,30 @@
 package seedu.address.logic.parser;
 
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
+import static seedu.address.logic.Messages.MESSAGE_PARTIAL_MATCHING_COMMAND;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
 
+import java.util.List;
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.logic.commands.AddCommand;
+import seedu.address.logic.commands.AttendCommand;
 import seedu.address.logic.commands.ClearCommand;
 import seedu.address.logic.commands.Command;
 import seedu.address.logic.commands.DeleteCommand;
 import seedu.address.logic.commands.EditCommand;
+import seedu.address.logic.commands.EnrollCommand;
 import seedu.address.logic.commands.ExitCommand;
 import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.UnattendCommand;
+import seedu.address.logic.commands.UnenrollCommand;
+import seedu.address.logic.commands.UnsetCommand;
+import seedu.address.logic.commands.ViewCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 
 /**
@@ -29,6 +37,15 @@ public class AddressBookParser {
      */
     private static final Pattern BASIC_COMMAND_FORMAT = Pattern.compile("(?<commandWord>\\S+)(?<arguments>.*)");
     private static final Logger logger = LogsCenter.getLogger(AddressBookParser.class);
+
+    // List of all currently supported command words.
+    private static final List<String> COMMAND_WORDS = List.of(
+            AddCommand.COMMAND_WORD, DeleteCommand.COMMAND_WORD, ListCommand.COMMAND_WORD,
+            EditCommand.COMMAND_WORD, UnsetCommand.COMMAND_WORD, FindCommand.COMMAND_WORD,
+            EnrollCommand.COMMAND_WORD, UnenrollCommand.COMMAND_WORD, AttendCommand.COMMAND_WORD,
+            UnattendCommand.COMMAND_WORD, ViewCommand.COMMAND_WORD, HelpCommand.COMMAND_WORD,
+            ClearCommand.COMMAND_WORD, ExitCommand.COMMAND_WORD
+    );
 
     /**
      * Parses user input into command for execution.
@@ -43,13 +60,16 @@ public class AddressBookParser {
             throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, HelpCommand.MESSAGE_USAGE));
         }
 
-        final String commandWord = matcher.group("commandWord");
+        final String commandWord = matcher.group("commandWord").toLowerCase();
         final String arguments = matcher.group("arguments");
 
         // Note to developers: Change the log level in config.json to enable lower level (i.e., FINE, FINER and lower)
         // log messages such as the one below.
         // Lower level log messages are used sparingly to minimize noise in the code.
         logger.fine("Command word: " + commandWord + "; Arguments: " + arguments);
+
+        // Checks if the input commandWord starts with any actual commandWord, but is not exactly the same.
+        checkPartialMatchingCommandWord(commandWord);
 
         switch (commandWord) {
 
@@ -58,6 +78,9 @@ public class AddressBookParser {
 
         case EditCommand.COMMAND_WORD:
             return new EditCommandParser().parse(arguments);
+
+        case UnsetCommand.COMMAND_WORD:
+            return new UnsetCommandParser().parse(arguments);
 
         case DeleteCommand.COMMAND_WORD:
             return new DeleteCommandParser().parse(arguments);
@@ -77,9 +100,37 @@ public class AddressBookParser {
         case HelpCommand.COMMAND_WORD:
             return new HelpCommand();
 
+        case EnrollCommand.COMMAND_WORD:
+            return new EnrollCommandParser().parse(arguments);
+
+        case UnenrollCommand.COMMAND_WORD:
+            return new UnenrollCommandParser().parse(arguments);
+
+        case ViewCommand.COMMAND_WORD:
+            return new ViewCommandParser().parse(arguments);
+
+        case AttendCommand.COMMAND_WORD:
+            return new AttendCommandParser().parse(arguments);
+
+        case UnattendCommand.COMMAND_WORD:
+            return new UnattendCommandParser().parse(arguments);
+
         default:
             logger.finer("This user input caused a ParseException: " + userInput);
             throw new ParseException(MESSAGE_UNKNOWN_COMMAND);
+        }
+    }
+
+    /**
+     * Checks if the input commandword starts with any command words, but does not exactly match it.
+     */
+    private void checkPartialMatchingCommandWord(String inputCommandWord) throws ParseException {
+        for (String commandWord : COMMAND_WORDS) {
+            if (!(inputCommandWord.equals(commandWord)) && (inputCommandWord.startsWith(commandWord))) {
+                logger.finer("This user input caused a ParseException: " + inputCommandWord);
+
+                throw new ParseException(String.format(MESSAGE_PARTIAL_MATCHING_COMMAND, commandWord));
+            }
         }
     }
 

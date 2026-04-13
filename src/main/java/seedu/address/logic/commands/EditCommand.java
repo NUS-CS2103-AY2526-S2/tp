@@ -6,8 +6,10 @@ import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TELEGRAM;
 import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
@@ -26,6 +28,9 @@ import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Telegram;
+import seedu.address.model.person.TutInfo;
+import seedu.address.model.person.exceptions.DuplicatePersonException;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -38,19 +43,25 @@ public class EditCommand extends Command {
     public static final String MESSAGE_USAGE = COMMAND_WORD + ": Edits the details of the person identified "
             + "by the index number used in the displayed person list. "
             + "Existing values will be overwritten by the input values.\n"
-            + "Parameters: INDEX (must be a positive integer) "
-            + "[" + PREFIX_NAME + "NAME] "
-            + "[" + PREFIX_PHONE + "PHONE] "
-            + "[" + PREFIX_EMAIL + "EMAIL] "
-            + "[" + PREFIX_ADDRESS + "ADDRESS] "
-            + "[" + PREFIX_TAG + "TAG]...\n"
-            + "Example: " + COMMAND_WORD + " 1 "
-            + PREFIX_PHONE + "91234567 "
-            + PREFIX_EMAIL + "johndoe@example.com";
+            + "Parameters: INDEX (must be a positive integer) " + PREFIX_NAME + "NAME "
+            + PREFIX_EMAIL + "EMAIL " + "[" + PREFIX_PHONE + "PHONE] " + "["
+            + PREFIX_ADDRESS + "ADDRESS] " + "[" + PREFIX_TELEGRAM + "TELEGRAM] "
+            + "[" + PREFIX_TAG + "TAG]...\n" + "Example: "
+            + COMMAND_WORD + " 1 " + PREFIX_EMAIL + "johndoe@example.com "
+            + PREFIX_PHONE + "91234567" + PREFIX_TELEGRAM + "johndoe_new";
+
+    public static final String MESSAGE_INDEX_AND_PREFIX_MISSING =
+                "An index and at least one field prefix (e.g., n/, tg/) with a valid value "
+                + "must be provided to edit a person.";
 
     public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited Person: %1$s";
+    public static final String MESSAGE_EDIT_NO_CHANGES =
+            "Note: The changes you entered are the same as the current information of the person below. "
+            + "So, nothing has been updated.\n%s";
+
     public static final String MESSAGE_NOT_EDITED = "At least one field to edit must be provided.";
-    public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book.";
+    public static final String MESSAGE_DUPLICATE_PERSON = "Email, Telegram handle, and phone number must be unique!\n"
+            + " A contact with the same email, phone number, or Telegram handle exists in the addressbook.";
 
     private final Index index;
     private final EditPersonDescriptor editPersonDescriptor;
@@ -72,20 +83,35 @@ public class EditCommand extends Command {
         requireNonNull(model);
         List<Person> lastShownList = model.getFilteredPersonList();
 
-        if (index.getZeroBased() >= lastShownList.size()) {
-            throw new CommandException(Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        // Handles case of empty current displayed list
+        if (lastShownList.isEmpty()) {
+            throw new CommandException(String.format(
+                    Messages.MESSAGE_EMPTY_DISPLAYED_LIST, MESSAGE_USAGE));
+        }
+
+        if (isIndexOutOfBounds(lastShownList)) {
+            throw new CommandException(String.format(
+                    Messages.MESSAGE_INDEX_OUT_OF_BOUNDS + "\n%s", MESSAGE_USAGE));
         }
 
         Person personToEdit = lastShownList.get(index.getZeroBased());
         Person editedPerson = createEditedPerson(personToEdit, editPersonDescriptor);
 
-        if (!personToEdit.isSamePerson(editedPerson) && model.hasPerson(editedPerson)) {
+        try {
+            model.setPerson(personToEdit, editedPerson);
+        } catch (DuplicatePersonException e) {
             throw new CommandException(MESSAGE_DUPLICATE_PERSON);
         }
 
-        model.setPerson(personToEdit, editedPerson);
         model.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
-        return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson)));
+        model.setPersonToShow(editedPerson); // Always show the edited person
+
+        if (editedPerson != null && personToEdit.equals(editedPerson)) {
+            return new CommandResult(String.format(MESSAGE_EDIT_NO_CHANGES, Messages.format(editedPerson)));
+        }
+
+        return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson))
+                + Messages.MESSAGE_TAG_NOTE);
     }
 
     /**
@@ -96,12 +122,24 @@ public class EditCommand extends Command {
         assert personToEdit != null;
 
         Name updatedName = editPersonDescriptor.getName().orElse(personToEdit.getName());
-        Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
         Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
-        Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
-        Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        Optional<Phone> updatedPhone = editPersonDescriptor.getPhone().or(() -> personToEdit.getPhone());
+        Optional<Address> updatedAddress = editPersonDescriptor.getAddress().or(() -> personToEdit.getAddress());
+        Optional<Telegram> updatedTelegram = editPersonDescriptor.getTelegram().or(() -> personToEdit.getTelegram());
+
+        Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
+        List<TutInfo> tutInfos = personToEdit.getTutInfos();
+
+        return new Person(
+                updatedName,
+                updatedPhone,
+                updatedEmail,
+                updatedAddress,
+                updatedTelegram,
+                updatedTags,
+                tutInfos
+        );
     }
 
     @Override
@@ -129,6 +167,13 @@ public class EditCommand extends Command {
     }
 
     /**
+    * Returns true if the target index is outside the range of the displayed person list.
+    */
+    private boolean isIndexOutOfBounds(List<Person> list) {
+        return index.getZeroBased() >= list.size();
+    }
+
+    /**
      * Stores the details to edit the person with. Each non-empty field value will replace the
      * corresponding field value of the person.
      */
@@ -137,19 +182,24 @@ public class EditCommand extends Command {
         private Phone phone;
         private Email email;
         private Address address;
+        private Telegram telegram;
         private Set<Tag> tags;
+        private List<TutInfo> tutInfos;
 
-        public EditPersonDescriptor() {}
+        public EditPersonDescriptor() {
+        }
 
         /**
          * Copy constructor.
-         * A defensive copy of {@code tags} is used internally.
+         * A defensive copy of {@code tags} and {@code tutInfos} are used internally.
          */
         public EditPersonDescriptor(EditPersonDescriptor toCopy) {
             setName(toCopy.name);
             setPhone(toCopy.phone);
             setEmail(toCopy.email);
             setAddress(toCopy.address);
+            setTelegram(toCopy.telegram);
+            setTutInfos(toCopy.tutInfos);
             setTags(toCopy.tags);
         }
 
@@ -157,7 +207,7 @@ public class EditCommand extends Command {
          * Returns true if at least one field is edited.
          */
         public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+            return CollectionUtil.isAnyNonNull(name, phone, email, address, telegram, tags, tutInfos);
         }
 
         public void setName(Name name) {
@@ -192,6 +242,14 @@ public class EditCommand extends Command {
             return Optional.ofNullable(address);
         }
 
+        public void setTelegram(Telegram telegram) {
+            this.telegram = telegram;
+        }
+
+        public Optional<Telegram> getTelegram() {
+            return Optional.ofNullable(telegram);
+        }
+
         /**
          * Sets {@code tags} to this object's {@code tags}.
          * A defensive copy of {@code tags} is used internally.
@@ -207,6 +265,23 @@ public class EditCommand extends Command {
          */
         public Optional<Set<Tag>> getTags() {
             return (tags != null) ? Optional.of(Collections.unmodifiableSet(tags)) : Optional.empty();
+        }
+
+        /**
+         * Sets {@code tutInfos} to this object's {@code tutInfos}.
+         * A defensive copy of {@code tutInfos} is used internally.
+         */
+        public void setTutInfos(List<TutInfo> tutInfos) {
+            this.tutInfos = (tutInfos != null) ? new ArrayList<>(tutInfos) : null;
+        }
+
+        /**
+         * Returns an unmodifiable list of tut infos, which throws {@code UnsupportedOperationException}
+         * if modification is attempted.
+         * Returns {@code Optional#empty()} if {@code tutInfos} is null.
+         */
+        public Optional<List<TutInfo>> getTutInfos() {
+            return (tutInfos != null) ? Optional.of(Collections.unmodifiableList(tutInfos)) : Optional.empty();
         }
 
         @Override
@@ -225,7 +300,9 @@ public class EditCommand extends Command {
                     && Objects.equals(phone, otherEditPersonDescriptor.phone)
                     && Objects.equals(email, otherEditPersonDescriptor.email)
                     && Objects.equals(address, otherEditPersonDescriptor.address)
-                    && Objects.equals(tags, otherEditPersonDescriptor.tags);
+                    && Objects.equals(telegram, otherEditPersonDescriptor.telegram)
+                    && Objects.equals(tags, otherEditPersonDescriptor.tags)
+                    && Objects.equals(tutInfos, otherEditPersonDescriptor.tutInfos);
         }
 
         @Override
@@ -234,7 +311,9 @@ public class EditCommand extends Command {
                     .add("name", name)
                     .add("phone", phone)
                     .add("email", email)
+                    .add("telegram", telegram)
                     .add("address", address)
+                    .add("tutInfos", tutInfos)
                     .add("tags", tags)
                     .toString();
         }

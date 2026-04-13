@@ -2,16 +2,19 @@ package seedu.address.logic.parser;
 
 import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
+import static seedu.address.logic.Messages.MESSAGE_INVALID_INDEX;
+import static seedu.address.logic.Messages.MESSAGE_INVALID_INDEX_OR_UNEXPECTED_TEXT;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TELEGRAM;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.logic.commands.EditCommand;
@@ -24,53 +27,127 @@ import seedu.address.model.tag.Tag;
  */
 public class EditCommandParser implements Parser<EditCommand> {
 
+    private static final Set<Prefix> SUPPORTED_PREFIXES = Set.of(
+            PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS, PREFIX_TELEGRAM, PREFIX_TAG
+    );
+
+    /**
+     * Functional interface to represent a function that converts a string into object of type T.
+     */
+    @FunctionalInterface
+    private interface StringParser<T> {
+        // Solution below inspired by https://stackoverflow.com/a/73036423.
+        T parse(String input) throws ParseException;
+    }
+
     /**
      * Parses the given {@code String} of arguments in the context of the EditCommand
      * and returns an EditCommand object for execution.
-     * @throws ParseException if the user input does not conform the expected format
+     * @throws ParseException if the user input does not conform the expected format.
      */
     public EditCommand parse(String args) throws ParseException {
         requireNonNull(args);
-        ArgumentMultimap argMultimap =
-                ArgumentTokenizer.tokenize(args, PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS, PREFIX_TAG);
 
-        Index index;
+        checkEmptyArgs(args);
 
-        try {
-            index = ParserUtil.parseIndex(argMultimap.getPreamble());
-        } catch (ParseException pe) {
-            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, EditCommand.MESSAGE_USAGE), pe);
-        }
+        ArgumentMultimap argMultimap = ArgumentTokenizer.tokenize(
+                args, SUPPORTED_PREFIXES.toArray(Prefix[]::new));
 
-        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS);
 
-        EditPersonDescriptor editPersonDescriptor = new EditPersonDescriptor();
+        Index index = checkAndParseIndex(argMultimap.getPreamble());
 
-        if (argMultimap.getValue(PREFIX_NAME).isPresent()) {
-            editPersonDescriptor.setName(ParserUtil.parseName(argMultimap.getValue(PREFIX_NAME).get()));
-        }
-        if (argMultimap.getValue(PREFIX_PHONE).isPresent()) {
-            editPersonDescriptor.setPhone(ParserUtil.parsePhone(argMultimap.getValue(PREFIX_PHONE).get()));
-        }
-        if (argMultimap.getValue(PREFIX_EMAIL).isPresent()) {
-            editPersonDescriptor.setEmail(ParserUtil.parseEmail(argMultimap.getValue(PREFIX_EMAIL).get()));
-        }
-        if (argMultimap.getValue(PREFIX_ADDRESS).isPresent()) {
-            editPersonDescriptor.setAddress(ParserUtil.parseAddress(argMultimap.getValue(PREFIX_ADDRESS).get()));
-        }
-        parseTagsForEdit(argMultimap.getAllValues(PREFIX_TAG)).ifPresent(editPersonDescriptor::setTags);
+        // Checks if duplicate prefixes are present
+        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL,
+                PREFIX_ADDRESS, PREFIX_TELEGRAM);
 
+        EditPersonDescriptor editPersonDescriptor = createEditPersonDescriptor(argMultimap);
+
+        // Checks if any fields to edit are provided
         if (!editPersonDescriptor.isAnyFieldEdited()) {
-            throw new ParseException(EditCommand.MESSAGE_NOT_EDITED);
+            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT,
+                    EditCommand.MESSAGE_NOT_EDITED + "\n" + EditCommand.MESSAGE_USAGE));
         }
 
         return new EditCommand(index, editPersonDescriptor);
     }
 
     /**
+     * Checks if the arguments are empty or contain only whitespace.
+     *
+     * @throws ParseException if no input is provided.
+     */
+    private void checkEmptyArgs(String args) throws ParseException {
+        if (args.trim().isEmpty()) {
+            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT,
+                    EditCommand.MESSAGE_INDEX_AND_PREFIX_MISSING + "\n" + EditCommand.MESSAGE_USAGE));
+        }
+    }
+
+    /**
+     * Checks and parses the preamble string into an index.
+     *
+     * @throws ParseException if the index is missing or invalid.
+     */
+    private Index checkAndParseIndex(String preamble) throws ParseException {
+        requireNonNull(preamble);
+        String trimmed = preamble.trim();
+
+        if (trimmed.isEmpty()) {
+            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT,
+                    MESSAGE_INVALID_INDEX + "\n" + EditCommand.MESSAGE_USAGE));
+        }
+
+        try {
+            return ParserUtil.parseIndex(trimmed);
+        } catch (ParseException pe) {
+            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT,
+                    MESSAGE_INVALID_INDEX_OR_UNEXPECTED_TEXT + "\n" + EditCommand.MESSAGE_USAGE), pe);
+        }
+    }
+
+    /**
+     * Creates an {@code EditPersonDescriptor} from the provided {@code ArgumentMultimap}.
+     *
+     * @throws ParseException if any provided field values to edit are invalid.
+     */
+    private EditPersonDescriptor createEditPersonDescriptor(ArgumentMultimap argMultimap) throws ParseException {
+        EditPersonDescriptor editPersonDescriptor = new EditPersonDescriptor();
+
+        setFieldIfPresent(argMultimap.getValue(PREFIX_NAME),
+                editPersonDescriptor::setName, ParserUtil::parseName);
+
+        setFieldIfPresent(argMultimap.getValue(PREFIX_PHONE),
+                editPersonDescriptor::setPhone, ParserUtil::parsePhone);
+
+        setFieldIfPresent(argMultimap.getValue(PREFIX_EMAIL),
+                editPersonDescriptor::setEmail, ParserUtil::parseEmail);
+
+        setFieldIfPresent(argMultimap.getValue(PREFIX_ADDRESS),
+                editPersonDescriptor::setAddress, ParserUtil::parseAddress);
+
+        setFieldIfPresent(argMultimap.getValue(PREFIX_TELEGRAM),
+                editPersonDescriptor::setTelegram, ParserUtil::parseTelegram);
+
+        parseTagsForEdit(argMultimap.getAllValues(PREFIX_TAG)).ifPresent(editPersonDescriptor::setTags);
+
+        return editPersonDescriptor;
+    }
+
+    /**
+     * Sets a field in the {@code EditPersonDescriptor} if a value is present.
+     * If {@code Optional<String> value} is present, it will be parsed and passed into the updater.
+     */
+    private <T> void setFieldIfPresent(Optional<String> value, Consumer<T> fieldUpdater,
+            StringParser<T> parser) throws ParseException {
+
+        if (value.isPresent()) {
+            fieldUpdater.accept(parser.parse(value.get()));
+        }
+    }
+
+    /**
      * Parses {@code Collection<String> tags} into a {@code Set<Tag>} if {@code tags} is non-empty.
-     * If {@code tags} contain only one element which is an empty string, it will be parsed into a
-     * {@code Set<Tag>} containing zero tags.
+     * Validation of invalid or empty tags is handled in parseTags.
      */
     private Optional<Set<Tag>> parseTagsForEdit(Collection<String> tags) throws ParseException {
         assert tags != null;
@@ -78,8 +155,8 @@ public class EditCommandParser implements Parser<EditCommand> {
         if (tags.isEmpty()) {
             return Optional.empty();
         }
-        Collection<String> tagSet = tags.size() == 1 && tags.contains("") ? Collections.emptySet() : tags;
-        return Optional.of(ParserUtil.parseTags(tagSet));
+
+        return Optional.of(ParserUtil.parseTags(tags));
     }
 
 }

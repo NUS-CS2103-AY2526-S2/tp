@@ -25,7 +25,7 @@ public class ModelManagerTest {
     @Test
     public void constructor() {
         assertEquals(new UserPrefs(), modelManager.getUserPrefs());
-        assertEquals(new GuiSettings(), modelManager.getGuiSettings());
+        assertEquals(new GuiSettings(800, 580, 350, 150), modelManager.getGuiSettings());
         assertEquals(new AddressBook(), new AddressBook(modelManager.getAddressBook()));
     }
 
@@ -91,6 +91,20 @@ public class ModelManagerTest {
     @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> modelManager.getFilteredPersonList().remove(0));
+    }
+
+    @Test
+    public void setAndGetPersonToShow_validPerson_returnsCorrectPerson() {
+        modelManager.setPersonToShow(ALICE);
+        assertEquals(ALICE, modelManager.personToShowProperty().get());
+        assertEquals(ALICE, modelManager.getPersonToShow());
+    }
+
+    @Test
+    public void setAndGetPersonToShow_nullPerson_returnsNull() {
+        modelManager.setPersonToShow(null);
+        assertEquals(null, modelManager.personToShowProperty().get());
+        assertEquals(null, modelManager.getPersonToShow());
     }
 
     @Test

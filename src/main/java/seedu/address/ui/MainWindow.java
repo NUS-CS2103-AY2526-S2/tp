@@ -28,12 +28,15 @@ public class MainWindow extends UiPart<Stage> {
     private final Logger logger = LogsCenter.getLogger(getClass());
 
     private Stage primaryStage;
+
     private Logic logic;
+    private final String startupMessage;
 
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private ExpandedContactPanel expandedContactPanel;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -45,6 +48,9 @@ public class MainWindow extends UiPart<Stage> {
     private StackPane personListPanelPlaceholder;
 
     @FXML
+    private StackPane expandedContactPanelPlaceholder;
+
+    @FXML
     private StackPane resultDisplayPlaceholder;
 
     @FXML
@@ -53,12 +59,13 @@ public class MainWindow extends UiPart<Stage> {
     /**
      * Creates a {@code MainWindow} with the given {@code Stage} and {@code Logic}.
      */
-    public MainWindow(Stage primaryStage, Logic logic) {
+    public MainWindow(Stage primaryStage, Logic logic, String startupMessage) {
         super(FXML, primaryStage);
 
         // Set dependencies
         this.primaryStage = primaryStage;
         this.logic = logic;
+        this.startupMessage = startupMessage;
 
         // Configure the UI
         setWindowDefaultSize(logic.getGuiSettings());
@@ -110,17 +117,48 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
+        personListPanel = new PersonListPanel(logic.getFilteredPersonList(),
+                person -> logic.setPersonToShow(person));
+
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
+        if (startupMessage != null) {
+            resultDisplay.setFeedbackToUser(startupMessage);
+        }
 
         StatusBarFooter statusBarFooter = new StatusBarFooter(logic.getAddressBookFilePath());
         statusbarPlaceholder.getChildren().add(statusBarFooter.getRoot());
 
         CommandBox commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        expandedContactPanel = new ExpandedContactPanel();
+
+        handlePersonSelectionChanges();
+
+        expandedContactPanelPlaceholder.getChildren().add(expandedContactPanel.getRoot());
+    }
+
+    /**
+     * Detects changes in the selected person, then updates the {@code ExpandedContactPanel}.
+     * Clears the selection of deleted person in {@code PersonListPanel} if deleted person is viewed currently.
+     * Scrolls the {@code PersonListPanel} to show corresponding {@code PersonCard} only if the
+     * person selection was triggered via commands and not manually by a mouseclick or keyboard press.
+     */
+    private void handlePersonSelectionChanges() {
+        logic.personToShowProperty().addListener((obs, oldPerson, newPerson) -> {
+            expandedContactPanel.setSelectedPerson(newPerson);
+
+            if (newPerson == null) {
+                personListPanel.clearSelection();
+            } else if (!(personListPanel.isManualSelection())) {
+                personListPanel.scrollToPerson(newPerson);
+            }
+
+            personListPanel.resetManualSelection();
+        });
     }
 
     /**

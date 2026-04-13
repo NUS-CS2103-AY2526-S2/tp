@@ -1,5 +1,6 @@
 package seedu.address.model.person;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.testutil.Assert.assertThrows;
@@ -27,10 +28,10 @@ public class AddressTest {
         // invalid addresses
         assertFalse(Address.isValidAddress("")); // empty string
         assertFalse(Address.isValidAddress(" ")); // spaces only
+        assertFalse(Address.isValidAddress("-")); // dash placeholder
 
         // valid addresses
         assertTrue(Address.isValidAddress("Blk 456, Den Road, #01-355"));
-        assertTrue(Address.isValidAddress("-")); // one character
         assertTrue(Address.isValidAddress("Leng Inc; 1234 Market St; San Francisco CA 2349879; USA")); // long address
     }
 
@@ -40,6 +41,9 @@ public class AddressTest {
 
         // same values -> returns true
         assertTrue(address.equals(new Address("Valid Address")));
+
+        // same values different case -> returns true
+        assertTrue(address.equals(new Address("valid address")));
 
         // same object -> returns true
         assertTrue(address.equals(address));
@@ -52,5 +56,13 @@ public class AddressTest {
 
         // different values -> returns false
         assertFalse(address.equals(new Address("Other Valid Address")));
+    }
+
+    @Test
+    public void hashCode_sameValues_returnsSameHashCode() {
+        Address address = new Address("Valid Address");
+
+        assertEquals(address.hashCode(), new Address("Valid Address").hashCode());
+        assertEquals(address.hashCode(), new Address("valid address").hashCode());
     }
 }
