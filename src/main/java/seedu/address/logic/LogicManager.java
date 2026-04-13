@@ -15,6 +15,8 @@ import seedu.address.logic.parser.AddressBookParser;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.VersionedAddressBook;
+import seedu.address.model.order.OrderMap;
 import seedu.address.model.person.Person;
 import seedu.address.storage.Storage;
 
@@ -48,17 +50,35 @@ public class LogicManager implements Logic {
 
         CommandResult commandResult;
         Command command = addressBookParser.parseCommand(commandText);
+        VersionedAddressBook.Snapshot snapshot = null;
+        if (command.mutatesModel()) {
+            snapshot = model.createAddressBookSnapshot();
+        }
+
         commandResult = command.execute(model);
 
         try {
-            storage.saveAddressBook(model.getAddressBook());
+            if (command.mutatesModel()) {
+                storage.saveAddressBook(model.getAddressBook());
+            }
+            if (command.shouldRecordInHistory()) {
+                model.commitAddressBook(commandText);
+            }
         } catch (AccessDeniedException e) {
+            rollback(snapshot);
             throw new CommandException(String.format(FILE_OPS_PERMISSION_ERROR_FORMAT, e.getMessage()), e);
         } catch (IOException ioe) {
+            rollback(snapshot);
             throw new CommandException(String.format(FILE_OPS_ERROR_FORMAT, ioe.getMessage()), ioe);
         }
 
         return commandResult;
+    }
+
+    private void rollback(VersionedAddressBook.Snapshot snapshot) {
+        if (snapshot != null) {
+            model.restoreAddressBookSnapshot(snapshot);
+        }
     }
 
     @Override
@@ -69,6 +89,11 @@ public class LogicManager implements Logic {
     @Override
     public ObservableList<Person> getFilteredPersonList() {
         return model.getFilteredPersonList();
+    }
+
+    @Override
+    public ObservableList<OrderMap> getFilteredOrderList() {
+        return model.getFilteredOrderList();
     }
 
     @Override

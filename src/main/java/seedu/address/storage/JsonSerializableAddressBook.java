@@ -11,6 +11,7 @@ import com.fasterxml.jackson.annotation.JsonRootName;
 import seedu.address.commons.exceptions.IllegalValueException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.order.OrderMap;
 import seedu.address.model.person.Person;
 
 /**
@@ -20,15 +21,23 @@ import seedu.address.model.person.Person;
 class JsonSerializableAddressBook {
 
     public static final String MESSAGE_DUPLICATE_PERSON = "Persons list contains duplicate person(s).";
+    public static final String MESSAGE_DUPLICATE_ORDER = "Orders list contains duplicate order(s).";
 
     private final List<JsonAdaptedPerson> persons = new ArrayList<>();
+    private final List<JsonAdaptedOrder> orders = new ArrayList<>();
 
     /**
      * Constructs a {@code JsonSerializableAddressBook} with the given persons.
      */
     @JsonCreator
-    public JsonSerializableAddressBook(@JsonProperty("persons") List<JsonAdaptedPerson> persons) {
-        this.persons.addAll(persons);
+    public JsonSerializableAddressBook(@JsonProperty("persons") List<JsonAdaptedPerson> persons,
+                                       @JsonProperty("orders") List<JsonAdaptedOrder> orders) {
+        if (persons != null) {
+            this.persons.addAll(persons);
+        }
+        if (orders != null) {
+            this.orders.addAll(orders);
+        }
     }
 
     /**
@@ -37,7 +46,13 @@ class JsonSerializableAddressBook {
      * @param source future changes to this will not affect the created {@code JsonSerializableAddressBook}.
      */
     public JsonSerializableAddressBook(ReadOnlyAddressBook source) {
-        persons.addAll(source.getPersonList().stream().map(JsonAdaptedPerson::new).collect(Collectors.toList()));
+        persons.addAll(source.getPersonList().stream()
+                .map(JsonAdaptedPerson::new)
+                .collect(Collectors.toList()));
+
+        orders.addAll(source.getOrderList().stream()
+                .map(JsonAdaptedOrder::new)
+                .collect(Collectors.toList()));
     }
 
     /**
@@ -53,6 +68,30 @@ class JsonSerializableAddressBook {
                 throw new IllegalValueException(MESSAGE_DUPLICATE_PERSON);
             }
             addressBook.addPerson(person);
+        }
+        for (JsonAdaptedOrder jsonOrder : orders) {
+            Person person = null;
+            String personPhone = jsonOrder.getPersonPhone();
+            if (personPhone != null) {
+                person = addressBook.getPersonList().stream()
+                        .filter(p -> p.getPhone().toString().equals(personPhone))
+                        .findFirst()
+                        .orElse(null);
+            }
+
+            if (person == null) {
+                person = addressBook.getPersonList().stream()
+                        .filter(p -> p.getName().toString().equals(jsonOrder.getPersonName()))
+                        .findFirst()
+                        .orElseThrow(() -> new IllegalValueException(
+                                "Person not found for order: " + jsonOrder.getPersonName()));
+            }
+
+            OrderMap order = jsonOrder.toModelType(person);
+            if (addressBook.hasOrder(order)) {
+                throw new IllegalValueException(MESSAGE_DUPLICATE_ORDER);
+            }
+            addressBook.addOrder(order);
         }
         return addressBook;
     }

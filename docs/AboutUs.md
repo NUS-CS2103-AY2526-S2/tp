@@ -9,51 +9,42 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Kyra Choo
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/yellowbrickkode.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/yellowbrickkode)]
 
-* Role: Project Advisor
+* Role: Integration
 
-### Jane Doe
+### Chia Ping Yi Alston
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/achiack.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/Achiack)]
 
-* Role: Team Lead
-* Responsibilities: UI
+* Role: Code quality
 
-### Johnny Doe
+### Yueqian Hong
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/hahaahaahh.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/hahaahaahh)]
 
-* Role: Developer
-* Responsibilities: Data
+* Role: Testing
 
-### Jean Doe
+### Yida Wang
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/wang-yida.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/WANG-YIDA)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Role: Deliverables and deadlines
 
-### James Doe
+### Celeste Phua
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/select-e.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/select-e)]
 
-* Role: Developer
-* Responsibilities: UI
+* Role: Documentation

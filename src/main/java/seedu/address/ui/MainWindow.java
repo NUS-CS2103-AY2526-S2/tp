@@ -2,8 +2,12 @@ package seedu.address.ui;
 
 import java.util.logging.Logger;
 
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCombination;
@@ -26,12 +30,14 @@ public class MainWindow extends UiPart<Stage> {
     private static final String FXML = "MainWindow.fxml";
 
     private final Logger logger = LogsCenter.getLogger(getClass());
+    private final boolean shouldAutoFitWindowOnStartup;
 
     private Stage primaryStage;
     private Logic logic;
 
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
+    private OrderListPanel orderListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
 
@@ -42,7 +48,10 @@ public class MainWindow extends UiPart<Stage> {
     private MenuItem helpMenuItem;
 
     @FXML
-    private StackPane personListPanelPlaceholder;
+    private Label activeEntityLabel;
+
+    @FXML
+    private StackPane entityListPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -60,8 +69,11 @@ public class MainWindow extends UiPart<Stage> {
         this.primaryStage = primaryStage;
         this.logic = logic;
 
+        GuiSettings guiSettings = logic.getGuiSettings();
+        shouldAutoFitWindowOnStartup = guiSettings.getWindowCoordinates() == null;
+
         // Configure the UI
-        setWindowDefaultSize(logic.getGuiSettings());
+        setWindowDefaultSize(guiSettings);
 
         setAccelerators();
 
@@ -111,7 +123,8 @@ public class MainWindow extends UiPart<Stage> {
      */
     void fillInnerParts() {
         personListPanel = new PersonListPanel(logic.getFilteredPersonList());
-        personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
+
+        orderListPanel = new OrderListPanel(logic.getFilteredOrderList());
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
@@ -121,6 +134,34 @@ public class MainWindow extends UiPart<Stage> {
 
         CommandBox commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        Platform.runLater(() -> {
+            if (shouldAutoFitWindowOnStartup) {
+                fitWindowToSceneOnStartup();
+            } else {
+                expandWindowVerticallyIfNeeded();
+            }
+        });
+
+        // Default to showing persons
+        showPersonList();
+    }
+
+    private void showPersonList() {
+        setActiveListPanel(personListPanel.getRoot(), "Customers");
+    }
+
+    private void showOrderList() {
+        setActiveListPanel(orderListPanel.getRoot(), "Orders");
+    }
+
+
+    /**
+     * Swaps the active entity list in the shared content area.
+     */
+    private void setActiveListPanel(Node panel, String labelText) {
+        entityListPanelPlaceholder.getChildren().setAll(panel);
+        activeEntityLabel.setText(labelText);
     }
 
     /**
@@ -177,6 +218,7 @@ public class MainWindow extends UiPart<Stage> {
             CommandResult commandResult = logic.execute(commandText);
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
+            expandWindowVerticallyIfNeeded();
 
             if (commandResult.isShowHelp()) {
                 handleHelp();
@@ -186,11 +228,58 @@ public class MainWindow extends UiPart<Stage> {
                 handleExit();
             }
 
+            if (commandResult.isShowPersons()) {
+                showPersonList();
+            } else if (commandResult.isShowOrders()) {
+                showOrderList();
+            }
+
             return commandResult;
         } catch (CommandException | ParseException e) {
             logger.info("An error occurred while executing command: " + commandText);
             resultDisplay.setFeedbackToUser(e.getMessage());
+            expandWindowVerticallyIfNeeded();
             throw e;
+        }
+    }
+
+    /**
+     * Sizes the initial window to its scene and ensures a portrait-like shape.
+     */
+    private void fitWindowToSceneOnStartup() {
+        if (primaryStage.getScene() == null) {
+            return;
+        }
+
+        Parent sceneRoot = primaryStage.getScene().getRoot();
+        sceneRoot.applyCss();
+        sceneRoot.layout();
+        primaryStage.sizeToScene();
+
+        if (primaryStage.getHeight() <= primaryStage.getWidth()) {
+            primaryStage.setHeight(primaryStage.getWidth() + 1);
+        }
+
+        expandWindowVerticallyIfNeeded();
+    }
+
+    /**
+     * Expands the stage only when current content needs more vertical space.
+     */
+    private void expandWindowVerticallyIfNeeded() {
+        if (primaryStage.getScene() == null) {
+            return;
+        }
+
+        Parent sceneRoot = primaryStage.getScene().getRoot();
+        sceneRoot.applyCss();
+        sceneRoot.layout();
+
+        double requiredContentHeight = sceneRoot.prefHeight(primaryStage.getWidth());
+        double stageDecorationHeight = primaryStage.getHeight() - primaryStage.getScene().getHeight();
+        double requiredStageHeight = requiredContentHeight + stageDecorationHeight;
+        if (requiredStageHeight > primaryStage.getHeight()) {
+            primaryStage.setHeight(requiredStageHeight);
         }
     }
 }

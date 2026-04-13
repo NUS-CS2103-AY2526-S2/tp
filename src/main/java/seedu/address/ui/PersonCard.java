@@ -10,11 +10,12 @@ import javafx.scene.layout.Region;
 import seedu.address.model.person.Person;
 
 /**
- * An UI component that displays information of a {@code Person}.
+ * A UI component that displays information of a {@code Person}.
  */
 public class PersonCard extends UiPart<Region> {
 
     private static final String FXML = "PersonListCard.fxml";
+    private static final int MAX_TAG_LENGTH = 30;
 
     /**
      * Note: Certain keywords such as "location" and "resources" are reserved keywords in JavaFX.
@@ -29,6 +30,8 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private HBox cardPane;
     @FXML
+    private Label region;
+    @FXML
     private Label name;
     @FXML
     private Label id;
@@ -36,8 +39,6 @@ public class PersonCard extends UiPart<Region> {
     private Label phone;
     @FXML
     private Label address;
-    @FXML
-    private Label email;
     @FXML
     private FlowPane tags;
 
@@ -48,12 +49,23 @@ public class PersonCard extends UiPart<Region> {
         super(FXML);
         this.person = person;
         id.setText(displayedIndex + ". ");
+        region.setText(person.getRegion().toLabel());
+        region.setStyle("-fx-background-color: " + person.getRegion().getColour());
         name.setText(person.getName().fullName);
         phone.setText(person.getPhone().value);
-        address.setText(person.getAddress().value);
-        email.setText(person.getEmail().value);
+        address.setText(person.getAddress().toString());
         person.getTags().stream()
                 .sorted(Comparator.comparing(tag -> tag.tagName))
-                .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+                .forEach(tag -> {
+                    Label tagLabel = new Label(truncateTag(tag.tagName));
+                    tags.getChildren().add(tagLabel);
+                });
+    }
+
+    private String truncateTag(String tag) {
+        if (tag.length() <= MAX_TAG_LENGTH) {
+            return tag;
+        }
+        return tag.substring(0, MAX_TAG_LENGTH) + "...";
     }
 }

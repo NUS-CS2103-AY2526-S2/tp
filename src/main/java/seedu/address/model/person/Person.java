@@ -19,21 +19,21 @@ public class Person {
     // Identity fields
     private final Name name;
     private final Phone phone;
-    private final Email email;
 
     // Data fields
     private final Address address;
+    private final Region region;
     private final Set<Tag> tags = new HashSet<>();
 
     /**
-     * Every field must be present and not null.
+     * Every field except email must be present and not null. Old constructor that includes email.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Address address, Region region, Set<Tag> tags) {
+        requireAllNonNull(name, phone, address, region, tags);
         this.name = name;
         this.phone = phone;
-        this.email = email;
         this.address = address;
+        this.region = region;
         this.tags.addAll(tags);
     }
 
@@ -45,12 +45,12 @@ public class Person {
         return phone;
     }
 
-    public Email getEmail() {
-        return email;
-    }
-
     public Address getAddress() {
         return address;
+    }
+
+    public Region getRegion() {
+        return region;
     }
 
     /**
@@ -71,7 +71,10 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && otherPerson.getName().equals(getName())
+                && otherPerson.getPhone().equals(getPhone())
+                && otherPerson.getAddress().equals(getAddress())
+                && otherPerson.getRegion().equals(getRegion());
     }
 
     /**
@@ -92,15 +95,15 @@ public class Person {
         Person otherPerson = (Person) other;
         return name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
-                && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
+                && region.equals(otherPerson.region)
                 && tags.equals(otherPerson.tags);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, address, region, tags);
     }
 
     @Override
@@ -108,8 +111,8 @@ public class Person {
         return new ToStringBuilder(this)
                 .add("name", name)
                 .add("phone", phone)
-                .add("email", email)
                 .add("address", address)
+                .add("region", region)
                 .add("tags", tags)
                 .toString();
     }

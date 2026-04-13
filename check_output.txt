@@ -1,0 +1,7 @@
+> Task :compileJava UP-TO-DATE
+> Task :processResources UP-TO-DATE
+> Task :classes UP-TO-DATE
+> Task :checkstyleMain UP-TO-DATE
+
+BUILD SUCCESSFUL in 328ms
+3 actionable tasks: 3 up-to-date
