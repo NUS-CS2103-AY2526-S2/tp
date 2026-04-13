@@ -1,14 +1,14 @@
 ---
 layout: page
-title: AddressBook Level-3
+title: TaskForge
 ---
 
-[![CI Status](https://github.com/se-edu/addressbook-level3/workflows/Java%20CI/badge.svg)](https://github.com/se-edu/addressbook-level3/actions)
-[![codecov](https://codecov.io/gh/se-edu/addressbook-level3/branch/master/graph/badge.svg)](https://codecov.io/gh/se-edu/addressbook-level3)
+[![Java CI](https://github.com/AY2526S2-CS2103T-W09-4/tp/actions/workflows/gradle.yml/badge.svg)](https://github.com/AY2526S2-CS2103T-W09-4/tp/actions/workflows/gradle.yml)
+[![codecov](https://codecov.io/github/AY2526S2-CS2103T-W09-4/tp/graph/badge.svg?token=T3MH2JS7FW)](https://codecov.io/github/AY2526S2-CS2103T-W09-4/tp)
 
 ![Ui](images/Ui.png)
 
-**AddressBook is a desktop application for managing your contact details.** While it has a GUI, most of the user interactions happen using a CLI (Command Line Interface).
+**TaskForge is a desktop application for managing for tech leads and project managers to organize their team member contacts and projects using CLI (Command Line Inteface).** The app enables effective management for team projects, task assignments and contact details.
 
 * If you are interested in using AddressBook, head over to the [_Quick Start_ section of the **User Guide**](UserGuide.html#quick-start).
 * If you are interested about developing AddressBook, the [**Developer Guide**](DeveloperGuide.html) is a good place to start.

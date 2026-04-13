@@ -1,0 +1,80 @@
+package seedu.taskforge.logic.commands.person;
+
+import static java.util.Objects.requireNonNull;
+import static seedu.taskforge.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.taskforge.logic.parser.CliSyntax.PREFIX_NAME;
+import static seedu.taskforge.logic.parser.CliSyntax.PREFIX_PHONE;
+
+import seedu.taskforge.commons.util.ToStringBuilder;
+import seedu.taskforge.logic.Messages;
+import seedu.taskforge.logic.commands.Command;
+import seedu.taskforge.logic.commands.CommandResult;
+import seedu.taskforge.logic.commands.exceptions.CommandException;
+import seedu.taskforge.model.Model;
+import seedu.taskforge.model.person.Person;
+
+/**
+ * Adds a person to the TaskForge.
+ */
+public class AddCommand extends Command {
+
+    public static final String COMMAND_WORD = "add";
+
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Adds a person to the TaskForge.\n"
+            + "Format: " + COMMAND_WORD + " "
+            + PREFIX_NAME + "NAME "
+            + PREFIX_PHONE + "PHONE "
+            + PREFIX_EMAIL + "EMAIL\n"
+            + "Example: " + COMMAND_WORD + " "
+            + PREFIX_NAME + "John Doe "
+            + PREFIX_PHONE + "98765432 "
+            + PREFIX_EMAIL + "johnd@example.com";
+
+    public static final String MESSAGE_SUCCESS = "New person added: %1$s";
+    public static final String MESSAGE_DUPLICATE_PERSON = "Another person with the "
+            + "same name, phone, or email already exists in taskforge";
+
+    private final Person toAdd;
+
+    /**
+     * Creates an AddCommand to add the specified {@code Person}.
+     */
+    public AddCommand(Person person) {
+        requireNonNull(person);
+        toAdd = person;
+    }
+
+    @Override
+    public CommandResult execute(Model model) throws CommandException {
+        requireNonNull(model);
+
+        if (model.hasPerson(toAdd)) {
+            throw new CommandException(MESSAGE_DUPLICATE_PERSON);
+        }
+
+        model.addPerson(toAdd);
+        model.commitTaskForge(COMMAND_WORD);
+        return new CommandResult(String.format(MESSAGE_SUCCESS, Messages.formatPersonSummary(toAdd)));
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (other == this) {
+            return true;
+        }
+
+        if (!(other instanceof AddCommand)) {
+            return false;
+        }
+
+        AddCommand otherAddCommand = (AddCommand) other;
+        return toAdd.equals(otherAddCommand.toAdd);
+    }
+
+    @Override
+    public String toString() {
+        return new ToStringBuilder(this)
+                .add("toAdd", toAdd)
+                .toString();
+    }
+}
