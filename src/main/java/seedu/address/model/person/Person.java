@@ -2,13 +2,10 @@ package seedu.address.model.person;
 
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Objects;
-import java.util.Set;
+import java.util.List;
+import java.util.Optional;
 
 import seedu.address.commons.util.ToStringBuilder;
-import seedu.address.model.tag.Tag;
 
 /**
  * Represents a Person in the address book.
@@ -18,47 +15,82 @@ public class Person {
 
     // Identity fields
     private final Name name;
-    private final Phone phone;
-    private final Email email;
+    private final Optional<Phone> phone;
+    private final Optional<Email> email;
 
     // Data fields
-    private final Address address;
-    private final Set<Tag> tags = new HashSet<>();
+    private final TagList tags;
+    private final Status status;
 
     /**
-     * Every field must be present and not null.
+     * Initialises a new person.
+     * Name and tag list must be present and not null (tag list can be empty).
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, TagList tags) {
+        this(name, phone, email, tags, Status.NONE);
+    }
+
+    /**
+     * Initialises a new person.
+     * Name and tag list must be present and not null (tag list can be empty).
+     */
+    public Person(Name name, Phone phone, Email email, TagList tags, Status status) {
+        requireAllNonNull(name, tags, status); // defensive coding, to avoid null values
+
         this.name = name;
-        this.phone = phone;
-        this.email = email;
-        this.address = address;
-        this.tags.addAll(tags);
+        this.phone = Optional.ofNullable(phone);
+        this.email = Optional.ofNullable(email);
+        this.tags = new TagList(tags);
+        this.status = status;
+    }
+
+    /**
+     * Creates an identical copy of another person.
+     */
+    public Person(Person otherPerson) {
+        requireAllNonNull(otherPerson);
+        this.name = otherPerson.name;
+        this.phone = otherPerson.phone;
+        this.email = otherPerson.email;
+        this.tags = otherPerson.tags;
+        this.status = otherPerson.status;
     }
 
     public Name getName() {
         return name;
     }
 
+    public boolean hasPhone() {
+        return phone.isPresent();
+    }
+
     public Phone getPhone() {
-        return phone;
+        assert (hasPhone());
+        return phone.get();
+    }
+
+    public boolean hasEmail() {
+        return email.isPresent();
     }
 
     public Email getEmail() {
-        return email;
+        assert (hasEmail());
+        return email.get();
     }
 
-    public Address getAddress() {
-        return address;
+    public TagList getTags() {
+        return this.tags;
     }
 
     /**
-     * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
-     * if modification is attempted.
+     * Returns a list of printable tag name-value pairs, collapsed into Strings.
      */
-    public Set<Tag> getTags() {
-        return Collections.unmodifiableSet(tags);
+    public List<String> getPrintableTags() {
+        return this.tags.viewTags();
+    }
+
+    public Status getStatus() {
+        return this.status;
     }
 
     /**
@@ -77,30 +109,14 @@ public class Person {
     /**
      * Returns true if both persons have the same identity and data fields.
      * This defines a stronger notion of equality between two persons.
+     * Used for testing.
      */
-    @Override
-    public boolean equals(Object other) {
-        if (other == this) {
-            return true;
-        }
-
-        // instanceof handles nulls
-        if (!(other instanceof Person)) {
-            return false;
-        }
-
-        Person otherPerson = (Person) other;
+    public boolean testEquals(Person otherPerson) {
         return name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
-    }
-
-    @Override
-    public int hashCode() {
-        // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+                && tags.equals(otherPerson.tags)
+                && status.equals(otherPerson.status);
     }
 
     @Override
@@ -109,8 +125,8 @@ public class Person {
                 .add("name", name)
                 .add("phone", phone)
                 .add("email", email)
-                .add("address", address)
                 .add("tags", tags)
+                .add("status", status)
                 .toString();
     }
 

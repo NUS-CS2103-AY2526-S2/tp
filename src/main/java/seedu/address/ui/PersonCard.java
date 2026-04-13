@@ -1,9 +1,10 @@
 package seedu.address.ui;
 
-import java.util.Comparator;
+import java.util.List;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -35,11 +36,11 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label phone;
     @FXML
-    private Label address;
-    @FXML
     private Label email;
     @FXML
     private FlowPane tags;
+    @FXML
+    private ImageView statusImage;
 
     /**
      * Creates a {@code PersonCode} with the given {@code Person} and index to display.
@@ -49,11 +50,28 @@ public class PersonCard extends UiPart<Region> {
         this.person = person;
         id.setText(displayedIndex + ". ");
         name.setText(person.getName().fullName);
-        phone.setText(person.getPhone().value);
-        address.setText(person.getAddress().value);
-        email.setText(person.getEmail().value);
-        person.getTags().stream()
-                .sorted(Comparator.comparing(tag -> tag.tagName))
-                .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+        statusImage.setImage(person.getStatus().getStatusImage());
+
+        if (person.hasPhone()) {
+            phone.setText("phone: " + person.getPhone().value);
+        } else {
+            phone.setText("phone: ");
+        }
+
+        if (person.hasEmail()) {
+            email.setText("email: " + person.getEmail().value);
+        } else {
+            email.setText("email: ");
+        }
+
+        List<String> tagList = person.getPrintableTags();
+
+        if (!tagList.isEmpty()) {
+            tags.setVisible(true);
+            tagList.forEach(tag -> {
+                Label tagLabel = new Label(tag);
+                tags.getChildren().add(tagLabel);
+            });
+        }
     }
 }

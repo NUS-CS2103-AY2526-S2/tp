@@ -1,28 +1,50 @@
 package seedu.address.logic.parser;
 
-import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+import static seedu.address.logic.parser.CliSyntax.PARAM_ID_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PARAM_ID_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PARAM_ID_TAG;
 
-import java.util.Set;
-import java.util.stream.Stream;
+import java.util.ArrayList;
+import java.util.List;
 
+import seedu.address.commons.exceptions.IllegalValueException;
 import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.Address;
+import seedu.address.logic.parser.inputpatterns.EmailParam;
+import seedu.address.logic.parser.inputpatterns.InputPattern;
+import seedu.address.logic.parser.inputpatterns.Param;
+import seedu.address.logic.parser.inputpatterns.PhoneParam;
+import seedu.address.logic.parser.inputpatterns.StringToken;
+import seedu.address.logic.parser.inputpatterns.TagParam;
+import seedu.address.logic.parser.inputpatterns.Token;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.TagList;
 import seedu.address.model.tag.Tag;
+
+
 
 /**
  * Parses input arguments and creates a new AddCommand object
  */
-public class AddCommandParser implements Parser<AddCommand> {
+public class AddCommandParser extends Parser<AddCommand> {
+
+    @Override
+    InputPattern createInputPattern() {
+        ArrayList<Token> tokens = new ArrayList<Token>(List.of(
+                new StringToken("name", "<name>")
+        ));
+
+        ArrayList<Param> params = new ArrayList<>(List.of(
+                new PhoneParam(0, 1),
+                new EmailParam(0, 1),
+                new TagParam(0, 100)
+        ));
+
+        return new InputPattern(AddCommand.COMMAND_WORD, tokens, params);
+    }
 
     /**
      * Parses the given {@code String} of arguments in the context of the AddCommand
@@ -30,32 +52,44 @@ public class AddCommandParser implements Parser<AddCommand> {
      * @throws ParseException if the user input does not conform the expected format
      */
     public AddCommand parse(String args) throws ParseException {
-        ArgumentMultimap argMultimap =
-                ArgumentTokenizer.tokenize(args, PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS, PREFIX_TAG);
+        InputPattern inputPattern = createInputPattern();
+        inputPattern.assignSegmentsFromArgs(args.strip());
 
-        if (!arePrefixesPresent(argMultimap, PREFIX_NAME, PREFIX_ADDRESS, PREFIX_PHONE, PREFIX_EMAIL)
-                || !argMultimap.getPreamble().isEmpty()) {
-            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, AddCommand.MESSAGE_USAGE));
+        Token nameToken = inputPattern.getTokenWithId("name");
+        String nameString = nameToken.getAssignedSegment();
+        try {
+            Name.isValidName(nameString);
+        } catch (IllegalValueException e) {
+            throw new ParseException(e.getMessage());
+        }
+        Name name = new Name(nameString);
+
+        Phone phone = null;
+        Param phoneParam = inputPattern.getParamWithId(PARAM_ID_PHONE);
+        ArrayList<String> phoneValues = phoneParam.getValues();
+        if (!phoneValues.isEmpty()) {
+            phone = new Phone(phoneValues.get(0));
         }
 
-        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS);
-        Name name = ParserUtil.parseName(argMultimap.getValue(PREFIX_NAME).get());
-        Phone phone = ParserUtil.parsePhone(argMultimap.getValue(PREFIX_PHONE).get());
-        Email email = ParserUtil.parseEmail(argMultimap.getValue(PREFIX_EMAIL).get());
-        Address address = ParserUtil.parseAddress(argMultimap.getValue(PREFIX_ADDRESS).get());
-        Set<Tag> tagList = ParserUtil.parseTags(argMultimap.getAllValues(PREFIX_TAG));
+        Email email = null;
+        Param emailParam = inputPattern.getParamWithId(PARAM_ID_EMAIL);
+        ArrayList<String> emailValues = emailParam.getValues();
+        if (!emailValues.isEmpty()) {
+            email = new Email(emailValues.get(0));
+        }
 
-        Person person = new Person(name, phone, email, address, tagList);
+        try {
+            Param tagAddParam = inputPattern.getParamWithId(PARAM_ID_TAG);
+            ArrayList<String> tagStrings = tagAddParam.getValues();
+            List<Tag> tags = tagStrings.stream().map(Tag::new).toList();
 
-        return new AddCommand(person);
+            TagList tagList = new TagList(tags);
+
+            Person person = new Person(name, phone, email, tagList);
+
+            return new AddCommand(person);
+        } catch (IllegalArgumentException e) {
+            throw new ParseException(e.getMessage());
+        }
     }
-
-    /**
-     * Returns true if none of the prefixes contains empty {@code Optional} values in the given
-     * {@code ArgumentMultimap}.
-     */
-    private static boolean arePrefixesPresent(ArgumentMultimap argumentMultimap, Prefix... prefixes) {
-        return Stream.of(prefixes).allMatch(prefix -> argumentMultimap.getValue(prefix).isPresent());
-    }
-
 }
