@@ -9,51 +9,52 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Yee Shin
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/yeeshin504.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/yeeshin504)]
+[[portfolio](team/yeeshin504.md)]
 
 * Role: Team Lead
-* Responsibilities: UI
+* Responsibilities: Documentation
 
-### Johnny Doe
+### Dylan Liew
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/dylan-liew.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Data
-
-### Jean Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/dylan-liew)]
+[[portfolio](team/dylan-liew.md)]
 
 * Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Responsibilities: Integration
 
-### James Doe
+### Xu Zihao
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/xzhhhhhh.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/xzhhhhhh)]
+[[portfolio](team/xzhhhhhh.md)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: Testing
+
+### Josh Wang
+
+<img src="images/woshingmachine.png" width="200px">
+
+[[github](http://github.com/woshingmachine)]
+[[portfolio](team/woshingmachine.md)]
+
+* Role: Developer
+* Responsibilities: Deliverables and Deadlines, Scheduling and tracking
+
+### Zheng YiJie
+
+<img src="images/derpymoo.png" width="200px">
+
+[[github](http://github.com/derpymoo)]
+[[portfolio](team/derpymoo.md)]
+
+* Role: Developer
+* Responsibilities: Code Quality
