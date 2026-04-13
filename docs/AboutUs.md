@@ -1,59 +1,58 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
 
-<img src="images/johndoe.png" width="200px">
+### Christopher Lu Zi Yang
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+<img src="images/chrislzy2212.png" width="200px">
 
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](https://github.com/chrislzy2212)]
 
 * Role: Developer
-* Responsibilities: Data
+* Responsibilities : Testing
 
-### Jean Doe
+### Kim Siang
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/kimsianglim.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/kimsianglim)]
 
 * Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Responsibilities : Testing
 
-### James Doe
+### Liew Yu Le
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/liewyule.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/liewyule)]
 
 * Role: Developer
 * Responsibilities: UI
+
+### Ming You
+
+<img src="images/ming62.png" width="200px">
+
+[[github](http://github.com/ming62)]
+
+* Role: Developer
+* Responsibilities: UI
+
+### Ethan Shum
+
+<img src="images/ethan-shum.png" width="200px">
+
+[[github](http://github.com/ethan-shum)]
+
+* Role: Developer
+* Responsibilities: Finish TP

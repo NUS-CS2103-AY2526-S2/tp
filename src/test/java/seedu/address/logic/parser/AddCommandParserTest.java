@@ -1,196 +1,209 @@
 package seedu.address.logic.parser;
 
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
-import static seedu.address.logic.commands.CommandTestUtil.ADDRESS_DESC_AMY;
-import static seedu.address.logic.commands.CommandTestUtil.ADDRESS_DESC_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.EMAIL_DESC_AMY;
-import static seedu.address.logic.commands.CommandTestUtil.EMAIL_DESC_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.INVALID_ADDRESS_DESC;
-import static seedu.address.logic.commands.CommandTestUtil.INVALID_EMAIL_DESC;
-import static seedu.address.logic.commands.CommandTestUtil.INVALID_NAME_DESC;
-import static seedu.address.logic.commands.CommandTestUtil.INVALID_PHONE_DESC;
-import static seedu.address.logic.commands.CommandTestUtil.INVALID_TAG_DESC;
-import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_AMY;
-import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_AMY;
-import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.APPLICATION_DATE_DESC_AMAZON;
+import static seedu.address.logic.commands.CommandTestUtil.APPLICATION_DATE_DESC_BYTEDANCE;
+import static seedu.address.logic.commands.CommandTestUtil.COMPANY_DESC_AMAZON;
+import static seedu.address.logic.commands.CommandTestUtil.COMPANY_DESC_BYTEDANCE;
+import static seedu.address.logic.commands.CommandTestUtil.INVALID_APPLICATION_DATE_DESC;
+import static seedu.address.logic.commands.CommandTestUtil.INVALID_COMPANY_DESC;
+import static seedu.address.logic.commands.CommandTestUtil.INVALID_ROLE_DESC;
+import static seedu.address.logic.commands.CommandTestUtil.INVALID_STATUS_DESC;
+import static seedu.address.logic.commands.CommandTestUtil.INVALID_URL_DESC;
 import static seedu.address.logic.commands.CommandTestUtil.PREAMBLE_NON_EMPTY;
 import static seedu.address.logic.commands.CommandTestUtil.PREAMBLE_WHITESPACE;
-import static seedu.address.logic.commands.CommandTestUtil.TAG_DESC_FRIEND;
-import static seedu.address.logic.commands.CommandTestUtil.TAG_DESC_HUSBAND;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_ADDRESS_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_EMAIL_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_NAME_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_PHONE_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_FRIEND;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.commands.CommandTestUtil.ROLE_DESC_AMAZON;
+import static seedu.address.logic.commands.CommandTestUtil.ROLE_DESC_BYTEDANCE;
+import static seedu.address.logic.commands.CommandTestUtil.STATUS_DESC_AMAZON;
+import static seedu.address.logic.commands.CommandTestUtil.STATUS_DESC_BYTEDANCE;
+import static seedu.address.logic.commands.CommandTestUtil.URL_DESC_AMAZON;
+import static seedu.address.logic.commands.CommandTestUtil.URL_DESC_BYTEDANCE;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_APPLICATION_DATE_BYTEDANCE;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_COMPANY_BYTEDANCE;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_ROLE_BYTEDANCE;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_STATUS_BYTEDANCE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_APPLICATION_DATE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_COMPANY;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ROLE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_STATUS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_URL;
 import static seedu.address.logic.parser.CommandParserTestUtil.assertParseFailure;
 import static seedu.address.logic.parser.CommandParserTestUtil.assertParseSuccess;
-import static seedu.address.testutil.TypicalPersons.AMY;
-import static seedu.address.testutil.TypicalPersons.BOB;
+import static seedu.address.testutil.TypicalApplications.AMY;
+import static seedu.address.testutil.TypicalApplications.BOB;
+
+import java.time.LocalDate;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.AddCommand;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Person;
-import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
-import seedu.address.testutil.PersonBuilder;
+import seedu.address.model.application.Application;
+import seedu.address.model.application.ApplicationDate;
+import seedu.address.model.application.Company;
+import seedu.address.model.application.Role;
+import seedu.address.model.application.Status;
+import seedu.address.model.application.Url;
+import seedu.address.testutil.ApplicationBuilder;
 
 public class AddCommandParserTest {
     private AddCommandParser parser = new AddCommandParser();
 
     @Test
     public void parse_allFieldsPresent_success() {
-        Person expectedPerson = new PersonBuilder(BOB).withTags(VALID_TAG_FRIEND).build();
+        Application expectedApplication = new ApplicationBuilder(BOB)
+                .withStatus(VALID_STATUS_BYTEDANCE)
+                .build();
 
         // whitespace only preamble
-        assertParseSuccess(parser, PREAMBLE_WHITESPACE + NAME_DESC_BOB + PHONE_DESC_BOB + EMAIL_DESC_BOB
-                + ADDRESS_DESC_BOB + TAG_DESC_FRIEND, new AddCommand(expectedPerson));
-
-
-        // multiple tags - all accepted
-        Person expectedPersonMultipleTags = new PersonBuilder(BOB).withTags(VALID_TAG_FRIEND, VALID_TAG_HUSBAND)
-                .build();
         assertParseSuccess(parser,
-                NAME_DESC_BOB + PHONE_DESC_BOB + EMAIL_DESC_BOB + ADDRESS_DESC_BOB + TAG_DESC_HUSBAND + TAG_DESC_FRIEND,
-                new AddCommand(expectedPersonMultipleTags));
+                PREAMBLE_WHITESPACE + COMPANY_DESC_BYTEDANCE + ROLE_DESC_BYTEDANCE
+                        + APPLICATION_DATE_DESC_BYTEDANCE + URL_DESC_BYTEDANCE + STATUS_DESC_BYTEDANCE,
+                new AddCommand(expectedApplication));
     }
 
     @Test
-    public void parse_repeatedNonTagValue_failure() {
-        String validExpectedPersonString = NAME_DESC_BOB + PHONE_DESC_BOB + EMAIL_DESC_BOB
-                + ADDRESS_DESC_BOB + TAG_DESC_FRIEND;
+    public void parse_repeatedSingleValue_failure() {
+        String validExpectedApplicationString = COMPANY_DESC_BYTEDANCE + ROLE_DESC_BYTEDANCE
+                + APPLICATION_DATE_DESC_BYTEDANCE + URL_DESC_BYTEDANCE + STATUS_DESC_BYTEDANCE;
 
-        // multiple names
-        assertParseFailure(parser, NAME_DESC_AMY + validExpectedPersonString,
-                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_NAME));
+        // multiple company names
+        assertParseFailure(parser, COMPANY_DESC_AMAZON + validExpectedApplicationString,
+                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_COMPANY));
 
-        // multiple phones
-        assertParseFailure(parser, PHONE_DESC_AMY + validExpectedPersonString,
-                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_PHONE));
+        // multiple roles
+        assertParseFailure(parser, ROLE_DESC_AMAZON + validExpectedApplicationString,
+                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_ROLE));
 
-        // multiple emails
-        assertParseFailure(parser, EMAIL_DESC_AMY + validExpectedPersonString,
-                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_EMAIL));
+        // multiple application dates
+        assertParseFailure(parser, APPLICATION_DATE_DESC_AMAZON + validExpectedApplicationString,
+                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_APPLICATION_DATE));
 
-        // multiple addresses
-        assertParseFailure(parser, ADDRESS_DESC_AMY + validExpectedPersonString,
-                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_ADDRESS));
+        // multiple urls
+        assertParseFailure(parser, URL_DESC_AMAZON + validExpectedApplicationString,
+                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_URL));
+
+        // multiple statuses
+        assertParseFailure(parser, STATUS_DESC_AMAZON + validExpectedApplicationString,
+                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_STATUS));
 
         // multiple fields repeated
         assertParseFailure(parser,
-                validExpectedPersonString + PHONE_DESC_AMY + EMAIL_DESC_AMY + NAME_DESC_AMY + ADDRESS_DESC_AMY
-                        + validExpectedPersonString,
-                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_NAME, PREFIX_ADDRESS, PREFIX_EMAIL, PREFIX_PHONE));
+                validExpectedApplicationString + ROLE_DESC_AMAZON + APPLICATION_DATE_DESC_AMAZON
+                        + COMPANY_DESC_AMAZON + URL_DESC_AMAZON + STATUS_DESC_AMAZON
+                        + validExpectedApplicationString,
+                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_COMPANY, PREFIX_URL,
+                        PREFIX_APPLICATION_DATE, PREFIX_ROLE, PREFIX_STATUS));
 
         // invalid value followed by valid value
 
-        // invalid name
-        assertParseFailure(parser, INVALID_NAME_DESC + validExpectedPersonString,
-                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_NAME));
+        // invalid company
+        assertParseFailure(parser,
+                INVALID_COMPANY_DESC + ROLE_DESC_BYTEDANCE + APPLICATION_DATE_DESC_BYTEDANCE
+                        + URL_DESC_BYTEDANCE + STATUS_DESC_BYTEDANCE,
+                Company.MESSAGE_CONSTRAINTS);
 
-        // invalid email
-        assertParseFailure(parser, INVALID_EMAIL_DESC + validExpectedPersonString,
-                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_EMAIL));
+        // invalid application date
+        assertParseFailure(parser, INVALID_APPLICATION_DATE_DESC + validExpectedApplicationString,
+                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_APPLICATION_DATE));
 
-        // invalid phone
-        assertParseFailure(parser, INVALID_PHONE_DESC + validExpectedPersonString,
-                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_PHONE));
+        // invalid role
+        assertParseFailure(parser,
+                COMPANY_DESC_BYTEDANCE + INVALID_ROLE_DESC + APPLICATION_DATE_DESC_BYTEDANCE
+                        + URL_DESC_BYTEDANCE + STATUS_DESC_BYTEDANCE,
+                Role.MESSAGE_CONSTRAINTS);
 
-        // invalid address
-        assertParseFailure(parser, INVALID_ADDRESS_DESC + validExpectedPersonString,
-                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_ADDRESS));
+        // invalid url
+        assertParseFailure(parser, INVALID_URL_DESC + validExpectedApplicationString,
+                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_URL));
 
         // valid value followed by invalid value
 
-        // invalid name
-        assertParseFailure(parser, validExpectedPersonString + INVALID_NAME_DESC,
-                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_NAME));
+        // invalid company
+        assertParseFailure(parser, validExpectedApplicationString + INVALID_COMPANY_DESC,
+                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_COMPANY));
 
-        // invalid email
-        assertParseFailure(parser, validExpectedPersonString + INVALID_EMAIL_DESC,
-                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_EMAIL));
+        // invalid application date
+        assertParseFailure(parser, validExpectedApplicationString + INVALID_APPLICATION_DATE_DESC,
+                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_APPLICATION_DATE));
 
-        // invalid phone
-        assertParseFailure(parser, validExpectedPersonString + INVALID_PHONE_DESC,
-                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_PHONE));
+        // invalid role
+        assertParseFailure(parser, validExpectedApplicationString + INVALID_ROLE_DESC,
+                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_ROLE));
 
-        // invalid address
-        assertParseFailure(parser, validExpectedPersonString + INVALID_ADDRESS_DESC,
-                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_ADDRESS));
+        // invalid url
+        assertParseFailure(parser, validExpectedApplicationString + INVALID_URL_DESC,
+                Messages.getErrorMessageForDuplicatePrefixes(PREFIX_URL));
     }
 
     @Test
     public void parse_optionalFieldsMissing_success() {
-        // zero tags
-        Person expectedPerson = new PersonBuilder(AMY).withTags().build();
-        assertParseSuccess(parser, NAME_DESC_AMY + PHONE_DESC_AMY + EMAIL_DESC_AMY + ADDRESS_DESC_AMY,
-                new AddCommand(expectedPerson));
+        // missing url
+        Application expectedApplication = new ApplicationBuilder(AMY).withUrl(null).build();
+        assertParseSuccess(parser,
+                COMPANY_DESC_AMAZON + ROLE_DESC_AMAZON + APPLICATION_DATE_DESC_AMAZON + STATUS_DESC_AMAZON,
+                new AddCommand(expectedApplication));
+
+        // missing status -> defaults to Applied
+        expectedApplication = new ApplicationBuilder(AMY)
+                .withStatus(Status.DEFAULT.toString())
+                .build();
+        assertParseSuccess(parser,
+                COMPANY_DESC_AMAZON + ROLE_DESC_AMAZON + APPLICATION_DATE_DESC_AMAZON + URL_DESC_AMAZON,
+                new AddCommand(expectedApplication));
+
+        // missing application date -> defaults to current date
+        expectedApplication = new ApplicationBuilder()
+                .withCompany("Amazon")
+                .withRole("Software Engineer Intern")
+                .withApplicationDate(LocalDate.now())
+                .build();
+        assertParseSuccess(parser,
+                COMPANY_DESC_AMAZON + ROLE_DESC_AMAZON,
+                new AddCommand(expectedApplication));
     }
 
     @Test
     public void parse_compulsoryFieldMissing_failure() {
         String expectedMessage = String.format(MESSAGE_INVALID_COMMAND_FORMAT, AddCommand.MESSAGE_USAGE);
 
-        // missing name prefix
-        assertParseFailure(parser, VALID_NAME_BOB + PHONE_DESC_BOB + EMAIL_DESC_BOB + ADDRESS_DESC_BOB,
+        // missing company prefix
+        assertParseFailure(parser, VALID_COMPANY_BYTEDANCE + ROLE_DESC_BYTEDANCE + APPLICATION_DATE_DESC_BYTEDANCE,
                 expectedMessage);
 
-        // missing phone prefix
-        assertParseFailure(parser, NAME_DESC_BOB + VALID_PHONE_BOB + EMAIL_DESC_BOB + ADDRESS_DESC_BOB,
-                expectedMessage);
-
-        // missing email prefix
-        assertParseFailure(parser, NAME_DESC_BOB + PHONE_DESC_BOB + VALID_EMAIL_BOB + ADDRESS_DESC_BOB,
-                expectedMessage);
-
-        // missing address prefix
-        assertParseFailure(parser, NAME_DESC_BOB + PHONE_DESC_BOB + EMAIL_DESC_BOB + VALID_ADDRESS_BOB,
+        // missing role prefix
+        assertParseFailure(parser, COMPANY_DESC_BYTEDANCE + VALID_ROLE_BYTEDANCE + APPLICATION_DATE_DESC_BYTEDANCE,
                 expectedMessage);
 
         // all prefixes missing
-        assertParseFailure(parser, VALID_NAME_BOB + VALID_PHONE_BOB + VALID_EMAIL_BOB + VALID_ADDRESS_BOB,
+        assertParseFailure(parser, VALID_COMPANY_BYTEDANCE + VALID_ROLE_BYTEDANCE + VALID_APPLICATION_DATE_BYTEDANCE,
                 expectedMessage);
     }
 
     @Test
     public void parse_invalidValue_failure() {
-        // invalid name
-        assertParseFailure(parser, INVALID_NAME_DESC + PHONE_DESC_BOB + EMAIL_DESC_BOB + ADDRESS_DESC_BOB
-                + TAG_DESC_HUSBAND + TAG_DESC_FRIEND, Name.MESSAGE_CONSTRAINTS);
+        // invalid application date
+        assertParseFailure(parser,
+                COMPANY_DESC_BYTEDANCE + ROLE_DESC_BYTEDANCE + INVALID_APPLICATION_DATE_DESC
+                        + URL_DESC_BYTEDANCE + STATUS_DESC_BYTEDANCE,
+                ApplicationDate.MESSAGE_CONSTRAINTS);
 
-        // invalid phone
-        assertParseFailure(parser, NAME_DESC_BOB + INVALID_PHONE_DESC + EMAIL_DESC_BOB + ADDRESS_DESC_BOB
-                + TAG_DESC_HUSBAND + TAG_DESC_FRIEND, Phone.MESSAGE_CONSTRAINTS);
+        // invalid url
+        assertParseFailure(parser,
+                COMPANY_DESC_BYTEDANCE + ROLE_DESC_BYTEDANCE + APPLICATION_DATE_DESC_BYTEDANCE
+                        + INVALID_URL_DESC + STATUS_DESC_BYTEDANCE,
+                Url.MESSAGE_CONSTRAINTS);
 
-        // invalid email
-        assertParseFailure(parser, NAME_DESC_BOB + PHONE_DESC_BOB + INVALID_EMAIL_DESC + ADDRESS_DESC_BOB
-                + TAG_DESC_HUSBAND + TAG_DESC_FRIEND, Email.MESSAGE_CONSTRAINTS);
-
-        // invalid address
-        assertParseFailure(parser, NAME_DESC_BOB + PHONE_DESC_BOB + EMAIL_DESC_BOB + INVALID_ADDRESS_DESC
-                + TAG_DESC_HUSBAND + TAG_DESC_FRIEND, Address.MESSAGE_CONSTRAINTS);
-
-        // invalid tag
-        assertParseFailure(parser, NAME_DESC_BOB + PHONE_DESC_BOB + EMAIL_DESC_BOB + ADDRESS_DESC_BOB
-                + INVALID_TAG_DESC + VALID_TAG_FRIEND, Tag.MESSAGE_CONSTRAINTS);
-
-        // two invalid values, only first invalid value reported
-        assertParseFailure(parser, INVALID_NAME_DESC + PHONE_DESC_BOB + EMAIL_DESC_BOB + INVALID_ADDRESS_DESC,
-                Name.MESSAGE_CONSTRAINTS);
+        // invalid status
+        assertParseFailure(parser,
+                COMPANY_DESC_BYTEDANCE + ROLE_DESC_BYTEDANCE + APPLICATION_DATE_DESC_BYTEDANCE
+                        + URL_DESC_BYTEDANCE + INVALID_STATUS_DESC,
+                Status.MESSAGE_CONSTRAINTS);
 
         // non-empty preamble
-        assertParseFailure(parser, PREAMBLE_NON_EMPTY + NAME_DESC_BOB + PHONE_DESC_BOB + EMAIL_DESC_BOB
-                + ADDRESS_DESC_BOB + TAG_DESC_HUSBAND + TAG_DESC_FRIEND,
+        assertParseFailure(parser,
+                PREAMBLE_NON_EMPTY + COMPANY_DESC_BYTEDANCE + ROLE_DESC_BYTEDANCE
+                        + APPLICATION_DATE_DESC_BYTEDANCE + URL_DESC_BYTEDANCE + STATUS_DESC_BYTEDANCE,
                 String.format(MESSAGE_INVALID_COMMAND_FORMAT, AddCommand.MESSAGE_USAGE));
     }
 }

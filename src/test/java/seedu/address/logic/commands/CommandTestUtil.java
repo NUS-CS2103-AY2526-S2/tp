@@ -2,71 +2,78 @@ package seedu.address.logic.commands;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_APPLICATION_DATE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_COMPANY;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ROLE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_STATUS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_URL;
 import static seedu.address.testutil.Assert.assertThrows;
 
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
-import seedu.address.model.person.Person;
-import seedu.address.testutil.EditPersonDescriptorBuilder;
+import seedu.address.model.application.Application;
+import seedu.address.model.application.ApplicationContainsKeywordsPredicate;
+import seedu.address.testutil.EditApplicationDescriptorBuilder;
 
 /**
  * Contains helper methods for testing commands.
  */
 public class CommandTestUtil {
 
-    public static final String VALID_NAME_AMY = "Amy Bee";
-    public static final String VALID_NAME_BOB = "Bob Choo";
-    public static final String VALID_PHONE_AMY = "11111111";
-    public static final String VALID_PHONE_BOB = "22222222";
-    public static final String VALID_EMAIL_AMY = "amy@example.com";
-    public static final String VALID_EMAIL_BOB = "bob@example.com";
-    public static final String VALID_ADDRESS_AMY = "Block 312, Amy Street 1";
-    public static final String VALID_ADDRESS_BOB = "Block 123, Bobby Street 3";
-    public static final String VALID_TAG_HUSBAND = "husband";
-    public static final String VALID_TAG_FRIEND = "friend";
+    public static final String VALID_COMPANY_AMAZON = "Amazon";
+    public static final String VALID_COMPANY_BYTEDANCE = "ByteDance";
+    public static final String VALID_ROLE_AMAZON = "Software Engineer Intern";
+    public static final String VALID_ROLE_BYTEDANCE = "Data Analyst Intern";
+    public static final String VALID_APPLICATION_DATE_AMAZON = "2026-03-09";
+    public static final String VALID_APPLICATION_DATE_BYTEDANCE = "2026-03-10";
+    public static final String VALID_URL_AMAZON = "http://amy.example.com";
+    public static final String VALID_URL_BYTEDANCE = "http://bob.example.com";
+    public static final String VALID_STATUS_AMAZON = "Applied";
+    public static final String VALID_STATUS_BYTEDANCE = "Interview";
+    public static final String VALID_NOTE_AMAZON = "Follow up next Monday.";
+    public static final String VALID_NOTE_BYTEDANCE = "Prepare for the interview.";
 
-    public static final String NAME_DESC_AMY = " " + PREFIX_NAME + VALID_NAME_AMY;
-    public static final String NAME_DESC_BOB = " " + PREFIX_NAME + VALID_NAME_BOB;
-    public static final String PHONE_DESC_AMY = " " + PREFIX_PHONE + VALID_PHONE_AMY;
-    public static final String PHONE_DESC_BOB = " " + PREFIX_PHONE + VALID_PHONE_BOB;
-    public static final String EMAIL_DESC_AMY = " " + PREFIX_EMAIL + VALID_EMAIL_AMY;
-    public static final String EMAIL_DESC_BOB = " " + PREFIX_EMAIL + VALID_EMAIL_BOB;
-    public static final String ADDRESS_DESC_AMY = " " + PREFIX_ADDRESS + VALID_ADDRESS_AMY;
-    public static final String ADDRESS_DESC_BOB = " " + PREFIX_ADDRESS + VALID_ADDRESS_BOB;
-    public static final String TAG_DESC_FRIEND = " " + PREFIX_TAG + VALID_TAG_FRIEND;
-    public static final String TAG_DESC_HUSBAND = " " + PREFIX_TAG + VALID_TAG_HUSBAND;
+    public static final String COMPANY_DESC_AMAZON = " " + PREFIX_COMPANY + VALID_COMPANY_AMAZON;
+    public static final String COMPANY_DESC_BYTEDANCE = " " + PREFIX_COMPANY + VALID_COMPANY_BYTEDANCE;
+    public static final String ROLE_DESC_AMAZON = " " + PREFIX_ROLE + VALID_ROLE_AMAZON;
+    public static final String ROLE_DESC_BYTEDANCE = " " + PREFIX_ROLE + VALID_ROLE_BYTEDANCE;
+    public static final String APPLICATION_DATE_DESC_AMAZON =
+            " " + PREFIX_APPLICATION_DATE + VALID_APPLICATION_DATE_AMAZON;
+    public static final String APPLICATION_DATE_DESC_BYTEDANCE =
+            " " + PREFIX_APPLICATION_DATE + VALID_APPLICATION_DATE_BYTEDANCE;
+    public static final String URL_DESC_AMAZON = " " + PREFIX_URL + VALID_URL_AMAZON;
+    public static final String URL_DESC_BYTEDANCE = " " + PREFIX_URL + VALID_URL_BYTEDANCE;
+    public static final String STATUS_DESC_AMAZON = " " + PREFIX_STATUS + VALID_STATUS_AMAZON;
+    public static final String STATUS_DESC_BYTEDANCE = " " + PREFIX_STATUS + VALID_STATUS_BYTEDANCE;
+    public static final String NOTE_DESC_AMAZON = " " + VALID_NOTE_AMAZON;
+    public static final String NOTE_DESC_BYTEDANCE = " " + VALID_NOTE_BYTEDANCE;
 
-    public static final String INVALID_NAME_DESC = " " + PREFIX_NAME + "James&"; // '&' not allowed in names
-    public static final String INVALID_PHONE_DESC = " " + PREFIX_PHONE + "911a"; // 'a' not allowed in phones
-    public static final String INVALID_EMAIL_DESC = " " + PREFIX_EMAIL + "bob!yahoo"; // missing '@' symbol
-    public static final String INVALID_ADDRESS_DESC = " " + PREFIX_ADDRESS; // empty string not allowed for addresses
-    public static final String INVALID_TAG_DESC = " " + PREFIX_TAG + "hubby*"; // '*' not allowed in tags
+    public static final String INVALID_COMPANY_DESC = " " + PREFIX_COMPANY + "Google😀";
+    public static final String INVALID_ROLE_DESC = " " + PREFIX_ROLE + "工程师";
+    public static final String INVALID_APPLICATION_DATE_DESC =
+            " " + PREFIX_APPLICATION_DATE + "2026/03/09"; // '/' symbol not allowed
+    public static final String INVALID_URL_DESC = " " + PREFIX_URL + "invalid-url"; // invalid URL format
+    public static final String INVALID_STATUS_DESC = " " + PREFIX_STATUS + "UnknownStatus*"; // invalid status
 
     public static final String PREAMBLE_WHITESPACE = "\t  \r  \n";
     public static final String PREAMBLE_NON_EMPTY = "NonEmptyPreamble";
 
-    public static final EditCommand.EditPersonDescriptor DESC_AMY;
-    public static final EditCommand.EditPersonDescriptor DESC_BOB;
+    public static final EditCommand.EditApplicationDescriptor DESC_AMAZON;
+    public static final EditCommand.EditApplicationDescriptor DESC_BYTEDANCE;
 
     static {
-        DESC_AMY = new EditPersonDescriptorBuilder().withName(VALID_NAME_AMY)
-                .withPhone(VALID_PHONE_AMY).withEmail(VALID_EMAIL_AMY).withAddress(VALID_ADDRESS_AMY)
-                .withTags(VALID_TAG_FRIEND).build();
-        DESC_BOB = new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB)
-                .withPhone(VALID_PHONE_BOB).withEmail(VALID_EMAIL_BOB).withAddress(VALID_ADDRESS_BOB)
-                .withTags(VALID_TAG_HUSBAND, VALID_TAG_FRIEND).build();
+        DESC_AMAZON = new EditApplicationDescriptorBuilder().withCompany(VALID_COMPANY_AMAZON)
+                .withRole(VALID_ROLE_AMAZON).withApplicationDate(VALID_APPLICATION_DATE_AMAZON)
+                .withUrl(VALID_URL_AMAZON).withStatus(VALID_STATUS_AMAZON).build();
+        DESC_BYTEDANCE = new EditApplicationDescriptorBuilder().withCompany(VALID_COMPANY_BYTEDANCE)
+                .withRole(VALID_ROLE_BYTEDANCE).withApplicationDate(VALID_APPLICATION_DATE_BYTEDANCE)
+                .withUrl(VALID_URL_BYTEDANCE).withStatus(VALID_STATUS_BYTEDANCE).build();
     }
 
     /**
@@ -105,24 +112,26 @@ public class CommandTestUtil {
         // we are unable to defensively copy the model for comparison later, so we can
         // only do so by copying its components.
         AddressBook expectedAddressBook = new AddressBook(actualModel.getAddressBook());
-        List<Person> expectedFilteredList = new ArrayList<>(actualModel.getFilteredPersonList());
+        List<Application> expectedFilteredList = new ArrayList<>(actualModel.getFilteredApplicationList());
 
         assertThrows(CommandException.class, expectedMessage, () -> command.execute(actualModel));
         assertEquals(expectedAddressBook, actualModel.getAddressBook());
-        assertEquals(expectedFilteredList, actualModel.getFilteredPersonList());
+        assertEquals(expectedFilteredList, actualModel.getFilteredApplicationList());
     }
     /**
-     * Updates {@code model}'s filtered list to show only the person at the given {@code targetIndex} in the
+     * Updates {@code model}'s filtered list to show only the application at the given {@code targetIndex} in the
      * {@code model}'s address book.
      */
-    public static void showPersonAtIndex(Model model, Index targetIndex) {
-        assertTrue(targetIndex.getZeroBased() < model.getFilteredPersonList().size());
+    public static void showApplicationAtIndex(Model model, Index targetIndex) {
+        assertTrue(targetIndex.getZeroBased() < model.getFilteredApplicationList().size());
 
-        Person person = model.getFilteredPersonList().get(targetIndex.getZeroBased());
-        final String[] splitName = person.getName().fullName.split("\\s+");
-        model.updateFilteredPersonList(new NameContainsKeywordsPredicate(Arrays.asList(splitName[0])));
+        Application application = model.getFilteredApplicationList().get(targetIndex.getZeroBased());
+        final String[] splitName = application.getCompany().value.split("\\s+");
+        model.updateFilteredApplicationList(new ApplicationContainsKeywordsPredicate(
+                Collections.singletonList(splitName[0]), new ArrayList<>(), null, null, new ArrayList<>(),
+                new ArrayList<>()));
 
-        assertEquals(1, model.getFilteredPersonList().size());
+        assertEquals(1, model.getFilteredApplicationList().size());
     }
 
 }
