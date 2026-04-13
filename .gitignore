@@ -2,11 +2,15 @@
 /.gradle/
 /build/
 src/main/resources/docs/
+src/gradle.properties
 
 # IDEA files
 /.idea/
 /out/
 /*.iml
+
+# VSCode files
+/.vscode/
 
 # Storage/log files
 /data/
@@ -21,3 +25,14 @@ src/test/data/sandbox/
 # MacOS custom attributes files created by Finder
 .DS_Store
 docs/_site/
+
+
+.claude/
+docs/.idea/
+
+checkstyle.out
+prompt.md
+
+/bin/
+
+.gradle_home/

@@ -15,7 +15,8 @@ import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.GuiSettings;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.NamePhoneEmailContainsKeywordsPredicate;
+import seedu.address.model.tag.Tag;
 import seedu.address.testutil.AddressBookBuilder;
 
 public class ModelManagerTest {
@@ -89,8 +90,55 @@ public class ModelManagerTest {
     }
 
     @Test
+    public void hasTag_nullTag_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> modelManager.hasTag(null));
+    }
+
+    @Test
+    public void hasTag_tagNotInAddressBook_returnsFalse() {
+        assertFalse(modelManager.hasTag(new Tag("Frontend")));
+    }
+
+    @Test
+    public void hasTag_tagInAddressBook_returnsTrue() {
+        modelManager.addTag(new Tag("Frontend"));
+        assertTrue(modelManager.hasTag(new Tag("Frontend")));
+    }
+
+    @Test
+    public void addTag_validTag_tagAdded() {
+        Tag tag = new Tag("Backend");
+        modelManager.addTag(tag);
+        assertTrue(modelManager.hasTag(tag));
+    }
+
+    @Test
+    public void deleteTag_existingTag_tagRemoved() {
+        Tag tag = new Tag("DevOps");
+        modelManager.addTag(tag);
+        modelManager.deleteTag(tag);
+        assertFalse(modelManager.hasTag(tag));
+    }
+
+    @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> modelManager.getFilteredPersonList().remove(0));
+    }
+
+    @Test
+    public void canUndoAddressBook_initialState_returnsFalse() {
+        assertFalse(modelManager.canUndoAddressBook());
+    }
+
+    @Test
+    public void undoAddressBook_afterCommit_restoresPreviousState() {
+        modelManager.addPerson(ALICE);
+        modelManager.commitAddressBook();
+
+        assertTrue(modelManager.canUndoAddressBook());
+        modelManager.undoAddressBook();
+
+        assertFalse(modelManager.hasPerson(ALICE));
     }
 
     @Test
@@ -118,7 +166,7 @@ public class ModelManagerTest {
 
         // different filteredList -> returns false
         String[] keywords = ALICE.getName().fullName.split("\\s+");
-        modelManager.updateFilteredPersonList(new NameContainsKeywordsPredicate(Arrays.asList(keywords)));
+        modelManager.updateFilteredPersonList(new NamePhoneEmailContainsKeywordsPredicate(Arrays.asList(keywords)));
         assertFalse(modelManager.equals(new ModelManager(addressBook, userPrefs)));
 
         // resets modelManager to initial state for upcoming tests

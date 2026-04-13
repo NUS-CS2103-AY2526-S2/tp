@@ -11,8 +11,15 @@ public class Phone {
 
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Phone numbers should only contain numbers, and it should be at least 3 digits long";
-    public static final String VALIDATION_REGEX = "\\d{3,}";
+            "Error: Invalid phone number. Phone numbers may start with an optional '+', "
+            + "followed by digits, spaces, hyphens '-', or parentheses '()' as separators "
+            + "(e.g. +65-9123-4567, +1 (415) 555-2671, 91234567). "
+            + "Must begin with '+' or a digit, end with a digit, and contain 3 to 15 digits (separators excluded).";
+    /**
+     * Matches an optional leading '+', then a digit, then any mix of digits/spaces/hyphens/parentheses.
+     * Digit-count check is performed separately in {@link #isValidPhone(String)}.
+     */
+    public static final String VALIDATION_REGEX = "\\+?\\d([\\d ()\\-]*\\d)?";
     public final String value;
 
     /**
@@ -22,15 +29,25 @@ public class Phone {
      */
     public Phone(String phone) {
         requireNonNull(phone);
-        checkArgument(isValidPhone(phone), MESSAGE_CONSTRAINTS);
-        value = phone;
+        String trimmedPhone = phone.trim();
+        checkArgument(isValidPhone(trimmedPhone), MESSAGE_CONSTRAINTS);
+        value = trimmedPhone;
     }
 
     /**
      * Returns true if a given string is a valid phone number.
+     * Accepts international formats with '+', spaces, hyphens, and parentheses as separators.
+     * Rejects numbers with fewer than 3 or more than 15 digits.
      */
     public static boolean isValidPhone(String test) {
-        return test.matches(VALIDATION_REGEX);
+        if (!test.matches(VALIDATION_REGEX)) {
+            return false;
+        }
+        String digitsOnly = test.replaceAll("[^\\d]", "");
+        if (digitsOnly.length() < 3 || digitsOnly.length() > 15) {
+            return false;
+        }
+        return true;
     }
 
     @Override
@@ -50,12 +67,21 @@ public class Phone {
         }
 
         Phone otherPhone = (Phone) other;
-        return value.equals(otherPhone.value);
+        return normalizedDigits().equals(otherPhone.normalizedDigits());
+    }
+
+    /**
+     * Returns the digits-only form of this phone number (strips '+', spaces, hyphens, parentheses).
+     * Used for duplicate detection so that +65-9123-4567, +6591234567, and 6591234567 are
+     * all considered the same number.
+     */
+    private String normalizedDigits() {
+        return value.replaceAll("[^\\d]", "");
     }
 
     @Override
     public int hashCode() {
-        return value.hashCode();
+        return normalizedDigits().hashCode();
     }
 
 }

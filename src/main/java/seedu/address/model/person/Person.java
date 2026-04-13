@@ -2,8 +2,10 @@ package seedu.address.model.person;
 
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -24,17 +26,46 @@ public class Person {
     // Data fields
     private final Address address;
     private final Set<Tag> tags = new HashSet<>();
+    private final List<RejectionReason> rejectionReasons = new ArrayList<>();
+    private final DateAdded dateAdded;
+    private final Priority priority;
+    private final List<Note> notes = new ArrayList<>();
 
     /**
      * Every field must be present and not null.
+     * Creates a person with empty rejection reasons, current DateAdded, and no priority.
      */
     public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+        this(name, phone, email, address, tags, new ArrayList<>(), new DateAdded(), new Priority("no"),
+                new ArrayList<>());
+    }
+
+    /**
+     * Constructor with rejection reasons, date added, and priority. Notes default to empty.
+     * Every field must be present and not null.
+     */
+    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags,
+                  List<RejectionReason> rejectionReasons, DateAdded dateAdded, Priority priority) {
+        this(name, phone, email, address, tags, rejectionReasons, dateAdded, priority, new ArrayList<>());
+    }
+
+    /**
+     * Full constructor with all fields including notes.
+     * Every field must be present and not null.
+     */
+    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags,
+                  List<RejectionReason> rejectionReasons, DateAdded dateAdded, Priority priority,
+                  List<Note> notes) {
+        requireAllNonNull(name, phone, email, address, tags, rejectionReasons, dateAdded, priority, notes);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
         this.tags.addAll(tags);
+        this.rejectionReasons.addAll(rejectionReasons);
+        this.dateAdded = dateAdded;
+        this.priority = priority;
+        this.notes.addAll(notes);
     }
 
     public Name getName() {
@@ -62,7 +93,31 @@ public class Person {
     }
 
     /**
-     * Returns true if both persons have the same name.
+     * Returns an immutable list of rejection reasons, which throws
+     * {@code UnsupportedOperationException} if modification is attempted.
+     */
+    public List<RejectionReason> getRejectionReasons() {
+        return Collections.unmodifiableList(rejectionReasons);
+    }
+
+    public DateAdded getDateAdded() {
+        return dateAdded;
+    }
+
+    public Priority getPriority() {
+        return priority;
+    }
+
+    /**
+     * Returns an immutable list of notes, which throws {@code UnsupportedOperationException}
+     * if modification is attempted.
+     */
+    public List<Note> getNotes() {
+        return Collections.unmodifiableList(notes);
+    }
+
+    /**
+     * Returns true if both persons have the same phone or email.
      * This defines a weaker notion of equality between two persons.
      */
     public boolean isSamePerson(Person otherPerson) {
@@ -71,7 +126,7 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && (otherPerson.getPhone().equals(getPhone()) || otherPerson.getEmail().equals(getEmail()));
     }
 
     /**
@@ -94,13 +149,17 @@ public class Person {
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && tags.equals(otherPerson.tags)
+                && rejectionReasons.equals(otherPerson.rejectionReasons)
+                && dateAdded.equals(otherPerson.dateAdded)
+                && priority.equals(otherPerson.priority)
+                && notes.equals(otherPerson.notes);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, address, tags, rejectionReasons, dateAdded, priority, notes);
     }
 
     @Override
@@ -111,6 +170,10 @@ public class Person {
                 .add("email", email)
                 .add("address", address)
                 .add("tags", tags)
+                .add("rejectionReasons", rejectionReasons)
+                .add("dateAdded", dateAdded)
+                .add("priority", priority)
+                .add("notes", notes)
                 .toString();
     }
 

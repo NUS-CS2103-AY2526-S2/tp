@@ -4,6 +4,8 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
@@ -12,6 +14,7 @@ import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.model.person.Person;
+import seedu.address.model.tag.Tag;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -19,7 +22,7 @@ import seedu.address.model.person.Person;
 public class ModelManager implements Model {
     private static final Logger logger = LogsCenter.getLogger(ModelManager.class);
 
-    private final AddressBook addressBook;
+    private final VersionedAddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
 
@@ -31,7 +34,7 @@ public class ModelManager implements Model {
 
         logger.fine("Initializing with address book: " + addressBook + " and user prefs " + userPrefs);
 
-        this.addressBook = new AddressBook(addressBook);
+        this.addressBook = new VersionedAddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
     }
@@ -88,6 +91,31 @@ public class ModelManager implements Model {
     }
 
     @Override
+    public void commitAddressBook() {
+        addressBook.commit();
+    }
+
+    @Override
+    public boolean canUndoAddressBook() {
+        return addressBook.canUndo();
+    }
+
+    @Override
+    public void undoAddressBook() {
+        addressBook.undo();
+    }
+
+    @Override
+    public boolean canRedoAddressBook() {
+        return addressBook.canRedo();
+    }
+
+    @Override
+    public void redoAddressBook() {
+        addressBook.redo();
+    }
+
+    @Override
     public boolean hasPerson(Person person) {
         requireNonNull(person);
         return addressBook.hasPerson(person);
@@ -96,12 +124,15 @@ public class ModelManager implements Model {
     @Override
     public void deletePerson(Person target) {
         addressBook.removePerson(target);
+        updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+        sortFilteredPersonList(comparatorFor(addressBook.getSortMode()));
     }
 
     @Override
     public void addPerson(Person person) {
         addressBook.addPerson(person);
         updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+        sortFilteredPersonList(comparatorFor(addressBook.getSortMode()));
     }
 
     @Override
@@ -109,6 +140,32 @@ public class ModelManager implements Model {
         requireAllNonNull(target, editedPerson);
 
         addressBook.setPerson(target, editedPerson);
+        updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+        sortFilteredPersonList(comparatorFor(addressBook.getSortMode()));
+    }
+
+    //=========== Tag Operations =============================================================================
+
+    @Override
+    public boolean hasTag(Tag tag) {
+        requireNonNull(tag);
+        return addressBook.hasTag(tag);
+    }
+
+    @Override
+    public Tag getTag(Tag tag) {
+        requireNonNull(tag);
+        return addressBook.getTag(tag);
+    }
+
+    @Override
+    public void deleteTag(Tag target) {
+        addressBook.removeTag(target);
+    }
+
+    @Override
+    public void addTag(Tag tag) {
+        addressBook.addTag(tag);
     }
 
     //=========== Filtered Person List Accessors =============================================================
@@ -129,6 +186,37 @@ public class ModelManager implements Model {
     }
 
     @Override
+    public void sortFilteredPersonList(Comparator<Person> comparator) {
+        requireNonNull(comparator);
+        addressBook.sortPersons(comparator);
+    }
+
+    @Override
+    public void setSortMode(SortMode mode) {
+        requireNonNull(mode);
+        addressBook.setSortMode(mode);
+        addressBook.sortPersons(comparatorFor(mode));
+    }
+
+    private static Comparator<Person> comparatorFor(SortMode mode) {
+        Comparator<Person> byName = Comparator.comparing(p -> p.getName().fullName.toLowerCase());
+        switch (mode) {
+        case DATE_ASC:
+            return Comparator.comparing(Person::getDateAdded).thenComparing(byName);
+        case DATE_DESC:
+            return Comparator.comparing(Person::getDateAdded, Comparator.reverseOrder()).thenComparing(byName);
+        case PRIORITY_ASC:
+            return Comparator.comparing((Person p) -> p.getPriority().isPriority() ? 1 : 0)
+                    .thenComparing(Person::getDateAdded, Comparator.reverseOrder()).thenComparing(byName);
+        case PRIORITY_DESC:
+            return Comparator.comparing((Person p) -> p.getPriority().isPriority() ? 0 : 1)
+                    .thenComparing(Person::getDateAdded, Comparator.reverseOrder()).thenComparing(byName);
+        default:
+            return byName;
+        }
+    }
+
+    @Override
     public boolean equals(Object other) {
         if (other == this) {
             return true;
@@ -143,6 +231,11 @@ public class ModelManager implements Model {
         return addressBook.equals(otherModelManager.addressBook)
                 && userPrefs.equals(otherModelManager.userPrefs)
                 && filteredPersons.equals(otherModelManager.filteredPersons);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(addressBook, userPrefs, filteredPersons);
     }
 
 }

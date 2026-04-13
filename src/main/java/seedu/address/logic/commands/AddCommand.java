@@ -5,7 +5,7 @@ import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
@@ -14,29 +14,31 @@ import seedu.address.model.Model;
 import seedu.address.model.person.Person;
 
 /**
- * Adds a person to the address book.
+ * Adds a candidate to the address book.
  */
 public class AddCommand extends Command {
 
     public static final String COMMAND_WORD = "add";
 
-    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Adds a person to the address book. "
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Adds a candidate. "
             + "Parameters: "
             + PREFIX_NAME + "NAME "
             + PREFIX_PHONE + "PHONE "
             + PREFIX_EMAIL + "EMAIL "
             + PREFIX_ADDRESS + "ADDRESS "
-            + "[" + PREFIX_TAG + "TAG]...\n"
+            + "[" + seedu.address.logic.parser.CliSyntax.PREFIX_PRIORITY + "PRIORITY]\n"
             + "Example: " + COMMAND_WORD + " "
             + PREFIX_NAME + "John Doe "
             + PREFIX_PHONE + "98765432 "
             + PREFIX_EMAIL + "johnd@example.com "
             + PREFIX_ADDRESS + "311, Clementi Ave 2, #02-25 "
-            + PREFIX_TAG + "friends "
-            + PREFIX_TAG + "owesMoney";
+            + seedu.address.logic.parser.CliSyntax.PREFIX_PRIORITY + "yes";
 
-    public static final String MESSAGE_SUCCESS = "New person added: %1$s";
+    public static final String MESSAGE_SUCCESS = "New candidate added: %1$s";
     public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book";
+
+    public static final String MESSAGE_MISSING_ALL =
+            "Error: Missing required parameters. Usage: add n/NAME p/PHONE e/EMAIL a/ADDRESS [pr/PRIORITY]";
 
     private final Person toAdd;
 
@@ -57,6 +59,7 @@ public class AddCommand extends Command {
         }
 
         model.addPerson(toAdd);
+        model.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
         return new CommandResult(String.format(MESSAGE_SUCCESS, Messages.format(toAdd)));
     }
 
@@ -72,7 +75,14 @@ public class AddCommand extends Command {
         }
 
         AddCommand otherAddCommand = (AddCommand) other;
-        return toAdd.equals(otherAddCommand.toAdd);
+        // dateAdded is auto-generated at parse time, so we compare using isSamePerson
+        // (phone/email identity) plus name, address, tags, priority, and notes.
+        return toAdd.isSamePerson(otherAddCommand.toAdd)
+                && toAdd.getName().equals(otherAddCommand.toAdd.getName())
+                && toAdd.getAddress().equals(otherAddCommand.toAdd.getAddress())
+                && toAdd.getTags().equals(otherAddCommand.toAdd.getTags())
+                && toAdd.getPriority().equals(otherAddCommand.toAdd.getPriority())
+                && toAdd.getNotes().equals(otherAddCommand.toAdd.getNotes());
     }
 
     @Override

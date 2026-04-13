@@ -1,11 +1,13 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.model.person.Person;
+import seedu.address.model.tag.Tag;
 
 /**
  * The API of the Model component.
@@ -52,6 +54,15 @@ public interface Model {
     /** Returns the AddressBook */
     ReadOnlyAddressBook getAddressBook();
 
+    /** Saves the current address book state into history. */
+    void commitAddressBook();
+
+    /** Returns true if there is a previous address book state to restore. */
+    boolean canUndoAddressBook();
+
+    /** Restores the previous address book state. */
+    void undoAddressBook();
+
     /**
      * Returns true if a person with the same identity as {@code person} exists in the address book.
      */
@@ -76,6 +87,29 @@ public interface Model {
      */
     void setPerson(Person target, Person editedPerson);
 
+    /**
+     * Returns true if a tag with the same identity as {@code tag} exists in the address book.
+     */
+    boolean hasTag(Tag tag);
+
+    /**
+     * Returns the canonical {@code Tag} instance from the address book that equals the given tag.
+     * The tag must exist in the address book.
+     */
+    Tag getTag(Tag tag);
+
+    /**
+     * Deletes the given tag.
+     * The tag must exist in the address book.
+     */
+    void deleteTag(Tag target);
+
+    /**
+     * Adds the given tag.
+     * {@code tag} must not already exist in the address book.
+     */
+    void addTag(Tag tag);
+
     /** Returns an unmodifiable view of the filtered person list */
     ObservableList<Person> getFilteredPersonList();
 
@@ -84,4 +118,18 @@ public interface Model {
      * @throws NullPointerException if {@code predicate} is null.
      */
     void updateFilteredPersonList(Predicate<Person> predicate);
+
+    /**
+     * Sorts the filtered person list by the given {@code comparator}.
+     * @throws NullPointerException if {@code comparator} is null.
+     */
+    void sortFilteredPersonList(Comparator<Person> comparator);
+
+    void setSortMode(SortMode mode);
+
+    /** Returns true if there is a next address book state to restore. */
+    boolean canRedoAddressBook();
+
+    /** Restores the next address book state. */
+    void redoAddressBook();
 }

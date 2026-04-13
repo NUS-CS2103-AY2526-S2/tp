@@ -1,8 +1,7 @@
 package seedu.address.logic;
 
-import java.util.Set;
+import java.util.Arrays;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 import seedu.address.logic.parser.Prefix;
 import seedu.address.model.person.Person;
@@ -12,12 +11,21 @@ import seedu.address.model.person.Person;
  */
 public class Messages {
 
-    public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
-    public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
-    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
-    public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
+    public static final String MESSAGE_UNKNOWN_COMMAND = "Error: Unknown command";
+    public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Error: Invalid command format! \n%1$s";
+    public static final String MESSAGE_INDEX_OUT_OF_RANGE =
+            "Error: Index %1$d is out of range. The current list has %2$d candidate(s). "
+                    + "Please provide an index from 1 to %2$d.";
+    public static final String MESSAGE_EMPTY_LIST =
+            "Error: The candidate list is currently empty. "
+                    + "There are no candidates to perform this action on.";
     public static final String MESSAGE_DUPLICATE_FIELDS =
-                "Multiple values specified for the following single-valued field(s): ";
+            "Error: Duplicate parameter detected \u2014 multiple values for %s provided.";
+
+    public static final String MESSAGE_REJECT_INVALID_INDEX =
+            "Error: Invalid index. Please provide a valid positive integer. Usage: addreject INDEX REASON";
+    public static final String MESSAGE_REJECT_INVALID_FORMAT =
+            "Error: Invalid command format. Usage: addreject INDEX REASON";
 
     /**
      * Returns an error message indicating the duplicate prefixes.
@@ -25,10 +33,11 @@ public class Messages {
     public static String getErrorMessageForDuplicatePrefixes(Prefix... duplicatePrefixes) {
         assert duplicatePrefixes.length > 0;
 
-        Set<String> duplicateFields =
-                Stream.of(duplicatePrefixes).map(Prefix::toString).collect(Collectors.toSet());
+        String duplicateFields = Arrays.stream(duplicatePrefixes)
+                .map(prefix -> "'" + prefix + "'")
+                .collect(Collectors.joining(", "));
 
-        return MESSAGE_DUPLICATE_FIELDS + String.join(" ", duplicateFields);
+        return String.format(MESSAGE_DUPLICATE_FIELDS, duplicateFields);
     }
 
     /**
@@ -37,14 +46,11 @@ public class Messages {
     public static String format(Person person) {
         final StringBuilder builder = new StringBuilder();
         builder.append(person.getName())
-                .append("; Phone: ")
+                .append(" | Phone: ")
                 .append(person.getPhone())
-                .append("; Email: ")
-                .append(person.getEmail())
-                .append("; Address: ")
-                .append(person.getAddress())
-                .append("; Tags: ");
-        person.getTags().forEach(builder::append);
+                .append(" | Email: ")
+                .append(person.getEmail());
+        builder.append(" | Address: ").append(person.getAddress().value);
         return builder.toString();
     }
 

@@ -1,5 +1,6 @@
 package seedu.address.model.person;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.testutil.Assert.assertThrows;
@@ -28,14 +29,34 @@ public class NameTest {
         assertFalse(Name.isValidName("")); // empty string
         assertFalse(Name.isValidName(" ")); // spaces only
         assertFalse(Name.isValidName("^")); // only non-alphanumeric characters
-        assertFalse(Name.isValidName("peter*")); // contains non-alphanumeric characters
+        assertFalse(Name.isValidName("peter*")); // contains special characters
+        assertFalse(Name.isValidName("@JohnDoe")); // must start with a letter, not @
+        assertFalse(Name.isValidName("12345")); // numbers only
+        assertFalse(Name.isValidName("a".repeat(101))); // exceeds 100 chars
 
         // valid name
-        assertTrue(Name.isValidName("peter jack")); // alphabets only
-        assertTrue(Name.isValidName("12345")); // numbers only
-        assertTrue(Name.isValidName("peter the 2nd")); // alphanumeric characters
+        assertTrue(Name.isValidName("peter jack")); // alphabets and spaces
+        assertTrue(Name.isValidName("John123")); // contains digits
         assertTrue(Name.isValidName("Capital Tan")); // with capital letters
-        assertTrue(Name.isValidName("David Roger Jackson Ray Jr 2nd")); // long names
+        assertTrue(Name.isValidName("David Roger Jackson Ray Jr")); // long names
+        assertTrue(Name.isValidName("O'Brien")); // apostrophe
+        assertTrue(Name.isValidName("Jean-Luc")); // hyphen
+        assertTrue(Name.isValidName("S. Kumar")); // period
+        assertTrue(Name.isValidName("Ravi S/O Muthu")); // slash
+        assertTrue(Name.isValidName("John@Doe")); // @ symbol
+        assertTrue(Name.isValidName("Doe, John")); // comma
+        assertTrue(Name.isValidName("Smith, Jane @ HR")); // comma and @
+        assertTrue(Name.isValidName("John `Johnny` Doe")); // backticks
+        assertTrue(Name.isValidName("John (Johnny) Doe")); // parenthesis
+        assertFalse(Name.isValidName("Jean\u2019Luc")); // U+2019 curly apostrophe is non-ASCII, rejected
+        assertTrue(Name.isValidName("Jean\u0027Luc")); // ASCII apostrophe (U+0027) is valid
+        assertTrue(Name.isValidName("a".repeat(100))); // exactly 100 chars
+    }
+
+    @Test
+    public void constructor_normalizesWhitespace() {
+        assertEquals("John Doe", new Name("John  Doe").fullName); // multiple spaces collapsed
+        assertEquals("John Doe", new Name("  John Doe  ").fullName); // leading/trailing trimmed
     }
 
     @Test
@@ -56,5 +77,15 @@ public class NameTest {
 
         // different values -> returns false
         assertFalse(name.equals(new Name("Other Valid Name")));
+
+        // case-sensitive -> returns false for different cases
+        assertFalse(name.equals(new Name("valid name")));
+        assertFalse(name.equals(new Name("VALID NAME")));
+    }
+
+    @Test
+    public void hashCode_caseSensitive() {
+        assertFalse(new Name("Valid Name").hashCode() == new Name("valid name").hashCode());
+        assertFalse(new Name("Valid Name").hashCode() == new Name("VALID NAME").hashCode());
     }
 }

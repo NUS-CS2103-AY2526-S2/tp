@@ -1,21 +1,27 @@
 package seedu.address.ui;
 
+import java.util.Optional;
 import java.util.logging.Logger;
 
+import javafx.collections.ObservableList;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
+import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.person.Person;
 
 /**
  * The Main Window. Provides the basic application layout containing
@@ -34,6 +40,9 @@ public class MainWindow extends UiPart<Stage> {
     private PersonListPanel personListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private CandidateDetailPanel candidateDetailPanel;
+    private Person currentlyShownPerson = null;
+    private Person lastRemovedPerson = null;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -46,6 +55,9 @@ public class MainWindow extends UiPart<Stage> {
 
     @FXML
     private StackPane resultDisplayPlaceholder;
+
+    @FXML
+    private StackPane candidateDetailPanelPlaceholder;
 
     @FXML
     private StackPane statusbarPlaceholder;
@@ -74,6 +86,14 @@ public class MainWindow extends UiPart<Stage> {
 
     private void setAccelerators() {
         setAccelerator(helpMenuItem, KeyCombination.valueOf("F1"));
+
+        KeyCombination exitKeyCombination = KeyCombination.keyCombination("Shortcut+Q");
+        getRoot().addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (exitKeyCombination.match(event)) {
+                handleExit();
+                event.consume();
+            }
+        });
     }
 
     /**
@@ -119,6 +139,9 @@ public class MainWindow extends UiPart<Stage> {
         StatusBarFooter statusBarFooter = new StatusBarFooter(logic.getAddressBookFilePath());
         statusbarPlaceholder.getChildren().add(statusBarFooter.getRoot());
 
+        candidateDetailPanel = new CandidateDetailPanel();
+        candidateDetailPanelPlaceholder.getChildren().add(candidateDetailPanel.getRoot());
+
         CommandBox commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
     }
@@ -130,21 +153,41 @@ public class MainWindow extends UiPart<Stage> {
         primaryStage.setHeight(guiSettings.getWindowHeight());
         primaryStage.setWidth(guiSettings.getWindowWidth());
         if (guiSettings.getWindowCoordinates() != null) {
-            primaryStage.setX(guiSettings.getWindowCoordinates().getX());
-            primaryStage.setY(guiSettings.getWindowCoordinates().getY());
+            double x = guiSettings.getWindowCoordinates().getX();
+            double y = guiSettings.getWindowCoordinates().getY();
+            if (isPositionOnScreen(x, y)) {
+                primaryStage.setX(x);
+                primaryStage.setY(y);
+            }
+            // If off-screen (e.g. secondary monitor disconnected), skip setting position
+            // so JavaFX centres the window on the primary screen instead.
         }
+        primaryStage.setMinWidth(800);
+        primaryStage.setMinHeight(600);
     }
 
     /**
-     * Opens the help window or focuses on it if it's already opened.
+     * Returns true if the point ({@code x}, {@code y}) falls within the visual bounds of
+     * any currently connected screen. Used to guard against opening the window off-screen
+     * when a previously-used monitor has been disconnected.
+     */
+    private boolean isPositionOnScreen(double x, double y) {
+        for (Screen screen : Screen.getScreens()) {
+            Rectangle2D bounds = screen.getVisualBounds();
+            if (bounds.contains(x, y)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Opens the help window, restoring it from minimised state if necessary.
      */
     @FXML
     public void handleHelp() {
-        if (!helpWindow.isShowing()) {
-            helpWindow.show();
-        } else {
-            helpWindow.focus();
-        }
+        helpWindow.show();
+        resultDisplay.setFeedbackToUser(HelpCommand.SHOWING_HELP_MESSAGE);
     }
 
     void show() {
@@ -184,6 +227,44 @@ public class MainWindow extends UiPart<Stage> {
 
             if (commandResult.isExit()) {
                 handleExit();
+            }
+
+            commandResult.getSelectedPerson().ifPresent(person -> {
+                currentlyShownPerson = person;
+                candidateDetailPanel.showPerson(person);
+            });
+
+            // Refresh the detail panel if a profile is open and the list has changed
+            if (currentlyShownPerson != null && !commandResult.getSelectedPerson().isPresent()) {
+                ObservableList<Person> currentList = logic.getFilteredPersonList();
+                Optional<Person> updatedPerson = currentList.stream()
+                        .filter(p -> p.isSamePerson(currentlyShownPerson))
+                        .findFirst();
+                if (updatedPerson.isPresent()) {
+                    currentlyShownPerson = updatedPerson.get();
+                    candidateDetailPanel.updatePerson(currentlyShownPerson);
+                } else {
+                    boolean existsInFullList = logic.getAddressBook().getPersonList().stream()
+                            .anyMatch(p -> p.isSamePerson(currentlyShownPerson));
+                    if (!existsInFullList) {
+                        lastRemovedPerson = currentlyShownPerson;
+                    }
+                    currentlyShownPerson = null;
+                    candidateDetailPanel.clear();
+                }
+            }
+
+            // Restore detail panel if undo brought back the last removed person
+            if (currentlyShownPerson == null && lastRemovedPerson != null) {
+                ObservableList<Person> currentList = logic.getFilteredPersonList();
+                Optional<Person> restoredPerson = currentList.stream()
+                        .filter(p -> p.isSamePerson(lastRemovedPerson))
+                        .findFirst();
+                if (restoredPerson.isPresent()) {
+                    currentlyShownPerson = restoredPerson.get();
+                    lastRemovedPerson = null;
+                    candidateDetailPanel.showPerson(currentlyShownPerson);
+                }
             }
 
             return commandResult;

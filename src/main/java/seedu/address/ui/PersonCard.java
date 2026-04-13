@@ -1,6 +1,9 @@
 package seedu.address.ui;
 
 import java.util.Comparator;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -8,6 +11,7 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.RejectionReason;
 
 /**
  * An UI component that displays information of a {@code Person}.
@@ -40,6 +44,12 @@ public class PersonCard extends UiPart<Region> {
     private Label email;
     @FXML
     private FlowPane tags;
+    @FXML
+    private Label rejectionCountTag;
+    @FXML
+    private Label dateAdded;
+    @FXML
+    private Label priorityTag;
 
     /**
      * Creates a {@code PersonCode} with the given {@code Person} and index to display.
@@ -49,11 +59,57 @@ public class PersonCard extends UiPart<Region> {
         this.person = person;
         id.setText(displayedIndex + ". ");
         name.setText(person.getName().fullName);
-        phone.setText(person.getPhone().value);
-        address.setText(person.getAddress().value);
-        email.setText(person.getEmail().value);
-        person.getTags().stream()
+        phone.setText("Phone: " + person.getPhone().value);
+        address.setText("Address: " + person.getAddress().value);
+        email.setText("Email: " + person.getEmail().value);
+        java.util.List<seedu.address.model.tag.Tag> sortedTags = person.getTags().stream()
                 .sorted(Comparator.comparing(tag -> tag.tagName))
+                .collect(java.util.stream.Collectors.toList());
+
+        int maxVisibleTags = 5;
+        sortedTags.stream()
+                .limit(maxVisibleTags)
                 .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+        if (sortedTags.size() > maxVisibleTags) {
+            Label moreLabel = new Label("+" + (sortedTags.size() - maxVisibleTags) + " more");
+            moreLabel.setStyle("-fx-text-fill: #aaaaaa; -fx-font-style: italic;");
+            tags.getChildren().add(moreLabel);
+        }
+
+        if (!person.getRejectionReasons().isEmpty()) {
+            List<RejectionReason> reasons = person.getRejectionReasons();
+            rejectionCountTag.setText(formatRejectionCountText(reasons.size()));
+            rejectionCountTag.setStyle("-fx-background-color: #cc0000; -fx-text-fill: white; "
+                    + "-fx-font-family: 'Segoe UI Semibold'; -fx-font-size: 16px; "
+                    + "-fx-padding: 0 5 0 5; -fx-background-radius: 3;");
+            rejectionCountTag.setVisible(true);
+            rejectionCountTag.setManaged(true);
+        }
+        if (person.getPriority().isPriority()) {
+            priorityTag.setText("⭐ PRIORITY");
+            priorityTag.setStyle("-fx-background-color: #f0ad4e; -fx-text-fill: black; "
+                    + "-fx-font-family: 'Segoe UI Semibold'; -fx-font-size: 16px; "
+                    + "-fx-padding: 0 5 0 5; -fx-background-radius: 3;");
+            priorityTag.setVisible(true);
+            priorityTag.setManaged(true);
+        }
+        dateAdded.setText("added on: " + person.getDateAdded().getDisplayFormat());
+    }
+
+    /**
+     * Returns the rejection count badge text for the given {@code count}.
+     */
+    static String formatRejectionCountText(int count) {
+        return "Rejected " + count + (count == 1 ? " time" : " times");
+    }
+
+    /**
+     * Returns the formatted rejection reasons text for the given {@code reasons}.
+     */
+    static String formatRejectionReasonsText(List<RejectionReason> reasons) {
+        String reasonsText = IntStream.range(0, reasons.size())
+                .mapToObj(i -> (i + 1) + ". " + reasons.get(i).reason)
+                .collect(Collectors.joining("\n"));
+        return "Rejection reasons:\n" + reasonsText;
     }
 }

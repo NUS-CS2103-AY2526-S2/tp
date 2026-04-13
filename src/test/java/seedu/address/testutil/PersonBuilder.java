@@ -1,13 +1,18 @@
 package seedu.address.testutil;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
+import seedu.address.model.person.Note;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Priority;
+import seedu.address.model.person.RejectionReason;
 import seedu.address.model.tag.Tag;
 import seedu.address.model.util.SampleDataUtil;
 
@@ -20,12 +25,17 @@ public class PersonBuilder {
     public static final String DEFAULT_PHONE = "85355255";
     public static final String DEFAULT_EMAIL = "amy@gmail.com";
     public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
+    public static final String DEFAULT_DATE_ADDED = "12/03/2026 20:11";
 
     private Name name;
     private Phone phone;
     private Email email;
     private Address address;
     private Set<Tag> tags;
+    private List<RejectionReason> rejectionReasons;
+    private seedu.address.model.person.DateAdded dateAdded;
+    private Priority priority;
+    private List<Note> notes;
 
     /**
      * Creates a {@code PersonBuilder} with the default details.
@@ -36,6 +46,10 @@ public class PersonBuilder {
         email = new Email(DEFAULT_EMAIL);
         address = new Address(DEFAULT_ADDRESS);
         tags = new HashSet<>();
+        rejectionReasons = new ArrayList<>();
+        dateAdded = new seedu.address.model.person.DateAdded(DEFAULT_DATE_ADDED);
+        priority = new Priority("no");
+        notes = new ArrayList<>();
     }
 
     /**
@@ -47,6 +61,10 @@ public class PersonBuilder {
         email = personToCopy.getEmail();
         address = personToCopy.getAddress();
         tags = new HashSet<>(personToCopy.getTags());
+        rejectionReasons = new ArrayList<>(personToCopy.getRejectionReasons());
+        dateAdded = personToCopy.getDateAdded();
+        priority = personToCopy.getPriority();
+        notes = new ArrayList<>(personToCopy.getNotes());
     }
 
     /**
@@ -60,7 +78,7 @@ public class PersonBuilder {
     /**
      * Parses the {@code tags} into a {@code Set<Tag>} and set it to the {@code Person} that we are building.
      */
-    public PersonBuilder withTags(String ... tags) {
+    public PersonBuilder withTags(String... tags) {
         this.tags = SampleDataUtil.getTagSet(tags);
         return this;
     }
@@ -89,8 +107,51 @@ public class PersonBuilder {
         return this;
     }
 
+    /**
+     * Sets the {@code DateAdded} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withDateAdded(String dateAdded) {
+        this.dateAdded = new seedu.address.model.person.DateAdded(dateAdded);
+        return this;
+    }
+
+    /**
+     * Sets the {@code rejectionReasons} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withRejectionReasons(String... reasons) {
+        this.rejectionReasons = new ArrayList<>();
+        for (String reason : reasons) {
+            this.rejectionReasons.add(new RejectionReason(reason));
+        }
+        return this;
+    }
+
+    /**
+     * Sets the {@code rejectionReasons} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withRejectionReasonsList(List<RejectionReason> reasons) {
+        this.rejectionReasons = new ArrayList<>(reasons);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Priority} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withPriority(String priority) {
+        this.priority = new Priority(priority);
+        return this;
+    }
+
+    /**
+     * Sets the {@code notes} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withNotes(List<Note> notes) {
+        this.notes = new ArrayList<>(notes);
+        return this;
+    }
+
     public Person build() {
-        return new Person(name, phone, email, address, tags);
+        return new Person(name, phone, email, address, tags, rejectionReasons, dateAdded, priority, notes);
     }
 
 }

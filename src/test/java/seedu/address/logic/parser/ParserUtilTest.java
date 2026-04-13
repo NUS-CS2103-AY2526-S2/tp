@@ -18,11 +18,13 @@ import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Priority;
+import seedu.address.model.person.RejectionReason;
 import seedu.address.model.tag.Tag;
 
 public class ParserUtilTest {
-    private static final String INVALID_NAME = "R@chel";
-    private static final String INVALID_PHONE = "+651234";
+    private static final String INVALID_NAME = "R@chel%"; // special characters not allowed in names
+    private static final String INVALID_PHONE = "911a";
     private static final String INVALID_ADDRESS = " ";
     private static final String INVALID_EMAIL = "example.com";
     private static final String INVALID_TAG = "#friend";
@@ -193,4 +195,52 @@ public class ParserUtilTest {
 
         assertEquals(expectedTagSet, actualTagSet);
     }
+
+    @Test
+    public void parsePriority_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parsePriority(null));
+    }
+
+    @Test
+    public void parsePriority_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parsePriority("maybe"));
+    }
+
+    @Test
+    public void parsePriority_validYes_returnsPriority() throws Exception {
+        assertEquals(new Priority("yes"), ParserUtil.parsePriority("yes"));
+    }
+
+    @Test
+    public void parsePriority_validNo_returnsPriority() throws Exception {
+        assertEquals(new Priority("no"), ParserUtil.parsePriority("no"));
+    }
+
+    @Test
+    public void parsePriority_validValueWithWhitespace_returnsTrimmedPriority() throws Exception {
+        assertEquals(new Priority("yes"), ParserUtil.parsePriority("  yes  "));
+    }
+
+    @Test
+    public void parseRejectionReason_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseRejectionReason(null));
+    }
+
+    @Test
+    public void parseRejectionReason_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseRejectionReason(""));
+    }
+
+    @Test
+    public void parseRejectionReason_validValue_returnsRejectionReason() throws Exception {
+        assertEquals(new RejectionReason("Failed technical round"),
+                ParserUtil.parseRejectionReason("Failed technical round"));
+    }
+
+    @Test
+    public void parseRejectionReason_validValueWithWhitespace_returnsTrimmedReason() throws Exception {
+        assertEquals(new RejectionReason("Overqualified"),
+                ParserUtil.parseRejectionReason("  Overqualified  "));
+    }
+
 }
