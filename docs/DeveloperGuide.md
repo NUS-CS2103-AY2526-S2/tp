@@ -8,8 +8,13 @@ title: Developer Guide
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Acknowledgements**
+* This project is based on the AddressBook-Level3 project created by the [SE-EDU initiative](https://se-education.org).
 
-* {list here sources of all reused/adapted ideas, code, documentation, and third-party libraries -- include links to the original source as well}
+### Libraries
+* [JavaFX](https://openjfx.io/)
+* [Jackson](https://github.com/FasterXML/jackson)
+* [JUnit5](https://github.com/junit-team/junit5)
+* [PlantUML](https://plantuml.com/stdlib)
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -26,6 +31,8 @@ Refer to the guide [_Setting up and getting started_](SettingUp.md).
 :bulb: **Tip:** The `.puml` files used to create diagrams are in this document `docs/diagrams` folder. Refer to the [_PlantUML Tutorial_ at se-edu/guides](https://se-education.org/guides/tutorials/plantUml.html) to learn how to create and edit diagrams.
 </div>
 
+<div style="page-break-after: always;"></div>
+
 ### Architecture
 
 <img src="images/ArchitectureDiagram.png" width="280" />
@@ -36,7 +43,7 @@ Given below is a quick overview of main components and how they interact with ea
 
 **Main components of the architecture**
 
-**`Main`** (consisting of classes [`Main`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/Main.java) and [`MainApp`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/MainApp.java)) is in charge of the app launch and shut down.
+**`Main`** (consisting of classes [`Main`](https://github.com/AY2526S2-CS2103T-W14-3/tp/blob/master/src/main/java/seedu/address/Main.java) and [`MainApp`](https://github.com/AY2526S2-CS2103T-W14-3/tp/blob/master/src/main/java/seedu/address/MainApp.java)) is in charge of the app launch and shut down.
 * At app launch, it initializes the other components in the correct sequence, and connects them up with each other.
 * At shut down, it shuts down the other components and invokes cleanup methods where necessary.
 
@@ -60,32 +67,38 @@ Each of the four main components (also shown in the diagram above),
 * defines its *API* in an `interface` with the same name as the Component.
 * implements its functionality using a concrete `{Component Name}Manager` class (which follows the corresponding API `interface` mentioned in the previous point.
 
+<div style="page-break-after: always;"></div>
+
 For example, the `Logic` component defines its API in the `Logic.java` interface and implements its functionality using the `LogicManager.java` class which follows the `Logic` interface. Other components interact with a given component through its interface rather than the concrete class (reason: to prevent outside component's being coupled to the implementation of a component), as illustrated in the (partial) class diagram below.
 
 <img src="images/ComponentManagers.png" width="300" />
 
 The sections below give more details of each component.
 
+<div style="page-break-after: always;"></div>
+
 ### UI component
 
-The **API** of this component is specified in [`Ui.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/Ui.java)
+The **API** of this component is specified in [`Ui.java`](https://github.com/AY2526S2-CS2103T-W14-3/tp/blob/master/src/main/java/seedu/address/ui/Ui.java)
 
 ![Structure of the UI Component](images/UiClassDiagram.png)
 
-The UI consists of a `MainWindow` that is made up of parts e.g.`CommandBox`, `ResultDisplay`, `PersonListPanel`, `StatusBarFooter` etc. All these, including the `MainWindow`, inherit from the abstract `UiPart` class which captures the commonalities between classes that represent parts of the visible GUI.
+The UI consists of a `MainWindow` that is made up of parts e.g.`CommandBox`, `ResultDisplay`, `LocationListPanel`, `StatusBarFooter` etc. All these, including the `MainWindow`, inherit from the abstract `UiPart` class which captures the commonalities between classes that represent parts of the visible GUI.
 
-The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/resources/view/MainWindow.fxml)
+The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/AY2526S2-CS2103T-W14-3/tp/blob/master/src/main/java/seedu/address/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/AY2526S2-CS2103T-W14-3/tp/blob/master/src/main/resources/view/MainWindow.fxml)
 
 The `UI` component,
 
 * executes user commands using the `Logic` component.
 * listens for changes to `Model` data so that the UI can be updated with the modified data.
 * keeps a reference to the `Logic` component, because the `UI` relies on the `Logic` to execute commands.
-* depends on some classes in the `Model` component, as it displays `Person` object residing in the `Model`.
+* depends on some classes in the `Model` component, as it displays `Location` object residing in the `Model`.
+
+<div style="page-break-after: always;"></div>
 
 ### Logic component
 
-**API** : [`Logic.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/logic/Logic.java)
+**API** : [`Logic.java`](https://github.com/AY2526S2-CS2103T-W14-3/tp/blob/master/src/main/java/seedu/address/logic/Logic.java)
 
 Here's a (partial) class diagram of the `Logic` component:
 
@@ -102,7 +115,7 @@ How the `Logic` component works:
 
 1. When `Logic` is called upon to execute a command, it is passed to an `AddressBookParser` object which in turn creates a parser that matches the command (e.g., `DeleteCommandParser`) and uses it to parse the command.
 1. This results in a `Command` object (more precisely, an object of one of its subclasses e.g., `DeleteCommand`) which is executed by the `LogicManager`.
-1. The command can communicate with the `Model` when it is executed (e.g. to delete a person).<br>
+1. The command can communicate with the `Model` when it is executed (e.g. to delete a location).<br>
    Note that although this is shown as a single step in the diagram above (for simplicity), in the code it can take several interactions (between the command object and the `Model`) to achieve.
 1. The result of the command execution is encapsulated as a `CommandResult` object which is returned back from `Logic`.
 
@@ -114,36 +127,40 @@ How the parsing works:
 * When called upon to parse a user command, the `AddressBookParser` class creates an `XYZCommandParser` (`XYZ` is a placeholder for the specific command name e.g., `AddCommandParser`) which uses the other classes shown above to parse the user command and create a `XYZCommand` object (e.g., `AddCommand`) which the `AddressBookParser` returns back as a `Command` object.
 * All `XYZCommandParser` classes (e.g., `AddCommandParser`, `DeleteCommandParser`, ...) inherit from the `Parser` interface so that they can be treated similarly where possible e.g, during testing.
 
+<div style="page-break-after: always;"></div>
+
 ### Model component
-**API** : [`Model.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/model/Model.java)
+**API** : [`Model.java`](https://github.com/AY2526S2-CS2103T-W14-3/tp/blob/master/src/main/java/seedu/address/model/Model.java)
 
 <img src="images/ModelClassDiagram.png" width="450" />
 
 
 The `Model` component,
 
-* stores the address book data i.e., all `Person` objects (which are contained in a `UniquePersonList` object).
-* stores the currently 'selected' `Person` objects (e.g., results of a search query) as a separate _filtered_ list which is exposed to outsiders as an unmodifiable `ObservableList<Person>` that can be 'observed' e.g. the UI can be bound to this list so that the UI automatically updates when the data in the list change.
-* stores a `UserPref` object that represents the user’s preferences. This is exposed to the outside as a `ReadOnlyUserPref` objects.
-* does not depend on any of the other three components (as the `Model` represents data entities of the domain, they should make sense on their own without depending on other components)
+* stores the address book data i.e., all `Location` objects (which are contained in a `UniqueLocationList` object).
+* stores the currently displayed `Location` objects as a separate _filtered_ list which is exposed to outsiders as an unmodifiable `ObservableList<Location>` that can be observed, e.g. the UI can be bound to this list so that the UI automatically updates when the data in the list changes.
+* stores the planner locations as a separate filtered list based on the selected date.
+* stores a `UserPrefs` object that represents the user’s preferences. This is exposed to the outside as a `ReadOnlyUserPrefs` object.
+* stores a `ShortcutMap` object that represents the user-defined shortcuts. This is exposed to the outside as a `ReadOnlyShortcutMap` object.
+* manages note data used by the planner through `NoteContent`.
+* does not depend on any of the other three components, as the `Model` represents domain entities that should make sense on their own.
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** An alternative (arguably, a more OOP) model is given below. It has a `Tag` list in the `AddressBook`, which `Person` references. This allows `AddressBook` to only require one `Tag` object per unique tag, instead of each `Person` needing their own `Tag` objects.<br>
-
-<img src="images/BetterModelClassDiagram.png" width="450" />
-
-</div>
-
+<div style="page-break-after: always;"></div>
 
 ### Storage component
 
-**API** : [`Storage.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/storage/Storage.java)
+**API** : [`Storage.java`](https://github.com/AY2526S2-CS2103T-W14-3/tp/blob/master/src/main/java/seedu/address/storage/Storage.java)
 
 <img src="images/StorageClassDiagram.png" width="550" />
 
+<div style="page-break-after: always;"></div>
+
 The `Storage` component,
-* can save both address book data and user preference data in JSON format, and read them back into corresponding objects.
-* inherits from both `AddressBookStorage` and `UserPrefStorage`, which means it can be treated as either one (if only the functionality of only one is needed).
-* depends on some classes in the `Model` component (because the `Storage` component's job is to save/retrieve objects that belong to the `Model`)
+* can save address book data, planner notes, user preference data, and shortcut mappings in JSON format, and read them back into corresponding model objects.
+* exposes the `Storage` interface, which extends `AddressBookStorage`, `UserPrefsStorage`, and `ShortcutStorage`, so clients can depend on either the unified API or a narrower storage interface when needed.
+* is implemented by `StorageManager`, which delegates each persistence concern to `JsonAddressBookStorage`, `JsonUserPrefsStorage`, and `JsonShortcutStorage` respectively.
+* persists planner notes as part of the address book data. `JsonSerializableAddressBook` stores them in a top-level `notes` JSON object that maps each `VisitDate` data string to its `NoteContent` text, so notes are saved and loaded together with locations through `AddressBookStorage`.
+* depends on classes in the `Model` component because it serializes and deserializes model-owned data such as the address book, planner notes, user preferences, and shortcut map.
 
 ### Common classes
 
@@ -151,100 +168,233 @@ Classes used by multiple components are in the `seedu.address.commons` package.
 
 --------------------------------------------------------------------------------------------------------------------
 
+<div style="page-break-after: always;"></div>
+
 ## **Implementation**
 
 This section describes some noteworthy details on how certain features are implemented.
 
-### \[Proposed\] Undo/redo feature
+### VisitDates
+VisitDates in AddressMe have many different behaviours, possibly being recurring, or one-time. It is implemented
+using polymorphism, where the subclasses support the few abstract methods required to function. The VisitDate class is
+also implemented as a factory, taking in Strings to return a VisitDate of its appropriate subclasses.
 
-#### Proposed Implementation
+- The isOn() function returns true if the date falls on the VisitDate inputted
+- toString() returns a nicely formatted string displayed to the user
+- toDataString() returns a string that can be re-parsed into the VisitDate, and is used to store data as files.
 
-The proposed undo/redo mechanism is facilitated by `VersionedAddressBook`. It extends `AddressBook` with an undo/redo history, stored internally as an `addressBookStateList` and `currentStatePointer`. Additionally, it implements the following operations:
+<img src="images/VisitDateClassDiagram.png"/>
 
-* `VersionedAddressBook#commit()` — Saves the current address book state in its history.
-* `VersionedAddressBook#undo()` — Restores the previous address book state from its history.
-* `VersionedAddressBook#redo()` — Restores a previously undone address book state from its history.
+**To note:** EveryDayDate uses the Singleton pattern as every EveryDayDate should be the same.
+It has a public static EverydayDate as an attribute for access.
 
-These operations are exposed in the `Model` interface as `Model#commitAddressBook()`, `Model#undoAddressBook()` and `Model#redoAddressBook()` respectively.
+<div style="page-break-after: always;"></div>
 
-Given below is an example usage scenario and how the undo/redo mechanism behaves at each step.
+### PlanCommand MCV Patterns
+The `plan` command updates the user's GUI as well as the headers. This means it needs to pass information 
+to the view controllers. We do this via the CommandResult class.
 
-Step 1. The user launches the application for the first time. The `VersionedAddressBook` will be initialized with the initial address book state, and the `currentStatePointer` pointing to that single address book state.
+<img src="images/PlanSequenceDiagram.png"/>
 
-![UndoRedoState0](images/UndoRedoState0.png)
+### Undo/redo feature
+#### Implementation
 
-Step 2. The user executes `delete 5` command to delete the 5th person in the address book. The `delete` command calls `Model#commitAddressBook()`, causing the modified state of the address book after the `delete 5` command executes to be saved in the `addressBookStateList`, and the `currentStatePointer` is shifted to the newly inserted address book state.
+Undo/redo is implemented as a single-level snapshot mechanism in `ModelManager`, scoped to undoable application state.
+Each snapshot stores a copy of the `AddressBook` and `ShortcutMap`.
 
-![UndoRedoState1](images/UndoRedoState1.png)
+| Snapshot       | Purpose                                                           |
+|----------------|-------------------------------------------------------------------|
+| `pendingState` | Pre-command snapshot captured before a mutating command executes. |
+| `undoState`    | Last committed snapshot that `undo` can restore.                  |
+| `redoState`    | Last undone snapshot that `redo` can restore.                     |
 
-Step 3. The user executes `add n/David …​` to add a new person. The `add` command also calls `Model#commitAddressBook()`, causing another modified address book state to be saved into the `addressBookStateList`.
+* `Model#saveState()` captures the pending snapshot
+* `Model#commitState()` promotes it to `undoState` only if the command changed undoable state
+* `Model#discardState()` drops it after a failed command 
+* `Model#undoState()` and `Model#redoState()` restore stored snapshots while saving the current state to the opposite snapshot slot.
 
-![UndoRedoState2](images/UndoRedoState2.png)
+`LogicManager#execute(...)` coordinates snapshot handling centrally, as shown below:
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If a command fails its execution, it will not call `Model#commitAddressBook()`, so the address book state will not be saved into the `addressBookStateList`.
+<img src="images/UndoRedoActivityDiagram.png" />
 
-</div>
+`undo` and `redo` are not treated as state-mutating commands in this flow. Instead, `UndoCommand` and `RedoCommand`
+check whether their respective snapshots exist, then call `Model#undoState()` or `Model#redoState()` directly.
 
-Step 4. The user now decides that adding the person was a mistake, and decides to undo that action by executing the `undo` command. The `undo` command will call `Model#undoAddressBook()`, which will shift the `currentStatePointer` once to the left, pointing it to the previous address book state, and restores the address book to that state.
+* `add`, `edit`, `delete`, `clear`, `note`, `shortcut set` and `shortcut remove` return `true` for
+`isStateMutating()`. 
+* Non-mutating commands such as `list`, `find` and `plan` do not change undo/redo history. `undo` and `redo` themselves also do not create new history entries.
 
-![UndoRedoState3](images/UndoRedoState3.png)
+Persistence is tracked separately from undo/redo history. `ModelManager` maintains dirty flags for the address book,
+shortcut map, and user preferences, and `LogicManager` only saves the storage slices that have unsaved changes after a
+successful command. As a result, read-only commands such as `list`, `find`, and `plan` do not trigger unnecessary disk
+writes, while commands such as `theme`, `undo`, and `redo` still persist the correct data.
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index 0, pointing to the initial AddressBook state, then there are no previous AddressBook states to restore. The `undo` command uses `Model#canUndoAddressBook()` to check if this is the case. If so, it will return an error to the user rather
-than attempting to perform the undo.
+#### Behavior
 
-</div>
+The implementation is intentionally limited to one level:
 
-The following sequence diagram shows how an undo operation goes through the `Logic` component:
+* After one successful undo, there is no further undo available until another successful undoable change happens.
+* Redo is available after a successful undo until another successful undoable change happens.
+* A new successful undoable command clears the redo snapshot.
+* Commands that succeed without changing undoable state, such as `clear` on an already empty address book, do not consume the undo/redo slots.
 
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Logic.png)
+#### Design considerations
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `UndoCommand` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline reaches the end of diagram.
+**Aspect: Snapshot granularity**
 
-</div>
+* **Alternative 1 (current choice):** Save the whole undoable app state.
+  * Pros: Small implementation surface, keeps command classes simple, and supports address book and shortcuts uniformly.
+  * Cons: Uses more memory than command-specific inverse operations.
 
-Similarly, how an undo operation goes through the `Model` component is shown below:
+* **Alternative 2:** Each command stores enough information to reverse itself.
+  * Pros: Potentially more efficient and more flexible for future multi-level history.
+  * Cons: Higher implementation risk because every mutating command must define and maintain its own inverse logic.
 
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Model.png)
+**Aspect: Where to trigger snapshotting**
 
-The `redo` command does the opposite — it calls `Model#redoAddressBook()`, which shifts the `currentStatePointer` once to the right, pointing to the previously undone state, and restores the address book to that state.
+* **Alternative 1 (current choice):** Centralize snapshot orchestration in `LogicManager`.
+  * Pros: Mutating commands only need to declare that they change undoable state; failed commands can be handled consistently in one place.
+  * Cons: Adds a small amount of command metadata via `isStateMutating()`.
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index `addressBookStateList.size() - 1`, pointing to the latest address book state, then there are no undone AddressBook states to restore. The `redo` command uses `Model#canRedoAddressBook()` to check if this is the case. If so, it will return an error to the user rather than attempting to perform the redo.
+* **Alternative 2:** Let each command decide when to save snapshots.
+  * Pros: Commands can create a  snapshot at very precise points in execution.
+  * Cons: Easier to forget in new commands, and failure handling becomes duplicated across commands.
 
-</div>
 
-Step 5. The user then decides to execute the command `list`. Commands that do not modify the address book, such as `list`, will usually not call `Model#commitAddressBook()`, `Model#undoAddressBook()` or `Model#redoAddressBook()`. Thus, the `addressBookStateList` remains unchanged.
+### Advanced Filtering in Find Command
+#### Implementation
 
-![UndoRedoState4](images/UndoRedoState4.png)
+The `find` command has been enhanced to support substring matching alongside complex AND/OR logic across multiple fields (e.g., names, addresses, tags, dates). This enables users to perform highly flexible yet precise searches.
 
-Step 6. The user executes `clear`, which calls `Model#commitAddressBook()`. Since the `currentStatePointer` is not pointing at the end of the `addressBookStateList`, all address book states after the `currentStatePointer` will be purged. Reason: It no longer makes sense to redo the `add n/David …​` command. This is the behavior that most modern desktop applications follow.
+**Design Overview:**
 
-![UndoRedoState5](images/UndoRedoState5.png)
+The implementation involves the following key components:
 
-The following activity diagram summarizes what happens when a user executes a new command:
+1. **StringUtil** - Low-level utility class that handles substring matching
+   * Added new method: `containsSubstringIgnoreCase(String sentence, String substring)`
+   * Performs case-insensitive substring matching using `String.toLowerCase().contains()`
+   * Validates input (null checks, empty string checks)
 
-<img src="images/CommitActivityDiagram.png" width="250" />
+2. **CombinedLocationPredicate** - Filtering logic at the model layer
+   * Located in the `seedu.address.model.location.predicates` package.
+   * Combines multiple field-specific predicates (like `NameContainsKeywordsPredicate`, `TagMatchesKeywordsPredicate`, etc.).
+   * Executes AND logic across all specified prefixes using `Stream::allMatch`. A location only matches if it satisfies all provided prefix conditions simultaneously.
 
-#### Design considerations:
+3. **Field-specific Predicates (e.g., NameContainsKeywordsPredicate)**
+   * Built for specific attributes. `NameContainsKeywordsPredicate` maintains OR search logic for unprefixed queries: multiple keywords safely return matching locations if ANY keyword substring matches.
+   * Other predicates (like Address, Email, Phone) verify substring matches for their respective fields.
 
-**Aspect: How undo & redo executes:**
+4. **FindCommandParser** - Command execution layer
+   * Works seamlessly with tokenized prefixes (`n/`, `p/`, `e/`, `t/`, `d/`, etc.). 
+   * Assembles all user inputs. Single unstructured queries fallback to OR logic on names.
+   * **Boolean Precedence:** The parser groups all unprefixed keywords into a single `NameContainsKeywordsPredicate` (internal OR logic). This predicate is then bundled with all other field-specific predicates into a `CombinedLocationPredicate`, which evaluates them using **AND logic**. This ensures that unstructured keywords act as a base filter that must be satisfied alongside every specific prefix constraint.
+   * Reports filtered results to the UI through the model's filtered location list
 
-* **Alternative 1 (current choice):** Saves the entire address book.
-  * Pros: Easy to implement.
-  * Cons: May have performance issues in terms of memory usage.
+![Interactions Inside the Logic Component for the `find` Command](images/FindSequenceDiagram.png)
 
-* **Alternative 2:** Individual command knows how to undo/redo by
-  itself.
-  * Pros: Will use less memory (e.g. for `delete`, just save the person being deleted).
-  * Cons: We must ensure that the implementation of each individual command are correct.
+#### Design Considerations:
 
-_{more aspects and alternatives to be added}_
+**Aspect: Substring vs. Full Word Matching**
 
-### \[Proposed\] Data archiving
+* **Alternative 1 (current choice):** Substring matching (case-insensitive)
+  * Pros: More flexible search; users can find locations with partial input (e.g., "Jo Ha" matches "John's Restaurant", "Johan's Cafe", "Joust Arena", "Hans Cafe")
+  * Pros: Simple to implement using `String.contains()`
+  * Cons: May return more results than user expects (e.g., "e" matches many location names)
 
-_{Explain here how the data archiving feature will be implemented}_
+* **Alternative 2:** Full word matching only (previous implementation)
+  * Pros: More precise results; reduces false positives
+  * Cons: Less flexible; requires exact word matches
+  * Cons: Inconvenient for users who don't remember exact names
 
+* **Alternative 3:** Regex-based matching
+  * Pros: Maximum flexibility for complex patterns
+  * Cons: Higher complexity; potential performance overhead
+  * Cons: Poor user experience for non-technical users
+
+**Aspect: Multiple Condition Operations (AND/OR Logic)**
+
+* **Current choice:** AND logic for prefixed keywords, OR logic for globally unprefixed names.
+  * Pros: Provides fine-grained filtering when a tight match is desired (e.g., a "Halal" AND "Cafe" AND "visited on 23/9") while preserving simple, generic OR searches (e.g., "Mcdonalds KFC") out-of-the-box.
+  * Precedence: Explicitly defined as `(Unprefixed Keywords OR group) AND (Prefix 1) AND (Prefix 2) ...`. This allows users to predictably narrow down broad name searches with specific attributes.
+  * Cons: Can be slightly complex for purely non-technical users to grasp the difference between `find A B` (OR) vs `find n/A n/B` (AND).
+
+#### Testing Strategy:
+
+Comprehensive test coverage includes:
+
+1. **Unit Tests** (`StringUtilTest`):
+   - Substring at prefix, middle, suffix positions
+   - Case-insensitive matching
+   - Empty string and null validation
+
+2. **Component Tests** (`NameContainsKeywordsPredicateTest`):
+   - Single and multiple substring keywords
+   - OR logic verification
+   - Non-matching scenarios
+
+3. **Integration Tests** (`FindCommandTest`, `FindCommandParserTest`):
+   - End-to-end find command execution
+   - Parser correctly handles substring keywords
+   - Multiple locations matching different keywords
+   - Test data includes typical locations (e.g., restaurants, attractions, hotels)
+
+### Multi-Date Support
+
+#### Implementation
+
+The multi-date support feature allows a `Location` to have multiple visit dates. This is useful for users who visit the same location multiple times.
+
+**Design Overview:**
+
+1. **Location Model**
+   - Changed `visitDate` field from a single `VisitDate` object to a `Set<VisitDate>`.
+   - Updated constructor and getters to handle the set of visit dates.
+
+2. **Predicate Logic**
+   - Updated `VisitDateMatchesKeywordsPredicate` to check if a given date is present in the `Set<VisitDate>` of a `Location`.
+   - The search follows AND logic for multiple date prefixes: a location must have **all** the specified dates to match.
+
+3. **Parser Support**
+   - Updated `AddCommandParser` and `EditCommandParser` to handle multiple `d/` prefixes.
+   - `EditCommand` now supports `d/` (overwrite all), `d+/` (add specific dates), and `d-/` (remove specific dates).
+
+4. **Storage Compatibility**
+   - Updated `JsonAdaptedLocation` to handle both the old single `visitDate` field and the new `visitDates` array in the JSON file.
+   - This ensures that users can upgrade to the new version without losing their existing data.
+
+### Help Message Consistency
+
+Help messages were made more consistent by using two standardized formats:
+
+* a compact `Parameters`/`Example` format for single-purpose commands
+* a Usage-based format for commands with multiple forms
+
+Typical structure:
+
+Single-purpose commands:
+```
+command: description
+Parameters: ...
+Example: ...
+```
+Multi-purpose commands:
+```
+command: description
+Usage:
+  command form 1 – description
+  command form 2 – description
+Examples:
+  example 1
+  example 2
+```
+
+This improves readability without forcing all commands into one rigid structure. 
+
+Commands such as `help`, `note`, and `shortcut` has all their modes specified in the `Usage` format with more than one example, while simpler commands remain concise.
 
 --------------------------------------------------------------------------------------------------------------------
+
+<div style="page-break-after: always;"></div>
 
 ## **Documentation, logging, testing, configuration, dev-ops**
 
@@ -262,73 +412,279 @@ _{Explain here how the data archiving feature will be implemented}_
 
 **Target user profile**:
 
-* has a need to manage a significant number of contacts
-* prefer desktop apps over other types
-* can type fast
+* is a backpacker or traveller
+* has a need to systematically catalogue multiple travel destinations and points of interest
+* prefers lightweight desktop tools over visual-heavy travel apps
+* can type fast and values high-efficiency, keyboard-driven workflows
 * prefers typing to mouse interactions
-* is reasonably comfortable using CLI apps
+* is comfortable using CLI applications for structured and searchable itinerary planning
 
-**Value proposition**: manage contacts faster than a typical mouse/GUI driven app
+**Value proposition**: It allows for much more efficient searching for destinations and planning routes between points, and a much more accessible and seamless UI for users to list, edit or delete the destinations (by contacts and address) they are interested in for overseas trips, leisure or social visits.
 
+<div style="page-break-after: always;"></div>
 
 ### User stories
 
 Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unlikely to have) - `*`
 
-| Priority | As a …​                                    | I want to …​                     | So that I can…​                                                        |
-| -------- | ------------------------------------------ | ------------------------------ | ---------------------------------------------------------------------- |
-| `* * *`  | new user                                   | see usage instructions         | refer to instructions when I forget how to use the App                 |
-| `* * *`  | user                                       | add a new person               |                                                                        |
-| `* * *`  | user                                       | delete a person                | remove entries that I no longer need                                   |
-| `* * *`  | user                                       | find a person by name          | locate details of persons without having to go through the entire list |
-| `* *`    | user                                       | hide private contact details   | minimize chance of someone else seeing them by accident                |
-| `*`      | user with many persons in the address book | sort persons by name           | locate a person easily                                                 |
+| Priority | As a …​                    | I want to …​                                                                  | So that I can…​                                                             |
+|----------|----------------------------|-------------------------------------------------------------------------------|-----------------------------------------------------------------------------|
+| `* * *`  | user                       | add a new record with its address and contact details                         | have a central record of where to go next                                   |
+| `* * *`  | user                       | delete an existing record                                                     | remove unwanted entries                                                     |
+| `* * *`  | user                       | exit the program                                                              | -                                                                           |
+| `* * *`  | user                       | save my data                                                                  | revisit the app                                                             |
+| `* * *`  | user                       | edit details of a saved place                                                 | correct or update information                                               |
+| `* * *`  | experienced user           | use up and down arrows to echo my past commands                               | quickly retry commands that have a minor mistake                            |
+| `* * *`  | user                       | save my friends’ addresses                                                    | easier meetups and not have to store them separately from my travels        |
+| `* * *`  | student                    | handle my classwork that requires moving to mobile places                     | have a better plan without being confused about where to go next            |
+| `* * *`  | busy user                  | Organize my locations by dates                                                | remember where I have to be on a certain day                                |
+| `* * *`  | user                       | View a schedule for my locations by date                                      | be more organized                                                           |
+| `* *`    | user                       | add keywords/notes to specific addresses                                      | remember the details easily                                                 |
+| `* *`    | experienced user           | set shortcuts for my commands                                                 | use the app more efficiently                                                |
+| `* *`    | frequent user              | save shortcuts across restarts                                                | avoid recreating them every time I open the app                             |
+| `* *`    | user                       | mark my destinations with dates                                               | get an overview of the whole day                                            |
+| `* *`    | food explorer              | manage restaurant recommendations                                             | easily keep track of their addresses and opening hours                      |
+| `* *`    | food explorer              | group restaurant recommendations                                              | sort them out by preference/some other metric                               |
+| `* *`    | new user                   | view a help message explaining the keyboard commands                          | quickly learn how to use the app                                            |
+| `* *`    | tech-savvy user            | use a single keyboard command to search for all "sightseeing" spots           | find my next destination fast and easily                                    |
+| `* *`    | hasty user                 | quickly navigate my previous commands                                         | repeat my frequent commands and save time typing                            |
+| `* *`    | cautious solo traveller    | store emergency contacts (embassy, hospital, local police)                    | access them quickly in urgent situations                                    |
+| `* *`    | user                       | change the application's colour (light/dark mode)                             | read the content comfortably                                                |
+| `* *`    | user                       | pin important locations                                                       | quickly see my highest-priority entries                                     |
+| `* *`    | user with poor eyesight    | change my font size                                                           | see the content clearly                                                     |
+| `* *`    | user                       | edit phone numbers or addresses easily                                        | outdated contact details do not mislead me                                  |
+| `* *`    | clumsy user                | undo my previous actions                                                      | rectify any accidental commands                                             |
+| `* *`    | frequent traveller         | store different time zones                                                    | avoid making calls at inappropriate timings                                 |
+| `* *`    | solo traveller             | mark places as favorites                                                      | prioritize places I do not want to miss                                     |
+| `* *`    | user                       | archive places I have already visited                                         | keep my active list uncluttered                                             |
+| `* *`    | user                       | search for keywords in my contacts/addresses                                  | find one/several particular addresses without manual searching              |
+| `* *`    | user                       | tag different places based on groups (restaurants, attractions, hotels)       | filter for the type of location I am looking for                            |
+| `* *`    | concerned user             | mark destination information as verified or unverified                        | remember which destinations I have personally confirmed                     |
+| `*`      | user                       | group my destinations logically or manually                                   | view related destinations together                                          |
+| `*`      | user                       | sort saved places by distance                                                 | optimize my walking route and avoid backtracking                            |
+| `*`      | frequent planner/traveller | reliably set repeat trips (e.g. every second Sunday I'm going home)           | maintain regular routines like visiting family or planning frequent outings |
+| `*`      | user                       | attach notes to the places I’ve been                                          | remember if I enjoyed the place, or never want to go back                   |
+| `*`      | user                       | see my destinations in a schedule view                                        | easily visualize my itinerary                                               |
+| `*`      | user                       | attach and record my expenses                                                 | manage my budget                                                            |
+| `*`      | dark mode user             | use the app in dark mode                                                      | keep it consistent with the rest of my setup                                |
+| `*`      | parent                     | organize my trip together with different users (family, friends, tour agency) | allow them to contribute ideas/routes for my trip                           |
 
-*{More to be added}*
 
 ### Use cases
 
-(For all use cases below, the **System** is the `AddressBook` and the **Actor** is the `user`, unless specified otherwise)
+(For all use cases below, the **System** is `AddressMe` and the **Actor** is the `user`, unless specified otherwise)
 
-**Use case: Delete a person**
+**Use case: Add a location**
 
 **MSS**
 
-1.  User requests to list persons
-2.  AddressBook shows a list of persons
-3.  User requests to delete a specific person in the list
-4.  AddressBook deletes the person
+1. User inputs the details of a location.
+2. User submits the details to the system.
+3. System confirms the addition.
+4. System shows the updated list.<br>
+   Use case ends.
 
-    Use case ends.
+**Extensions**
+
+* 2a. At least one of the given details are invalid.
+    * 2a1. System shows an error message.<br>
+      Use case ends.
+
+
+* 2b. The name field is empty.
+    * 2b1. System shows an error message and informs the user the name cannot be blank.<br>
+      Use case ends.
+
+---
+
+**Use case: Shorten/specify own commands to enhance usage speed**
+
+**MSS**
+
+1. User requests to create a shortcut for an existing command.
+2. System validates the shortcut and the referenced command.
+3. System saves the shortcut.
+4. System confirms that the shortcut has been created.<br>
+   Use case ends.
+
+**Extensions**
+
+* 2a. The alias violates validation constraints.
+  (e.g. contains illegal characters, matches a reserved keyword, or conflicts with an existing alias)
+    * 2a1. System rejects the request and shows an appropriate error message.<br>
+      Use case ends.
+
+
+* 2b. The referenced command word is invalid.
+    * 2b1. System shows an error message indicating that the command is invalid.<br>
+      Use case ends.
+
+
+* 3a. Saving the shortcut fails due to a storage I/O error.
+    * 3a1. System shows an error message and does not persist the shortcut.<br>
+      Use case ends.
+
+---
+
+**Use case: Edit a location**
+
+**MSS**
+
+1. User requests to edit a specific location in the list by providing its index and the new details to be updated.
+2. System updates the location and shows a success message with the updated details.<br>
+   Use case ends.
+
+**Extensions**
+
+* 1a. The given index is out of range.
+    * 1a1. System shows an invalid index error message.<br>
+      Use case resumes at step 1.
+
+
+* 1b. The given index is not a valid integer.
+    * 1b1. System shows an invalid command format error message.<br>
+      Use case resumes at step 1.
+
+
+* 1c. The provided email format is invalid.
+    * 1c1. System shows an error message regarding the invalid email.<br>
+      Use case resumes at step 1.
+
+
+* 1d. The provided phone number format is invalid.
+    * 1d1. System shows an error message regarding the invalid phone number.<br>
+      Use case resumes at step 1.
+
+
+* 1e. The edited details result in a duplicate entry (it matches an existing entry's name + phone/email).
+    * 1e1. System rejects the edit, leaves the original record unchanged, and shows an error message.<br>
+      Use case resumes at step 1.
+
+---
+
+**Use case: List all locations**
+
+**MSS**
+
+1. User enters the list command.
+2. System shows a list of locations.<br>
+   Use case ends.
 
 **Extensions**
 
 * 2a. The list is empty.
+    * 2a1. System informs the user the list is empty.<br>
+      Use case ends.
 
-  Use case ends.
+---
 
-* 3a. The given index is invalid.
+**Use case: Modify your schedule on a specific day**
 
-    * 3a1. AddressBook shows an error message.
+**MSS**
 
-      Use case resumes at step 2.
+1. User enters the plan command with the desired date.
+2. System shows all the locations that fall on that date.
+3. User edits a location to add it to the date.
+4. System shows the updated schedule on that day.<br>
+   Use case ends.
 
-*{More to be added}*
+**Extensions**
+
+* 1a. The entered date is invalid.
+    * 1a1. System informs the user of correct date and command format.
+      Use case ends.
+
+---
+
+**Use case: Save and exit**
+
+**MSS**
+
+1. User enters the exit command.
+2. System closes the application.<br>
+   Use case ends.
+
+
+---
+
+**Use case: Delete one or more locations**
+
+**MSS**
+
+1. User requests to delete one or more locations by specifying their indices.
+2. System deletes all specified locations.<br>
+   Use case ends.
+
+**Extensions**
+
+* 1a. At least one given index is out of range.
+    * 1a1. System shows an invalid index error message.<br>
+      Use case resumes at step 1.
+
+
+* 1b. Duplicate indices are provided (e.g., `delete 2 2`).
+    * 1b1. System shows a duplicate indices error message.<br>
+      Use case resumes at step 1.
+
+
+* 1c. At least one given index are not valid integers.
+    * 1c1. System shows an invalid command format error message.<br>
+      Use case resumes at step 1.
+
+---
+
+**Use case: Undo the last change**
+
+**MSS**
+
+1. User executes a successful command.
+2. User wants to undo the command.
+3. System restores the previous state.
+4. System shows a success message.<br>
+   Use case ends.
+
+**Extensions**
+
+* 2a. There is no stored undo state.
+    * 2a1. System shows an error message.<br>
+      Use case ends.
+
+---
+
+**Use case: Redo the last undone change**
+
+**MSS**
+
+1. User successfully undoes an undoable change.
+2. User wants to redo the change.
+3. System reapplies the undone state.
+4. System shows a success message.<br>
+   Use case ends.
+
+**Extensions**
+
+* 2a. There is no stored redo state.
+    * 2a1. System shows an error message.<br>
+      Use case ends.
 
 ### Non-Functional Requirements
 
-1.  Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
-2.  Should be able to hold up to 1000 persons without a noticeable sluggishness in performance for typical usage.
-3.  A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
-
-*{More to be added}*
+1. Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
+2. Should be able to hold up to 1000 locations without a noticeable sluggishness in performance for typical usage.
+3. Should display a list of 1000 entries under 0.5 seconds when searching or using the “list” command.
+4. A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
+5. Should work well for standard screen resolutions 1920x1080 and higher of 100% and 125% scales.
+6. Should be usable for resolutions 1280x720 and higher and for screen scales 150%.
 
 ### Glossary
 
-* **Mainstream OS**: Windows, Linux, Unix, MacOS
-* **Private contact detail**: A contact detail that is not meant to be shared with others
+* **Mainstream OS**: Windows, macOS, and Linux.
+* **Location**: A saved place in AddressMe together with its contact and address details.
+* **Tag**: A label used to group similar saved locations.
 
 --------------------------------------------------------------------------------------------------------------------
+
+<div style="page-break-after: always;"></div>
 
 ## **Appendix: Instructions for manual testing**
 
@@ -336,47 +692,165 @@ Given below are instructions to test the app manually.
 
 <div markdown="span" class="alert alert-info">:information_source: **Note:** These instructions only provide a starting point for testers to work on;
 testers are expected to do more *exploratory* testing.
-
 </div>
+
+### Help Command
+
+1. Viewing general help
+    1. Test case: `help`<br>
+       Expected: A summary of all commands is displayed in the help window or output area.
+
+2. Viewing help for a specific command
+    1. Test case: `help add`<br>
+       Expected: Detailed usage information for the `add` command is displayed.
+
+3. Opening the user guide
+    1. Test case: `help -ug`<br>
+       Expected: The link to the user guide is opened in a new window.
+
+4. Invalid usage
+    1. Test case: `help unknowncommand`<br>
+       Expected: An error message is shown indicating the command is invalid.
 
 ### Launch and shutdown
 
 1. Initial launch
+    1. Download the jar file and copy into an empty folder.
+    2. Run `java -jar AddressMe.jar` in terminal.<br>
+       Expected: Shows the GUI with a set of sample contacts. The window size may not be optimum.
 
-   1. Download the jar file and copy into an empty folder
-
-   1. Double-click the jar file Expected: Shows the GUI with a set of sample contacts. The window size may not be optimum.
-
-1. Saving window preferences
-
-   1. Resize the window to an optimum size. Move the window to a different location. Close the window.
-
-   1. Re-launch the app by double-clicking the jar file.<br>
+2. Saving window preferences
+    1. Resize the window to an optimum size. Move the window to a different location. Close the window.
+    2. Re-launch the app by double-clicking the jar file.<br>
        Expected: The most recent window size and location is retained.
 
-1. _{ more test cases …​ }_
+### Autocomplete
 
-### Deleting a person
+1. Autocomplete a command with no shared prefix
+    1. Press `Tab` after typing `a`.<br>
+       Expected: the command line now shows `add`
 
-1. Deleting a person while all persons are being shown
+2. Autocomplete command with shared prefix
+    1. Press `Tab` after typing `e`.<br>
+       Expected: the command line still shows `e` (Since `exit` and `edit` exist)
 
-   1. Prerequisites: List all persons using the `list` command. Multiple persons in the list.
+### CLI History
+1. Recalling previous commands
+    1. With an empty command line, press `UP` repeatedly.<br>
+       Expected: Command line scrolls through previous commands
+    2. Now press `DOWN` repeatedly.<br>
+       Expected: Command line goes forward through commands and becomes blank again.
 
-   1. Test case: `delete 1`<br>
-      Expected: First contact is deleted from the list. Details of the deleted contact shown in the status message. Timestamp in the status bar is updated.
+2. Recalling commands after an error
+    1. Enter an erroneous command.<br>
+       Expected: The text should turn red.
+    2. Then, press `UP` once.<br>
+       Expected: Should see the command entered before the erroneous command.
 
-   1. Test case: `delete 0`<br>
-      Expected: No person is deleted. Error details shown in the status message. Status bar remains the same.
+### Deleting a location
 
-   1. Other incorrect delete commands to try: `delete`, `delete x`, `...` (where x is larger than the list size)<br>
-      Expected: Similar to previous.
+1. Deleting a location while all locations are being shown
+    1. List all locations using the `list` command. Ensure there are at least 2 locations in the list.
+    2. Test case: `delete 1`<br>
+       Expected: First contact is deleted from the list. Details of the deleted contact shown in result panel.
+    3. Test case: `delete 1 2`<br>
+       Expected: First and second contacts are deleted from the list. Details of the deleted locations are shown in result panel.
+    4. Test case: `delete 0`<br>
+       Expected: No location is deleted. Error message shown.
+    5. Other incorrect delete commands to try: `delete`, `delete x`, `delete 1 1`, `...` (where x is larger than the list size)<br>
+       Expected: No location is deleted. Error message shown.
 
-1. _{ more test cases …​ }_
 
-### Saving data
 
-1. Dealing with missing/corrupted data files
+### Undoing and redoing changes
 
-   1. _{explain how to simulate a missing/corrupted file, and the expected behavior}_
+1. Undo after a successful modifying command
 
-1. _{ more test cases …​ }_
+    1. Prerequisites: Start with at least one location in the list.
+    2. Test case: `delete 1` followed by `undo`<br>
+       Expected: The deleted location reappears. A success message for `undo` is shown.
+    3. Test case: `clear` followed by `undo`<br>
+       Expected: All previously saved locations are restored.
+    4. Test case: `shortcut set a add` followed by `undo`<br>
+       Expected: The shortcut `a -> add` is removed.
+
+2. Undo when no undo state exists
+
+    1. Prerequisites: Fresh app start with no prior successful undoable command.
+    2. Test case: `undo`<br>
+       Expected: No data changes. An error message is shown.
+
+3. Redo after undo
+
+    1. Prerequisites: Execute `add n/Test Place`, then `undo`.
+    2. Test case: `redo`<br>
+       Expected: `Test Place` is added back. A success message for `redo` is shown.
+    3. Test case: `redo` again<br>
+       Expected: No data changes. An error message is shown because only one redo level is supported.
+
+### Using Planner Panel
+
+1. Viewing Locations and Notes
+    1. After adding dates to locations and notes, use `plan DATE` where DATE is the same date.<br>
+       Expected: The locations and notes added should appear in the planner and the header changes to DATE.
+2. Changing entities with Planner open
+    1. `delete` a location or `note d-/` a note currently in the open planner.<br>
+       Expected: The planner is updated and the entity disappears.
+    2. `undo` your action. Expected: The item reappears in the planner.
+3. Clearing the planner
+    1. Type `plan` in the Command line.<br>
+       Expected: The planner is cleared and the header resets. The locations can still be view in the left list.
+
+<div style="page-break-after: always;"></div>
+
+### Flexible Name and Phone Input
+
+1. Adding locations with flexible names
+
+    1. Test case: `add n/McDonald's @ Orchard a/Some address c/123456`<br>  
+       Expected: Location is successfully added.
+
+    2. Test case: `add n/!!! a/Some address`<br>
+       Expected: Error message shown (no alphanumeric character).
+
+2. Adding locations with flexible phone numbers
+
+    1. Test case: `add n/Test p/+65 9123 1234`<br>
+       Expected: Location is successfully added.
+
+    2. Test case: `add n/Test p/123-456-789`<br>  
+       Expected: Location is successfully added.
+
+    3. Test case: `add n/Test p/-1234`<br>
+       Expected: Error message shown.
+
+
+### Editing Fields to Empty
+
+1. Clearing a field using edit
+
+    1. Prerequisites: At least one location exists with a phone number
+
+    2. Test case: `edit 1 p/`<br>   
+       Expected: Phone number of the location is removed.
+
+    3. Test case: `edit 1 n/`<br>
+       Expected: Name cannot be empty, error message shown (if applicable).
+
+---
+
+<div style="page-break-after: always;"></div>
+
+## **Appendix: Planned Enhancements**
+
+Team size: 5
+
+1. **Support autocomplete for tags.** Typing `t/a`, `t+/a` or `t-/a` then pressing `Tab` would autocomplete with any existing tags.
+   This is done by having a persistent tag management system, storing tags in data files, and loading them into a TagManager class upon startup.
+2. **Standardise ALL commands to use the prefixes for every variable**. This applies even for `INDEX`, with proposed tag `i/`. Currently, the implementation of different commands have slightly differing formats. Sometimes, commands take in strings with the `n/` prefix, like in `add`, but in `find` it does not. Then, in `plan` it doesn't take in a date with the `d/` prefix either. Thus, this enhancement will improve consistency across the different commands.
+3. **Support data archiving/hiding.** Old locations that is no longer needed can be archived for the future, so they don't appear but still recoverable.
+4. **Implement a range for date fields in `plan` and `find`**. This can allow users to view plans over a weekend for example, or to find locations over a range too.
+5. **Add an archiving system** to automatically manage past dates, enabling users to filter or hide outdated notes and locations.
+6. **Support multi-word shortcuts.** Shortcuts could expand to full commands such as `shortcut set theme dark dark`, so typing `dark` runs `theme dark`.
+7. **Support multi-level undo.** Instead of storing only one undo and redo snapshot, the app can maintain undo and redo stacks so users can reverse or reapply multiple successful undoable commands in sequence.
+8. **Add support for time to VisitDates** to more precisely plan schedules, meetings or reservations. It would be implemented as an optional add-on of the `d/` prefix.

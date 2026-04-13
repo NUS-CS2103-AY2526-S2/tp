@@ -7,6 +7,7 @@ import java.nio.file.Paths;
 import java.util.Objects;
 
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.commons.core.Theme;
 
 /**
  * Represents User's preferences.
@@ -14,7 +15,9 @@ import seedu.address.commons.core.GuiSettings;
 public class UserPrefs implements ReadOnlyUserPrefs {
 
     private GuiSettings guiSettings = new GuiSettings();
+    private Theme theme = Theme.LIGHT;
     private Path addressBookFilePath = Paths.get("data" , "addressbook.json");
+    private Path shortcutMapFilePath = Paths.get("data", "shortcut.json");
 
     /**
      * Creates a {@code UserPrefs} with default values.
@@ -35,7 +38,9 @@ public class UserPrefs implements ReadOnlyUserPrefs {
     public void resetData(ReadOnlyUserPrefs newUserPrefs) {
         requireNonNull(newUserPrefs);
         setGuiSettings(newUserPrefs.getGuiSettings());
+        setTheme(newUserPrefs.getTheme());
         setAddressBookFilePath(newUserPrefs.getAddressBookFilePath());
+        setShortcutMapFilePath(newUserPrefs.getShortcutMapFilePath());
     }
 
     public GuiSettings getGuiSettings() {
@@ -47,6 +52,16 @@ public class UserPrefs implements ReadOnlyUserPrefs {
         this.guiSettings = guiSettings;
     }
 
+    @Override
+    public Theme getTheme() {
+        return theme;
+    }
+
+    public void setTheme(Theme theme) {
+        requireNonNull(theme);
+        this.theme = theme;
+    }
+
     public Path getAddressBookFilePath() {
         return addressBookFilePath;
     }
@@ -54,6 +69,15 @@ public class UserPrefs implements ReadOnlyUserPrefs {
     public void setAddressBookFilePath(Path addressBookFilePath) {
         requireNonNull(addressBookFilePath);
         this.addressBookFilePath = addressBookFilePath;
+    }
+
+    public Path getShortcutMapFilePath() {
+        return shortcutMapFilePath;
+    }
+
+    public void setShortcutMapFilePath(Path shortcutMapFilePath) {
+        requireNonNull(shortcutMapFilePath);
+        this.shortcutMapFilePath = shortcutMapFilePath;
     }
 
     @Override
@@ -69,19 +93,23 @@ public class UserPrefs implements ReadOnlyUserPrefs {
 
         UserPrefs otherUserPrefs = (UserPrefs) other;
         return guiSettings.equals(otherUserPrefs.guiSettings)
-                && addressBookFilePath.equals(otherUserPrefs.addressBookFilePath);
+                && theme == otherUserPrefs.theme
+                && addressBookFilePath.equals(otherUserPrefs.addressBookFilePath)
+                && shortcutMapFilePath.equals(otherUserPrefs.shortcutMapFilePath);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(guiSettings, addressBookFilePath);
+        return Objects.hash(guiSettings, theme, addressBookFilePath, shortcutMapFilePath);
     }
 
     @Override
     public String toString() {
         StringBuilder sb = new StringBuilder();
         sb.append("Gui Settings : " + guiSettings);
+        sb.append("\nTheme : " + theme);
         sb.append("\nLocal data file location : " + addressBookFilePath);
+        sb.append("\nShortcut file location : " + shortcutMapFilePath);
         return sb.toString();
     }
 

@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.parser.ParserUtil.MESSAGE_INVALID_INDEX;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
+import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_LOCATION;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -14,15 +14,17 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Phone;
+import seedu.address.model.location.Address;
+import seedu.address.model.location.Email;
+import seedu.address.model.location.Name;
+import seedu.address.model.location.Phone;
+import seedu.address.model.location.PostalCode;
+import seedu.address.model.location.dates.VisitDate;
 import seedu.address.model.tag.Tag;
 
 public class ParserUtilTest {
-    private static final String INVALID_NAME = "R@chel";
-    private static final String INVALID_PHONE = "+651234";
+    private static final String INVALID_NAME = "R^chel";
+    private static final String INVALID_PHONE = "-651234";
     private static final String INVALID_ADDRESS = " ";
     private static final String INVALID_EMAIL = "example.com";
     private static final String INVALID_TAG = "#friend";
@@ -50,10 +52,10 @@ public class ParserUtilTest {
     @Test
     public void parseIndex_validInput_success() throws Exception {
         // No whitespaces
-        assertEquals(INDEX_FIRST_PERSON, ParserUtil.parseIndex("1"));
+        assertEquals(INDEX_FIRST_LOCATION, ParserUtil.parseIndex("1"));
 
         // Leading and trailing whitespaces
-        assertEquals(INDEX_FIRST_PERSON, ParserUtil.parseIndex("  1  "));
+        assertEquals(INDEX_FIRST_LOCATION, ParserUtil.parseIndex("  1  "));
     }
 
     @Test
@@ -146,6 +148,81 @@ public class ParserUtilTest {
         String emailWithWhitespace = WHITESPACE + VALID_EMAIL + WHITESPACE;
         Email expectedEmail = new Email(VALID_EMAIL);
         assertEquals(expectedEmail, ParserUtil.parseEmail(emailWithWhitespace));
+    }
+
+    @Test
+    public void parsePostalCode_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parsePostalCode(null));
+    }
+
+    @Test
+    public void parsePostalCode_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parsePostalCode("12 34")); // space invalid
+    }
+
+    @Test
+    public void parsePostalCode_validValueWithoutWhitespace_returnsPostalCode() throws Exception {
+        PostalCode expected = new PostalCode("530456");
+        assertEquals(expected, ParserUtil.parsePostalCode("530456"));
+    }
+
+    @Test
+    public void parsePostalCode_validValueWithWhitespace_returnsTrimmedPostalCode() throws Exception {
+        String input = "  530456  ";
+        PostalCode expected = new PostalCode("530456");
+        assertEquals(expected, ParserUtil.parsePostalCode(input));
+    }
+
+    @Test
+    public void parseVisitDate_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseVisitDate(null));
+    }
+
+    @Test
+    public void parseVisitDate_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseVisitDate("invalid-date"));
+    }
+
+    @Test
+    public void parseVisitDate_validValueWithoutWhitespace_returnsVisitDate() throws Exception {
+        VisitDate expected = VisitDate.of("2026-01-01");
+        assertEquals(expected, ParserUtil.parseVisitDate("2026-01-01"));
+    }
+
+    @Test
+    public void parseVisitDate_validValueWithWhitespace_returnsTrimmedVisitDate() throws Exception {
+        String input = "  2026-01-01  ";
+        VisitDate expected = VisitDate.of("2026-01-01");
+        assertEquals(expected, ParserUtil.parseVisitDate(input));
+    }
+
+    @Test
+    public void parseVisitDates_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseVisitDates(null));
+    }
+
+    @Test
+    public void parseVisitDates_emptyCollection_returnsEmptySet() throws Exception {
+        assertTrue(ParserUtil.parseVisitDates(Collections.emptyList()).isEmpty());
+    }
+
+    @Test
+    public void parseVisitDates_collectionWithValidDates_returnsVisitDateSet() throws Exception {
+        Set<VisitDate> actual = ParserUtil.parseVisitDates(
+                Arrays.asList("2026-01-01", "2026-01-02"));
+
+        Set<VisitDate> expected = new HashSet<>(Arrays.asList(
+                VisitDate.of("2026-01-01"),
+                VisitDate.of("2026-01-02")
+        ));
+
+        assertEquals(expected, actual);
+    }
+
+    @Test
+    public void parseVisitDates_collectionWithInvalidDate_throwsParseException() {
+        assertThrows(ParseException.class, () ->
+                ParserUtil.parseVisitDates(Arrays.asList("2026-01-01", "invalid-date")));
     }
 
     @Test

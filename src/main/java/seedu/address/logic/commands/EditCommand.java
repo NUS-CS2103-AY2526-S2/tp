@@ -2,11 +2,16 @@ package seedu.address.logic.commands;
 
 import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_DATE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_DATE_ADD;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_DATE_REMOVE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_POSTAL_CODE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
-import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG_ADD;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG_REMOVE;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -21,87 +26,157 @@ import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Person;
-import seedu.address.model.person.Phone;
+import seedu.address.model.location.Address;
+import seedu.address.model.location.Email;
+import seedu.address.model.location.Location;
+import seedu.address.model.location.Name;
+import seedu.address.model.location.Phone;
+import seedu.address.model.location.PostalCode;
+import seedu.address.model.location.dates.VisitDate;
 import seedu.address.model.tag.Tag;
 
 /**
- * Edits the details of an existing person in the address book.
+ * Edits the details of an existing location in the address book.
  */
 public class EditCommand extends Command {
 
     public static final String COMMAND_WORD = "edit";
 
-    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Edits the details of the person identified "
-            + "by the index number used in the displayed person list. "
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Edits the details of the location identified "
+            + "by the index number used in the displayed location list. "
             + "Existing values will be overwritten by the input values.\n"
-            + "Parameters: INDEX (must be a positive integer) "
+            + "Parameters: INDEX "
             + "[" + PREFIX_NAME + "NAME] "
             + "[" + PREFIX_PHONE + "PHONE] "
             + "[" + PREFIX_EMAIL + "EMAIL] "
             + "[" + PREFIX_ADDRESS + "ADDRESS] "
+            + "[" + PREFIX_POSTAL_CODE + "POSTAL_CODE] "
+            + "[" + PREFIX_DATE + "DATE]... "
             + "[" + PREFIX_TAG + "TAG]...\n"
+            + "            [" + PREFIX_DATE_ADD + "DATE]... "
+            + "[" + PREFIX_DATE_REMOVE + "DATE]... "
+            + "[" + PREFIX_TAG_ADD + "TAG]... "
+            + "[" + PREFIX_TAG_REMOVE + "TAG]...\n"
+            + "Notes: INDEX must be a positive integer.\n"
+            + "       t/ or d/ replaces all tags and dates respectively; "
+            + "t+/t-/ and d+/d-/ adds or removes specified tag(s) and date(s) respectively.\n"
+            + "       Do not mix standard and incremental forms (e.g. do not use d/ and d+/ together).\n"
             + "Example: " + COMMAND_WORD + " 1 "
             + PREFIX_PHONE + "91234567 "
-            + PREFIX_EMAIL + "johndoe@example.com";
+            + PREFIX_EMAIL + "contact@sundowncafe.com "
+            + PREFIX_DATE_ADD + "2026-01-01 "
+            + PREFIX_DATE_REMOVE + "2026-02-01";
 
-    public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited Person: %1$s";
+    public static final String MESSAGE_EDIT_LOCATION_SUCCESS = "Edited Location: %1$s";
     public static final String MESSAGE_NOT_EDITED = "At least one field to edit must be provided.";
-    public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book.";
+    public static final String MESSAGE_DUPLICATE_LOCATION = "This location already exists in the address book.";
+    public static final String MESSAGE_CANNOT_OVERRIDE_AND_MODIFY_TAGS = "Cannot combine t/ with t+/ or t-/";
+    public static final String MESSAGE_CANNOT_OVERRIDE_AND_MODIFY_DATES = "Cannot combine d/ with d+/ or d-/";
 
     private final Index index;
-    private final EditPersonDescriptor editPersonDescriptor;
+    private final EditLocationDescriptor editLocationDescriptor;
 
     /**
-     * @param index of the person in the filtered person list to edit
-     * @param editPersonDescriptor details to edit the person with
+     * @param index of the location in the filtered location list to edit
+     * @param editLocationDescriptor details to edit the location with
      */
-    public EditCommand(Index index, EditPersonDescriptor editPersonDescriptor) {
+    public EditCommand(Index index, EditLocationDescriptor editLocationDescriptor) {
         requireNonNull(index);
-        requireNonNull(editPersonDescriptor);
+        requireNonNull(editLocationDescriptor);
 
         this.index = index;
-        this.editPersonDescriptor = new EditPersonDescriptor(editPersonDescriptor);
+        this.editLocationDescriptor = new EditLocationDescriptor(editLocationDescriptor);
     }
 
     @Override
     public CommandResult execute(Model model) throws CommandException {
         requireNonNull(model);
-        List<Person> lastShownList = model.getFilteredPersonList();
+        List<Location> lastShownList = model.getFilteredLocationList();
 
         if (index.getZeroBased() >= lastShownList.size()) {
-            throw new CommandException(Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+            throw new CommandException(Messages.getInvalidLocationDisplayedIndexMessage(lastShownList.size()));
         }
 
-        Person personToEdit = lastShownList.get(index.getZeroBased());
-        Person editedPerson = createEditedPerson(personToEdit, editPersonDescriptor);
+        Location locationToEdit = lastShownList.get(index.getZeroBased());
+        Location editedLocation = createEditedLocation(locationToEdit, editLocationDescriptor);
 
-        if (!personToEdit.isSamePerson(editedPerson) && model.hasPerson(editedPerson)) {
-            throw new CommandException(MESSAGE_DUPLICATE_PERSON);
+        if (!locationToEdit.isSameLocation(editedLocation) && model.hasLocation(editedLocation)) {
+            throw new CommandException(MESSAGE_DUPLICATE_LOCATION);
         }
 
-        model.setPerson(personToEdit, editedPerson);
-        model.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
-        return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson)));
+        // changing existing location to another via identity fields (postal code, address)
+        if (model.hasMoreLocation(editedLocation)) {
+            throw new CommandException(MESSAGE_DUPLICATE_LOCATION);
+        }
+
+        model.setLocation(locationToEdit, editedLocation);
+        return new CommandResult(String.format(MESSAGE_EDIT_LOCATION_SUCCESS, Messages.format(editedLocation)));
+    }
+
+    @Override
+    public boolean isStateMutating() {
+        return true;
     }
 
     /**
-     * Creates and returns a {@code Person} with the details of {@code personToEdit}
-     * edited with {@code editPersonDescriptor}.
+     * Creates and returns a {@code Location} with the details of {@code locationToEdit}
+     * edited with {@code editLocationDescriptor}.
      */
-    private static Person createEditedPerson(Person personToEdit, EditPersonDescriptor editPersonDescriptor) {
-        assert personToEdit != null;
+    private static Location createEditedLocation(Location locationToEdit,
+                                                 EditLocationDescriptor editLocationDescriptor) {
+        assert locationToEdit != null;
 
-        Name updatedName = editPersonDescriptor.getName().orElse(personToEdit.getName());
-        Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
-        Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
-        Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
-        Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
+        Name updatedName = editLocationDescriptor.getName().orElse(locationToEdit.getName());
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        Optional<Phone> updatedPhone = editLocationDescriptor.getPhone().isPresent()
+                ? Optional.of(editLocationDescriptor.getPhone().get())
+                : locationToEdit.getPhone();
+
+        Optional<Email> updatedEmail = editLocationDescriptor.getEmail().isPresent()
+                ? Optional.of(editLocationDescriptor.getEmail().get())
+                : locationToEdit.getEmail();
+
+        Optional<Address> updatedAddress = editLocationDescriptor.getAddress().isPresent()
+                ? Optional.of(editLocationDescriptor.getAddress().get())
+                : locationToEdit.getAddress();
+
+        Optional<PostalCode> updatedPostalCode = editLocationDescriptor.getPostalCode().isPresent()
+                ? Optional.of(editLocationDescriptor.getPostalCode().get())
+                : locationToEdit.getPostalCode();
+
+        Set<VisitDate> updatedVisitDates;
+        if (editLocationDescriptor.getVisitDates().isPresent()) {
+            updatedVisitDates = new HashSet<>(editLocationDescriptor.getVisitDates().get());
+        } else {
+            updatedVisitDates = new HashSet<>(locationToEdit.getVisitDates());
+            editLocationDescriptor.getVisitDatesToAdd().ifPresent(updatedVisitDates::addAll);
+            editLocationDescriptor.getVisitDatesToRemove().ifPresent(updatedVisitDates::removeAll);
+        }
+
+        Set<Tag> updatedTags;
+        if (editLocationDescriptor.getTags().isPresent()) {
+            updatedTags = new HashSet<>(editLocationDescriptor.getTags().get());
+        } else {
+            updatedTags = new HashSet<>(locationToEdit.getTags());
+            editLocationDescriptor.getTagsToAdd().ifPresent(updatedTags::addAll);
+            editLocationDescriptor.getTagsToRemove().ifPresent(updatedTags::removeAll);
+        }
+
+        if (editLocationDescriptor.isClearPhone) {
+            updatedPhone = Optional.empty();
+        }
+        if (editLocationDescriptor.isClearEmail) {
+            updatedEmail = Optional.empty();
+        }
+        if (editLocationDescriptor.isClearAddress) {
+            updatedAddress = Optional.empty();
+        }
+        if (editLocationDescriptor.isClearPostal) {
+            updatedPostalCode = Optional.empty();
+        }
+
+        return new Location(updatedName, updatedPhone, updatedEmail,
+                updatedAddress, updatedPostalCode, updatedVisitDates, updatedTags, locationToEdit.getNotes());
     }
 
     @Override
@@ -110,54 +185,89 @@ public class EditCommand extends Command {
             return true;
         }
 
-        // instanceof handles nulls
         if (!(other instanceof EditCommand)) {
             return false;
         }
 
         EditCommand otherEditCommand = (EditCommand) other;
         return index.equals(otherEditCommand.index)
-                && editPersonDescriptor.equals(otherEditCommand.editPersonDescriptor);
+                && editLocationDescriptor.equals(otherEditCommand.editLocationDescriptor);
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
                 .add("index", index)
-                .add("editPersonDescriptor", editPersonDescriptor)
+                .add("editLocationDescriptor", editLocationDescriptor)
                 .toString();
     }
 
     /**
-     * Stores the details to edit the person with. Each non-empty field value will replace the
-     * corresponding field value of the person.
+     * Stores the details to edit the location with. Each non-empty field value will replace the
+     * corresponding field value of the location.
      */
-    public static class EditPersonDescriptor {
+    public static class EditLocationDescriptor {
         private Name name;
         private Phone phone;
         private Email email;
         private Address address;
+        private PostalCode postalCode;
+        private Set<VisitDate> visitDates;
         private Set<Tag> tags;
 
-        public EditPersonDescriptor() {}
+        private Set<VisitDate> visitDatesToAdd;
+        private Set<VisitDate> visitDatesToRemove;
+
+        private Set<Tag> tagsToAdd;
+        private Set<Tag> tagsToRemove;
+
+        private boolean isClearPhone = false;
+        private boolean isClearEmail = false;
+        private boolean isClearPostal = false;
+        private boolean isClearAddress = false;
+
+
+        public EditLocationDescriptor() {}
 
         /**
          * Copy constructor.
          * A defensive copy of {@code tags} is used internally.
          */
-        public EditPersonDescriptor(EditPersonDescriptor toCopy) {
+        public EditLocationDescriptor(EditLocationDescriptor toCopy) {
             setName(toCopy.name);
             setPhone(toCopy.phone);
             setEmail(toCopy.email);
             setAddress(toCopy.address);
+            setPostalCode(toCopy.postalCode);
+            setVisitDates(toCopy.visitDates);
+            setVisitDatesToAdd(toCopy.visitDatesToAdd);
+            setVisitDatesToRemove(toCopy.visitDatesToRemove);
             setTags(toCopy.tags);
+            setTagsToAdd(toCopy.tagsToAdd);
+            setTagsToRemove(toCopy.tagsToRemove);
+            if (toCopy.isClearPhone) {
+                setClearPhone();
+            }
+            if (toCopy.isClearAddress) {
+                setClearAddress();
+            }
+            if (toCopy.isClearEmail) {
+                setClearEmail();
+            }
+            if (toCopy.isClearPostal) {
+                setClearPostal();
+            }
         }
 
         /**
          * Returns true if at least one field is edited.
          */
         public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+            return CollectionUtil.isAnyNonNull(
+                    name, phone, email, address, postalCode, visitDates, tags,
+                    visitDatesToAdd, visitDatesToRemove,
+                    tagsToAdd, tagsToRemove
+            ) || isClearPostal || isClearAddress || isClearPhone || isClearEmail;
         }
 
         public void setName(Name name) {
@@ -192,12 +302,46 @@ public class EditCommand extends Command {
             return Optional.ofNullable(address);
         }
 
+        public void setPostalCode(PostalCode postalCode) {
+            this.postalCode = postalCode;
+        }
+
+        public Optional<PostalCode> getPostalCode() {
+            return Optional.ofNullable(postalCode);
+        }
+
+        public void setVisitDates(Set<VisitDate> visitDates) {
+            this.visitDates = (visitDates != null) ? new HashSet<>(visitDates) : null;
+        }
+
+        public Optional<Set<VisitDate>> getVisitDates() {
+            return (visitDates != null) ? Optional.of(Collections.unmodifiableSet(visitDates)) : Optional.empty();
+        }
+
         /**
          * Sets {@code tags} to this object's {@code tags}.
          * A defensive copy of {@code tags} is used internally.
          */
         public void setTags(Set<Tag> tags) {
             this.tags = (tags != null) ? new HashSet<>(tags) : null;
+        }
+
+        public void setVisitDatesToAdd(Set<VisitDate> visitDatesToAdd) {
+            this.visitDatesToAdd = (visitDatesToAdd != null) ? new HashSet<>(visitDatesToAdd) : null;
+        }
+
+        public Optional<Set<VisitDate>> getVisitDatesToAdd() {
+            return (visitDatesToAdd != null)
+                    ? Optional.of(Collections.unmodifiableSet(visitDatesToAdd)) : Optional.empty();
+        }
+
+        public void setVisitDatesToRemove(Set<VisitDate> visitDatesToRemove) {
+            this.visitDatesToRemove = (visitDatesToRemove != null) ? new HashSet<>(visitDatesToRemove) : null;
+        }
+
+        public Optional<Set<VisitDate>> getVisitDatesToRemove() {
+            return (visitDatesToRemove != null)
+                    ? Optional.of(Collections.unmodifiableSet(visitDatesToRemove)) : Optional.empty();
         }
 
         /**
@@ -209,23 +353,60 @@ public class EditCommand extends Command {
             return (tags != null) ? Optional.of(Collections.unmodifiableSet(tags)) : Optional.empty();
         }
 
+        public void setTagsToAdd(Set<Tag> tagsToAdd) {
+            this.tagsToAdd = (tagsToAdd != null) ? new HashSet<>(tagsToAdd) : null;
+        }
+
+        public Optional<Set<Tag>> getTagsToAdd() {
+            return (tagsToAdd != null) ? Optional.of(Collections.unmodifiableSet(tagsToAdd)) : Optional.empty();
+        }
+
+        public void setTagsToRemove(Set<Tag> tagsToRemove) {
+            this.tagsToRemove = (tagsToRemove != null) ? new HashSet<>(tagsToRemove) : null;
+        }
+
+        public Optional<Set<Tag>> getTagsToRemove() {
+            return (tagsToRemove != null) ? Optional.of(Collections.unmodifiableSet(tagsToRemove)) : Optional.empty();
+        }
+
+        public void setClearPhone() {
+            this.isClearPhone = true;
+        }
+
+        public void setClearEmail() {
+            this.isClearEmail = true;
+        }
+
+        public void setClearAddress() {
+            this.isClearAddress = true;
+        }
+
+        public void setClearPostal() {
+            this.isClearPostal = true;
+        }
+
         @Override
         public boolean equals(Object other) {
             if (other == this) {
                 return true;
             }
 
-            // instanceof handles nulls
-            if (!(other instanceof EditPersonDescriptor)) {
+            if (!(other instanceof EditLocationDescriptor)) {
                 return false;
             }
 
-            EditPersonDescriptor otherEditPersonDescriptor = (EditPersonDescriptor) other;
-            return Objects.equals(name, otherEditPersonDescriptor.name)
-                    && Objects.equals(phone, otherEditPersonDescriptor.phone)
-                    && Objects.equals(email, otherEditPersonDescriptor.email)
-                    && Objects.equals(address, otherEditPersonDescriptor.address)
-                    && Objects.equals(tags, otherEditPersonDescriptor.tags);
+            EditLocationDescriptor otherEditLocationDescriptor = (EditLocationDescriptor) other;
+            return Objects.equals(name, otherEditLocationDescriptor.name)
+                    && Objects.equals(phone, otherEditLocationDescriptor.phone)
+                    && Objects.equals(email, otherEditLocationDescriptor.email)
+                    && Objects.equals(address, otherEditLocationDescriptor.address)
+                    && Objects.equals(postalCode, otherEditLocationDescriptor.postalCode)
+                    && Objects.equals(visitDates, otherEditLocationDescriptor.visitDates)
+                    && Objects.equals(visitDatesToAdd, otherEditLocationDescriptor.visitDatesToAdd)
+                    && Objects.equals(visitDatesToRemove, otherEditLocationDescriptor.visitDatesToRemove)
+                    && Objects.equals(tags, otherEditLocationDescriptor.tags)
+                    && Objects.equals(tagsToAdd, otherEditLocationDescriptor.tagsToAdd)
+                    && Objects.equals(tagsToRemove, otherEditLocationDescriptor.tagsToRemove);
         }
 
         @Override
@@ -235,7 +416,13 @@ public class EditCommand extends Command {
                     .add("phone", phone)
                     .add("email", email)
                     .add("address", address)
+                    .add("postalCode", postalCode)
+                    .add("visitDates", visitDates)
+                    .add("visitDatesToAdd", visitDatesToAdd)
+                    .add("visitDatesToRemove", visitDatesToRemove)
                     .add("tags", tags)
+                    .add("tagsToAdd", tagsToAdd)
+                    .add("tagsToRemove", tagsToRemove)
                     .toString();
         }
     }

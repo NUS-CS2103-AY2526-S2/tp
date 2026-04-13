@@ -9,51 +9,51 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Stanve Widjaja
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/stanvewidjaja.png" width="200px">
 
 [[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
+[[github](https://github.com/stanvewidjaja)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Project Advisor
 
-### Jane Doe
+### Foysal Ahmed
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/foysalahm10.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/foysalAhm10)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Team Lead
 * Responsibilities: UI
 
-### Johnny Doe
+### Tan I-hur
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/tacotako.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/TacoTako)] [[portfolio](team/johndoe.md)]
 
 * Role: Developer
 * Responsibilities: Data
 
-### Jean Doe
+### Victor Au Yeung
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/victorauyeung.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/victorauyeung)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Developer
 * Responsibilities: Dev Ops + Threading
 
-### James Doe
+### Zhenghao Shi
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/zhenghao229.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/Zhenghao229)]
+[[portfolio](team/Zhenghao.md)]
 
 * Role: Developer
 * Responsibilities: UI

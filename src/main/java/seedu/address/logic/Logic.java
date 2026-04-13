@@ -2,13 +2,16 @@ package seedu.address.logic;
 
 import java.nio.file.Path;
 
+import javafx.beans.value.ObservableValue;
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.commons.core.Theme;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.ReadOnlyAddressBook;
-import seedu.address.model.person.Person;
+import seedu.address.model.location.Location;
+import seedu.address.model.location.NoteContent;
 
 /**
  * API of the Logic component
@@ -30,8 +33,14 @@ public interface Logic {
      */
     ReadOnlyAddressBook getAddressBook();
 
-    /** Returns an unmodifiable view of the filtered list of persons */
-    ObservableList<Person> getFilteredPersonList();
+    /** Returns an unmodifiable view of the filtered list of locations */
+    ObservableList<Location> getFilteredLocationList();
+
+    /** Returns an unmodifiable view of the locations to be displayed in the planner */
+    ObservableList<Location> getPlannerLocationList();
+
+    /** Returns an observable property pointing to the current active note in the planner */
+    ObservableValue<NoteContent> getPlannerNoteProperty();
 
     /**
      * Returns the user prefs' address book file path.
@@ -44,7 +53,22 @@ public interface Logic {
     GuiSettings getGuiSettings();
 
     /**
+     * Returns the user prefs' theme.
+     */
+    Theme getTheme();
+
+    /**
      * Set the user prefs' GUI settings.
      */
     void setGuiSettings(GuiSettings guiSettings);
+
+    /**
+     * Sets the user prefs' theme.
+     */
+    void setTheme(Theme theme);
+
+    /**
+     * Returns the user command history
+     */
+    CliHistory getCommandHistory();
 }
