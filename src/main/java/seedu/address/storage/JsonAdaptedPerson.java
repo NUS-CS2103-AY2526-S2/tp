@@ -11,10 +11,12 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 
 import seedu.address.commons.exceptions.IllegalValueException;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.BusyPeriod;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Role;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -24,19 +26,26 @@ class JsonAdaptedPerson {
 
     public static final String MISSING_FIELD_MESSAGE_FORMAT = "Person's %s field is missing!";
 
+    private final String role;
     private final String name;
     private final String phone;
     private final String email;
     private final String address;
     private final List<JsonAdaptedTag> tags = new ArrayList<>();
+    private final List<JsonAdaptedBusyPeriod> busyPeriods = new ArrayList<>();
 
     /**
      * Constructs a {@code JsonAdaptedPerson} with the given person details.
      */
     @JsonCreator
-    public JsonAdaptedPerson(@JsonProperty("name") String name, @JsonProperty("phone") String phone,
-            @JsonProperty("email") String email, @JsonProperty("address") String address,
-            @JsonProperty("tags") List<JsonAdaptedTag> tags) {
+    public JsonAdaptedPerson(@JsonProperty("role") String role, @JsonProperty("name") String name,
+                             @JsonProperty("phone") String phone, @JsonProperty("email") String email,
+                             @JsonProperty("address") String address,
+                             @JsonProperty("busyStartDate") String busyStartDate,
+                             @JsonProperty("busyEndDate") String busyEndDate,
+                             @JsonProperty("tags") List<JsonAdaptedTag> tags,
+                             @JsonProperty("busyPeriods") List<JsonAdaptedBusyPeriod> busyPeriods) {
+        this.role = role;
         this.name = name;
         this.phone = phone;
         this.email = email;
@@ -44,18 +53,28 @@ class JsonAdaptedPerson {
         if (tags != null) {
             this.tags.addAll(tags);
         }
+        if (busyPeriods != null) {
+            this.busyPeriods.addAll(busyPeriods);
+        }
+        if (busyStartDate != null && busyEndDate != null) {
+            this.busyPeriods.add(new JsonAdaptedBusyPeriod(busyStartDate, busyEndDate));
+        }
     }
 
     /**
      * Converts a given {@code Person} into this class for Jackson use.
      */
     public JsonAdaptedPerson(Person source) {
+        role = source.getRole().map(r -> r.roleName).orElse(null);
         name = source.getName().fullName;
-        phone = source.getPhone().value;
-        email = source.getEmail().value;
-        address = source.getAddress().value;
+        phone = source.getPhone().map(p -> p.value).orElse(null);
+        email = source.getEmail().map(e -> e.value).orElse(null);
+        address = source.getAddress().map(a -> a.value).orElse(null);
         tags.addAll(source.getTags().stream()
                 .map(JsonAdaptedTag::new)
+                .collect(Collectors.toList()));
+        busyPeriods.addAll(source.getBusyPeriods().stream()
+                .map(JsonAdaptedBusyPeriod::new)
                 .collect(Collectors.toList()));
     }
 
@@ -70,6 +89,21 @@ class JsonAdaptedPerson {
             personTags.add(tag.toModelType());
         }
 
+        final List<BusyPeriod> personBusyPeriods = new ArrayList<>();
+        for (JsonAdaptedBusyPeriod busyPeriod : busyPeriods) {
+            personBusyPeriods.add(busyPeriod.toModelType());
+        }
+
+        java.util.Optional<Role> modelRole;
+        if (role != null) {
+            if (!Role.isValidRole(role)) {
+                throw new IllegalValueException(Role.MESSAGE_CONSTRAINTS);
+            }
+            modelRole = java.util.Optional.of(new Role(role));
+        } else {
+            modelRole = java.util.Optional.empty();
+        }
+
         if (name == null) {
             throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Name.class.getSimpleName()));
         }
@@ -78,32 +112,38 @@ class JsonAdaptedPerson {
         }
         final Name modelName = new Name(name);
 
-        if (phone == null) {
-            throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Phone.class.getSimpleName()));
+        java.util.Optional<Phone> modelPhone;
+        if (phone != null) {
+            if (!Phone.isValidPhone(phone)) {
+                throw new IllegalValueException(Phone.MESSAGE_CONSTRAINTS);
+            }
+            modelPhone = java.util.Optional.of(new Phone(phone));
+        } else {
+            modelPhone = java.util.Optional.empty();
         }
-        if (!Phone.isValidPhone(phone)) {
-            throw new IllegalValueException(Phone.MESSAGE_CONSTRAINTS);
-        }
-        final Phone modelPhone = new Phone(phone);
 
-        if (email == null) {
-            throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Email.class.getSimpleName()));
+        java.util.Optional<Email> modelEmail;
+        if (email != null) {
+            if (!Email.isValidEmail(email)) {
+                throw new IllegalValueException(Email.MESSAGE_CONSTRAINTS);
+            }
+            modelEmail = java.util.Optional.of(new Email(email));
+        } else {
+            modelEmail = java.util.Optional.empty();
         }
-        if (!Email.isValidEmail(email)) {
-            throw new IllegalValueException(Email.MESSAGE_CONSTRAINTS);
-        }
-        final Email modelEmail = new Email(email);
 
-        if (address == null) {
-            throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Address.class.getSimpleName()));
+        java.util.Optional<Address> modelAddress;
+        if (address != null) {
+            if (!Address.isValidAddress(address)) {
+                throw new IllegalValueException(Address.MESSAGE_CONSTRAINTS);
+            }
+            modelAddress = java.util.Optional.of(new Address(address));
+        } else {
+            modelAddress = java.util.Optional.empty();
         }
-        if (!Address.isValidAddress(address)) {
-            throw new IllegalValueException(Address.MESSAGE_CONSTRAINTS);
-        }
-        final Address modelAddress = new Address(address);
 
         final Set<Tag> modelTags = new HashSet<>(personTags);
-        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelTags);
+        final Set<BusyPeriod> modelBusyPeriods = new HashSet<>(personBusyPeriods);
+        return new Person(modelRole, modelName, modelPhone, modelEmail, modelAddress, modelTags, modelBusyPeriods);
     }
-
 }

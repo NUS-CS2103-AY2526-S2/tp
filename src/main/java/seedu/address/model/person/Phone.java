@@ -8,11 +8,16 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  * Guarantees: immutable; is valid as declared in {@link #isValidPhone(String)}
  */
 public class Phone {
-
+    /**
+     * Thinh: I used AI assistance to help refine the implementation that
+     * allows spaces in phone-number input while normalizing the stored value
+     * by removing whitespace. I reviewed and adjusted the final code.
+     */
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Phone numbers should only contain numbers, and it should be at least 3 digits long";
-    public static final String VALIDATION_REGEX = "\\d{3,}";
+            "Phone numbers should only contain numbers, and it should be at least 3 digits long\n"
+                    + "Spaces in between digits are allowed";
+    public static final String VALIDATION_REGEX = "\\d(\\s*\\d){2,}";
     public final String value;
 
     /**
@@ -23,7 +28,13 @@ public class Phone {
     public Phone(String phone) {
         requireNonNull(phone);
         checkArgument(isValidPhone(phone), MESSAGE_CONSTRAINTS);
-        value = phone;
+
+        String phoneWithNoSpaces = removeSpaces(phone);
+        value = phoneWithNoSpaces;
+    }
+
+    private String removeSpaces(String phone) {
+        return phone.replaceAll("\\s+", "");
     }
 
     /**

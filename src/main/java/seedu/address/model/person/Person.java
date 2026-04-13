@@ -5,51 +5,89 @@ import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.model.tag.Tag;
 
 /**
- * Represents a Person in the address book.
- * Guarantees: details are present and not null, field values are validated, immutable.
+ * Represents a Person's identity in the address book.
+ * Guarantees: minimum details are present and not null, field values are validated, immutable.
  */
 public class Person {
 
     // Identity fields
+    private final Optional<Role> role;
     private final Name name;
-    private final Phone phone;
-    private final Email email;
+    private final Optional<Phone> phone;
+    private final Optional<Email> email;
 
     // Data fields
-    private final Address address;
+    private final Optional<Address> address;
     private final Set<Tag> tags = new HashSet<>();
+    private final Set<BusyPeriod> busyPeriods = new HashSet<>();
 
     /**
-     * Every field must be present and not null.
+     * Legacy constructor: Wraps nullable parameters in Optionals.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Role role, Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
+        requireAllNonNull(name, tags);
+        this.role = Optional.ofNullable(role);
+        this.name = name;
+        this.phone = Optional.ofNullable(phone);
+        this.email = Optional.ofNullable(email);
+        this.address = Optional.ofNullable(address);
+        this.tags.addAll(tags);
+    }
+
+    /**
+     * Legacy constructor: Wraps nullable parameters in Optionals.
+     */
+    public Person(Role role, Name name, Phone phone, Email email, Address address, Set<Tag> tags,
+                  Set<BusyPeriod> busyPeriods) {
+        requireAllNonNull(name, tags, busyPeriods);
+        this.role = Optional.ofNullable(role);
+        this.name = name;
+        this.phone = Optional.ofNullable(phone);
+        this.email = Optional.ofNullable(email);
+        this.address = Optional.ofNullable(address);
+        this.tags.addAll(tags);
+        this.busyPeriods.addAll(busyPeriods);
+    }
+
+    /**
+     * Main constructor utilizing Optionals natively.
+     */
+    public Person(Optional<Role> role, Name name, Optional<Phone> phone, Optional<Email> email,
+                  Optional<Address> address, Set<Tag> tags, Set<BusyPeriod> busyPeriods) {
+        requireAllNonNull(role, name, phone, email, address, tags, busyPeriods);
+        this.role = role;
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
         this.tags.addAll(tags);
+        this.busyPeriods.addAll(busyPeriods);
+    }
+
+    public Optional<Role> getRole() {
+        return role;
     }
 
     public Name getName() {
         return name;
     }
 
-    public Phone getPhone() {
+    public Optional<Phone> getPhone() {
         return phone;
     }
 
-    public Email getEmail() {
+    public Optional<Email> getEmail() {
         return email;
     }
 
-    public Address getAddress() {
+    public Optional<Address> getAddress() {
         return address;
     }
 
@@ -62,7 +100,15 @@ public class Person {
     }
 
     /**
-     * Returns true if both persons have the same name.
+     * Returns an immutable busy period set, which throws {@code UnsupportedOperationException}
+     * if modification is attempted.
+     */
+    public Set<BusyPeriod> getBusyPeriods() {
+        return Collections.unmodifiableSet(busyPeriods);
+    }
+
+    /**
+     * Returns true if both persons have the same identity.
      * This defines a weaker notion of equality between two persons.
      */
     public boolean isSamePerson(Person otherPerson) {
@@ -84,34 +130,36 @@ public class Person {
             return true;
         }
 
-        // instanceof handles nulls
         if (!(other instanceof Person)) {
             return false;
         }
 
         Person otherPerson = (Person) other;
-        return name.equals(otherPerson.name)
+        return role.equals(otherPerson.role)
+                && name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && tags.equals(otherPerson.tags)
+                && busyPeriods.equals(otherPerson.busyPeriods);
     }
 
     @Override
     public int hashCode() {
-        // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(role, name, phone, email, address, tags, busyPeriods);
     }
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this)
-                .add("name", name)
-                .add("phone", phone)
-                .add("email", email)
-                .add("address", address)
-                .add("tags", tags)
-                .toString();
-    }
+        ToStringBuilder builder = new ToStringBuilder(this)
+                .add("name", name);
+        role.ifPresent(r -> builder.add("role", r));
+        phone.ifPresent(p -> builder.add("phone", p));
+        email.ifPresent(e -> builder.add("email", e));
+        address.ifPresent(a -> builder.add("address", a));
+        builder.add("tags", tags);
+        builder.add("busyPeriods", busyPeriods);
 
+        return builder.toString();
+    }
 }
