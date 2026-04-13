@@ -1,59 +1,71 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Toh Hong Shen
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/ths1959.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/ths1959)]
+[[portfolio](team/ths1959.md)]
 
-* Role: Project Advisor
+* **Role**: Team Lead
+* **Responsibilities**: Overall project coordination, In charge of Storage
 
-### Jane Doe
+### Yap Ming Yang
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/mingjelly.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/mingjelly)] [[portfolio](team/mingjelly.md)]
 
 * Role: Developer
 * Responsibilities: Data
 
-### Jean Doe
+### Leong Yi Xuan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/lyx-888.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/lyx-888)]
+[[portfolio](team/lyx-888.md)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilies: Dev Ops + Threading
+
+### Ong Jin Hui
+
+<img src="images/poise3.png" width="200px">
+
+[[github](http://github.com/poise3)]
+[[portfolio](team/poise3.md)]
+
+* Role: Developer
+* Responsibilities: Implementing feature requests
+
+### Derrick Low
+
+<img src="images/derrikzzz.png" width="200px">
+
+[[github](http://github.com/derrikzzz)]
+[[portfolio](team/derrikzzz.md)]
+
+* Role: Developer
+* Responsibilities: Integration
+
+### Zhou Guangyi
+
+<img src="images/2520th.png" width="200px">
+
+[[github](http://github.com/2520th)]
+[[portfolio](team/2520th.md)]
+
+* Role: Developer
+* Responsibilities: Logic

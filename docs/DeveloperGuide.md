@@ -1,15 +1,19 @@
 ---
-layout: page
-title: Developer Guide
+layout: default.md
+title: "Developer Guide"
+pageNav: 3
 ---
-* Table of Contents
-{:toc}
+
+# TripLog Developer Guide
+
+<page-nav-print />
 
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Acknowledgements**
 
-* {list here sources of all reused/adapted ideas, code, documentation, and third-party libraries -- include links to the original source as well}
+* Libraries used: [JavaFX](https://openjfx.io/), [Jackson](https://github.com/FasterXML/jackson), [JUnit5](https://junit.org/junit5/), [TestFX](https://github.com/TestFX/TestFX)
+* Original codebase: [AddressBook-Level3](https://github.com/se-edu/addressbook-level3)
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -21,14 +25,9 @@ Refer to the guide [_Setting up and getting started_](SettingUp.md).
 
 ## **Design**
 
-<div markdown="span" class="alert alert-primary">
-
-:bulb: **Tip:** The `.puml` files used to create diagrams are in this document `docs/diagrams` folder. Refer to the [_PlantUML Tutorial_ at se-edu/guides](https://se-education.org/guides/tutorials/plantUml.html) to learn how to create and edit diagrams.
-</div>
-
 ### Architecture
 
-<img src="images/ArchitectureDiagram.png" width="280" />
+<puml src="diagrams/ArchitectureDiagram.puml" width="280" />
 
 The ***Architecture Diagram*** given above explains the high-level design of the App.
 
@@ -36,7 +35,7 @@ Given below is a quick overview of main components and how they interact with ea
 
 **Main components of the architecture**
 
-**`Main`** (consisting of classes [`Main`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/Main.java) and [`MainApp`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/MainApp.java)) is in charge of the app launch and shut down.
+**`Main`** (consisting of classes [`Main`](https://github.com/AY2526S2-CS2103-F13-2/tp/tree/master/src/main/java/seedu/triplog/Main.java) and [`MainApp`](https://github.com/AY2526S2-CS2103-F13-2/tp/tree/master/src/main/java/seedu/triplog/MainApp.java)) is in charge of the app launch and shut down.
 * At app launch, it initializes the other components in the correct sequence, and connects them up with each other.
 * At shut down, it shuts down the other components and invokes cleanup methods where necessary.
 
@@ -53,196 +52,248 @@ The bulk of the app's work is done by the following four components:
 
 The *Sequence Diagram* below shows how the components interact with each other for the scenario where the user issues the command `delete 1`.
 
-<img src="images/ArchitectureSequenceDiagram.png" width="574" />
+<puml src="diagrams/ArchitectureSequenceDiagram.puml" width="574" />
 
 Each of the four main components (also shown in the diagram above),
 
 * defines its *API* in an `interface` with the same name as the Component.
-* implements its functionality using a concrete `{Component Name}Manager` class (which follows the corresponding API `interface` mentioned in the previous point.
+* implements its functionality using a concrete `{Component Name}Manager} class (which follows the corresponding API `interface` mentioned in the previous point.
 
 For example, the `Logic` component defines its API in the `Logic.java` interface and implements its functionality using the `LogicManager.java` class which follows the `Logic` interface. Other components interact with a given component through its interface rather than the concrete class (reason: to prevent outside component's being coupled to the implementation of a component), as illustrated in the (partial) class diagram below.
 
-<img src="images/ComponentManagers.png" width="300" />
+<puml src="diagrams/ComponentManagers.puml" width="300" />
 
 The sections below give more details of each component.
 
 ### UI component
 
-The **API** of this component is specified in [`Ui.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/Ui.java)
+The **API** of this component is specified in [`Ui.java`](https://github.com/AY2526S2-CS2103-F13-2/tp/tree/master/src/main/java/seedu/triplog/ui/Ui.java)
 
-![Structure of the UI Component](images/UiClassDiagram.png)
+<puml src="diagrams/UiClassDiagram.puml" alt="Structure of the UI Component"/>
 
-The UI consists of a `MainWindow` that is made up of parts e.g.`CommandBox`, `ResultDisplay`, `PersonListPanel`, `StatusBarFooter` etc. All these, including the `MainWindow`, inherit from the abstract `UiPart` class which captures the commonalities between classes that represent parts of the visible GUI.
+The UI consists of a `MainWindow` that is made up of parts e.g.`CommandBox`, `ResultDisplay`, `TripListPanel`, `StatusBarFooter` etc. All these, including the `MainWindow`, inherit from the abstract `UiPart` class which captures the commonalities between classes that represent parts of the visible GUI.
 
-The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/resources/view/MainWindow.fxml)
+The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/AY2526S2-CS2103-F13-2/tp/tree/master/src/main/java/seedu/triplog/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/AY2526S2-CS2103-F13-2/tp/tree/master/src/main/resources/view/MainWindow.fxml).
+
+To support a dynamic layout, the `MainWindow` implements a `SplitPane` with a vertical orientation. This `SplitPane` contains two `StackPane` placeholders which house the `TripListPanel` and `ResultDisplay` respectively. This allows the user to manually adjust the relative height of these components while maintaining a consistent internal layout.
 
 The `UI` component,
 
 * executes user commands using the `Logic` component.
 * listens for changes to `Model` data so that the UI can be updated with the modified data.
 * keeps a reference to the `Logic` component, because the `UI` relies on the `Logic` to execute commands.
-* depends on some classes in the `Model` component, as it displays `Person` object residing in the `Model`.
+* depends on some classes in the `Model` component, as it displays `Trip` object residing in the `Model`.
 
 ### Logic component
 
-**API** : [`Logic.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/logic/Logic.java)
+**API** : [`Logic.java`](https://github.com/AY2526S2-CS2103-F13-2/tp/tree/master/src/main/java/seedu/triplog/logic/Logic.java)
 
 Here's a (partial) class diagram of the `Logic` component:
 
-<img src="images/LogicClassDiagram.png" width="550"/>
+<puml src="diagrams/LogicClassDiagram.puml" width="550"/>
 
-The sequence diagram below illustrates the interactions within the `Logic` component, taking `execute("delete 1")` API call as an example.
+The sequence diagram below illustrates the interactions within the `Logic` component, taking `execute("delete 1-3")` API call as an example.
 
-![Interactions Inside the Logic Component for the `delete 1` Command](images/DeleteSequenceDiagram.png)
+<puml src="diagrams/DeleteSequenceDiagram.puml" alt="Interactions Inside the Logic Component for the `delete 1-3` Command" />
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `DeleteCommandParser` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline continues till the end of diagram.
-</div>
+<box type="info" seamless>
+
+**Note:** The lifeline for `DeleteCommandParser` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline continues till the end of diagram.
+</box>
 
 How the `Logic` component works:
 
-1. When `Logic` is called upon to execute a command, it is passed to an `AddressBookParser` object which in turn creates a parser that matches the command (e.g., `DeleteCommandParser`) and uses it to parse the command.
+1. When `Logic` is called upon to execute a command, it is passed to an `TripLogParser` object which in turn creates a parser that matches the command (e.g., `DeleteCommandParser`) and uses it to parse the command.
 1. This results in a `Command` object (more precisely, an object of one of its subclasses e.g., `DeleteCommand`) which is executed by the `LogicManager`.
-1. The command can communicate with the `Model` when it is executed (e.g. to delete a person).<br>
+1. The command can communicate with the `Model` when it is executed (e.g. to delete a trip).<br>
    Note that although this is shown as a single step in the diagram above (for simplicity), in the code it can take several interactions (between the command object and the `Model`) to achieve.
 1. The result of the command execution is encapsulated as a `CommandResult` object which is returned back from `Logic`.
 
 Here are the other classes in `Logic` (omitted from the class diagram above) that are used for parsing a user command:
 
-<img src="images/ParserClasses.png" width="600"/>
+<puml src="diagrams/ParserClasses.puml" width="600"/>
 
 How the parsing works:
-* When called upon to parse a user command, the `AddressBookParser` class creates an `XYZCommandParser` (`XYZ` is a placeholder for the specific command name e.g., `AddCommandParser`) which uses the other classes shown above to parse the user command and create a `XYZCommand` object (e.g., `AddCommand`) which the `AddressBookParser` returns back as a `Command` object.
+* When called upon to parse a user command, the `TripLogParser` class creates an `XYZCommandParser` (`XYZ` is a placeholder for the specific command name e.g., `AddCommandParser`) which uses the other classes shown above to parse the user command and create a `XYZCommand` object (e.g., `AddCommand`) which the `TripLogParser` returns back as a `Command` object.
 * All `XYZCommandParser` classes (e.g., `AddCommandParser`, `DeleteCommandParser`, ...) inherit from the `Parser` interface so that they can be treated similarly where possible e.g, during testing.
 
 ### Model component
-**API** : [`Model.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/model/Model.java)
+**API** : [`Model.java`](https://github.com/AY2526S2-CS2103-F13-2/tp/tree/master/src/main/java/seedu/triplog/model/Model.java)
 
-<img src="images/ModelClassDiagram.png" width="450" />
+<puml src="diagrams/ModelClassDiagram.puml" width="450" />
+
+<puml src="diagrams/BetterModelClassDiagram.puml" width="450" alt="Better Model Class Diagram" />
 
 
 The `Model` component,
 
-* stores the address book data i.e., all `Person` objects (which are contained in a `UniquePersonList` object).
-* stores the currently 'selected' `Person` objects (e.g., results of a search query) as a separate _filtered_ list which is exposed to outsiders as an unmodifiable `ObservableList<Person>` that can be 'observed' e.g. the UI can be bound to this list so that the UI automatically updates when the data in the list change.
+* stores the trip log data i.e., all `Trip` objects (which are contained in a `UniqueTripList` object).
+* stores the currently 'selected' `Trip` objects (e.g., results of a search query or a specific sort) as a separate _filtered/sorted_ list which is exposed to outsiders as an unmodifiable `ObservableList<Trip>` that can be 'observed' e.g. the UI can be bound to this list so that the UI automatically updates when the data in the list change.
 * stores a `UserPref` object that represents the user’s preferences. This is exposed to the outside as a `ReadOnlyUserPref` objects.
 * does not depend on any of the other three components (as the `Model` represents data entities of the domain, they should make sense on their own without depending on other components)
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** An alternative (arguably, a more OOP) model is given below. It has a `Tag` list in the `AddressBook`, which `Person` references. This allows `AddressBook` to only require one `Tag` object per unique tag, instead of each `Person` needing their own `Tag` objects.<br>
-
-<img src="images/BetterModelClassDiagram.png" width="450" />
-
-</div>
-
-
 ### Storage component
 
-**API** : [`Storage.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/storage/Storage.java)
+**API** : [`Storage.java`](https://github.com/AY2526S2-CS2103-F13-2/tp/tree/master/src/main/java/seedu/triplog/storage/Storage.java)
 
-<img src="images/StorageClassDiagram.png" width="550" />
+<puml src="diagrams/StorageClassDiagram.puml" width="550" />
 
 The `Storage` component,
-* can save both address book data and user preference data in JSON format, and read them back into corresponding objects.
-* inherits from both `AddressBookStorage` and `UserPrefStorage`, which means it can be treated as either one (if only the functionality of only one is needed).
+* can save both trip log data and user preference data in JSON format, and read them back into corresponding objects.
+* inherits from both `TripLogStorage` and `UserPrefStorage`, which means it can be treated as either one (if only the functionality of only one is needed).
 * depends on some classes in the `Model` component (because the `Storage` component's job is to save/retrieve objects that belong to the `Model`)
 
 ### Common classes
 
-Classes used by multiple components are in the `seedu.address.commons` package.
+Classes used by multiple components are in the `seedu.triplog.commons` package.
 
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Implementation**
 
-This section describes some noteworthy details on how certain features are implemented.
+### Trip Creation: Add Command
+The `add` command creates a new trip in the trip log. Only the destination name (n/NAME) is mandatory. All other fields (phone, email, address, start date, end date, tags) are optional and default to null if omitted. When both `startDate` and `endDate` are provided, the Trip model validates that the start date is not after the end date.
 
-### \[Proposed\] Undo/redo feature
+The parsing is handled by `AddCommandParser`, which tokenizes the input and checks each optional field via `Optional<String>` before constructing the corresponding `AddCommand`.
 
-#### Proposed Implementation
+On execution, `AddCommand` checks for duplicates via `Model#hasTrip(Trip)`. Two trips are considered duplicates if they share the same name (case-insensitive) and have overlapping date ranges, as determined by the private `Trip#datesOverlap()` method. If trip is non-duplicate, it is added to the model.
 
-The proposed undo/redo mechanism is facilitated by `VersionedAddressBook`. It extends `AddressBook` with an undo/redo history, stored internally as an `addressBookStateList` and `currentStatePointer`. Additionally, it implements the following operations:
+The following sequence diagram shows how the `add` command is parsed and executed:
 
-* `VersionedAddressBook#commit()` — Saves the current address book state in its history.
-* `VersionedAddressBook#undo()` — Restores the previous address book state from its history.
-* `VersionedAddressBook#redo()` — Restores a previously undone address book state from its history.
+<puml src="diagrams/AddSequenceDiagram.puml" alt="Add Command Sequence Diagram" />
 
-These operations are exposed in the `Model` interface as `Model#commitAddressBook()`, `Model#undoAddressBook()` and `Model#redoAddressBook()` respectively.
+### Trip Editing: Edit Command
+The `edit` command allows for partial updates to an existing trip. The trip to be edited is identified by its index in the current filtered list.
 
-Given below is an example usage scenario and how the undo/redo mechanism behaves at each step.
+**Mechanism:**
+1. **`EditCommandParser`**: Tokenizes the input and stores the changes in an `EditTripDescriptor`. This descriptor is a temporary container that holds only the fields the user intends to change.
+2. **`EditCommand`**:
+    * Retrieves the original trip from the model using the provided index.
+    * Creates an `editedTrip` by merging the original trip's data with the non-empty fields in the `EditTripDescriptor`.
+    * **Validation**: It checks that the `editedTrip` is not a duplicate of another trip (excluding the one being edited) and that the new date range is logically valid.
+3. **Model Update**: If valid, the model replaces the original trip with the `editedTrip`.
 
-Step 1. The user launches the application for the first time. The `VersionedAddressBook` will be initialized with the initial address book state, and the `currentStatePointer` pointing to that single address book state.
+**Duplicate Detection during Edit:**
+The `edit` command utilizes `Model#hasTripExcluding(Trip, Trip)`. This ensures that if a user changes a trip's name to match another entry, the command is only rejected if the dates also overlap with that other entry.
 
-![UndoRedoState0](images/UndoRedoState0.png)
+### Trip Deletion: Delete Command
 
-Step 2. The user executes `delete 5` command to delete the 5th person in the address book. The `delete` command calls `Model#commitAddressBook()`, causing the modified state of the address book after the `delete 5` command executes to be saved in the `addressBookStateList`, and the `currentStatePointer` is shifted to the newly inserted address book state.
+The `delete` command removes trip(s) from the currently displayed trip list. It supports four deletion modes:
+* **Single deletion**: deletes a trip at a given index (e.g. `delete 2`)
+* **Range deletion**: deletes trips within an index range (e.g. `delete 1-3`)
+* **Field-match deletion**: deletes trips matching a field such as name or tag (e.g. `delete n/Tokyo`, `delete t/family`)
+* **Date-range deletion**: deletes trips within a specified date range (e.g. `delete sd/2026-01-01 ed/2026-12-31`)
 
-![UndoRedoState1](images/UndoRedoState1.png)
+The parsing of the command is handled by `DeleteCommandParser`, which determines which of the four deletion modes is being used based on input format and validates that only one mode is specified per command.
 
-Step 3. The user executes `add n/David …​` to add a new person. The `add` command also calls `Model#commitAddressBook()`, causing another modified address book state to be saved into the `addressBookStateList`.
+Deletion is performed by `DeleteCommand`, which operates on the **currently displayed trip list**.
+For field-match and date-range deletion, matching is handled by `TripMatchesDeletePredicate`:
+* field-match deletion checks one specified prefix at a time (e.g. `n/`, `p/`, `t/`, `sd/`)
+* date-range deletion (`sd/` and `ed/`) works as follows:
+    * different dates → trip start date must be on/after `sd`, and end date must be on/before `ed`
+    * same date → any trip happening on that day matches
 
-![UndoRedoState2](images/UndoRedoState2.png)
+To prevent accidental deletion, a **two-step confirmation flow** is implemented in `CommandBox`:
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If a command fails its execution, it will not call `Model#commitAddressBook()`, so the address book state will not be saved into the `addressBookStateList`.
+1. The first execution transforms the command into `deletepreview`, which shows the trips that would be deleted.
+2. The second execution of the same command performs the actual deletion.
+3. Editing the command cancels the pending deletion.
 
-</div>
+The preview is generated using `PreviewDeleteCommand`, which reuses the same parsing and selection logic as `DeleteCommand` to ensure consistency.
 
-Step 4. The user now decides that adding the person was a mistake, and decides to undo that action by executing the `undo` command. The `undo` command will call `Model#undoAddressBook()`, which will shift the `currentStatePointer` once to the left, pointing it to the previous address book state, and restores the address book to that state.
+The following sequence diagram shows the logic for deleting a trip:
 
-![UndoRedoState3](images/UndoRedoState3.png)
+<puml src="diagrams/DeleteSequenceDiagram.puml" alt="Delete Command Sequence Diagram" />
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index 0, pointing to the initial AddressBook state, then there are no previous AddressBook states to restore. The `undo` command uses `Model#canUndoAddressBook()` to check if this is the case. If so, it will return an error to the user rather
-than attempting to perform the undo.
+### Tagging Trips: Tag Command
 
-</div>
+The `tag` command allows users to add a single tag to trips for easier organisation and filtering. It only supports tagging by index.
 
-The following sequence diagram shows how an undo operation goes through the `Logic` component:
+The parsing of the command is handled by `TagCommandParser`, which parses the required arguments and constructs the corresponding `TagCommand`.
 
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Logic.png)
+The following sequence diagram illustrates the process of tagging a trip:
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `UndoCommand` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline reaches the end of diagram.
+<puml src="diagrams/TagSequenceDiagram.puml" alt="Tag Command Sequence Diagram" />
 
-</div>
+### Filtering Trips by Date: Filter Command
 
-Similarly, how an undo operation goes through the `Model` component is shown below:
+The `filter` command allows user to filter by date range. It enforces both `sd/` and `ed/` present in the query. Actual trip's `sd/` must be present (i.e. non-null) and >= query `sd/` to pass the filter condition, actual trip `ed/` is optional but must be <= query `ed/` to pass the filter condition.
 
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Model.png)
+The following sequence diagram illustrates the process of filtering a trip:
 
-The `redo` command does the opposite — it calls `Model#redoAddressBook()`, which shifts the `currentStatePointer` once to the right, pointing to the previously undone state, and restores the address book to that state.
+<puml src="diagrams/FilterSequenceDiagram.puml" alt="Filter Command Sequence Diagram" />
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index `addressBookStateList.size() - 1`, pointing to the latest address book state, then there are no undone AddressBook states to restore. The `redo` command uses `Model#canRedoAddressBook()` to check if this is the case. If so, it will return an error to the user rather than attempting to perform the redo.
+### Trip Listing and Sorting: List Command
 
-</div>
+The `list` command has been enhanced to provide analytical feedback and dynamic reordering of the trip log. This implementation bridges the `Logic` and `Model` layers to transform a simple list view into a temporal dashboard.
 
-Step 5. The user then decides to execute the command `list`. Commands that do not modify the address book, such as `list`, will usually not call `Model#commitAddressBook()`, `Model#undoAddressBook()` or `Model#redoAddressBook()`. Thus, the `addressBookStateList` remains unchanged.
+#### Implementation
 
-![UndoRedoState4](images/UndoRedoState4.png)
+**Sorting Mechanism & Tie-Breaking:**
+The sorting is implemented using a **Comparator Factory** pattern within `ListCommand`. The selection logic is encapsulated in `getComparator(key)`, which returns a specific comparator that often chains a primary key with a name-based fallback using `.thenComparing()`.
 
-Step 6. The user executes `clear`, which calls `Model#commitAddressBook()`. Since the `currentStatePointer` is not pointing at the end of the `addressBookStateList`, all address book states after the `currentStatePointer` will be purged. Reason: It no longer makes sense to redo the `add n/David …​` command. This is the behavior that most modern desktop applications follow.
+<puml src="diagrams/ListComparatorClassDiagram.puml" width="450" />
 
-![UndoRedoState5](images/UndoRedoState5.png)
+The following sequence diagram illustrates the interactions within the `Logic` and `Model` components when a user executes a sort command:
 
-The following activity diagram summarizes what happens when a user executes a new command:
+<puml src="diagrams/ListSortSequenceDiagram.puml" width="550" alt="Sequence Diagram for List Sorting" />
 
-<img src="images/CommitActivityDiagram.png" width="250" />
+To ensure a stable and deterministic user experience, a **Multi-Level Tie-Breaker** is implemented:
+1. **Primary Key**: The user-selected key (e.g., `start date`).
+2. **Secondary Key (Tie-breaker)**: A case-insensitive alphabetical sort by trip name retrieved via `Trip#getNameLowerCase()`.
 
-#### Design considerations:
+**Technical Workflow:**
+1. **`ListCommandParser`**: Intercepts the `list` command and identifies the `sort/` prefix.
+2. **`getComparator(key)`**: In `ListCommand`, this method chains the primary comparator with a name-based fallback using Java's `.thenComparing()` method.
+3. **Persistent Sorting**: The sort order is maintained in the `ModelManager` via a `SortedList` wrapper. Any subsequent operations (adding or editing trips) automatically re-apply the last used comparator through `Model#updateSortedTripList(Comparator<Trip>)`.
 
-**Aspect: How undo & redo executes:**
+**Temporal Dashboard:**
+The trip statistics dashboard provides a temporal analysis of trips relative to `LocalDate.now()`. Categorization logic is centralized in `TripSummaryUtil`, using a sequential date-check flow to ensure mutually exclusive trip statuses.
 
-* **Alternative 1 (current choice):** Saves the entire address book.
-  * Pros: Easy to implement.
-  * Cons: May have performance issues in terms of memory usage.
+<puml src="diagrams/TripSummaryActivityDiagram.puml" width="300" />
 
-* **Alternative 2:** Individual command knows how to undo/redo by
-  itself.
-  * Pros: Will use less memory (e.g. for `delete`, just save the person being deleted).
-  * Cons: We must ensure that the implementation of each individual command are correct.
+* **Centralized Logic**: The calculation logic is centralized in `TripSummaryUtil#calculateSummary(ObservableList<Trip>)`.
+* **Live Updates**: The `ListCommand` retrieves the current filtered list via `Model#getFilteredTripList()` and passes it to the utility to generate the dashboard summary.
+* **Status Determination**:
+    1. **Planning**: `startDate == null`
+    2. **Upcoming**: `today is before start date`
+    3. **Completed**: `today is after end date`
+    4. **Ongoing**: `else`
 
-_{more aspects and alternatives to be added}_
+### Help command
 
-### \[Proposed\] Data archiving
+#### Implementation
 
-_{Explain here how the data archiving feature will be implemented}_
+The `help` command supports two modes:
 
+1. **Full help window** — `help` (no argument) opens a separate `HelpWindow` popup displaying syntax for all commands.
+2. **Inline help** — `help COMMAND` (e.g., `help add`) displays the usage string for a specific command directly in the result display, without opening a window.
+
+The mode is determined in `HelpCommand#execute()`:
+
+* If no argument is given, a `CommandResult` with `showHelp = true` is returned. `MainWindow` detects this flag in `executeCommand()` and calls `handleHelp()`, which shows the window (if hidden) or focuses it (if already visible). The result display shows `SHOWING_HELP_MESSAGE` ("Opened help window.") in both cases. The help window can also be opened or focused via **F1** or the Help menu, which calls `handleHelp()` directly without changing the result display.
+* If an argument is given, `getUsageForCommand(argument)` returns the matching usage string, and a regular `CommandResult` is returned. The text is displayed inline in the `ResultDisplay`.
+
+The usage strings (e.g., `ADD_USAGE`, `DELETE_USAGE`) are defined as constants in `CommandUsage` and reused by both `HelpCommand` and `HelpWindow` to keep the content consistent between inline help and the popup window.
+
+The `HelpWindow` is resizable. The `ScrollPane` (which is the scene root) grows to fill the window as the user resizes it, showing a vertical scrollbar only when the content exceeds the window height. A minimum size of 400×300 px is enforced on the `Stage` to prevent the window from being dragged to an unusably small size.
+
+The `TripLogParser` routes `help` to `HelpCommand`:
+
+* `help` → `new HelpCommand(arguments)` where `arguments` is `""`, equivalent in behaviour to `new HelpCommand()`
+* `help add` → `new HelpCommand(arguments)` where `arguments` is `" add"`; the leading space is trimmed to `"add"` inside the constructor
+
+#### Design considerations
+
+**Aspect: Where to display per-command help**
+
+* **Alternative 1 (current choice):** Display inline in the existing `ResultDisplay`.
+    * Pros: No extra window; fast to access; keyboard-friendly.
+    * Cons: Long usage text may get truncated if the result area is small.
+
+* **Alternative 2:** Always open a `HelpWindow`, filtered to the requested command.
+    * Pros: Consistent UI; more space for content.
+    * Cons: More disruptive; requires an extra window management step.
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -262,121 +313,429 @@ _{Explain here how the data archiving feature will be implemented}_
 
 **Target user profile**:
 
-* has a need to manage a significant number of contacts
+* has a need to manage a significant number of trips and travel records
+* wants a way to log trips, destinations and activities in an organized and structured manner
 * prefer desktop apps over other types
 * can type fast
 * prefers typing to mouse interactions
 * is reasonably comfortable using CLI apps
 
-**Value proposition**: manage contacts faster than a typical mouse/GUI driven app
+**Value proposition**:
 
+- Productivity: Enable Travelers to quickly record and retrieve travel experiences in a fast, distraction-free CLI. Record and search trips without switching apps or dealing with cluttered interfaces.
+- Organization: Tag and organize destinations. Organize entries with tags for easy filtering and retrieval later.
+- Simplicity: Lightweight solution that bypasses slow, feature-heavy mobile travel apps. No installation of heavy software; runs directly in the terminal with minimal setup.
+- Privacy: Fully local application with no cloud communication. No risk of data leakage or slow network latency.
 
 ### User stories
 
-Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unlikely to have) - `*`
+Priorities: Essential (must have) MVP, High (expected to have) - `* * *`, Medium (nice to have) - `* *`, Low (unlikely to have) - `*`
 
-| Priority | As a …​                                    | I want to …​                     | So that I can…​                                                        |
-| -------- | ------------------------------------------ | ------------------------------ | ---------------------------------------------------------------------- |
-| `* * *`  | new user                                   | see usage instructions         | refer to instructions when I forget how to use the App                 |
-| `* * *`  | user                                       | add a new person               |                                                                        |
-| `* * *`  | user                                       | delete a person                | remove entries that I no longer need                                   |
-| `* * *`  | user                                       | find a person by name          | locate details of persons without having to go through the entire list |
-| `* *`    | user                                       | hide private contact details   | minimize chance of someone else seeing them by accident                |
-| `*`      | user with many persons in the address book | sort persons by name           | locate a person easily                                                 |
-
-*{More to be added}*
+| Priority | As a …​                   | I want to …​                                                     | So that I can…​                                              |
+|----------|---------------------------|------------------------------------------------------------------|--------------------------------------------------------------|
+| `MVP`    | traveler                  | add a trip entry with just a location name                       | record where I am                                            |
+| `MVP`    | software user             | delete wrong entries                                             | my travel log remains accurate and clean                     |
+| `MVP`    | traveler                  | tag trips based on category                                      | be aware of the activity/purpose of each trip quickly        |
+| `MVP`    | traveler                  | search my entries / logs for tags                                | see whether i have done a specific activity in that region   |
+| `* * *`  | traveler                  | update the address of a trip entry                               | efficiently correct typos or add more detail to a trip location|
+| `* * *`  | traveler                  | list all trips sorted by various criteria (name, date, duration) | view my travel history according to my current needs         |
+| `* * *`  | traveler                  | see a summary dashboard of my trips                              | get a high-level view of my travel status                    |
+| `* * *`  | new user                  | use a generic help command to recover the syntax of the commands | use the CLI without the need to memorise all instructions    |
+| `* * *`  | traveler                  | add start and end dates to a trip                                | distinguish short trips from long journeys                   |
+| `* * *`  | traveler                  | view trips taken within a given date range                       | analyze travel patterns over time                            |
+| `* * *`  | traveler                  | record multiple cities in one trip                               | log complex itineraries                                      |
+| `* *`    | traveler                  | mark a trip as "Completed"                                       | distinguish between upcoming plans and past trips            |
+| `* *`    | returning traveler        | mark activities in a region as missing or haven't tried yet      | search for it and pick up the experience in an upcoming plan |
+| `* *`    | traveler                  | attach an address to a trip                                      | remember where to go exactly                                 |
+| `*`      | photographer traveler     | link to photos in the local file system                          | retrieve relevant photos quickly                             |
+| `*`      | budget-conscious traveler | track the expenses at each destination                           | analyze the budget and plan accurately next time             |
 
 ### Use cases
 
-(For all use cases below, the **System** is the `AddressBook` and the **Actor** is the `user`, unless specified otherwise)
+(For all use cases below, the **System** is `TripLog` and the **Actor** is the `user`, unless specified otherwise)
 
-**Use case: Delete a person**
+**Use case: UC1 - Add a trip**
 
 **MSS**
 
-1.  User requests to list persons
-2.  AddressBook shows a list of persons
-3.  User requests to delete a specific person in the list
-4.  AddressBook deletes the person
+1.  User requests to add a trip.
+2.  TripLog adds the trip.
+3.  TripLog shows the updated trip list.
+
+    Use case ends.
+
+**Extensions**
+
+* 1a. The command format is invalid.
+    * 1a1. TripLog shows an error message.
+    * Use case resumes at step 1.
+
+* 1b. The trip details provided are invalid (e.g., end date before start date).
+    * 1b1. TripLog shows an error message.
+    * Use case resumes at step 1.
+
+* 1c. The trip is a duplicate of an existing entry.
+    * 1c1. TripLog shows an error message.
+    * Use case resumes at step 1.
+
+**Use case: UC2 - Delete a trip**
+
+**MSS**
+
+1.  User requests to list trips.
+2.  TripLog shows a list of trips.
+3.  User requests to delete a specific trip in the list.
+4.  TripLog shows a preview of the trip to be deleted and asks for confirmation.
+5.  User confirms the deletion.
+6.  TripLog deletes the trip.
 
     Use case ends.
 
 **Extensions**
 
 * 2a. The list is empty.
+    * Use case ends.
 
-  Use case ends.
+* 3a. The index provided is invalid.
+    * 3a1. TripLog shows an error message.
+    * Use case resumes at step 3.
 
-* 3a. The given index is invalid.
+* 5a. User edits the command instead of confirming.
+    * 5a1. TripLog cancels the deletion.
+    * Use case ends.
 
-    * 3a1. AddressBook shows an error message.
+**Use case: UC3 - Filter trips by date**
 
-      Use case resumes at step 2.
+**MSS**
 
-*{More to be added}*
+1.  User requests to filter trips by a date range.
+2.  TripLog updates the displayed list with trips satisfying the criteria.
+
+    Use case ends.
+
+**Extensions**
+
+* 1a. The date range format is invalid.
+    * 1a1. TripLog shows an error message.
+    * Use case resumes at step 1.
+
+* 1b. No trips match the criteria.
+    * 1b1. TripLog shows an empty list.
+    * Use case ends.
+
+**Use case: UC4 - Edit a trip**
+
+**MSS**
+
+1.  User requests to list trips.
+2.  TripLog shows a list of trips.
+3.  User requests to edit a specific trip in the list.
+4.  TripLog updates the trip with provided details.
+5.  TripLog shows the updated trip in the list.
+
+    Use case ends.
+
+**Extensions**
+
+* 2a. The list is empty.
+    * Use case ends.
+
+* 3a. The index provided is invalid.
+    * 3a1. TripLog shows an error message.
+    * Use case resumes at step 3.
+
+* 3b. No fields to edit are provided.
+    * 3b1. TripLog shows an error message.
+    * Use case resumes at step 3.
+
+* 4a. The new trip details are invalid (e.g., end date before start date).
+    * 4a1. TripLog shows an error message.
+    * Use case resumes at step 3.
+
+* 4b. The edit results in a duplicate trip.
+    * 4b1. TripLog shows an error message.
+    * Use case resumes at step 3.
+
+**Use case: UC5 - Tag a trip**
+
+**MSS**
+
+1.  User requests to list trips.
+2.  TripLog shows a list of trips.
+3.  User requests to tag a specific trip in the list.
+4.  TripLog adds the tag to the trip.
+5.  TripLog shows the updated trip with the new tag.
+
+    Use case ends.
+
+**Extensions**
+
+* 2a. The list is empty.
+    * Use case ends.
+
+* 3a. The index provided is invalid.
+    * 3a1. TripLog shows an error message.
+    * Use case resumes at step 3.
+
+* 3b. The tag name is invalid (not alphanumeric).
+    * 3b1. TripLog shows an error message.
+    * Use case resumes at step 3.
+
+* 4a. The tag is already present on the trip.
+    * 4a1. TripLog shows an error message.
+    * Use case resumes at step 3.
 
 ### Non-Functional Requirements
 
-1.  Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
-2.  Should be able to hold up to 1000 persons without a noticeable sluggishness in performance for typical usage.
-3.  A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
-
-*{More to be added}*
+1. TripLog should work on Windows, Linux, and macOS systems with Java `17` installed.
+2. TripLog should run without requiring an installer and should be distributed as a single JAR file, or as a single ZIP file only if additional required files cannot be packaged into the JAR.
+3. TripLog should allow users to perform all core operations, including adding, listing, deleting, and tagging trips, through typed commands without requiring mouse-based input.
+4. TripLog should be designed for use by one user only and should not support concurrent access to the same data during normal operation.
+5. TripLog should store all application data locally in a human-editable text file and should not use a DBMS for storage.
+6. TripLog should allow all core features to function without requiring an Internet connection or a remote server.
+7. TripLog should display error messages for invalid commands and invalid input that state the cause of the error and the expected command format.
+8. TripLog should work well at screen resolutions of 1920×1080 and above with 100% and 125% display scaling, and remain usable at 1280×720 and above with 150% display scaling.
+9. TripLog should be implemented using a modular object-oriented design so that new commands or trip fields can be added with changes localized to a small number of components.
 
 ### Glossary
 
-* **Mainstream OS**: Windows, Linux, Unix, MacOS
-* **Private contact detail**: A contact detail that is not meant to be shared with others
+- **Mainstream OS**: Windows, Linux, Unix, MacOS
+- **Trip**: A travel record identified by a destination name, with optional fields such as start date, end date, address, and tags.
+- **Destination**: Primary location of a trip (e.g "Mount Fuji"), mapped to the Name field
+- **Category Tag**: Label for grouping trips by purpose (e.g work) or region (e.g Japan)
+- **Duration**: The total days between the start and end date of a trip.
 
+--------------------------------------------------------------------------------------------------------------------
+
+## **Appendix: Effort**
+
+While TripLog originated from AB3, the transition to a travel-specific manager required significant architectural changes:
+
+* **Temporal Logic Implementation**: Unlike static contact data, `Trip` objects are time-dependent. We implemented logic to handle overlapping dates for duplicate detection and created `TripSummaryUtil` to recalculate trip statuses relative to the system clock (`LocalDate.now()`).
+* **Complex Command Parsing**: The `delete" command was overhauled to support four distinct modes (Index, Range, Field-Match, and Date-Range). This required a sophisticated `DeleteCommandParser` and custom state-management logic in the UI for the "two-step confirmation" process without modifying the core `Logic` interface.
+* **State Persistence**: We expanded `UserPrefs` to include the last-used `sort order`. This required coordination between `Logic` and `Storage` to ensure the app launches exactly as the user left it.
+* **Dynamic UI Layout**: We replaced the static vertical stacking of the Trip List and Result Display with a vertically-oriented `SplitPane`. This allows users to manually adjust the height of the feedback area, which is critical for viewing large results (e.g., help commands) without obstructing the primary list.
+* **Enhanced UI Feedback**: We integrated dynamic icons and success/error styling in the `ResultDisplay` and `CommandBox`, moving away from AB3's purely text-based feedback.
+
+--------------------------------------------------------------------------------------------------------------------
+
+## **Appendix: Planned Enhancements**
+
+**Team size: 6**
+
+1. **Improve Error Message for Invalid Indices**: Currently, when an index is out of bounds or not a positive integer, the app shows a generic error. We plan to specify the valid range based on the current list size (e.g., "Index must be between 1 and 5").
+2. **Support for Non-English Characters**: We plan to allow Unicode characters in the destination `NAME` field to support international travel records (e.g., Tokyo / 東京).
+3. **Multi-Field Substring Search**: The `find` command currently only searches the Name field. We plan to expand substring matching to include Address and Tags fields simultaneously.
+4. **Refine Phone and Email Validation**: Currently, phone validation is strictly numeric and email validation is restricted to a standard format (e.g., requires `@` and `.` with specific special characters `+`, `_`, `.`, `-` allowed). We plan to allow international symbols in phone numbers (e.g., `+` for country codes) and expand email character support to align with broader RFC 5322 standards.
+5. **Clearer Duplicate Detection Feedback**: When a duplicate trip is rejected, we plan to specify which existing entry it overlaps with (e.g., "Overlaps with trip at index 2") in the feedback box.
+6. **Custom Icons Toggle**: Provide a setting in `preferences.json` to allow users to toggle off the custom `[OK]` and `[!!]` icons for a minimalist UI.
+7. **Preserve original displayed indices in delete preview**: Currently, the delete preview renumbers matched trips starting from 1 instead of preserving their original indices in the currently displayed trip list. For example, entering `delete 2-3` may preview the selected trips as `1.` and `2.`, even though they correspond to displayed list entries `2.` and `3.`. We plan to update the preview UI so that it preserves the original displayed indices, allowing users to verify more easily that the correct trips have been selected before confirming deletion.
+8. **Make oversized delete index error messages more specific**: Currently, when an excessively large numeric index is provided in the `delete` command (e.g. `delete 12345678901211111111`), TripLog may return a misleading error message stating that the index must be a positive integer, even though the input is numerically positive. We plan to refine the validation logic so that oversized numeric inputs that exceed supported bounds produce a clearer message indicating that the index is invalid or out of range, helping users better understand the actual cause of the error.
+9. **Support for descending sort order**: Currently, the `list sort/KEY` command only supports ascending order for dates and names. We plan to introduce a suffix (e.g., `list sort/name-d`) to allow users to toggle between ascending and descending order, providing more flexibility in how they view their travel history.
+10. **Pagination for large trip logs**: Currently, the `list` command displays all entries in a single view. As the trip log grows, this may cause performance lag or UI clutter. We plan to implement pagination (e.g., `list p/1`) to limit the number of trips displayed per page, ensuring the application remains responsive and the UI stays manageable.
+11. **Preserve selected trip after list modifications**: Currently, when the trip list is modified (e.g., via edit, sort, or filter operations), the UI may retain selection based on index rather than the originally selected trip. This can result in a different trip being highlighted after the update. We plan to change selection handling to track trips by identity instead of list position, ensuring the originally selected trip remains highlighted across list changes.
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Appendix: Instructions for manual testing**
 
 Given below are instructions to test the app manually.
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** These instructions only provide a starting point for testers to work on;
+<box type="info" seamless>
+
+**Note:** These instructions only provide a starting point for testers to work on;
 testers are expected to do more *exploratory* testing.
 
-</div>
+</box>
 
 ### Launch and shutdown
 
 1. Initial launch
+    1. Download the jar file and copy into an empty folder
+    2. Open a terminal, navigate to the folder, and run the command `java -jar triplog.jar`.<br>
+       Expected: Shows the GUI with a set of sample trips. The window size may not be optimum.
 
-   1. Download the jar file and copy into an empty folder
-
-   1. Double-click the jar file Expected: Shows the GUI with a set of sample contacts. The window size may not be optimum.
-
-1. Saving window preferences
-
-   1. Resize the window to an optimum size. Move the window to a different location. Close the window.
-
-   1. Re-launch the app by double-clicking the jar file.<br>
+2. Saving window preferences
+    1. Resize the window to an optimum size. Move the window to a different location. Close the window.
+    2. Re-launch the app by running the command `java -jar triplog.jar` in a terminal.<br>
        Expected: The most recent window size and location is retained.
 
-1. _{ more test cases …​ }_
+### Command Word Case-Insensitivity
 
-### Deleting a person
+1. Testing command word variations
+    1. Prerequisites: App launched with sample data.
+    2. Test case: `ADD n/Paris`<br>
+       Expected: Trip to Paris is added (case-insensitive for command word).
+    3. Test case: `lIsT`<br>
+       Expected: Trip list is displayed normally.
+    4. Test case: `EXIT`<br>
+       Expected: Application shuts down.
 
-1. Deleting a person while all persons are being shown
+### Adding a trip
 
-   1. Prerequisites: List all persons using the `list` command. Multiple persons in the list.
+1. Adding a trip with only the required field
+    1. Test case: `add n/Tokyo`<br>
+       Expected: Trip with name "Tokyo" is added. All other fields show as blank/absent.
 
-   1. Test case: `delete 1`<br>
-      Expected: First contact is deleted from the list. Details of the deleted contact shown in the status message. Timestamp in the status bar is updated.
+2. Adding a trip with all fields
+    1. Test case: `add n/Osaka p/91234567 e/trip@mail.com a/Dotonbori sd/2026-06-01 ed/2026-06-10 t/food t/travel`<br>
+       Expected: Trip is added with all fields populated and both tags shown.
 
-   1. Test case: `delete 0`<br>
-      Expected: No person is deleted. Error details shown in the status message. Status bar remains the same.
+3. Adding a trip with optional fields omitted
+    1. Test case: `add n/Kyoto sd/2026-07-01 ed/2026-07-10`<br>
+       Expected: Trip is added. Phone, email, and address are absent.
 
-   1. Other incorrect delete commands to try: `delete`, `delete x`, `...` (where x is larger than the list size)<br>
-      Expected: Similar to previous.
+4. Invalid date order
+    1. Test case: `add n/Seoul sd/2026-12-31 ed/2026-01-01`<br>
+       Expected: Error message indicating start date cannot be after end date. No trip is added.
 
-1. _{ more test cases …​ }_
+5. Duplicate trip (same name, overlapping dates)
+    1. Prerequisites: A trip named "Tokyo" with dates 2026-06-01 to 2026-06-10 already exists.
+    2. Test case: `add n/Tokyo sd/2026-06-05 ed/2026-06-15`<br>
+       Expected: Error message indicating duplicate trip. No trip is added.
+
+6. Same name, non-overlapping dates (allowed)
+    1. Prerequisites: A trip named "Tokyo" with dates 2026-06-01 to 2026-06-10 already exists.
+    2. Test case: `add n/Tokyo sd/2026-09-01 ed/2026-09-10`<br>
+       Expected: Trip is added successfully. Both "Tokyo" trips coexist.
+
+7. Missing name
+    1. Test case: `add sd/2026-06-01 ed/2026-06-10`<br>
+       Expected: Error message indicating invalid command format. No trip is added.
+
+8. Adding a trip while list is filtered
+    1. Prerequisites: Use `filter` to hide some existing trips.
+    2. Test case: `add n/New Hidden Trip sd/2021-01-01`<br>
+       Expected: The list and summary automatically reset to show all trips, including the new entry.
+
+### Editing a trip
+
+1. Prerequisites: List all trips using the `list` command. Multiple trips in the list.
+
+2. Editing a single field
+    1. Test case: `edit 1 n/New Destination Name`<br>
+       Expected: Only the name of the first trip is updated. All other fields remain unchanged.
+
+3. Editing dates (valid range)
+    1. Prerequisites: Trip 1 has dates 2026-01-01 to 2026-01-10.
+    2. Test case: `edit 1 sd/2026-01-05`<br>
+       Expected: Start date updated to Jan 5th. End date remains Jan 10th.
+
+4. Editing dates (invalid range)
+    1. Prerequisites: Trip 1 has start date 2026-01-01 and end date 2026-01-10.
+    2. Test case: `edit 1 ed/2025-12-31`<br>
+       Expected: Error message indicating start date cannot be after end date. No changes made.
+
+5. No changes from original values
+    1. Test case: `edit 1 n/Original Name` (where trip 1 already has "Original Name")<br>
+       Expected: Error message indicating edited fields are the same as the original. No changes made.
+
+6. Creating a duplicate via edit
+    1. Prerequisites: Trip 1 is "Tokyo" (2026-01-01 to 2026-01-10). Trip 2 is "Osaka" (same dates).
+    2. Test case: `edit 2 n/Tokyo`<br>
+       Expected: Error message indicating the trip already exists (duplicate). No changes made.
+
+7. Clearing tags
+    1. Test case: `edit 1 t/`<br>
+       Expected: All tags are removed from the first trip.
+
+8. No fields provided
+    1. Test case: `edit 1`<br>
+       Expected: Error message indicating at least one field must be provided.
+
+9. Editing a trip while list is filtered
+    1. Prerequisites: Use `filter` to hide some existing trips.
+    2. Test case: `edit 1 n/Renamed Trip`<br>
+       Expected: The list and summary automatically reset to show all trips, including the updated entry.
+
+### Listing, Sorting, and Statistics
+
+1. Initial setup (Assume Today is 2026-04-02)
+    1. Add a variety of trips:
+        - Past: `add n/History sd/2020-01-01 ed/2020-01-05`
+        - Ongoing: `add n/Current Trip sd/2026-04-01 ed/2026-04-10`
+        - Future: `add n/Future Trip sd/2026-12-01 ed/2026-12-10`
+        - Planning: `add n/Bucket List Ideas`
+
+2. Testing Sort Keys and Statistics
+    1. Test case: `list sort/name`<br>
+       Expected: Trips are sorted alphabetically. Result box shows: `Listed all trips sorted by name (alphabetical). Summary: 1 Upcoming, 1 Ongoing, 1 Completed, 1 Planning`.
+    2. Test case: `list sort/len`<br>
+       Expected: Trips are sorted by duration (longest first).
+    3. Test case: `list sort/price`<br>
+       Expected: Error message "Invalid sort key! Supported keys: name, start, end, len".
+
+3. Testing Persistence
+    1. Test case: Execute `list sort/name`, then `add n/B-Destination`.<br>
+       Expected: The new trip is added and automatically positioned in alphabetical order.
+
+4. Testing Startup Summary and Persistence
+    1. Prerequisites: App contains trips with various dates.
+    2. Test case: Open the application.<br>
+       Expected: The Result Display immediately shows a summary dashboard and the last used sort order without entering any commands.
+    3. Test case: Sort the list using `list sort/name`, exit the application, and re-launch.<br>
+       Expected: The summary dashboard and the list itself remain sorted by name alphabetically.
+
+### Tagging a trip
+
+1. Tagging a trip using index
+    1. Prerequisites: List all trips using the `list` command. Multiple trips in the list.
+
+    2. Test case: `tag 1 scenic beauty`<br>
+       Expected: First trip is tagged with `scenic beauty`. Details of the tagged trip shown in the status message.
+
+2. Duplicate tag (case insensitive)
+    1. Prerequisites: A trip named "Hotel California" with tag "hotel" already exists.
+
+    2. Test case: `tag 1 HOTEL`<br>
+       Expected: Error message indicating duplicate tag. No tag is added.
+
+### Locating trips by name
+
+1. Testing partial word matching
+    1. Prerequisites: App launched with sample data (e.g., "Tokyo Japan").
+    2. Test case: `find Tok`<br>
+       Expected: "Tokyo Japan" is found (partial match).
+    3. Test case: `find tokyo`<br>
+       Expected: "Tokyo Japan" is found (case-insensitive).
+    4. Test case: `find Tok Jap`<br>
+       Expected: "Tokyo Japan" is found (multiple partial keywords).
+
+### Deleting a trip
+
+1. Deleting a trip using index
+    1. Prerequisites: List all trips using the `list` command. Multiple trips in the list.
+    2. Test case: `delete 1`<br>
+       Expected: A preview of the first trip is shown. No trip is deleted yet.
+    3. Test case: Press Enter again with `delete 1`<br>
+       Expected: First trip is deleted from the list. Details of the deleted trip shown in the status message.
+
+2. Cancelling deletion
+    1. Test case: `delete 1`, then modify the command instead of confirming<br>
+       Expected: No trip is deleted.
+
+3. Invalid index
+    1. Test case: `delete 0`<br>
+       Expected: No trip is deleted. Error message shown.
+
+4. Deleting a range of trips
+    1. Test case: `delete 1-3`<br>
+       Expected: Preview of trips 1 to 3 is shown. After confirmation, all three trips are deleted.
+
+5. Deleting by field
+    1. Test case: `delete n/Tokyo`<br>
+       Expected: All trips with name "Tokyo" are previewed, then deleted after confirmation.
+
+6. Deleting by date range
+    1. Test case: `delete sd/2026-03-01 ed/2026-05-10`<br>
+       Expected: Trips matching the specified date range are previewed, then deleted after confirmation.
 
 ### Saving data
 
 1. Dealing with missing/corrupted data files
 
-   1. _{explain how to simulate a missing/corrupted file, and the expected behavior}_
+    1. To simulate a missing file, simply delete the `triplog.json` file from the `data/` folder while the app is closed.
+    2. Expected: Upon re-launching, TripLog should initialize with a clean set of sample data.
+    3. To simulate a corrupted file, open `triplog.json` in a text editor and delete a necessary bracket or comma to break the JSON structure.
+    4. Expected: Upon re-launching, TripLog should detect the invalid format, discard the data, and show the message `[!!] Data file error: Corrupted entry detected. Starting fresh.`
 
-1. _{ more test cases …​ }_
+--------------------------------------------------------------------------------------------------------------------
