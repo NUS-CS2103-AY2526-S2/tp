@@ -23,17 +23,23 @@ public class Person {
 
     // Data fields
     private final Address address;
+    private final Set<Subject> subjects = new HashSet<>();
+    private final Rate rate;
     private final Set<Tag> tags = new HashSet<>();
+
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, Address address, Set<Subject> subject, Rate rate,
+                  Set<Tag> tags) {
+        requireAllNonNull(name, phone, email, subject, rate, tags);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
+        this.subjects.addAll(subject);
+        this.rate = rate;
         this.tags.addAll(tags);
     }
 
@@ -49,6 +55,14 @@ public class Person {
         return email;
     }
 
+    public Set<Subject> getSubjects() {
+        return Collections.unmodifiableSet(subjects);
+    }
+
+    public Rate getRate() {
+        return rate;
+    }
+
     public Address getAddress() {
         return address;
     }
@@ -62,7 +76,7 @@ public class Person {
     }
 
     /**
-     * Returns true if both persons have the same name.
+     * Returns true if both persons have the same phone number or email.
      * This defines a weaker notion of equality between two persons.
      */
     public boolean isSamePerson(Person otherPerson) {
@@ -71,7 +85,8 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && (otherPerson.getPhone().equals(getPhone())
+                || otherPerson.getEmail().equals(getEmail()));
     }
 
     /**
@@ -93,6 +108,8 @@ public class Person {
         return name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
+                && subjects.equals(otherPerson.subjects)
+                && rate.equals(otherPerson.rate)
                 && address.equals(otherPerson.address)
                 && tags.equals(otherPerson.tags);
     }
@@ -100,7 +117,7 @@ public class Person {
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, address, subjects, rate, tags);
     }
 
     @Override
@@ -110,6 +127,8 @@ public class Person {
                 .add("phone", phone)
                 .add("email", email)
                 .add("address", address)
+                .add("subject", subjects)
+                .add("rate", rate)
                 .add("tags", tags)
                 .toString();
     }

@@ -15,8 +15,29 @@ import seedu.address.commons.core.LogsCenter;
  */
 public class HelpWindow extends UiPart<Stage> {
 
-    public static final String USERGUIDE_URL = "https://se-education.org/addressbook-level3/UserGuide.html";
-    public static final String HELP_MESSAGE = "Refer to the user guide: " + USERGUIDE_URL;
+    public static final String USERGUIDE_URL = "https://ay2526s2-cs2103t-t15-3.github.io/tp/UserGuide.html";
+    public static final String HELP_MESSAGE = "For more detailed instructions, refer to the user guide at: "
+            + USERGUIDE_URL + "\n\n"
+            + """
+            Available Commands:
+            • help        : Shows this window
+            • add         : Adds a tutor contact (e.g. add n/Joe p/91234567 e/j@e.com s/Math r/50 [a/ADDRESS] [t/TAG]..)
+            • edit        : Edits an existing tutor contact (e.g. edit 1 p/98765432)
+            • delete      : Deletes a tutor contact (e.g. delete 1)
+            • find        : Finds tutors by keywords (e.g. find n/John r/50)
+            • sort        : Sorts tutors by name or rate (e.g. sort rate asc)
+            • list        : Shows all tutors
+            • clear       : Clears all tutor contacts
+            • exit        : Closes Tuto
+
+            Some Important Constraints:
+            • Names should only contain alphanumeric characters and spaces.
+            • Phone numbers should only contain numbers, and it should be at least 3 digits long.
+            • Emails should be of the format local-part@domain and adhere to standard constraints.
+            • Addresses can take any values.
+            • Rates should only contain numbers, and it should not be blank.
+            • Subjects should only contain alphanumeric characters and spaces, and it should not be blank.
+            • Tag names should be alphanumeric.""";
 
     private static final Logger logger = LogsCenter.getLogger(HelpWindow.class);
     private static final String FXML = "HelpWindow.fxml";

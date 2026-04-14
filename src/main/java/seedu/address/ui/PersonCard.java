@@ -1,6 +1,7 @@
 package seedu.address.ui;
 
 import java.util.Comparator;
+import java.util.stream.Collectors;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
@@ -39,6 +40,10 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label email;
     @FXML
+    private Label subject;
+    @FXML
+    private Label rate;
+    @FXML
     private FlowPane tags;
 
     /**
@@ -47,11 +52,43 @@ public class PersonCard extends UiPart<Region> {
     public PersonCard(Person person, int displayedIndex) {
         super(FXML);
         this.person = person;
-        id.setText(displayedIndex + ". ");
+        initializeIdAndName(displayedIndex);
+        initializeContactDetails();
+        initializeAcademicDetails();
+        initializeTags();
+    }
+
+    private void initializeIdAndName(int displayedIndex) {
+        if (displayedIndex > 0) {
+            id.setText(displayedIndex + ". ");
+        } else {
+            id.setText("");
+        }
         name.setText(person.getName().fullName);
-        phone.setText(person.getPhone().value);
-        address.setText(person.getAddress().value);
-        email.setText(person.getEmail().value);
+    }
+
+    private void initializeContactDetails() {
+        phone.setText("Phone Number: " + person.getPhone().value);
+        email.setText("Email Address: " + person.getEmail().value);
+
+        boolean hasAddress = person.getAddress().value != null;
+        if (hasAddress) {
+            address.setText("Address: " + person.getAddress().value);
+        } else {
+            address.setText("Address: Not Provided");
+        }
+    }
+
+    private void initializeAcademicDetails() {
+        String subjectText = person.getSubjects().stream()
+                        .map(Subject -> Subject.subject)
+                        .sorted()
+                        .collect(Collectors.joining(", "));
+        subject.setText("Subject: " + subjectText);
+        rate.setText("Hourly Payment Rate: " + person.getRate().rate);
+    }
+
+    private void initializeTags() {
         person.getTags().stream()
                 .sorted(Comparator.comparing(tag -> tag.tagName))
                 .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));

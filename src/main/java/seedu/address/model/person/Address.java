@@ -9,7 +9,7 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  */
 public class Address {
 
-    public static final String MESSAGE_CONSTRAINTS = "Addresses can take any values, and it should not be blank";
+    public static final String MESSAGE_CONSTRAINTS = "Addresses can take any values";
 
     /*
      * The first character of the address must not be a whitespace,
@@ -34,7 +34,14 @@ public class Address {
      * Returns true if a given string is a valid email.
      */
     public static boolean isValidAddress(String test) {
-        return test.matches(VALIDATION_REGEX);
+        return test.matches(VALIDATION_REGEX) || test.isEmpty();
+    }
+
+    /**
+     * Returns true if the address contains the keyword as a word prefix, ignoring case.
+     */
+    public boolean isMatchingKeyword(String keyword) {
+        return seedu.address.commons.util.StringUtil.containsWordPrefixIgnoreCase(this.value, keyword);
     }
 
     @Override
@@ -54,7 +61,7 @@ public class Address {
         }
 
         Address otherAddress = (Address) other;
-        return value.equals(otherAddress.value);
+        return value.equalsIgnoreCase(otherAddress.value);
     }
 
     @Override

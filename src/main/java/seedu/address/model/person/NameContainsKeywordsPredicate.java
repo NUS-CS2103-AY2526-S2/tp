@@ -3,7 +3,6 @@ package seedu.address.model.person;
 import java.util.List;
 import java.util.function.Predicate;
 
-import seedu.address.commons.util.StringUtil;
 import seedu.address.commons.util.ToStringBuilder;
 
 /**
@@ -12,14 +11,36 @@ import seedu.address.commons.util.ToStringBuilder;
 public class NameContainsKeywordsPredicate implements Predicate<Person> {
     private final List<String> keywords;
 
+    /**
+     * Constructs a {@code NameContainsKeywordsPredicate}.
+     *
+     * @param keywords The list of keywords to search for.
+     */
     public NameContainsKeywordsPredicate(List<String> keywords) {
         this.keywords = keywords;
     }
 
     @Override
     public boolean test(Person person) {
+        // Single-level-of-abstraction: validate -> prepare -> delegate to matching strategy.
+        if (isKeywordsEmpty()) {
+            return false;
+        }
+
+        return matchesAny(person);
+    }
+
+    private boolean isKeywordsEmpty() {
+        return keywords == null || keywords.isEmpty();
+    }
+
+    private boolean matchesAny(Person person) {
         return keywords.stream()
-                .anyMatch(keyword -> StringUtil.containsWordIgnoreCase(person.getName().fullName, keyword));
+                .anyMatch(keyword -> matchesKeyword(person, keyword));
+    }
+
+    private boolean matchesKeyword(Person person, String keyword) {
+        return person.getName().isMatchingKeyword(keyword);
     }
 
     @Override
@@ -39,6 +60,8 @@ public class NameContainsKeywordsPredicate implements Predicate<Person> {
 
     @Override
     public String toString() {
-        return new ToStringBuilder(this).add("keywords", keywords).toString();
+        return new ToStringBuilder(this)
+                .add("keywords", keywords)
+                .toString();
     }
 }
