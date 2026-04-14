@@ -4,13 +4,16 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.model.meeting.Meeting;
 import seedu.address.model.person.Person;
 
 /**
@@ -22,6 +25,7 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final SortedList<Person> sortedPersons;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -33,7 +37,30 @@ public class ModelManager implements Model {
 
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
-        filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        ObservableList<Person> rawPersonList = this.addressBook.getPersonList();
+        filteredPersons = new FilteredList<>(rawPersonList);
+        sortedPersons = new SortedList<>(filteredPersons, (p1, p2) -> {
+            int pinCompare = Boolean.compare(p2.isPinned(), p1.isPinned());
+            if (pinCompare != 0) {
+                return pinCompare;
+            }
+
+            // Preserve source-list order for unpinned contacts using reference equality (==)
+            // so that edited person objects (which differ by equals()) are still found correctly.
+            int firstIndex = -1;
+            int secondIndex = -1;
+            for (int i = 0; i < rawPersonList.size(); i++) {
+                if (rawPersonList.get(i) == p1) {
+                    firstIndex = i;
+                }
+                if (rawPersonList.get(i) == p2) {
+                    secondIndex = i;
+                }
+            }
+            firstIndex = firstIndex == -1 ? Integer.MAX_VALUE : firstIndex;
+            secondIndex = secondIndex == -1 ? Integer.MAX_VALUE : secondIndex;
+            return Integer.compare(firstIndex, secondIndex);
+        });
     }
 
     public ModelManager() {
@@ -75,6 +102,16 @@ public class ModelManager implements Model {
         userPrefs.setAddressBookFilePath(addressBookFilePath);
     }
 
+    @Override
+    public String getPasswordHash() {
+        return userPrefs.getPasswordHash();
+    }
+
+    @Override
+    public void setPasswordHash(String passwordHash) {
+        userPrefs.setPasswordHash(passwordHash);
+    }
+
     //=========== AddressBook ================================================================================
 
     @Override
@@ -94,14 +131,47 @@ public class ModelManager implements Model {
     }
 
     @Override
+    public boolean hasPersonExcept(Person person, Person except) {
+        requireAllNonNull(person, except);
+        return addressBook.hasPersonExcept(person, except);
+    }
+
+    @Override
+    public boolean hasMeeting(Meeting meeting) {
+        requireNonNull(meeting);
+        return addressBook.hasMeeting(meeting);
+    }
+
+    @Override
     public void deletePerson(Person target) {
+        requireNonNull(target);
         addressBook.removePerson(target);
     }
 
     @Override
+    public void deleteMeeting(Meeting target) {
+        requireNonNull(target);
+        addressBook.removeMeeting(target);
+    }
+
+    @Override
     public void addPerson(Person person) {
+        requireNonNull(person);
         addressBook.addPerson(person);
         updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+    }
+
+    @Override
+    public void addPerson(int index, Person person) {
+        requireNonNull(person);
+        addressBook.addPerson(index, person);
+        updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+    }
+
+    @Override
+    public void addMeeting(Meeting meeting) {
+        requireNonNull(meeting);
+        addressBook.addMeeting(meeting);
     }
 
     @Override
@@ -118,14 +188,20 @@ public class ModelManager implements Model {
      * {@code versionedAddressBook}
      */
     @Override
-    public ObservableList<Person> getFilteredPersonList() {
-        return filteredPersons;
+    public ObservableList<Person> getDisplayedPersonList() {
+        return sortedPersons;
     }
 
     @Override
     public void updateFilteredPersonList(Predicate<Person> predicate) {
         requireNonNull(predicate);
         filteredPersons.setPredicate(predicate);
+    }
+
+    @Override
+    public void updateSortComparator(Comparator<Person> comparator) {
+        requireNonNull(comparator);
+        sortedPersons.setComparator(comparator);
     }
 
     @Override

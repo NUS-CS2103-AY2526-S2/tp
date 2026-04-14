@@ -10,13 +10,15 @@ import static seedu.address.testutil.TypicalPersons.BENSON;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.Arrays;
+import java.util.Comparator;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.GuiSettings;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.Person;
 import seedu.address.testutil.AddressBookBuilder;
+import seedu.address.testutil.PersonBuilder;
 
 public class ModelManagerTest {
 
@@ -89,8 +91,85 @@ public class ModelManagerTest {
     }
 
     @Test
-    public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
-        assertThrows(UnsupportedOperationException.class, () -> modelManager.getFilteredPersonList().remove(0));
+    public void hasPerson_sameNameDifferentCase_returnsTrue() {
+        modelManager.addPerson(ALICE);
+        assertTrue(modelManager.hasPerson(new PersonBuilder(ALICE)
+                .withName(ALICE.getName().fullName.toUpperCase())
+                .withPhone("91234567")
+                .withEmail("different@example.com")
+                .build()));
+    }
+
+    @Test
+    public void hasPerson_sameEmailDifferentCase_returnsTrue() {
+        modelManager.addPerson(ALICE);
+        assertTrue(modelManager.hasPerson(new PersonBuilder(ALICE)
+                .withName("Different Name")
+                .withPhone("92345678")
+                .withEmail(ALICE.getEmail().value.toUpperCase())
+                .build()));
+    }
+
+    @Test
+    public void getDisplayedPersonList_modifyList_throwsUnsupportedOperationException() {
+        assertThrows(UnsupportedOperationException.class, () -> modelManager.getDisplayedPersonList().remove(0));
+    }
+
+    @Test
+    public void setPerson_followUpEdited_keepsDisplayedOrder() {
+        Person first = new PersonBuilder().withName("Yeoh")
+                .withPhone("87438807")
+                .withEmail("yeoh@example.com")
+                .build();
+        Person second = new PersonBuilder().withName("Charlotte Oliveira")
+                .withPhone("93210283")
+                .withEmail("charlotte@example.com")
+                .withFollowUp("Ping next week")
+                .build();
+        Person third = new PersonBuilder().withName("Bernice Yu")
+                .withPhone("99272758")
+                .withEmail("bernice@example.com")
+                .withFollowUp("Prepare notes")
+                .build();
+
+        AddressBook addressBook = new AddressBookBuilder()
+                .withPerson(first)
+                .withPerson(second)
+                .withPerson(third)
+                .build();
+        ModelManager localModel = new ModelManager(addressBook, new UserPrefs());
+
+        Person editedSecond = new PersonBuilder(second).withFollowUp("").build();
+        localModel.setPerson(second, editedSecond);
+
+        assertEquals(List.of(first, editedSecond, third), localModel.getDisplayedPersonList());
+    }
+
+    @Test
+    public void sortedPersons_comparator_handlesStaleObjects() {
+        Person first = new seedu.address.testutil.PersonBuilder().withName("Yeoh")
+                .withEmail("1@example.com").withPhone("12345678").build();
+        Person second = new seedu.address.testutil.PersonBuilder().withName("Charlotte Oliveira")
+                .withEmail("2@example.com").withPhone("23456789").build();
+        Person notInList = new seedu.address.testutil.PersonBuilder().withName("Bernice Yu")
+                .withEmail("3@example.com").withPhone("34567890").build();
+
+        AddressBook addressBook = new AddressBookBuilder()
+                .withPerson(first)
+                .withPerson(second)
+                .build();
+        ModelManager localModel = new ModelManager(addressBook, new UserPrefs());
+
+        javafx.collections.ObservableList<Person> displayedPersonList = localModel.getDisplayedPersonList();
+        assertTrue(displayedPersonList instanceof javafx.collections.transformation.SortedList);
+
+        javafx.collections.transformation.SortedList<Person> sortedList =
+                (javafx.collections.transformation.SortedList<Person>) displayedPersonList;
+        Comparator<? super Person> comparator = sortedList.getComparator();
+
+        assertTrue(comparator.compare(first, notInList) < 0);
+        assertTrue(comparator.compare(notInList, first) > 0);
+        assertEquals(0, comparator.compare(notInList, notInList));
     }
 
     @Test
@@ -117,8 +196,7 @@ public class ModelManagerTest {
         assertFalse(modelManager.equals(new ModelManager(differentAddressBook, userPrefs)));
 
         // different filteredList -> returns false
-        String[] keywords = ALICE.getName().fullName.split("\\s+");
-        modelManager.updateFilteredPersonList(new NameContainsKeywordsPredicate(Arrays.asList(keywords)));
+        modelManager.updateFilteredPersonList(person -> person.equals(ALICE));
         assertFalse(modelManager.equals(new ModelManager(addressBook, userPrefs)));
 
         // resets modelManager to initial state for upcoming tests

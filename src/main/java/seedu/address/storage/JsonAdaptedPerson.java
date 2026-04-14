@@ -10,11 +10,16 @@ import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import seedu.address.commons.exceptions.IllegalValueException;
+import seedu.address.model.TimeSlot;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.FollowUp;
+import seedu.address.model.person.Group;
+import seedu.address.model.person.Major;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Position;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -28,22 +33,61 @@ class JsonAdaptedPerson {
     private final String phone;
     private final String email;
     private final String address;
+    private final String profilePicturePath;
+    private final String followUp;
     private final List<JsonAdaptedTag> tags = new ArrayList<>();
+    private final List<JsonAdaptedPosition> positions = new ArrayList<>();
+    private final List<JsonAdaptedMajor> majors = new ArrayList<>();
+    private final List<JsonAdaptedGroup> groups = new ArrayList<>();
+    private final List<JsonAdaptedTimeSlot> availableHours = new ArrayList<>();
+    private final boolean pinned;
 
     /**
      * Constructs a {@code JsonAdaptedPerson} with the given person details.
      */
     @JsonCreator
     public JsonAdaptedPerson(@JsonProperty("name") String name, @JsonProperty("phone") String phone,
-            @JsonProperty("email") String email, @JsonProperty("address") String address,
-            @JsonProperty("tags") List<JsonAdaptedTag> tags) {
+                             @JsonProperty("email") String email, @JsonProperty("address") String address,
+                             @JsonProperty("profilePicturePath") String profilePicturePath,
+                             @JsonProperty("followUp") String followUp,
+                             @JsonProperty("tags") List<JsonAdaptedTag> tags,
+                             @JsonProperty("positions") List<JsonAdaptedPosition> positions,
+                             @JsonProperty("majors") List<JsonAdaptedMajor> majors,
+                             @JsonProperty("groups") List<JsonAdaptedGroup> groups,
+                             @JsonProperty("timeSlot") List<JsonAdaptedTimeSlot> availableHours,
+                             @JsonProperty("pinned") Boolean pinned) {
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
+        this.profilePicturePath = profilePicturePath != null ? profilePicturePath : "";
+        this.followUp = followUp != null ? followUp : "";
+        this.pinned = pinned != null ? pinned : false;
         if (tags != null) {
             this.tags.addAll(tags);
         }
+        if (positions != null) {
+            this.positions.addAll(positions);
+        }
+        if (majors != null) {
+            this.majors.addAll(majors);
+        }
+        if (groups != null) {
+            this.groups.addAll(groups);
+        }
+        if (availableHours != null) {
+            this.availableHours.addAll(availableHours);
+        }
+    }
+
+    /**
+     * Backward-compatible constructor without profilePicturePath or followUp (used by tests).
+     */
+    public JsonAdaptedPerson(String name, String phone, String email, String address,
+                             List<JsonAdaptedTag> tags, List<JsonAdaptedPosition> positions,
+                             List<JsonAdaptedMajor> majors, List<JsonAdaptedGroup> groups,
+                             List<JsonAdaptedTimeSlot> availableHours) {
+        this(name, phone, email, address, "", "", tags, positions, majors, groups, availableHours, false);
     }
 
     /**
@@ -54,8 +98,23 @@ class JsonAdaptedPerson {
         phone = source.getPhone().value;
         email = source.getEmail().value;
         address = source.getAddress().value;
+        profilePicturePath = source.getProfilePicturePath();
+        followUp = source.getFollowUp().value;
+        pinned = source.isPinned();
         tags.addAll(source.getTags().stream()
                 .map(JsonAdaptedTag::new)
+                .collect(Collectors.toList()));
+        positions.addAll(source.getPositions().stream()
+                .map(JsonAdaptedPosition::new)
+                .collect(Collectors.toList()));
+        majors.addAll(source.getMajors().stream()
+                .map(JsonAdaptedMajor::new)
+                .collect(Collectors.toList()));
+        groups.addAll(source.getGroups().stream()
+                .map(JsonAdaptedGroup::new)
+                .collect(Collectors.toList()));
+        availableHours.addAll(source.getAvailableHours().stream()
+                .map(JsonAdaptedTimeSlot::new)
                 .collect(Collectors.toList()));
     }
 
@@ -68,6 +127,26 @@ class JsonAdaptedPerson {
         final List<Tag> personTags = new ArrayList<>();
         for (JsonAdaptedTag tag : tags) {
             personTags.add(tag.toModelType());
+        }
+
+        final List<Position> personPositions = new ArrayList<>();
+        for (JsonAdaptedPosition position : positions) {
+            personPositions.add(position.toModelType());
+        }
+
+        final List<Major> personMajors = new ArrayList<>();
+        for (JsonAdaptedMajor major : majors) {
+            personMajors.add(major.toModelType());
+        }
+
+        final List<Group> personGroups = new ArrayList<>();
+        for (JsonAdaptedGroup group : groups) {
+            personGroups.add(group.toModelType());
+        }
+
+        final List<TimeSlot> personTimeSlots = new ArrayList<>();
+        for (JsonAdaptedTimeSlot personTimeSlot : availableHours) {
+            personTimeSlots.add(personTimeSlot.toModelType());
         }
 
         if (name == null) {
@@ -103,7 +182,25 @@ class JsonAdaptedPerson {
         final Address modelAddress = new Address(address);
 
         final Set<Tag> modelTags = new HashSet<>(personTags);
-        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelTags);
+        final Set<Position> modelPositions = new HashSet<>(personPositions);
+        final Set<Major> modelMajors = new HashSet<>(personMajors);
+        final Set<Group> modelGroups = new HashSet<>(personGroups);
+        final Set<TimeSlot> modelTimeSlots = new HashSet<>(personTimeSlots);
+
+        final FollowUp modelFollowUp;
+        if (followUp != null && !followUp.isEmpty()) {
+            if (!FollowUp.isValidFollowUp(followUp)) {
+                throw new IllegalValueException(FollowUp.MESSAGE_CONSTRAINTS);
+            }
+            modelFollowUp = new FollowUp(followUp);
+        } else {
+            modelFollowUp = FollowUp.EMPTY;
+        }
+
+        return new Person(modelName, modelPhone, modelEmail, modelAddress,
+                modelTags, modelPositions, modelMajors, modelGroups, modelTimeSlots,
+                modelFollowUp,
+                profilePicturePath, pinned);
     }
 
 }

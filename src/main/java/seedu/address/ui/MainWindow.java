@@ -1,21 +1,28 @@
 package seedu.address.ui;
 
+import java.io.File;
+import java.util.List;
 import java.util.logging.Logger;
 
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.Scene;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
+import javafx.stage.FileChooser;
 import javafx.stage.Stage;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.commons.core.index.Index;
 import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.person.Person;
 
 /**
  * The Main Window. Provides the basic application layout containing
@@ -24,16 +31,22 @@ import seedu.address.logic.parser.exceptions.ParseException;
 public class MainWindow extends UiPart<Stage> {
 
     private static final String FXML = "MainWindow.fxml";
+    private static final String DARK_THEME_CSS = "/view/DarkTheme.css";
+    private static final String LIGHT_THEME_CSS = "/view/LightTheme.css";
 
     private final Logger logger = LogsCenter.getLogger(getClass());
 
     private Stage primaryStage;
     private Logic logic;
+    private boolean isDarkMode = true;
 
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
+    private MeetingListPanel meetingListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private CommandBox commandBox;
+    private ContactDetailPanel contactDetailPanel;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -43,6 +56,15 @@ public class MainWindow extends UiPart<Stage> {
 
     @FXML
     private StackPane personListPanelPlaceholder;
+
+    @FXML
+    private StackPane meetingListPanelPlaceholder;
+
+    @FXML
+    private StackPane meetingDetailPanelPlaceholder;
+
+    @FXML
+    private StackPane contactDetailPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -62,6 +84,7 @@ public class MainWindow extends UiPart<Stage> {
 
         // Configure the UI
         setWindowDefaultSize(logic.getGuiSettings());
+        this.isDarkMode = logic.getGuiSettings().isDarkMode();
 
         setAccelerators();
 
@@ -110,8 +133,50 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
+        contactDetailPanel = new ContactDetailPanel();
+        contactDetailPanel.setOnDelete(index -> {
+            try {
+                executeCommand("delete " + index);
+            } catch (Exception e) {
+                // Ignore error if it fails (result display already shows it usually)
+            }
+        });
+        contactDetailPanel.setOnEdit(text -> commandBox.setCommandTextField(text));
+
+        contactDetailPanelPlaceholder.getChildren().add(contactDetailPanel.getRoot());
+
+        personListPanel = new PersonListPanel(logic.getDisplayedPersonList(), index -> {
+            try {
+                executeCommand("delete " + index);
+            } catch (Exception e) {
+                // error shown in resultDisplay
+            }
+        }, text -> commandBox.setCommandTextField(text),
+                index -> handlePicUpload(Index.fromOneBased(index)),
+                person -> contactDetailPanel.updatePerson(person, logic.getDisplayedPersonList().indexOf(person) + 1));
+
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
+
+        MeetingDetailPanel meetingDetailPanel = new MeetingDetailPanel();
+        meetingDetailPanelPlaceholder.getChildren().add(meetingDetailPanel.getRoot());
+
+        meetingListPanel = new MeetingListPanel(logic.getAddressBook().getMeetingList(),
+                meeting -> meetingDetailPanel.updateMeeting(meeting,
+                        logic.getAddressBook().getMeetingList().indexOf(meeting) + 1));
+        meetingListPanelPlaceholder.getChildren().add(meetingListPanel.getRoot());
+
+        // Select first by default
+        personListPanel.selectFirstIfAvailable();
+        meetingListPanel.selectFirstIfAvailable();
+
+        // Listen to changes in the list to re-select if needed
+        logic.getDisplayedPersonList().addListener((javafx.collections.ListChangeListener<Person>) c -> {
+            // Only force selection if nothing is selected or if we just started
+            if (personListPanel.getRoot().getScene() != null
+                    && getPersonListPanel().getRoot().lookup(".list-view").isFocused() == false) {
+                personListPanel.selectFirstIfAvailable();
+            }
+        });
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
@@ -119,8 +184,25 @@ public class MainWindow extends UiPart<Stage> {
         StatusBarFooter statusBarFooter = new StatusBarFooter(logic.getAddressBookFilePath());
         statusbarPlaceholder.getChildren().add(statusBarFooter.getRoot());
 
-        CommandBox commandBox = new CommandBox(this::executeCommand);
+        commandBox = new CommandBox(this::executeCommand, logic);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        Platform.runLater(this::showFollowUpReminders);
+    }
+
+    /**
+     * Shows follow-up reminders in the result display on startup.
+     */
+    private void showFollowUpReminders() {
+        List<Person> followUps = logic.getPersonsWithFollowUp();
+        if (followUps.isEmpty()) {
+            return;
+        }
+        StringBuilder sb = new StringBuilder("Follow-up reminders:\n");
+        for (Person p : followUps) {
+            sb.append("  - ").append(p.getName()).append(": ").append(p.getFollowUp()).append("\n");
+        }
+        resultDisplay.setFeedbackToUser(sb.toString().trim());
     }
 
     /**
@@ -149,6 +231,57 @@ public class MainWindow extends UiPart<Stage> {
 
     void show() {
         primaryStage.show();
+        applyCurrentColorMode();
+    }
+
+    private void applyCurrentColorMode() {
+        Scene scene = primaryStage.getScene();
+        scene.getStylesheets().clear();
+        String themeCss = isDarkMode ? DARK_THEME_CSS : LIGHT_THEME_CSS;
+        scene.getStylesheets().add(getClass().getResource(themeCss).toExternalForm());
+        scene.getStylesheets().add(getClass().getResource("/view/Extensions.css").toExternalForm());
+    }
+
+    /**
+     * Handles picture upload for a person.
+     */
+    void handlePicUpload(Index index) {
+        FileChooser fileChooser = new FileChooser();
+        fileChooser.setTitle("Select Profile Picture");
+        fileChooser.getExtensionFilters().add(
+                new FileChooser.ExtensionFilter("Image Files", "*.png", "*.jpg", "*.jpeg", "*.gif", "*.bmp"));
+        File file = fileChooser.showOpenDialog(primaryStage);
+        if (file != null) {
+            try {
+                logger.info("Setting up picture...");
+                logic.setPicture(index, file.getAbsolutePath());
+                resultDisplay.setFeedbackToUser("Profile picture updated for person " + index.getOneBased() + ".");
+                if (contactDetailPanel != null && index.getZeroBased() < logic.getDisplayedPersonList().size()) {
+                    Person updatedPerson = logic.getDisplayedPersonList().get(index.getZeroBased());
+                    contactDetailPanel.updatePerson(updatedPerson, index.getOneBased());
+                }
+            } catch (CommandException e) {
+                logger.warning("An error occurred while setting picture!");
+                resultDisplay.setFeedbackToUser("Failed to update picture: " + e.getMessage());
+            }
+        }
+    }
+
+    /**
+     * Toggles between dark and light color mode.
+     */
+    @FXML
+    void handleToggleColorMode() {
+        Scene scene = primaryStage.getScene();
+        scene.getStylesheets().clear();
+        if (isDarkMode) {
+            scene.getStylesheets().add(getClass().getResource(LIGHT_THEME_CSS).toExternalForm());
+            isDarkMode = false;
+        } else {
+            scene.getStylesheets().add(getClass().getResource(DARK_THEME_CSS).toExternalForm());
+            isDarkMode = true;
+        }
+        scene.getStylesheets().add(getClass().getResource("/view/Extensions.css").toExternalForm());
     }
 
     /**
@@ -157,7 +290,7 @@ public class MainWindow extends UiPart<Stage> {
     @FXML
     private void handleExit() {
         GuiSettings guiSettings = new GuiSettings(primaryStage.getWidth(), primaryStage.getHeight(),
-                (int) primaryStage.getX(), (int) primaryStage.getY());
+                (int) primaryStage.getX(), (int) primaryStage.getY(), isDarkMode);
         logic.setGuiSettings(guiSettings);
         helpWindow.hide();
         primaryStage.hide();
@@ -184,6 +317,14 @@ public class MainWindow extends UiPart<Stage> {
 
             if (commandResult.isExit()) {
                 handleExit();
+            }
+
+            if (commandResult.isToggleColorMode()) {
+                handleToggleColorMode();
+            }
+
+            if (commandResult.isShowPicPicker()) {
+                handlePicUpload(Index.fromZeroBased(commandResult.getPicPickerIndex()));
             }
 
             return commandResult;

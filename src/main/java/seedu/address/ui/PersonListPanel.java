@@ -1,5 +1,6 @@
 package seedu.address.ui;
 
+import java.util.function.Consumer;
 import java.util.logging.Logger;
 
 import javafx.collections.ObservableList;
@@ -20,17 +21,43 @@ public class PersonListPanel extends UiPart<Region> {
     @FXML
     private ListView<Person> personListView;
 
+    private final Consumer<Integer> onDelete;
+    private final Consumer<String> onEdit;
+    private final Consumer<Integer> onPicUpload;
+
     /**
      * Creates a {@code PersonListPanel} with the given {@code ObservableList}.
      */
-    public PersonListPanel(ObservableList<Person> personList) {
+    public PersonListPanel(ObservableList<Person> personList, Consumer<Integer> onDelete,
+                           Consumer<String> onEdit, Consumer<Integer> onPicUpload, Consumer<Person> onSelectionChange) {
         super(FXML);
+        this.onDelete = onDelete;
+        this.onEdit = onEdit;
+        this.onPicUpload = onPicUpload;
         personListView.setItems(personList);
         personListView.setCellFactory(listView -> new PersonListViewCell());
+
+        personListView.getSelectionModel().selectedItemProperty().addListener((observable, oldValue, newValue) -> {
+            if (onSelectionChange != null) {
+                onSelectionChange.accept(newValue);
+            }
+        });
     }
 
     /**
-     * Custom {@code ListCell} that displays the graphics of a {@code Person} using a {@code PersonCard}.
+     * Selects the first item in the list if available.
+     */
+    public void selectFirstIfAvailable() {
+        if (!personListView.getItems().isEmpty()) {
+            personListView.getSelectionModel().selectFirst();
+        } else {
+            personListView.getSelectionModel().clearSelection();
+        }
+    }
+
+    /**
+     * Custom {@code ListCell} that displays the graphics of a {@code Person} using
+     * a {@code PersonCard}.
      */
     class PersonListViewCell extends ListCell<Person> {
         @Override
@@ -41,7 +68,8 @@ public class PersonListPanel extends UiPart<Region> {
                 setGraphic(null);
                 setText(null);
             } else {
-                setGraphic(new PersonCard(person, getIndex() + 1).getRoot());
+                int index = getIndex() + 1;
+                setGraphic(new PersonCard(person, index, () -> onPicUpload.accept(index)).getRoot());
             }
         }
     }
