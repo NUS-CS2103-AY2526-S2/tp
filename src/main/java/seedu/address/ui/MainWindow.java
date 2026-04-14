@@ -1,10 +1,16 @@
 package seedu.address.ui;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.logging.Logger;
 
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.TabPane;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
@@ -16,55 +22,61 @@ import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.Model;
 
 /**
  * The Main Window. Provides the basic application layout containing
- * a menu bar and space where other JavaFX elements can be placed.
+ * a top bar with pill toggle navigation and space where other JavaFX elements can be placed.
  */
 public class MainWindow extends UiPart<Stage> {
 
     private static final String FXML = "MainWindow.fxml";
+    private static final int COMPANIES_TAB_INDEX = 0;
+    private static final int DELIVERIES_TAB_INDEX = 1;
+    private static final int ROUTES_TAB_INDEX = 2;
 
     private final Logger logger = LogsCenter.getLogger(getClass());
 
     private Stage primaryStage;
-    private Logic logic;
+    private final Logic logic;
+    private final Model model;
 
     // Independent Ui parts residing in this Ui container
-    private PersonListPanel personListPanel;
+    private CompanyListPanel companyListPanel;
+    private DeliveryListPanel deliveryListPanel;
+    private RoutePanel routePanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private CommandBox commandBox;
 
-    @FXML
-    private StackPane commandBoxPlaceholder;
+    @FXML private StackPane commandBoxPlaceholder;
+    @FXML private MenuItem helpMenuItem;
+    @FXML private TabPane listTabPane;
+    @FXML private StackPane companyListPanelPlaceholder;
+    @FXML private StackPane deliveryListPanelPlaceholder;
+    @FXML private Button mapSelectedDeliveriesButton;
+    @FXML private StackPane routePanelPlaceholder;
+    @FXML private StackPane resultDisplayPlaceholder;
+    @FXML private StackPane statusbarPlaceholder;
+    @FXML private Label userAddressLabel;
 
-    @FXML
-    private MenuItem helpMenuItem;
-
-    @FXML
-    private StackPane personListPanelPlaceholder;
-
-    @FXML
-    private StackPane resultDisplayPlaceholder;
-
-    @FXML
-    private StackPane statusbarPlaceholder;
+    // Pill toggle buttons
+    @FXML private Button pillCompanies;
+    @FXML private Button pillDeliveries;
+    @FXML private Button pillRoutes;
 
     /**
      * Creates a {@code MainWindow} with the given {@code Stage} and {@code Logic}.
      */
-    public MainWindow(Stage primaryStage, Logic logic) {
+    public MainWindow(Stage primaryStage, Logic logic, Model model) {
         super(FXML, primaryStage);
-
-        // Set dependencies
         this.primaryStage = primaryStage;
         this.logic = logic;
+        this.model = model;
 
-        // Configure the UI
         setWindowDefaultSize(logic.getGuiSettings());
-
+        configureListTabs();
         setAccelerators();
-
         helpWindow = new HelpWindow();
     }
 
@@ -76,28 +88,8 @@ public class MainWindow extends UiPart<Stage> {
         setAccelerator(helpMenuItem, KeyCombination.valueOf("F1"));
     }
 
-    /**
-     * Sets the accelerator of a MenuItem.
-     * @param keyCombination the KeyCombination value of the accelerator
-     */
     private void setAccelerator(MenuItem menuItem, KeyCombination keyCombination) {
         menuItem.setAccelerator(keyCombination);
-
-        /*
-         * TODO: the code below can be removed once the bug reported here
-         * https://bugs.openjdk.java.net/browse/JDK-8131666
-         * is fixed in later version of SDK.
-         *
-         * According to the bug report, TextInputControl (TextField, TextArea) will
-         * consume function-key events. Because CommandBox contains a TextField, and
-         * ResultDisplay contains a TextArea, thus some accelerators (e.g F1) will
-         * not work when the focus is in them because the key event is consumed by
-         * the TextInputControl(s).
-         *
-         * For now, we add following event filter to capture such key events and open
-         * help window purposely so to support accelerators even when focus is
-         * in CommandBox or ResultDisplay.
-         */
         getRoot().addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getTarget() instanceof TextInputControl && keyCombination.match(event)) {
                 menuItem.getOnAction().handle(new ActionEvent());
@@ -110,8 +102,25 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
-        personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
+        // Hide the TabPane's own header area — navigation is handled by the pill toggle
+        listTabPane.skinProperty().addListener((obs, oldSkin, newSkin) -> {
+            if (newSkin != null) {
+                javafx.scene.Node header = listTabPane.lookup(".tab-header-area");
+                if (header != null) {
+                    header.setManaged(false);
+                    header.setVisible(false);
+                }
+            }
+        });
+
+        companyListPanel = new CompanyListPanel(model.getFilteredCompanyList());
+        companyListPanelPlaceholder.getChildren().add(companyListPanel.getRoot());
+
+        deliveryListPanel = new DeliveryListPanel(model.getFilteredDeliveryList(), model, this::updateMapButtonState);
+        deliveryListPanelPlaceholder.getChildren().add(deliveryListPanel.getRoot());
+
+        routePanel = new RoutePanel(model.getFilteredDeliveryList(), model);
+        routePanelPlaceholder.getChildren().add(routePanel.getRoot());
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
@@ -119,13 +128,69 @@ public class MainWindow extends UiPart<Stage> {
         StatusBarFooter statusBarFooter = new StatusBarFooter(logic.getAddressBookFilePath());
         statusbarPlaceholder.getChildren().add(statusBarFooter.getRoot());
 
-        CommandBox commandBox = new CommandBox(this::executeCommand);
+        commandBox = new CommandBox(this::executeCommand, model);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        userAddressLabel.textProperty().bind(model.getUserAddress());
+
+        syncSelectedTabWithMode();
+        updatePillToggleState();
+        updateMapButtonState();
+    }
+
+    private void configureListTabs() {
+        listTabPane.getSelectionModel().selectedIndexProperty().addListener((unused, oldValue, newValue) -> {
+            if (newValue == null) {
+                return;
+            }
+            int idx = newValue.intValue();
+            model.setCompanyPackage(idx == COMPANIES_TAB_INDEX);
+            updatePillToggleState();
+
+            // Clear command input on tab switch (commands are tab-dependent)
+            if (commandBox != null) {
+                commandBox.clear();
+            }
+        });
+        syncSelectedTabWithMode();
+    }
+
+    private void syncSelectedTabWithMode() {
+        listTabPane.getSelectionModel().select(model.getCompanyPackage() ? COMPANIES_TAB_INDEX : DELIVERIES_TAB_INDEX);
     }
 
     /**
-     * Sets the default size based on {@code guiSettings}.
+     * Updates the pill toggle button styles to reflect the currently active tab.
      */
+    private void updatePillToggleState() {
+        int selectedIndex = listTabPane.getSelectionModel().getSelectedIndex();
+        Button[] pills = { pillCompanies, pillDeliveries, pillRoutes };
+        for (int i = 0; i < pills.length; i++) {
+            if (pills[i] == null) {
+                continue;
+            }
+            pills[i].getStyleClass().removeAll("pill-button", "pill-button-active");
+            pills[i].getStyleClass().add(i == selectedIndex ? "pill-button-active" : "pill-button");
+        }
+    }
+
+    @FXML
+    private void handlePillCompanies() {
+        listTabPane.getSelectionModel().select(COMPANIES_TAB_INDEX);
+        model.setCompanyPackage(true);
+    }
+
+    @FXML
+    private void handlePillDeliveries() {
+        listTabPane.getSelectionModel().select(DELIVERIES_TAB_INDEX);
+        model.setCompanyPackage(false);
+    }
+
+    @FXML
+    private void handlePillRoutes() {
+        listTabPane.getSelectionModel().select(ROUTES_TAB_INDEX);
+    }
+
     private void setWindowDefaultSize(GuiSettings guiSettings) {
         primaryStage.setHeight(guiSettings.getWindowHeight());
         primaryStage.setWidth(guiSettings.getWindowWidth());
@@ -136,7 +201,7 @@ public class MainWindow extends UiPart<Stage> {
     }
 
     /**
-     * Opens the help window or focuses on it if it's already opened.
+     * Creates help window.
      */
     @FXML
     public void handleHelp() {
@@ -151,9 +216,6 @@ public class MainWindow extends UiPart<Stage> {
         primaryStage.show();
     }
 
-    /**
-     * Closes the application.
-     */
     @FXML
     private void handleExit() {
         GuiSettings guiSettings = new GuiSettings(primaryStage.getWidth(), primaryStage.getHeight(),
@@ -163,33 +225,57 @@ public class MainWindow extends UiPart<Stage> {
         primaryStage.hide();
     }
 
-    public PersonListPanel getPersonListPanel() {
-        return personListPanel;
+    public CompanyListPanel getCompanyListPanel() {
+        return companyListPanel;
     }
 
-    /**
-     * Executes the command and returns the result.
-     *
-     * @see seedu.address.logic.Logic#execute(String)
-     */
+    public DeliveryListPanel getDeliveryListPanel() {
+        return deliveryListPanel;
+    }
+
+    @FXML
+    private void handleShowSelectedRoutes() {
+        List<seedu.address.model.delivery.Delivery> selectedDeliveries = model.getSelectedDeliveriesInDisplayOrder();
+        if (selectedDeliveries.isEmpty()) {
+            updateMapButtonState();
+            return;
+        }
+
+        listTabPane.getSelectionModel().select(ROUTES_TAB_INDEX);
+        Platform.runLater(() -> routePanel.planRoutesFor(selectedDeliveries));
+    }
+
+    private void updateMapButtonState() {
+        if (mapSelectedDeliveriesButton != null) {
+            mapSelectedDeliveriesButton.setDisable(model.getSelectedDeliveriesInDisplayOrder().isEmpty());
+        }
+    }
+
     private CommandResult executeCommand(String commandText) throws CommandException, ParseException {
         try {
             CommandResult commandResult = logic.execute(commandText);
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
-
             if (commandResult.isShowHelp()) {
                 handleHelp();
             }
-
             if (commandResult.isExit()) {
                 handleExit();
             }
-
+            if (!commandResult.getDeliveriesToRoute().isEmpty()) {
+                listTabPane.getSelectionModel().select(ROUTES_TAB_INDEX);
+                List<seedu.address.model.delivery.Delivery> toRoute =
+                        new ArrayList<>(commandResult.getDeliveriesToRoute());
+                Platform.runLater(() -> routePanel.planRoutesFor(toRoute));
+            } else {
+                syncSelectedTabWithMode();
+            }
+            updatePillToggleState();
+            updateMapButtonState();
             return commandResult;
         } catch (CommandException | ParseException e) {
             logger.info("An error occurred while executing command: " + commandText);
-            resultDisplay.setFeedbackToUser(e.getMessage());
+            resultDisplay.setFeedbackToUser("");
             throw e;
         }
     }

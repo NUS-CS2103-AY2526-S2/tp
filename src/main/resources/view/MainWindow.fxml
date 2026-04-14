@@ -3,16 +3,22 @@
 <?import java.net.URL?>
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.Scene?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
-<?import javafx.scene.control.SplitPane?>
+<?import javafx.scene.control.Tab?>
+<?import javafx.scene.control.TabPane?>
 <?import javafx.scene.image.Image?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
 <fx:root type="javafx.stage.Stage" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
-         title="Address App" minWidth="450" minHeight="600" onCloseRequest="#handleExit">
+         title="MyCelia" minWidth="600" minHeight="650" onCloseRequest="#handleExit">
   <icons>
     <Image url="@/images/address_book_32.png" />
   </icons>
@@ -23,8 +29,10 @@
         <URL value="@Extensions.css" />
       </stylesheets>
 
-      <VBox>
-        <MenuBar fx:id="menuBar" VBox.vgrow="NEVER">
+      <VBox styleClass="app-shell">
+
+        <!-- Hidden MenuBar — keeps F1 accelerator wiring intact -->
+        <MenuBar fx:id="menuBar" visible="false" managed="false">
           <Menu mnemonicParsing="false" text="File">
             <MenuItem mnemonicParsing="false" onAction="#handleExit" text="Exit" />
           </Menu>
@@ -33,27 +41,79 @@
           </Menu>
         </MenuBar>
 
-        <StackPane VBox.vgrow="NEVER" fx:id="commandBoxPlaceholder" styleClass="pane-with-border">
-          <padding>
-            <Insets top="5" right="10" bottom="5" left="10" />
-          </padding>
-        </StackPane>
+        <!-- ── Top Bar ── -->
+        <HBox styleClass="top-bar" alignment="CENTER_LEFT" spacing="16">
+          <Label text="MyCelia" styleClass="app-title" />
 
-        <StackPane VBox.vgrow="NEVER" fx:id="resultDisplayPlaceholder" styleClass="pane-with-border"
-                   minHeight="100" prefHeight="100" maxHeight="100">
-          <padding>
-            <Insets top="5" right="10" bottom="5" left="10" />
-          </padding>
-        </StackPane>
+          <HBox fx:id="pillToggle" styleClass="pill-toggle" alignment="CENTER_LEFT">
+            <Button fx:id="pillCompanies" text="Companies" styleClass="pill-button-active"
+                    onAction="#handlePillCompanies" />
+            <Button fx:id="pillDeliveries" text="Deliveries" styleClass="pill-button"
+                    onAction="#handlePillDeliveries" />
+            <Button fx:id="pillRoutes" text="Routes" styleClass="pill-button"
+                    onAction="#handlePillRoutes" />
+          </HBox>
 
-        <VBox fx:id="personList" styleClass="pane-with-border" minWidth="340" prefWidth="340" VBox.vgrow="ALWAYS">
-          <padding>
-            <Insets top="10" right="10" bottom="10" left="10" />
-          </padding>
-          <StackPane fx:id="personListPanelPlaceholder" VBox.vgrow="ALWAYS"/>
+          <Region HBox.hgrow="ALWAYS" />
+
+          <!-- Help in its own pill container — same height as nav pills -->
+          <HBox styleClass="pill-toggle" alignment="CENTER_LEFT">
+            <Button text="Help" onAction="#handleHelp" styleClass="pill-button" />
+          </HBox>
+
+          <Label fx:id="userAddressLabel" styleClass="user-address-label" />
+        </HBox>
+
+        <!-- ── Console Area: Command Input + Result Display ── -->
+        <VBox styleClass="console-area">
+          <StackPane VBox.vgrow="NEVER" fx:id="commandBoxPlaceholder" styleClass="command-box-pane" />
+          <StackPane VBox.vgrow="NEVER" fx:id="resultDisplayPlaceholder" styleClass="result-display-pane" />
         </VBox>
 
+        <!-- ── Tab Content Area ── -->
+        <TabPane fx:id="listTabPane" VBox.vgrow="ALWAYS">
+          <tabs>
+
+            <Tab closable="false" text="Companies">
+              <VBox styleClass="content-pane" minWidth="340" prefWidth="340">
+                <padding>
+                  <Insets top="12" right="12" bottom="12" left="12" />
+                </padding>
+                <StackPane fx:id="companyListPanelPlaceholder" VBox.vgrow="ALWAYS" />
+              </VBox>
+            </Tab>
+
+            <Tab closable="false" text="Deliveries">
+              <VBox styleClass="content-pane" minWidth="340" prefWidth="340">
+                <padding>
+                  <Insets top="12" right="12" bottom="12" left="12" />
+                </padding>
+                <Button fx:id="mapSelectedDeliveriesButton"
+                        text="Plan Today's Route"
+                        onAction="#handleShowSelectedRoutes"
+                        disable="true"
+                        styleClass="action-button">
+                  <VBox.margin>
+                    <Insets bottom="10" />
+                  </VBox.margin>
+                </Button>
+                <StackPane fx:id="deliveryListPanelPlaceholder" VBox.vgrow="ALWAYS" />
+              </VBox>
+            </Tab>
+
+            <Tab closable="false" text="Routes">
+              <StackPane fx:id="routePanelPlaceholder" styleClass="content-pane" />
+            </Tab>
+
+          </tabs>
+          <VBox.vgrow>
+            <Priority fx:constant="ALWAYS" />
+          </VBox.vgrow>
+        </TabPane>
+
+        <!-- ── Status Bar ── -->
         <StackPane fx:id="statusbarPlaceholder" VBox.vgrow="NEVER" />
+
       </VBox>
     </Scene>
   </scene>

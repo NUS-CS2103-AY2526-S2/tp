@@ -1,0 +1,18 @@
+@startuml
+!include style.puml
+skinparam ClassFontColor #000000
+skinparam ClassBorderColor #000000
+skinparam ClassBackgroundColor #FFFFAA
+
+title After switch command
+
+package Parser {
+    class State1 as "<u>addressBookParser</u>"
+    class State2 as "<u>deliveryBookParser</u>"
+}
+
+State1 -[hidden]right-> State2
+
+class Pointer as "Current State" #FFFFFF
+Pointer -up-> State2
+@end

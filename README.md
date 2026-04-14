@@ -1,14 +1,35 @@
-[![CI Status](https://github.com/se-edu/addressbook-level3/workflows/Java%20CI/badge.svg)](https://github.com/se-edu/addressbook-level3/actions)
+# MyCelia
 
-![Ui](docs/images/Ui.png)
+MyCelia is a command-line-driven desktop application for B2B delivery coordinators. It extends the original AB3 into a focused dual-mode system for managing business contacts and outgoing deliveries in one place.
 
-* This is **a sample project for Software Engineering (SE) students**.<br>
-  Example usages:
-  * as a starting point of a course project (as opposed to writing everything from scratch)
-  * as a case study
-* The project simulates an ongoing software project for a desktop application (called _AddressBook_) used for managing contact details.
-  * It is **written in OOP fashion**. It provides a **reasonably well-written** code base **bigger** (around 6 KLoC) than what students usually write in beginner-level SE modules, without being overwhelmingly big.
-  * It comes with a **reasonable level of user and developer documentation**.
-* It is named `AddressBook Level 3` (`AB3` for short) because it was initially created as a part of a series of `AddressBook` projects (`Level 1`, `Level 2`, `Level 3` ...).
-* For the detailed documentation of this project, see the **[Address Book Product Website](https://se-education.org/addressbook-level3)**.
-* This project is a **part of the se-education.org** initiative. If you would like to contribute code to this project, see [se-education.org](https://se-education.org/#contributing-to-se-edu) for more info.
+![MyCelia Main Window](docs/images/ui-overview.png)
+
+## Key Features
+
+- Maintain a Company Book for business partners, suppliers, and clients
+- Maintain a Delivery Book for outgoing deliveries linked to companies
+- Switch between company and delivery workflows using commands or UI tabs
+- Use keyboard-first commands for common operations such as add, edit, delete, find, mark, and unmark
+- Save data automatically in JSON files
+
+## Quick Start
+
+Requirements: Java 17 or later
+
+```bash
+java -jar MyCelia.jar
+```
+
+On first launch, MyCelia creates its data files and loads sample data for both books.
+
+## Documentation
+
+- [User Guide](docs/UserGuide.md)
+- [Developer Guide](docs/DeveloperGuide.md)
+
+## Built With
+
+- Java 17
+- JavaFX
+- Jackson
+- JUnit 5

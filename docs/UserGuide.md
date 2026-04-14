@@ -1,200 +1,760 @@
----
-layout: page
-title: User Guide
----
+[![CI Status](https://github.com/se-edu/addressbook-level3/workflows/Java%20CI/badge.svg)](https://github.com/AY2526S2-CS2103T-W11-4/tp)
 
-AddressBook Level 3 (AB3) is a **desktop app for managing contacts, optimized for use via a Command Line Interface** (CLI) while still having the benefits of a Graphical User Interface (GUI). If you can type fast, AB3 can get your contact management tasks done faster than traditional GUI apps.
-
-* Table of Contents
+---
+* TOC
 {:toc}
 
 --------------------------------------------------------------------------------------------------------------------
 
-## Quick start
+_MyCelia — named after mycelium, the underground network that keeps fungi connected. Because your business relationships deserve the same._
 
-1. Ensure you have Java `17` or above installed in your Computer.<br>
-   **Mac users:** Ensure you have the precise JDK version prescribed [here](https://se-education.org/guides/tutorials/javaInstallationMac.html).
+# MyCelia User Guide
 
-1. Download the latest `.jar` file from [here](https://github.com/se-edu/addressbook-level3/releases).
+MyCelia is a command-line-driven desktop application for B2B delivery coordinators. Manage your business contacts and track outgoing deliveries — all from a single keyboard-driven interface. No clicking around. Just type and go.
 
-1. Copy the file to the folder you want to use as the _home folder_ for your AddressBook.
+<img src="images/Ui.png" width="700" alt="MyCelia Main Window" />
 
-1. Open a command terminal, `cd` into the folder you put the jar file in, and use the `java -jar addressbook.jar` command to run the application.<br>
-   A GUI similar to the below should appear in a few seconds. Note how the app contains some sample data.<br>
-   ![Ui](images/Ui.png)
+---
 
-1. Type the command in the command box and press Enter to execute it. e.g. typing **`help`** and pressing Enter will open the help window.<br>
-   Some example commands you can try:
+## Quick Start
 
-   * `list` : Lists all contacts.
+That's it. MyCelia creates its data files on first launch and loads sample data so you can get your bearings immediately.
 
-   * `add n/John Doe p/98765432 e/johnd@example.com a/John street, block 123, #01-01` : Adds a contact named `John Doe` to the Address Book.
+Follow these steps to get MyCelia running:
 
-   * `delete 3` : Deletes the 3rd contact shown in the current list.
+1. Ensure Java 17 or above is installed.
+    * Full guide for installation [here](https://se-education.org/guides/tutorials/javaInstallation.html)
 
-   * `clear` : Deletes all contacts.
+<div class="warning" markdown="1">
+⚠️ **Important:**
 
-   * `exit` : Exits the app.
+ Mac users: Make sure to use this precise JDK version prescribed [here](https://se-education.org/guides/tutorials/javaInstallationMac.html).
+</div>
 
-1. Refer to the [Features](#features) below for details of each command.
+2. Download the latest version of MyCelia [here](https://github.com/AY2526S2-CS2103T-W11-4/tp/releases).
+    * Download the `.jar` file.
 
---------------------------------------------------------------------------------------------------------------------
+3. Open a terminal for your Operating System (OS) and launch MyCelia:
+
+Open **Command Prompt** and run:
+
+```bash
+cd PATH_TO_FOLDER_WITH_JAR_FILE
+java -jar vendorvault.jar
+```
+
+You're all set! MyCelia should come with Sample Data for you to get started on using the basic features.
+
+---
 
 ## Features
 
-<div markdown="block" class="alert alert-info">
+### Before you begin
 
-**:information_source: Notes about the command format:**<br>
 
-* Words in `UPPER_CASE` are the parameters to be supplied by the user.<br>
-  e.g. in `add n/NAME`, `NAME` is a parameter which can be used as `add n/John Doe`.
+> MyCelia manages two separate books. Commands are **context-specific** — make sure you're in the right book before running a command.
 
-* Items in square brackets are optional.<br>
-  e.g `n/NAME [t/TAG]` can be used as `n/John Doe t/friend` or as `n/John Doe`.
+| Book | What it contains |
+|------|-----------------|
+| **Company Book** | Your directory of business partners, suppliers, and clients |
+| **Delivery Book** | Your log of outgoing deliveries linked to companies |
 
-* Items with `…`​ after them can be used multiple times including zero times.<br>
-  e.g. `[t/TAG]…​` can be used as ` ` (i.e. 0 times), `t/friend`, `t/friend t/family` etc.
+Switch between them with a single command or via the UI tabs. Everything saves automatically.
 
-* Parameters can be in any order.<br>
-  e.g. if the command specifies `n/NAME p/PHONE_NUMBER`, `p/PHONE_NUMBER n/NAME` is also acceptable.
+---
 
-* Extraneous parameters for commands that do not take in parameters (such as `help`, `list`, `exit` and `clear`) will be ignored.<br>
-  e.g. if the command specifies `help 123`, it will be interpreted as `help`.
+### The Interface
 
-* If you are using a PDF version of this document, be careful when copying and pasting commands that span multiple lines as space characters surrounding line-breaks may be omitted when copied over to the application.
+MyCelia can be used entirely by keyboard, but several actions are also accessible through the UI directly.
+
+### Navigation Bar
+
+<img src="images/navigation-bar.png" width="800" alt="Navigation Bar" />
+
+At the top of the window is a pill toggle bar with navigation buttons:
+
+|Button|What it does|
+|-|-|
+|**Companies**|Switch to the Company Book — same as typing `switch` from the Delivery Book|
+|**Deliveries**|Switch to the Delivery Book — same as typing `switch` from the Company Book|
+|**Routes**|Switch to the Routes tab to view route plans|
+|**Help**|Open the help window — same as typing `help`|
+
+### Command Terminal
+
+<img src="images/command-terminal.png" width="800" alt="Command Terminal" />
+
+|Box|What it does|
+|-|-|
+|**Input**|Type commands here. A hint line below shows the expected format as you type, and a dropdown suggests matching commands.|
+|**Response**|Displays the system's response to your last command|
+
+Switching tabs clears the command input, since commands are tab-specific.
+
+Every UI action has an equivalent command. Use whichever feels faster for your workflow.
+
+### Help Window
+
+<img src="images/help-window.png" width="800" alt="Help Window" />
+
+The help window provides a link to this user guide.
+
+### Company Book View
+
+<img src="images/company-book.png" width="600" alt="Company Book" />
+
+The Company Book view shows all your business contacts. Each entry displays the company name, phone number, email, address, and any tags assigned to it. Below is the location the data is saved.
+
+### Delivery Book View
+
+<img src="images/delivery-book.png" width="600" alt="Delivery Book" />
+
+The Delivery Book view shows all logged deliveries. Deliveries marked as delivered will display a `delivered` tag and appear green. On the other hand, overdue deliveries will appear red.
+
+You can check individual deliveries using their checkboxes to select them for route planning. A **Plan Today's Route** button at the top of the list becomes active when at least one delivery is selected — clicking it opens the Routes tab and plans the route.
+
+### Routes View
+
+<img src="images/route-view.png" width="600" alt="Routes View"/>
+
+The Routes view displays an interactive map with the optimised route for selected deliveries. Switch to it using the **Routes** pill button, or trigger it automatically via the `route` command or the **Plan Today's Route** button.
+
+Note: Mycelia requires an **active internet connection** to access the routes feature, offline system is in the works.
+---
+
+### Storage
+
+* All data saves automatically after every command — no manual save needed
+* Company records live in `addressbook.json`
+* Delivery records live in `deliverybook.json`
+* `user.json` contains information with regards to `set` command and origin address
+
+<div class="warning" markdown="1">
+⚠️ **Important:**
+
+The only field that should be edited in `user.json` is `address`. Editing other fields can result in the failure of certain commands. Delete `user.json` and start with the sample version if necessary.
 </div>
 
-### Viewing help : `help`
+* All files are created in the same folder as the jar on first launch
+* To back up, copy the JSON files somewhere safe
+* To transfer to another machine, move the jar and the JSON files together
 
-Shows a message explaining how to access the help page.
+---
 
-![help message](images/helpMessage.png)
+## Commands
 
-Format: `help`
+### General Information
 
+<div class="warning" markdown="1">
+⚠️ **Important:**
 
-### Adding a person: `add`
+**Error** messages in red mean the command **did not succeed**.
 
-Adds a person to the address book.
-
-Format: `add n/NAME p/PHONE_NUMBER e/EMAIL a/ADDRESS [t/TAG]…​`
-
-<div markdown="span" class="alert alert-primary">:bulb: **Tip:**
-A person can have any number of tags (including 0)
+You will be notified of the correct command format below the command box
 </div>
 
-Examples:
-* `add n/John Doe p/98765432 e/johnd@example.com a/John street, block 123, #01-01`
-* `add n/Betsy Crowe t/friend e/betsycrowe@example.com a/Newgate Prison p/1234567 t/criminal`
-
-### Listing all persons : `list`
-
-Shows a list of all persons in the address book.
-
-Format: `list`
-
-### Editing a person : `edit`
-
-Edits an existing person in the address book.
-
-Format: `edit INDEX [n/NAME] [p/PHONE] [e/EMAIL] [a/ADDRESS] [t/TAG]…​`
-
-* Edits the person at the specified `INDEX`. The index refers to the index number shown in the displayed person list. The index **must be a positive integer** 1, 2, 3, …​
-* At least one of the optional fields must be provided.
-* Existing values will be updated to the input values.
-* When editing tags, the existing tags of the person will be removed i.e adding of tags is not cumulative.
-* You can remove all the person’s tags by typing `t/` without
-    specifying any tags after it.
-
-Examples:
-*  `edit 1 p/91234567 e/johndoe@example.com` Edits the phone number and email address of the 1st person to be `91234567` and `johndoe@example.com` respectively.
-*  `edit 2 n/Betsy Crower t/` Edits the name of the 2nd person to be `Betsy Crower` and clears all existing tags.
-
-### Locating persons by name: `find`
-
-Finds persons whose names contain any of the given keywords.
-
-Format: `find KEYWORD [MORE_KEYWORDS]`
-
-* The search is case-insensitive. e.g `hans` will match `Hans`
-* The order of the keywords does not matter. e.g. `Hans Bo` will match `Bo Hans`
-* Only the name is searched.
-* Only full words will be matched e.g. `Han` will not match `Hans`
-* Persons matching at least one keyword will be returned (i.e. `OR` search).
-  e.g. `Hans Bo` will return `Hans Gruber`, `Bo Yang`
-
-Examples:
-* `find John` returns `john` and `John Doe`
-* `find alex david` returns `Alex Yeoh`, `David Li`<br>
-  ![result for 'find alex david'](images/findAlexDavidResult.png)
-
-### Deleting a person : `delete`
-
-Deletes the specified person from the address book.
-
-Format: `delete INDEX`
-
-* Deletes the person at the specified `INDEX`.
-* The index refers to the index number shown in the displayed person list.
-* The index **must be a positive integer** 1, 2, 3, …​
-
-Examples:
-* `list` followed by `delete 2` deletes the 2nd person in the address book.
-* `find Betsy` followed by `delete 1` deletes the 1st person in the results of the `find` command.
-
-### Clearing all entries : `clear`
-
-Clears all entries from the address book.
-
-Format: `clear`
-
-### Exiting the program : `exit`
-
-Exits the program.
-
-Format: `exit`
-
-### Saving the data
-
-AddressBook data are saved in the hard disk automatically after any command that changes the data. There is no need to save manually.
-
-### Editing the data file
-
-AddressBook data are saved automatically as a JSON file `[JAR file location]/data/addressbook.json`. Advanced users are welcome to update data directly by editing that data file.
-
-<div markdown="span" class="alert alert-warning">:exclamation: **Caution:**
-If your changes to the data file makes its format invalid, AddressBook will discard all data and start with an empty data file at the next run. Hence, it is recommended to take a backup of the file before editing it.<br>
-Furthermore, certain edits can cause the AddressBook to behave in unexpected ways (e.g., if a value entered is outside of the acceptable range). Therefore, edit the data file only if you are confident that you can update it correctly.
+<div class="note" markdown="1">
+**📝Notes about the command format:**
+- Words in `UPPER_CASE` are parameters to be supplied by the user.
+- Items in square brackets such as `[t/TAG]` are optional.
+- Parameters can be provided in any order unless otherwise stated.
+- For commands that require index, please in put a non-negative whole number that ranges from `1 to 2,147,483,647`
+- `Deadline` fields strictly require the format `yyyy-MM-dd HH:mm`
+- Avoid giving invalid addresses as it will prevent you from accessing the route feature fully
+- Duplicate entries are not allowed
+- Use of special cases such as `! / \ # @` in any of the fields is not allowed, with some exceptions in `Email`
 </div>
 
-### Archiving data files `[coming in v2.0]`
+---
 
-_Details coming soon ..._
+### Global Commands
 
---------------------------------------------------------------------------------------------------------------------
+These commands work regardless of which book you are currently in.
+
+#### Toggling between books: `switch`
+
+Switches between the Company Book and the Delivery Book.
+
+Format:
+```
+switch
+```
+
+<div class="note" markdown="1">
+📝 **Note:**
+
+You can also switch books using the **Companies** or **Deliveries** buttons in the navigation bar.
+</div>
+
+---
+
+#### Setting the delivery origin address: `set`
+
+Sets the starting point used for route planning.
+
+Format:
+```
+set a/ADDRESS
+```
+
+Example:
+- `set a/10 Anson Road, Singapore 079903`
+
+<div class="note" markdown="1">
+📝 **Note:**
+
+This address is used as the origin when `route` plans an optimised delivery route. Set it once and it persists across sessions.
+
+</div>
+
+---
+
+#### Viewing help: `help`
+
+Opens the help window, which links to this user guide.
+
+Format:
+```
+help
+```
+
+<div class="note" markdown="1">
+📝 **Note:**
+
+You can also open the help window by clicking the **Help** button in the navigation bar.
+</div>
+
+---
+
+#### Exiting the app: `exit`
+
+Saves all data and closes MyCelia.
+
+Format:
+```
+exit
+```
+
+---
+
+### Company Book
+
+Manage your network of business contacts. These commands are active when you're in the Company Book.
+
+| Command       | Format                                                                | Example                                                                   |
+|---------------|-----------------------------------------------------------------------|---------------------------------------------------------------------------|
+| Add           | `add n/NAME p/PHONE e/EMAIL a/ADDRESS \[t/TAG]...`                    | `add n/Acme Supplies p/62223333 e/hi@acme.com a/10 Anson Road t/supplier` |
+| Edit          | `edit INDEX \[n/NAME] \[p/PHONE] \[e/EMAIL] \[a/ADDRESS] \[t/TAG]...` | `edit 2 p/65559999 e/new@acme.com`                                        |
+| Delete        | `delete INDEX`                                                        | `delete 3`                                                                |
+| Filter        | `filter [n/NAME] [a/ADDRESS] [p/PHONE] [e/EMAIL] [t/TAG]...`          | `filter n/Dell t/important`                                               |
+| Clear filter  | `unfilter`                                                            | `unfilter`                                                                |
+| List all      | `list`                                                                | `list`                                                                    |
+| Clear all     | `clear`                                                               | `clear`                                                                   |
+
+**Company prefixes:**
+
+|Prefix|Field|Required|
+|-|-|-|
+|`n/`|Company name|Yes|
+|`p/`|Phone number|Yes|
+|`e/`|Email address|Yes|
+|`a/`|Physical address|Yes|
+|`t/`|Tag (repeatable)|No|
+
+<div class="warning" markdown="1">
+⚠️ **Important:**
+
+- While we allow the creation of companies with names that only differ only in casing i.e. `Apple` and `apple` , it is not recommended as it can cause issues when assigning deliveries. You may however do so at your own discretion.
+- Prefix fields are only checked for invalid characters and formats, it is up to the user to make sure that the fields they provided are valid
+- `Phone` field is must only contain numbers and at least 3 digits long
+- `Email` field is additionally checked for valid email. A valid email must follow the format `xxxx@domain`
+</div>
+
+---
+
+#### Adding a company: `add`
+
+Adds a new business contact to the Company Book.
+
+Format:
+```
+add n/NAME p/PHONE e/EMAIL a/ADDRESS [t/TAG]...
+```
+
+Examples:
+- `add n/Acme Supplies p/62223333 e/hi@acme.com a/10 Anson Road t/supplier`
+- `add n/Dell Singapore p/65551234 e/contact@dell.com a/1 Harbour Front Ave t/electronics t/important`
+
+<div class="note" markdown="1">
+📝 **Note:**
+
+A company can have any number of tags, or none at all.
+</div>
+
+<details>
+<summary>What companies are considered duplicates?</summary>
+
+<p>A company is considered a duplicate if it has the <strong>same name</strong> as an existing entry. Company names are case-insensitive for matching purposes so `Apple` and `apple` are considered different companies.</p>
+
+</details>
+
+---
+
+#### Listing all companies: `list`
+
+Shows all companies in the Company Book.
+
+Format:
+```
+list
+```
+
+---
+
+#### Editing a company: `edit`
+
+Edits an existing company entry by its index in the current list. Only the fields you specify will be updated.
+
+Format:
+```
+edit INDEX [n/NAME] [p/PHONE] [e/EMAIL] [a/ADDRESS] [t/TAG]...
+```
+
+Examples:
+- `edit 2 p/65559999 e/new@acme.com` — updates phone and email
+- `edit 3 t/wholesale t/urgent` — replaces all existing tags
+
+<div class="note" markdown="1">
+📝 **Note:**
+
+Specifying one or more `t/` fields replaces **all** existing tags — tags are not cumulative.
+</div>
+
+<details>
+<summary>How do I remove all tags from a company?</summary>
+<p>Specify <code>edit INDEX t/</code> without any tag value. This clears all existing tags from the entry.</p>
+</details>
+
+---
+
+#### Filtering companies: `filter`
+
+Displays companies matching the given keyword(s) across one or more fields.
+
+Format:
+```
+filter [n/NAME] [a/ADDRESS] [p/PHONE] [e/EMAIL] [t/TAG]...
+```
+
+Examples:
+- `filter n/Dell t/important`
+- `filter a/Anson`
+
+<div class="note" markdown="1">
+**📝 Note:**
+
+At least one prefix must be provided. Multiple prefixes narrow the results (AND logic).
+</div>
+
+---
+
+#### Clearing a filter: `unfilter`
+
+Resets the Company Book view to show all companies.
+
+Format:
+```
+unfilter
+```
+
+---
+
+#### Deleting a company: `delete`
+
+Removes a company from the Company Book by its index.
+
+Format:
+```
+delete INDEX
+```
+
+Example:
+- `delete 3`
+
+<div class="warning" markdown="1">
+**⚠️ Important:**
+
+- This action also clears delivery book as the deliveries are associated with the companies
+
+- This action is permanent and cannot be undone. Use with caution.
+</div>
+
+---
+
+#### Clearing all companies: `clear`
+
+Permanently removes all companies from the Company Book.
+
+Format:
+```
+clear
+```
+
+<div class="warning" markdown="1">
+**⚠️ Important:**
+
+This action is permanent and cannot be undone. Use with caution.
+</div>
+
+---
+
+### Delivery Book
+
+Track outgoing deliveries. Use `switch` or the Deliveries tab to get here from the Company Book.
+
+| Command                | Format                                                  |Example|
+|------------------------|---------------------------------------------------------|-|
+| Add                    | `add p/PRODUCT c/COMPANY d/DEADLINE [t/TAG]...`         |`add p/Industrial Printer c/Acme Supplies d/2026-03-25 14:30 t/urgent`|
+| Delete                 | `delete INDEX`                                          |`delete 2`|
+| Edit                   | `edit INDEX [p/PRODUCT] [c/COMPANY] [d/DEADLINE] [t/TAG]...` |`edit 1 d/2026-03-26 09:00 t/fragile`|
+| Mark delivered         | `mark INDEX`                                            |`mark 1`|
+| Unmark                 | `unmark INDEX`                                          |`unmark 1`|
+| Select for routing     | `select INDEX [INDEX]...`                               |`select 1 3 5`|
+| Clear selection        | `select none`                                           |`select none`|
+| Plan route             | `route`                                                 |`route`|
+| Filter                 | `filter [p/PRODUCT] [c/COMPANY] [d/DEADLINE] [t/TAG]...` |`filter c/Dell p/Laptop t/fragile`|
+| Reset filter           | `unfilter`                                              |`unfilter`|
+ List all               | `list`                                                  |`list`|
+| Sort delivery by field | `sort [p/] [c/] [a/] [d/]`                              |`sort c/`|
+| Clear all              | `clear`                                                 |`clear`|
+
+**Delivery prefixes:**
+
+|Prefix|Field|Required|
+|-|-|-|
+|`p/`|Product name|Yes|
+|`c/`|Company name|Yes|
+|`d/`|Deadline (`yyyy-MM-dd HH:mm`)|Yes for `add`, optional for `edit`|
+|`t/`|Tag (repeatable)|No|
+
+<div class="warning" markdown="1">
+⚠️ **Important:**
+
+- The company specified in `c/COMPANY` must already exist in the Company Book. If no matching company is found, the command will fail. The delivery is linked directly to the existing company record instead of storing a separate company name string.
+- Address of delivery is tied to the company it is assigned to, changing `company` of a delivery will also change the address
+</div>
+
+---
+
+#### Adding a delivery: `add`
+
+Logs a new outgoing delivery.
+
+Format:
+```
+add p/PRODUCT c/COMPANY d/DEADLINE [t/TAG]...
+```
+
+Examples:
+- `add p/Industrial Printer c/Acme Supplies d/2026-03-25 14:30 t/urgent`
+- `add p/Laptop c/Dell Singapore d/2026-04-01 09:00`
+
+<div class="note" markdown="1">
+📝 **Note:**
+
+Deadlines must follow the format `yyyy-MM-dd HH:mm`. Company matching is case-insensitive.
+</div>
+
+<details>
+<summary>What deliveries are considered duplicates?</summary>
+<p>A delivery is a duplicate if it has the <strong>same product, company, and deadline</strong> as an existing delivery. Duplicate deliveries cannot be added.</p>
+</details>
+
+---
+#### Listing all deliveries: `list`
+
+Shows all deliveries and re-sorts the list by deadline (earliest first).
+
+Format:
+```
+list
+```
+
+<div class="note" markdown="1">
+📝 **Note:**
+
+Use `list` to reset the view after a `sort` command.
+</div>
+---
+
+#### Editing a delivery: `edit`
+
+Edits an existing delivery by its index. Only the fields you specify will be updated.
+
+Format:
+```
+edit INDEX [p/PRODUCT] [c/COMPANY] [d/DEADLINE] [t/TAG]...
+```
+
+Examples:
+- `edit 1 d/2026-03-26 09:00 t/fragile`
+- `edit 2 c/Dell Singapore`
+
+---
+
+#### Marking a delivery as delivered: `mark`
+
+Marks a delivery as completed. A `delivered` tag will appear on the entry.
+
+Format:
+```
+mark INDEX
+```
+
+Example:
+- `mark 1`
+
+---
+
+#### Unmarking a delivered delivery: `unmark`
+
+Removes the delivered status from a delivery.
+
+Format:
+```
+unmark INDEX
+```
+
+Example:
+- `unmark 1`
+
+---
+
+#### Selecting deliveries for routing: `select`
+
+Checks one or more deliveries to include in route planning.
+
+Format:
+```
+select INDEX [INDEX]...
+select none
+```
+
+Examples:
+- `select 1 3 5` — selects deliveries at indices 1, 3, and 5
+- `select none` — clears all selections
+
+<div class="note" markdown="1">
+📝 **Note:**
+
+Individual deliveries can also be checked or unchecked via their checkboxes in the list. Repeating an index in the same command has no effect.
+</div>
+
+---
+
+#### Planning a route: `route`
+
+Opens the Routes tab and plans the optimised delivery route for all currently selected deliveries.
+
+Format:
+```
+route
+```
+
+<div class="warning" markdown="1">
+⚠️ **Important:**
+
+- Please ensure you have a stable internet connection before using this feature. The process might take a while depending on your connection.
+- `Planning Route for User... please wait` indicates that the planning is not completed.
+- At least one delivery must be selected before running `route`. Equivalent to clicking **Plan Today's Route** in the UI after selecting deliveries.
+</div>
+
+---
+
+#### Sorting deliveries by company: `sort`
+
+Filters to a specific company's deliveries and sorts them by deadline.
+
+Format:
+```
+sort [p/] [c/] [d/]
+```
+
+Example:
+- `sort c/`
+
+<div class="note" markdown="1">
+📝 **Note:**
+
+The deliveries are sorted via lexicographical ordering of the fields selected. Doing `sort c/` will sort the deliveries via the alphabetical order of the company's name.
+</div>
+
+---
+
+#### Filtering deliveries: `filter`
+
+Displays deliveries matching the given keyword(s).
+
+Format:
+```
+filter [p/PRODUCT] [c/COMPANY] [d/DEADLINE] [t/TAG]...
+```
+
+Example:
+- `filter c/Dell p/Laptop t/fragile`
+
+---
+
+#### Resetting a filter: `unfilter`
+
+Resets the Delivery Book view to show all deliveries.
+
+Format:
+```
+unfilter
+```
+
+---
+#### Deleting a delivery: `delete`
+
+Removes a delivery by its index.
+
+Format:
+```
+delete INDEX
+```
+
+Example:
+- `delete 2`
+
+---
+
+#### Clearing all deliveries: `clear`
+
+Permanently removes all deliveries from the Delivery Book.
+
+Format:
+```
+clear
+```
+
+<div class="warning" markdown="1">
+**⚠️ Important:**
+
+This action is permanent and cannot be undone.
+</div>
+
+---
 
 ## FAQ
 
-**Q**: How do I transfer my data to another Computer?<br>
-**A**: Install the app in the other computer and overwrite the empty data file it creates with the file that contains the data of your previous AddressBook home folder.
+<details>
+<summary>How do I back up my data?</summary>
+<ul>
+<li>Locate the folder where MyCelia's <code>.jar</code> file is stored.</li>
+<li>Copy <code>addressbook.json</code>, <code>deliverybook.json</code> and <code>user.json</code> to a safe location of your choice.</li>
+</ul>
+<p>The files contain all your company, delivery and origin address data respectively.</p>
+</details>
 
---------------------------------------------------------------------------------------------------------------------
+<details>
+<summary>How do I edit my data directly?</summary>
+<ul>
+<li>Locate the folder where MyCelia's <code>.jar</code> file is stored.</li>
+<li>Open <code>addressbook.json</code> or <code>deliverybook.json</code> in a text editor.</li>
+</ul>
+<div class="warning" markdown="1">
+⚠️ **Warning**
 
-## Known issues
+Follow the file format carefully. Files that do not conform to the required format will be considered invalid and MyCelia may not load them.
+</div>
+<p><code>addressbook.json</code> — stores company details:</p>
+<pre><code class="language-json">{
+  "persons": [ {
+    "name": "NAME",
+    "phone": "PHONE",
+    "email": "EMAIL",
+    "address": "ADDRESS",
+    "tags": [ "TAGS" ]
+  } ]
+}</code></pre>
+<p><code>deliverybook.json</code> — stores delivery details:</p>
+<pre><code class="language-json">{
+  "deliveries": [ {
+    "product": "PRODUCT",
+    "company": "COMPANY",
+    "deadline": "yyyy-MM-dd HH:mm",
+    "isDelivered": false,
+    "tags": [ "TAGS" ]
+  } ]
+}</code></pre>
+<p><code>user.json</code> — stores origin address details:</p>
+<pre><code class="language=json">{
+  "user" : {
+    "company" : {
+    "name" : "My Company",
+    "phone" : "61234567",
+    "email" : "company@example.com",
+    "address" : "3 Temasek Boulevard, Singapore 038983",
+    "tags" : [ ]
+  },
+  "vehicle" : {
+    "profile" : "driving-car"
+  }
+ }
+}</code></pre>
+<p>Only <code>address</code> field within <code>user.json</code> should be edited</p>
+</details>
 
-1. **When using multiple screens**, if you move the application to a secondary screen, and later switch to using only the primary screen, the GUI will open off-screen. The remedy is to delete the `preferences.json` file created by the application before running the application again.
-2. **If you minimize the Help Window** and then run the `help` command (or use the `Help` menu, or the keyboard shortcut `F1`) again, the original Help Window will remain minimized, and no new Help Window will appear. The remedy is to manually restore the minimized Help Window.
+<details>
+<summary>I edited the data file directly and MyCelia has some missing data. What should I do?</summary>
+<p>Try the following steps:</p>
+<ol>
+<li><strong>Restore from backup</strong> — if you copied the JSON files before editing, replace the broken files with your backup copies.</li>
+<li><strong>Fix it</strong> — if no backup exists, look through the JSON files and correct any fields which do not fit the format. Reboot MyCelia after fixing it.</li>
+</ol>
+</details>
 
---------------------------------------------------------------------------------------------------------------------
+<details>
+<summary>How do I transfer my data to another computer?</summary>
+<ol>
+<li>Install MyCelia on the new computer.</li>
+<li>On your old computer, locate the folder containing the <code>.jar</code> file.</li>
+<li>Copy <code>addressbook.json</code>, <code>deliverybook.json</code> and <code>user.json</code> to an external drive or cloud storage.</li>
+<li>On the new computer, replace the newly created JSON files with the ones from your old computer.</li>
+<li>Relaunch MyCelia — your data should appear exactly as before.</li>
+</ol>
+</details>
 
-## Command summary
+<details>
+<summary>Why did my route planning fail to assign some deliveries?</summary>
+<p>Route planning requires at least one delivery to be selected. Use <code>select INDEX</code> or check the delivery's checkbox in the list, then run <code>route</code> again.</p>
+<p>Also ensure your origin address has been set with <code>set a/ADDRESS</code>.</p>
+</details>
 
-Action | Format, Examples
---------|------------------
-**Add** | `add n/NAME p/PHONE_NUMBER e/EMAIL a/ADDRESS [t/TAG]…​` <br> e.g., `add n/James Ho p/22224444 e/jamesho@example.com a/123, Clementi Rd, 1234665 t/friend t/colleague`
-**Clear** | `clear`
-**Delete** | `delete INDEX`<br> e.g., `delete 3`
-**Edit** | `edit INDEX [n/NAME] [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]…​`<br> e.g.,`edit 2 n/James Lee e/jameslee@example.com`
-**Find** | `find KEYWORD [MORE_KEYWORDS]`<br> e.g., `find James Jake`
-**List** | `list`
-**Help** | `help`
+<details>
+<summary>Why is my route planning taking so long?</summary>
+<p>Route planning requires an internet connection. If it is taking too long, please switch to a better connection.</p>
+</details>
+
+<details>
+<summary>Why does adding a delivery fail even though the company exists?</summary>
+<p>Company matching is case-insensitive but must be an exact name match — no partial matches. Make sure the name in <code>c/COMPANY</code> matches the name stored in the Company Book exactly.</p>
+<p>Use <code>list</code> in the Company Book to verify the exact company name.</p>
+</details>
+
+---
+
+## Known Issues
+
+- `Route` command will not function on **specific OS versions** (More common on `linux` systems).
+- When using `Route` command with multiple deliveries heading to the same location, the map will not display all deliveries due to an overlap in UI, this will be fixed in later releases.
+
+___
+
+## Built With
+
+* Java 17
+* JavaFX
+* Jackson (JSON serialisation)
+* JUnit 5 (testing)

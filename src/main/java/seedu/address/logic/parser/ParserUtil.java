@@ -2,17 +2,24 @@ package seedu.address.logic.parser;
 
 import static java.util.Objects.requireNonNull;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Phone;
+import seedu.address.model.company.Address;
+import seedu.address.model.company.CompanyNameContainsKeywordsPredicate;
+import seedu.address.model.company.Email;
+import seedu.address.model.company.Name;
+import seedu.address.model.company.Phone;
+import seedu.address.model.delivery.Deadline;
+import seedu.address.model.delivery.Product;
+import seedu.address.model.delivery.ProductContainsKeywordsPredicate;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -71,13 +78,13 @@ public class ParserUtil {
      *
      * @throws ParseException if the given {@code address} is invalid.
      */
-    public static Address parseAddress(String address) throws ParseException {
+    public static seedu.address.model.company.Address parseCompanyAddress(String address) throws ParseException {
         requireNonNull(address);
         String trimmedAddress = address.trim();
         if (!Address.isValidAddress(trimmedAddress)) {
             throw new ParseException(Address.MESSAGE_CONSTRAINTS);
         }
-        return new Address(trimmedAddress);
+        return new seedu.address.model.company.Address(trimmedAddress);
     }
 
     /**
@@ -93,6 +100,83 @@ public class ParserUtil {
             throw new ParseException(Email.MESSAGE_CONSTRAINTS);
         }
         return new Email(trimmedEmail);
+    }
+
+    /**
+     * Parses a {@code String product} into an {@code Product}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code product} is invalid.
+     */
+    public static Product parseProduct(String product) throws ParseException {
+        requireNonNull(product);
+        String trimmedProduct = product.trim();
+        if (!Product.isValidProduct(trimmedProduct)) {
+            throw new ParseException(Product.MESSAGE_CONSTRAINTS);
+        }
+        return new Product(trimmedProduct);
+    }
+
+    /**
+     * Parses a {@code String product} into an {@code ProductContainsKeywordsPredicate}.
+     * @throws ParseException if the given {@code product} is invalid.
+     */
+    public static ProductContainsKeywordsPredicate parseProductName(String productName) throws ParseException {
+        requireNonNull(productName);
+        String trimmedProductName = productName.trim();
+        if (!trimmedProductName.matches("[^\\s].*")) {
+            throw new ParseException("Company should be a string that does not begin with a whitespace");
+        }
+        List<String> keyword = List.of(trimmedProductName);
+        return new ProductContainsKeywordsPredicate(keyword);
+    }
+
+    /**
+     * Parses a {@code String product} into an {@code Product}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code product} is invalid.
+     */
+    public static CompanyNameContainsKeywordsPredicate parseCompany(String companyName) throws ParseException {
+        requireNonNull(companyName);
+        String trimmedCompanyName = companyName.trim();
+        if (!trimmedCompanyName.matches("[^\\s].*")) {
+            throw new ParseException("Company should be a string that does not begin with a whitespace");
+        }
+        List<String> keyword = List.of(trimmedCompanyName);
+        return new CompanyNameContainsKeywordsPredicate(keyword);
+    }
+
+    /**
+     * Parses a {@code String deadline} into a {@code Deadline}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code deadline} is invalid.
+     */
+    public static Deadline parseDeadline(String deadline) throws ParseException {
+        requireNonNull(deadline);
+        String trimmedDeadline = deadline.trim();
+        if (!Deadline.isValidDeadline(trimmedDeadline)) {
+            throw new ParseException(Deadline.MESSAGE_CONSTRAINTS);
+        }
+        return new Deadline(trimmedDeadline);
+    }
+
+    /**
+     * Parses two {@code String date} into a {@code LocalDate[]}.
+     * @throws ParseException if the given {@code date} is invalid.
+     */
+    public static LocalDate[] parseTimeRange(String date1, String date2) throws ParseException {
+        requireNonNull(date1, date2);
+        String trimmedDate1 = date1.trim();
+        String trimmedDate2 = date2.trim();
+        LocalDate[] res;
+        try {
+            res = new LocalDate[] {LocalDate.parse(trimmedDate1), LocalDate.parse(trimmedDate2)};
+        } catch (DateTimeParseException e) {
+            throw new ParseException(Deadline.MESSAGE_CONSTRAINTS);
+        }
+        return res;
     }
 
     /**

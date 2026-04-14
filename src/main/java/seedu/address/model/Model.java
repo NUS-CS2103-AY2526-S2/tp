@@ -1,87 +1,94 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.function.Predicate;
 
+import javafx.beans.property.StringProperty;
 import javafx.collections.ObservableList;
+import javafx.collections.ObservableSet;
 import seedu.address.commons.core.GuiSettings;
-import seedu.address.model.person.Person;
+import seedu.address.commons.core.index.Index;
+import seedu.address.model.company.Company;
+import seedu.address.model.delivery.Delivery;
+import seedu.address.model.user.User;
 
 /**
  * The API of the Model component.
  */
 public interface Model {
-    /** {@code Predicate} that always evaluate to true */
-    Predicate<Person> PREDICATE_SHOW_ALL_PERSONS = unused -> true;
 
-    /**
-     * Replaces user prefs data with the data in {@code userPrefs}.
-     */
+    Predicate<Company> PREDICATE_SHOW_ALL_COMPANIES = unused -> true;
+    Predicate<Delivery> PREDICATE_SHOW_ALL_DELIVERIES = unused -> true;
+
     void setUserPrefs(ReadOnlyUserPrefs userPrefs);
-
-    /**
-     * Returns the user prefs.
-     */
     ReadOnlyUserPrefs getUserPrefs();
-
-    /**
-     * Returns the user prefs' GUI settings.
-     */
     GuiSettings getGuiSettings();
-
-    /**
-     * Sets the user prefs' GUI settings.
-     */
     void setGuiSettings(GuiSettings guiSettings);
-
-    /**
-     * Returns the user prefs' address book file path.
-     */
+    boolean getCompanyPackage();
+    void setCompanyPackage(boolean isCompanyPackage);
     Path getAddressBookFilePath();
-
-    /**
-     * Sets the user prefs' address book file path.
-     */
     void setAddressBookFilePath(Path addressBookFilePath);
-
-    /**
-     * Replaces address book data with the data in {@code addressBook}.
-     */
     void setAddressBook(ReadOnlyAddressBook addressBook);
-
-    /** Returns the AddressBook */
     ReadOnlyAddressBook getAddressBook();
+    boolean hasCompany(Company company);
+    void deleteCompany(Company target);
+    void addCompany(Company company);
+    void setCompany(Company target, Company editedCompany);
+    ObservableList<Company> getFilteredCompanyList();
+    void updateFilteredCompanyList(Predicate<Company> predicate);
+
+    void setDeliveryBookFilePath(Path deliveryBookFilePath);
+    void setDeliveryBook(ReadOnlyDeliveryBook deliveryBook);
+    ReadOnlyDeliveryBook getDeliveryBook();
+    boolean hasDelivery(Delivery delivery);
+
+
+    void deleteDelivery(Delivery target);
+    void addDelivery(Delivery delivery);
+    void setDelivery(Delivery delivery, Delivery editedDelivery);
+    void sortDeliveriesByDefault(Predicate<Delivery> predicate);
+    void sortDeliveriesByProduct(Predicate<Delivery> predicate);
+    void sortDeliveriesByCompany(Predicate<Delivery> predicate);
+    void sortDeliveriesByDeadline(Predicate<Delivery> predicate);
+    ObservableList<Delivery> getFilteredDeliveryList();
+    void updateFilteredDeliveryList(Predicate<Delivery> predicate);
 
     /**
-     * Returns true if a person with the same identity as {@code person} exists in the address book.
+     * Deliveries currently marked as selected in the filtered delivery list (shared by UI checkboxes and CLI).
      */
-    boolean hasPerson(Person person);
+    ObservableSet<Delivery> getDeliverySelection();
+
+    void clearDeliverySelection();
 
     /**
-     * Deletes the given person.
-     * The person must exist in the address book.
+     * Toggles whether the delivery at the given index in the filtered list is selected.
      */
-    void deletePerson(Person target);
+    void toggleDeliverySelection(Index index);
+
+    void setDeliverySelected(Delivery delivery, boolean selected);
 
     /**
-     * Adds the given person.
-     * {@code person} must not already exist in the address book.
+     * Selected deliveries in current filtered list order (same order as the UI "Map" button uses).
      */
-    void addPerson(Person person);
+    List<Delivery> getSelectedDeliveriesInDisplayOrder();
+
+    // =========== User ================================================================
 
     /**
-     * Replaces the given person {@code target} with {@code editedPerson}.
-     * {@code target} must exist in the address book.
-     * The person identity of {@code editedPerson} must not be the same as another existing person in the address book.
+     * Returns the current user (driver profile + depot).
      */
-    void setPerson(Person target, Person editedPerson);
-
-    /** Returns an unmodifiable view of the filtered person list */
-    ObservableList<Person> getFilteredPersonList();
+    User getUser();
 
     /**
-     * Updates the filter of the filtered person list to filter by the given {@code predicate}.
-     * @throws NullPointerException if {@code predicate} is null.
+     * Returns StringProperty of the user's depot address.
      */
-    void updateFilteredPersonList(Predicate<Person> predicate);
+    StringProperty getUserAddress();
+
+    /**
+     * Replaces the current user with {@code user}.
+     */
+    void setUser(User user);
+
+
 }
