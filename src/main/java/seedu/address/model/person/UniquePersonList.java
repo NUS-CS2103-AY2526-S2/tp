@@ -3,13 +3,19 @@ package seedu.address.model.person;
 import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
+import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import seedu.address.model.match.Match;
+import seedu.address.model.match.PlayerInMatch;
+import seedu.address.model.match.PlayersInMatch;
 import seedu.address.model.person.exceptions.DuplicatePersonException;
 import seedu.address.model.person.exceptions.PersonNotFoundException;
+import seedu.address.model.person.statistics.Statistics;
 
 /**
  * A list of persons that enforces uniqueness between its elements and does not allow nulls.
@@ -66,6 +72,38 @@ public class UniquePersonList implements Iterable<Person> {
         }
 
         internalList.set(index, editedPerson);
+    }
+
+    /**
+     * Find the persons with the ign of the players provided and add the statistics to those persons.
+     * If one person cannot be found in the list, no other person's statistics will be updated.
+     * @param match The match
+     */
+    public void addStatistics(Match match) {
+        requireNonNull(match);
+        PlayersInMatch players = match.getPlayers();
+        List<Person> targetPersons = new ArrayList<>();
+        List<Person> editedPersons = new ArrayList<>();
+        for (PlayerInMatch player : players) {
+            InGameName ign = player.getInGameName(); // Every person has a unique ign
+            Optional<Person> found = internalList.stream().filter(p -> p.getIgn().equals(ign)).findFirst();
+            if (found.isEmpty()) {
+                throw new PersonNotFoundException();
+            }
+
+            Person person = found.get();
+            Statistics statistics = player.getStatistics();
+            Person editedPerson = person.addEntityStatistics(statistics, player.getEntity());
+            targetPersons.add(person);
+            editedPersons.add(editedPerson);
+        }
+
+        assert targetPersons.size() == editedPersons.size();
+
+        for (int i = 0; i < targetPersons.size(); i++) {
+            setPerson(targetPersons.get(i), editedPersons.get(i));
+        }
+
     }
 
     /**

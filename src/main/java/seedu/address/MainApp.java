@@ -16,15 +16,23 @@ import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.Logic;
 import seedu.address.logic.LogicManager;
 import seedu.address.model.AddressBook;
+import seedu.address.model.MatchRecord;
 import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.ReadOnlyMatchRecord;
 import seedu.address.model.ReadOnlyUserPrefs;
 import seedu.address.model.UserPrefs;
+import seedu.address.model.entity.EntityReference;
 import seedu.address.model.util.SampleDataUtil;
+import seedu.address.model.util.SampleEntityUtil;
 import seedu.address.storage.AddressBookStorage;
+import seedu.address.storage.EntityStorage;
 import seedu.address.storage.JsonAddressBookStorage;
+import seedu.address.storage.JsonEntityStorage;
+import seedu.address.storage.JsonMatchRecordStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
+import seedu.address.storage.MatchRecordStorage;
 import seedu.address.storage.Storage;
 import seedu.address.storage.StorageManager;
 import seedu.address.storage.UserPrefsStorage;
@@ -58,7 +66,9 @@ public class MainApp extends Application {
         UserPrefsStorage userPrefsStorage = new JsonUserPrefsStorage(config.getUserPrefsFilePath());
         UserPrefs userPrefs = initPrefs(userPrefsStorage);
         AddressBookStorage addressBookStorage = new JsonAddressBookStorage(userPrefs.getAddressBookFilePath());
-        storage = new StorageManager(addressBookStorage, userPrefsStorage);
+        MatchRecordStorage matchRecordStorage = new JsonMatchRecordStorage(userPrefs.getMatchRecordFilePath());
+        EntityStorage entityStorage = new JsonEntityStorage(userPrefs.getEntityFilePath());
+        storage = new StorageManager(addressBookStorage, matchRecordStorage, userPrefsStorage, entityStorage);
 
         model = initModelManager(storage, userPrefs);
 
@@ -68,29 +78,72 @@ public class MainApp extends Application {
     }
 
     /**
-     * Returns a {@code ModelManager} with the data from {@code storage}'s address book and {@code userPrefs}. <br>
-     * The data from the sample address book will be used instead if {@code storage}'s address book is not found,
+     * Returns a {@code ModelManager} with data from {@code storage}'s address book and {@code userPrefs}. <br>
+     * The data from sample address book will be used instead if {@code storage}'s address book is not found,
      * or an empty address book will be used instead if errors occur when reading {@code storage}'s address book.
      */
     private Model initModelManager(Storage storage, ReadOnlyUserPrefs userPrefs) {
         logger.info("Using data file : " + storage.getAddressBookFilePath());
 
-        Optional<ReadOnlyAddressBook> addressBookOptional;
         ReadOnlyAddressBook initialData;
+        ReadOnlyMatchRecord initialMatchRecord;
+        EntityReference initialEntityReference;
+
+        // Load entity reference separately so that an error here only resets the entity reference
+        initialEntityReference = initEntityReference(storage);
+
         try {
-            addressBookOptional = storage.readAddressBook();
-            if (!addressBookOptional.isPresent()) {
+            Optional<ReadOnlyAddressBook> addressBookOptional = storage.readAddressBook();
+            Optional<ReadOnlyMatchRecord> matchRecordOptional = storage.readMatchRecord();
+            if (addressBookOptional.isEmpty()) {
                 logger.info("Creating a new data file " + storage.getAddressBookFilePath()
                         + " populated with a sample AddressBook.");
             }
             initialData = addressBookOptional.orElseGet(SampleDataUtil::getSampleAddressBook);
+            initialMatchRecord = matchRecordOptional.orElseGet(SampleDataUtil::getSampleMatchRecord);
         } catch (DataLoadingException e) {
             logger.warning("Data file at " + storage.getAddressBookFilePath() + " could not be loaded."
-                    + " Will be starting with an empty AddressBook.");
+                    + " Will be starting with an empty AddressBook and Match Record.");
             initialData = new AddressBook();
+            initialMatchRecord = new MatchRecord();
         }
 
-        return new ModelManager(initialData, userPrefs);
+        ModelManager modelManager = new ModelManager(initialData, initialMatchRecord, userPrefs);
+        modelManager.setEntityReference(initialEntityReference);
+        return modelManager;
+    }
+
+    /**
+     * Returns an {@code EntityReference} with data from {@code storage}'s entity file.
+     * If the file is not found, sample entities will be used. If errors occur when reading
+     * the file, sample entities will be used instead.
+     */
+    private EntityReference initEntityReference(Storage storage) {
+        Optional<EntityReference> entityReferenceOptional;
+        EntityReference initialEntityReference;
+        try {
+            entityReferenceOptional = storage.readEntityReference();
+            if (entityReferenceOptional.isEmpty()) {
+                logger.info("Creating a new data file " + storage.getEntityFilePath()
+                        + " with sample entities.");
+                initialEntityReference = new EntityReference(
+                    SampleEntityUtil.getSampleEntities());
+                storage.saveEntityReference(initialEntityReference, storage.getEntityFilePath());
+            } else {
+                initialEntityReference = entityReferenceOptional.get();
+            }
+            initialEntityReference.reload();
+        } catch (DataLoadingException e) {
+            logger.warning("Entity data file at " + storage.getEntityFilePath()
+                    + " could not be loaded. Using sample entities."
+                    + " Details: " + StringUtil.getDetails(e));
+            initialEntityReference = new EntityReference(SampleEntityUtil.getSampleEntities());
+        } catch (IOException e) {
+            logger.warning("Failed to save sample entity reference. Using sample entities. Details: "
+                    + StringUtil.getDetails(e));
+            initialEntityReference = new EntityReference(SampleEntityUtil.getSampleEntities());
+        }
+        return initialEntityReference;
     }
 
     private void initLogging(Config config) {

@@ -8,6 +8,9 @@ import java.util.Objects;
 import java.util.Set;
 
 import seedu.address.commons.util.ToStringBuilder;
+import seedu.address.model.entity.Entity;
+import seedu.address.model.entity.EntityStatisticMap;
+import seedu.address.model.person.statistics.Statistics;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -22,19 +25,26 @@ public class Person {
     private final Email email;
 
     // Data fields
-    private final Address address;
+    private final Role role;
+    private final InGameName ign;
+    private final Rank rank;
     private final Set<Tag> tags = new HashSet<>();
+    private final EntityStatisticMap entityStats = new EntityStatisticMap();
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, Role role,
+        InGameName ign, Rank rank, Set<Tag> tags, EntityStatisticMap entityStats) {
+        requireAllNonNull(name, phone, email, role, ign, rank, tags, entityStats);
         this.name = name;
         this.phone = phone;
         this.email = email;
-        this.address = address;
+        this.role = role;
+        this.ign = ign;
+        this.rank = rank;
         this.tags.addAll(tags);
+        this.entityStats.putAll(entityStats);
     }
 
     public Name getName() {
@@ -49,8 +59,16 @@ public class Person {
         return email;
     }
 
-    public Address getAddress() {
-        return address;
+    public Role getRole() {
+        return role;
+    }
+
+    public InGameName getIgn() {
+        return ign;
+    }
+
+    public Rank getRank() {
+        return rank;
     }
 
     /**
@@ -62,7 +80,45 @@ public class Person {
     }
 
     /**
-     * Returns true if both persons have the same name.
+     * Gets the overall statistics across all different entities, merged into one.
+     * @return overallStatistics
+     */
+    public Statistics getOverallStatistics() {
+        return entityStats.getOverallStatistics();
+    }
+
+    /**
+     * Gets the stats of a person on a particular entity.
+     */
+    public Statistics getEntityStatistics(Entity entity) {
+        return entityStats.getStatistics(entity);
+    }
+
+    /**
+     * Adds the given statistics to the person's existing statistics for the specified entity.
+     * Returns a new Person with the updated statistics (immutable).
+     * @param statsToAdd
+     * @param entity
+     */
+    public Person addEntityStatistics(Statistics statsToAdd, Entity entity) {
+        EntityStatisticMap newStats = new EntityStatisticMap();
+        newStats.putAll(this.entityStats);
+        newStats.addStatistics(entity, statsToAdd);
+        return new Person(name, phone, email, role, ign, rank, tags, newStats);
+    }
+
+    /**
+     * Gets overall entity statistics.
+     * Returns a defensive copy to preserve immutability.
+     */
+    public EntityStatisticMap getOverallEntityStatistics() {
+        EntityStatisticMap copy = new EntityStatisticMap();
+        copy.putAll(entityStats);
+        return copy;
+    }
+
+    /**
+     * Returns true if both persons have the same IGN.
      * This defines a weaker notion of equality between two persons.
      */
     public boolean isSamePerson(Person otherPerson) {
@@ -71,7 +127,7 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && otherPerson.ign.equals(this.ign);
     }
 
     /**
@@ -93,14 +149,17 @@ public class Person {
         return name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && role.equals(otherPerson.role)
+                && ign.equals(otherPerson.ign)
+                && rank.equals(otherPerson.rank)
+                && tags.equals(otherPerson.tags)
+                && entityStats.equals(otherPerson.entityStats);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, role, ign, rank, tags, entityStats);
     }
 
     @Override
@@ -109,8 +168,10 @@ public class Person {
                 .add("name", name)
                 .add("phone", phone)
                 .add("email", email)
-                .add("address", address)
+                .add("role", role)
+                .add("rank", rank)
                 .add("tags", tags)
+                .add("entityStats", entityStats)
                 .toString();
     }
 

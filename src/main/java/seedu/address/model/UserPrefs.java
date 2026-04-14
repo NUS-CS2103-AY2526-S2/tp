@@ -15,6 +15,8 @@ public class UserPrefs implements ReadOnlyUserPrefs {
 
     private GuiSettings guiSettings = new GuiSettings();
     private Path addressBookFilePath = Paths.get("data" , "addressbook.json");
+    private Path matchRecordFilePath = Paths.get("data" , "matchrecord.json");
+    private Path entityFilePath = Paths.get("data", "entities.json");
 
     /**
      * Creates a {@code UserPrefs} with default values.
@@ -54,6 +56,24 @@ public class UserPrefs implements ReadOnlyUserPrefs {
     public void setAddressBookFilePath(Path addressBookFilePath) {
         requireNonNull(addressBookFilePath);
         this.addressBookFilePath = addressBookFilePath;
+    }
+
+    public Path getMatchRecordFilePath() {
+        return matchRecordFilePath;
+    }
+
+    public void setMatchRecordFilePath(Path matchRecordFilePath) {
+        requireNonNull(matchRecordFilePath);
+        this.matchRecordFilePath = matchRecordFilePath;
+    }
+
+    public Path getEntityFilePath() {
+        return entityFilePath;
+    }
+
+    public void setEntityFilePath(Path entityFilePath) {
+        requireNonNull(entityFilePath);
+        this.entityFilePath = entityFilePath;
     }
 
     @Override

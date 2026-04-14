@@ -1,46 +1,87 @@
 {
-  "_comment": "AddressBook save file which contains the same Person values as in TypicalPersons#getTypicalAddressBook()",
   "persons" : [ {
     "name" : "Alice Pauline",
     "phone" : "94351253",
     "email" : "alice@example.com",
     "address" : "123, Jurong West Ave 6, #08-111",
-    "tags" : [ "friends" ]
+    "ign" : "AliceP99",
+    "role" : "TOP",
+    "rank" : "GOLD I",
+    "tags" : [ "friends" ],
+    "statistics" : {
+      "entityStatistics" : { }
+    }
   }, {
     "name" : "Benson Meier",
     "phone" : "98765432",
     "email" : "johnd@example.com",
     "address" : "311, Clementi Ave 2, #02-25",
-    "tags" : [ "owesMoney", "friends" ]
+    "ign" : "BensonM88",
+    "role" : "JUNGLE",
+    "rank" : "GOLD II",
+    "tags" : [ "owesMoney", "friends" ],
+    "statistics" : {
+      "entityStatistics" : { }
+    }
   }, {
     "name" : "Carl Kurz",
     "phone" : "95352563",
     "email" : "heinz@example.com",
     "address" : "wall street",
-    "tags" : [ ]
+    "ign" : "CarlK77",
+    "role" : "MID",
+    "rank" : "GOLD III",
+    "tags" : [ ],
+    "statistics" : {
+      "entityStatistics" : { }
+    }
   }, {
     "name" : "Daniel Meier",
     "phone" : "87652533",
     "email" : "cornelia@example.com",
     "address" : "10th street",
-    "tags" : [ "friends" ]
+    "ign" : "DanielM66",
+    "role" : "BOT",
+    "rank" : "GOLD IV",
+    "tags" : [ "friends" ],
+    "statistics" : {
+      "entityStatistics" : { }
+    }
   }, {
     "name" : "Elle Meyer",
     "phone" : "9482224",
     "email" : "werner@example.com",
     "address" : "michegan ave",
-    "tags" : [ ]
+    "ign" : "ElleM55",
+    "role" : "SUPPORT",
+    "rank" : "PLATINUM I",
+    "tags" : [ ],
+    "statistics" : {
+      "entityStatistics" : { }
+    }
   }, {
     "name" : "Fiona Kunz",
     "phone" : "9482427",
     "email" : "lydia@example.com",
     "address" : "little tokyo",
-    "tags" : [ ]
+    "ign" : "FionaK44",
+    "role" : "TOP",
+    "rank" : "PLATINUM II",
+    "tags" : [ ],
+    "statistics" : {
+      "entityStatistics" : { }
+    }
   }, {
     "name" : "George Best",
     "phone" : "9482442",
     "email" : "anna@example.com",
     "address" : "4th street",
-    "tags" : [ ]
+    "ign" : "GeorgeB33",
+    "role" : "JUNGLE",
+    "rank" : "PLATINUM III",
+    "tags" : [ ],
+    "statistics" : {
+      "entityStatistics" : { }
+    }
   } ]
 }

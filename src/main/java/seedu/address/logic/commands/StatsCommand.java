@@ -1,0 +1,198 @@
+package seedu.address.logic.commands;
+
+import static java.util.Objects.requireNonNull;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ASSISTS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_DEATHS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ENTITY;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_KILLS;
+
+import java.util.List;
+import java.util.Optional;
+
+import seedu.address.commons.util.CollectionUtil;
+import seedu.address.logic.CommandUtil;
+import seedu.address.logic.Messages;
+import seedu.address.logic.commands.exceptions.CommandException;
+import seedu.address.model.Model;
+import seedu.address.model.entity.Entity;
+import seedu.address.model.entity.EntityStatisticMap;
+import seedu.address.model.person.Person;
+import seedu.address.model.person.statistics.Assists;
+import seedu.address.model.person.statistics.Deaths;
+import seedu.address.model.person.statistics.Kills;
+import seedu.address.model.person.statistics.Statistics;
+
+/**
+ * Updates the statistics of an existing person in the address book.
+ */
+public class StatsCommand extends Command {
+    public static final String COMMAND_WORD = "stats";
+
+    public static final String MESSAGE_USAGE = "Updates the statistics of the person identified "
+            + "by the index number or IGN. ";
+
+    public static final String PARAMETERS = "Parameters: (INDEX | i/IGN) "
+            + PREFIX_ENTITY + "ENTITY "
+            + "[" + PREFIX_KILLS + "KILLS] "
+            + "[" + PREFIX_DEATHS + "DEATHS] "
+            + "[" + PREFIX_ASSISTS + "ASSISTS]\n";
+
+    public static final String EXAMPLE = "Example: " + COMMAND_WORD + " 1 "
+            + PREFIX_KILLS + "50 " + PREFIX_DEATHS + "10 "
+            + PREFIX_ASSISTS + "20";
+
+    public static final String MESSAGE_STATS_SUCCESS = "Updated Statistics for Person: %1$s";
+    public static final String MESSAGE_NOT_EDITED = "At least one statistics field to update must be provided.";
+
+    private final String identifier;
+    private final EditStatsDescriptor editStatsDescriptor;
+
+    /**
+     * @param identifier          of the person (index or i/IGN) to update stats
+     * @param editStatsDescriptor details to update the statistics with
+     */
+    public StatsCommand(String identifier, EditStatsDescriptor editStatsDescriptor) {
+        requireNonNull(identifier);
+        requireNonNull(editStatsDescriptor);
+
+        this.identifier = identifier;
+        this.editStatsDescriptor = new EditStatsDescriptor(editStatsDescriptor);
+    }
+
+    @Override
+    public CommandResult execute(Model model) throws CommandException {
+        requireNonNull(model);
+        List<Person> addressBookList = model.getAddressBook().getPersonList();
+
+        Person personToEdit = CommandUtil.findPersonByIdentifier(addressBookList, identifier);
+        Person editedPerson = createStatsEditedPerson(personToEdit, editStatsDescriptor);
+
+        model.setPerson(personToEdit, editedPerson);
+        return new CommandResult(String.format(MESSAGE_STATS_SUCCESS, Messages.format(editedPerson))
+            + "\n" + Messages.MESSAGE_GLOBAL_INDEX_COMMAND_CUE);
+    }
+
+    /**
+     * Creates and returns a {@code Person} with the details of {@code personToEdit}
+     * but with updated statistics from {@code descriptor}.
+     */
+    private static Person createStatsEditedPerson(Person personToEdit, EditStatsDescriptor descriptor) {
+        assert personToEdit != null;
+        assert descriptor.getEntity() != null; // Entity is required for stats update
+
+        EntityStatisticMap stats = personToEdit.getOverallEntityStatistics()
+                .addStatistics(descriptor.getEntity(), new Statistics.Builder()
+                        .withKills(descriptor.kills)
+                        .withDeaths(descriptor.deaths)
+                        .withAssists(descriptor.assists).build());
+
+        // Build new statistics object using provided values or current ones
+        return new Person(
+                personToEdit.getName(),
+                personToEdit.getPhone(),
+                personToEdit.getEmail(),
+                personToEdit.getRole(),
+                personToEdit.getIgn(),
+                personToEdit.getRank(),
+                personToEdit.getTags(),
+                stats);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (other == this) {
+            return true;
+        }
+
+        // instanceof handles nulls
+        if (!(other instanceof StatsCommand)) {
+            return false;
+        }
+
+        StatsCommand otherStatsCommand = (StatsCommand) other;
+        return identifier.equals(otherStatsCommand.identifier)
+                && editStatsDescriptor.equals(otherStatsCommand.editStatsDescriptor);
+    }
+
+    /**
+     * Stores the details to update the person's statistics with.
+     * Each non-empty field value will replace the corresponding field value of the
+     * person.
+     * Entity cannot be null.
+     */
+    public static class EditStatsDescriptor {
+        private Kills kills;
+        private Deaths deaths;
+        private Assists assists;
+        private Entity entity;
+
+        public EditStatsDescriptor() {
+        }
+
+        /**
+         * Copy constructor.
+         */
+        public EditStatsDescriptor(EditStatsDescriptor toCopy) {
+            setKills(toCopy.kills);
+            setDeaths(toCopy.deaths);
+            setAssists(toCopy.assists);
+            setEntity(toCopy.entity);
+        }
+
+        /**
+         * Returns true if at least one field is edited.
+         */
+        public boolean isAnyFieldEdited() {
+            return CollectionUtil.isAnyNonNull(kills, deaths, assists);
+        }
+
+        public void setKills(Kills kills) {
+            this.kills = kills;
+        }
+
+        public Optional<Kills> getKills() {
+            return Optional.ofNullable(kills);
+        }
+
+        public void setDeaths(Deaths deaths) {
+            this.deaths = deaths;
+        }
+
+        public Optional<Deaths> getDeaths() {
+            return Optional.ofNullable(deaths);
+        }
+
+        public void setAssists(Assists assists) {
+            this.assists = assists;
+        }
+
+        public Optional<Assists> getAssists() {
+            return Optional.ofNullable(assists);
+        }
+
+        public Entity getEntity() {
+            return entity;
+        }
+
+        public void setEntity(Entity entity) {
+            this.entity = entity;
+        }
+
+        @Override
+        public boolean equals(Object other) {
+            if (other == this) {
+                return true;
+            }
+
+            if (!(other instanceof EditStatsDescriptor)) {
+                return false;
+            }
+
+            EditStatsDescriptor otherDescriptor = (EditStatsDescriptor) other;
+            return java.util.Objects.equals(kills, otherDescriptor.kills)
+                    && java.util.Objects.equals(deaths, otherDescriptor.deaths)
+                    && java.util.Objects.equals(assists, otherDescriptor.assists)
+                    && java.util.Objects.equals(entity, otherDescriptor.entity);
+        }
+    }
+}

@@ -3,7 +3,6 @@ package seedu.address.model.person;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_ADDRESS_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
@@ -15,9 +14,11 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import seedu.address.model.match.Match;
 import seedu.address.model.person.exceptions.DuplicatePersonException;
 import seedu.address.model.person.exceptions.PersonNotFoundException;
 import seedu.address.testutil.PersonBuilder;
+import seedu.address.testutil.TypicalMatches;
 
 public class UniquePersonListTest {
 
@@ -42,7 +43,7 @@ public class UniquePersonListTest {
     @Test
     public void contains_personWithSameIdentityFieldsInList_returnsTrue() {
         uniquePersonList.add(ALICE);
-        Person editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND)
+        Person editedAlice = new PersonBuilder(ALICE).withTags(VALID_TAG_HUSBAND)
                 .build();
         assertTrue(uniquePersonList.contains(editedAlice));
     }
@@ -85,7 +86,7 @@ public class UniquePersonListTest {
     @Test
     public void setPerson_editedPersonHasSameIdentity_success() {
         uniquePersonList.add(ALICE);
-        Person editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND)
+        Person editedAlice = new PersonBuilder(ALICE).withTags(VALID_TAG_HUSBAND)
                 .build();
         uniquePersonList.setPerson(ALICE, editedAlice);
         UniquePersonList expectedUniquePersonList = new UniquePersonList();
@@ -107,6 +108,49 @@ public class UniquePersonListTest {
         uniquePersonList.add(ALICE);
         uniquePersonList.add(BOB);
         assertThrows(DuplicatePersonException.class, () -> uniquePersonList.setPerson(ALICE, BOB));
+    }
+
+    @Test
+    public void addStatistics_allPlayersExist_success() {
+        TypicalMatches.PERSONS.forEach(uniquePersonList::add);
+        Match match = TypicalMatches.DRAWING_MATCH_2;
+        uniquePersonList.addStatistics(match);
+
+        UniquePersonList expected = new UniquePersonList();
+        TypicalMatches.PERSONS.forEach(expected::add);
+        List<Person> persons = TypicalMatches.PERSONS_2;
+        for (int i = 0; i < persons.size(); i++) {
+            Person editedPerson = persons.get(i).addEntityStatistics(
+                match.getPlayers().get(i).getStatistics(),
+                match.getPlayers().get(i).getEntity());
+            expected.setPerson(persons.get(i), editedPerson);
+        }
+
+        assertEquals(expected, uniquePersonList);
+
+    }
+
+    @Test
+    public void addStatistics_onePlayerDoesNotExist_listUnchanged() {
+        TypicalMatches.PERSONS_4.forEach(uniquePersonList::add);
+        Match match = TypicalMatches.DRAWING_MATCH_2;
+        assertThrows(PersonNotFoundException.class, () -> uniquePersonList.addStatistics(match));
+
+        UniquePersonList expected = new UniquePersonList();
+        TypicalMatches.PERSONS_4.forEach(expected::add);
+
+        assertEquals(expected, uniquePersonList);
+    }
+
+    @Test
+    public void addStatistics_nullPlayer_throwsNullPointerException() {
+        TypicalMatches.PERSONS_4.forEach(uniquePersonList::add);
+        assertThrows(NullPointerException.class, () -> uniquePersonList.addStatistics(null));
+
+        UniquePersonList expected = new UniquePersonList();
+        TypicalMatches.PERSONS_4.forEach(expected::add);
+
+        assertEquals(expected, uniquePersonList);
     }
 
     @Test

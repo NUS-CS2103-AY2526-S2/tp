@@ -1,0 +1,204 @@
+package seedu.address.logic.commands;
+
+import static java.util.Objects.requireNonNull;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import seedu.address.commons.util.ToStringBuilder;
+import seedu.address.logic.CommandUtil;
+import seedu.address.logic.Messages;
+import seedu.address.logic.RankUtil;
+import seedu.address.logic.commands.exceptions.CommandException;
+import seedu.address.model.Model;
+import seedu.address.model.person.Person;
+import seedu.address.model.person.Role.RoleType;
+
+/**
+ * Drafts a team by validating the composition of selected players.
+ * Players are selected by their indices in the person list or by their in-game name (IGN).
+ * A valid draft requires exactly 5 unique players with one player per role (TOP, JUNGLE, MID, BOT, SUPPORT).
+ */
+public class DraftCommand extends Command {
+
+    public static final String COMMAND_WORD = "draft";
+
+    public static final String MESSAGE_USAGE = "Validates team composition using exactly 5 unique selected players.";
+
+    public static final String PARAMETERS = "Parameters: (INDEX | i/IGN) (INDEX | i/IGN) "
+            + "(INDEX | i/IGN) (INDEX | i/IGN) (INDEX | i/IGN)";
+
+    public static final String EXAMPLE = "Example: " + COMMAND_WORD + " 1 2 i/CarlK77 4 i/ElleM55";
+
+    public static final String MESSAGE_SUCCESS = "Draft validation complete: %1$s";
+    public static final String MESSAGE_INVALID_TEAM_SIZE = "Draft requires exactly 5 players. You provided %1$d";
+    public static final String MESSAGE_DUPLICATE_PLAYER = "Duplicate player selected: %1$s";
+
+    private static final int REQUIRED_TEAM_SIZE = 5;
+    private static final int REQUIRED_PLAYERS_PER_ROLE = 1;
+
+    private final List<String> identifiers;
+
+    /**
+     * Creates a DraftCommand with the specified player identifiers.
+     * Each identifier is either a numeric index or an IGN prefixed with 'i/'.
+     *
+     * @param identifiers list of identifiers for players to draft
+     */
+    public DraftCommand(List<String> identifiers) {
+        requireNonNull(identifiers);
+        this.identifiers = new ArrayList<>(identifiers);
+    }
+
+    @Override
+    public CommandResult execute(Model model) throws CommandException {
+        requireNonNull(model);
+        List<Person> addressBookList = model.getAddressBook().getPersonList();
+
+        // Resolve all players from identifiers
+        List<Person> selectedPlayers = new ArrayList<>();
+
+        for (String identifier : identifiers) {
+            selectedPlayers.add(CommandUtil.findPersonByIdentifier(addressBookList, identifier));
+        }
+
+        // Check for exactly 5 unique players
+        if (selectedPlayers.size() != REQUIRED_TEAM_SIZE) {
+            throw new CommandException(String.format(MESSAGE_INVALID_TEAM_SIZE, selectedPlayers.size()));
+        }
+
+        // Check for duplicate players
+        for (int i = 0; i < selectedPlayers.size(); i++) {
+            for (int j = i + 1; j < selectedPlayers.size(); j++) {
+                if (selectedPlayers.get(i).equals(selectedPlayers.get(j))) {
+                    throw new CommandException(String.format(MESSAGE_DUPLICATE_PLAYER,
+                            selectedPlayers.get(i).getName()));
+                }
+            }
+        }
+
+        // Validate composition and generate result message
+        String validationMessage = generateValidationMessage(selectedPlayers);
+        return new CommandResult(String.format(MESSAGE_SUCCESS, validationMessage)
+            + "\n" + Messages.MESSAGE_GLOBAL_INDEX_COMMAND_CUE,
+                false, false, false, null, null, true, selectedPlayers);
+    }
+
+    /**
+     * Generates a user-friendly validation message for the selected players.
+     * Checks team size and role composition. Displays roles in order: TOP, JUNGLE, MID, BOT, SUPPORT.
+     *
+     * @param players the selected players
+     * @return formatted validation message
+     */
+    private String generateValidationMessage(List<Person> players) {
+        String result = "";
+        Map<RoleType, Integer> roleCounts = buildRoleCountMap(players);
+        List<String> errors = validateComposition(players, roleCounts);
+
+        // Validity indicator
+        if (errors.isEmpty()) {
+            result += "✓ Draft Valid!\n";
+        } else {
+            result += "✗ Invalid Draft Composition\n";
+        }
+
+        // Composition summary on one line (in role order: TOP, JUNGLE, MID, BOT, SUPPORT)
+        result += "Composition: ";
+        RoleType[] roleOrder = {RoleType.TOP, RoleType.JUNGLE, RoleType.MID, RoleType.BOT, RoleType.SUPPORT};
+        boolean isFirst = true;
+        for (RoleType role : roleOrder) {
+            if (!isFirst) {
+                result += " | ";
+            }
+            result += role + " (" + roleCounts.get(role) + ")";
+            isFirst = false;
+        }
+
+        // Average rank
+        String averageRank = RankUtil.calculateAverageRank(players);
+        result += "\nAverage Rank: " + averageRank;
+
+        // Issues on one line (if any)
+        if (!errors.isEmpty()) {
+            result += "\nIssues: " + String.join(", ", errors);
+        }
+
+        return result;
+    }
+
+    /**
+     * Validates the composition of selected players.
+     * Checks for exact team size and one player per role.
+     *
+     * @param players the selected players
+     * @param roleCount map of roles to player counts
+     * @return list of validation errors (empty if valid)
+     */
+    private List<String> validateComposition(List<Person> players, Map<RoleType, Integer> roleCount) {
+        List<String> errors = new ArrayList<>();
+
+        // Check team size
+        if (players.size() != REQUIRED_TEAM_SIZE) {
+            errors.add("Invalid team size (" + players.size() + ")");
+        }
+
+        // Check role requirements
+        for (RoleType role : RoleType.values()) {
+            int count = roleCount.get(role);
+            if (count == 0) {
+                errors.add("Missing " + role + " player");
+            } else if (count > REQUIRED_PLAYERS_PER_ROLE) {
+                errors.add("Too many " + role + " players");
+            }
+        }
+
+        return errors;
+    }
+
+    /**
+     * Builds a map of player counts by their roles.
+     *
+     * @param players the list of players
+     * @return map of role to player count
+     */
+    private Map<RoleType, Integer> buildRoleCountMap(List<Person> players) {
+        Map<RoleType, Integer> roleCounts = new HashMap<>();
+
+        // Initialize all roles to 0
+        for (RoleType role : RoleType.values()) {
+            roleCounts.put(role, 0);
+        }
+
+        // Count players by role
+        for (Person player : players) {
+            RoleType role = player.getRole().value;
+            roleCounts.put(role, roleCounts.get(role) + 1);
+        }
+
+        return roleCounts;
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (other == this) {
+            return true;
+        }
+
+        if (!(other instanceof DraftCommand)) {
+            return false;
+        }
+
+        DraftCommand otherDraftCommand = (DraftCommand) other;
+        return identifiers.equals(otherDraftCommand.identifiers);
+    }
+
+    @Override
+    public String toString() {
+        return new ToStringBuilder(this)
+                .add("identifiers", identifiers)
+                .toString();
+    }
+}

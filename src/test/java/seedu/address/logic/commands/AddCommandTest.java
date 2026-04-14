@@ -21,7 +21,10 @@ import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.ReadOnlyMatchRecord;
 import seedu.address.model.ReadOnlyUserPrefs;
+import seedu.address.model.entity.EntityReference;
+import seedu.address.model.match.Match;
 import seedu.address.model.person.Person;
 import seedu.address.testutil.PersonBuilder;
 
@@ -155,6 +158,61 @@ public class AddCommandTest {
 
         @Override
         public void updateFilteredPersonList(Predicate<Person> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public Path getMatchRecordFilePath() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setMatchRecordFilePath(Path matchRecordFilePath) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setMatchRecord(ReadOnlyMatchRecord matchRecord) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public ReadOnlyMatchRecord getMatchRecord() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean hasMatch(Match match) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void deleteMatch(Match target) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addMatch(Match match) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public EntityReference getEntityReference() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setEntityReference(EntityReference entityReference) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public Path getEntityFilePath() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setEntityFilePath(Path entityFilePath) {
             throw new AssertionError("This method should not be called.");
         }
     }

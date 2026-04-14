@@ -1,18 +1,35 @@
 package seedu.address.logic.parser;
 
 import static java.util.Objects.requireNonNull;
+import static seedu.address.logic.commands.ResultCommand.MESSAGE_FIELD_QUANTITY_MISMATCH;
 
+import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.entity.Entity;
+import seedu.address.model.entity.EntityReference;
+import seedu.address.model.match.PlayerInMatch;
+import seedu.address.model.match.PlayersInMatch;
+import seedu.address.model.match.Result;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.InGameName;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Rank;
+import seedu.address.model.person.Role;
+import seedu.address.model.person.statistics.Assists;
+import seedu.address.model.person.statistics.Deaths;
+import seedu.address.model.person.statistics.Kills;
+import seedu.address.model.person.statistics.Statistics;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -21,6 +38,11 @@ import seedu.address.model.tag.Tag;
 public class ParserUtil {
 
     public static final String MESSAGE_INVALID_INDEX = "Index is not a non-zero unsigned integer.";
+    public static final String MESSAGE_INVALID_IDENTIFIER =
+        "Invalid identifier. Must be either a global positive integer index shown beside a player in the list "
+            + "or an IGN prefixed with 'i/' (e.g., i/PlayerName).";
+    public static final String MESSAGE_INVALID_STATISTICS_FORMAT =
+        "Invalid statistics. The format of statistics is s/kills-deaths-assists";
 
     /**
      * Parses {@code oneBasedIndex} into an {@code Index} and returns it. Leading and trailing whitespaces will be
@@ -33,6 +55,32 @@ public class ParserUtil {
             throw new ParseException(MESSAGE_INVALID_INDEX);
         }
         return Index.fromOneBased(Integer.parseInt(trimmedIndex));
+    }
+
+    /**
+     * Parses {@code identifier} which can be either an index (numeric) or an IGN (prefixed with i/).
+     * Returns a string representation of the identifier with the i/ prefix preserved for IGNs.
+     *
+     * @throws ParseException if the identifier format is invalid.
+     */
+    public static String parseIdentifier(String identifier) throws ParseException {
+        String trimmed = identifier.trim();
+
+        // Check if it's an IGN with prefix (check this FIRST so numeric IGNs work)
+        if (trimmed.startsWith("i/")) {
+            String ign = trimmed.substring(2);
+            if (!ign.isEmpty()) {
+                return trimmed; // Keep the i/ prefix intact
+            }
+            throw new ParseException(MESSAGE_INVALID_IDENTIFIER);
+        }
+
+        // Check if it's a numeric index
+        if (StringUtil.isNonZeroUnsignedInteger(trimmed)) {
+            return trimmed;
+        }
+
+        throw new ParseException(MESSAGE_INVALID_IDENTIFIER);
     }
 
     /**
@@ -96,6 +144,51 @@ public class ParserUtil {
     }
 
     /**
+     * Parses a {@code String ign} into an {@code InGameName}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code ign} is invalid.
+     */
+    public static InGameName parseIgn(String ign) throws ParseException {
+        requireNonNull(ign);
+        String trimmedIgn = ign.trim();
+        if (!InGameName.isValidIgn(trimmedIgn)) {
+            throw new ParseException(InGameName.MESSAGE_CONSTRAINTS);
+        }
+        return new InGameName(trimmedIgn);
+    }
+
+    /**
+     * Parses a {@code String role} into a {@code Role}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code role} is invalid.
+     */
+    public static Role parseRole(String role) throws ParseException {
+        requireNonNull(role);
+        String trimmedRole = role.trim().toUpperCase();
+        if (!Role.isValidRole(trimmedRole)) {
+            throw new ParseException(Role.MESSAGE_CONSTRAINTS);
+        }
+        return new Role(trimmedRole);
+    }
+
+    /**
+     * Parses a {@code String rank} into a {@code Rank}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code rank} is invalid.
+     */
+    public static Rank parseRank(String rank) throws ParseException {
+        requireNonNull(rank);
+        String trimmedRank = rank.trim().toUpperCase();
+        if (!Rank.isValidRank(trimmedRank)) {
+            throw new ParseException(Rank.MESSAGE_CONSTRAINTS);
+        }
+        return new Rank(trimmedRank);
+    }
+
+    /**
      * Parses a {@code String tag} into a {@code Tag}.
      * Leading and trailing whitespaces will be trimmed.
      *
@@ -121,4 +214,132 @@ public class ParserUtil {
         }
         return tagSet;
     }
+
+    /**
+     * Parses a {@code String kills} into a {@code Kills}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code kills} is invalid.
+     */
+    public static Kills parseKills(String kills) throws ParseException {
+        requireNonNull(kills);
+        String trimmedKills = kills.trim();
+        if (!Kills.isValidKills(trimmedKills)) {
+            throw new ParseException(Kills.MESSAGE_CONSTRAINTS);
+        }
+        return new Kills(trimmedKills);
+    }
+
+    /**
+     * Parses a {@code String deaths} into a {@code Deaths}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code deaths} is invalid.
+     */
+    public static Deaths parseDeaths(String deaths) throws ParseException {
+        requireNonNull(deaths);
+        String trimmedDeaths = deaths.trim();
+        if (!Deaths.isValidDeaths(trimmedDeaths)) {
+            throw new ParseException(Deaths.MESSAGE_CONSTRAINTS);
+        }
+        return new Deaths(trimmedDeaths);
+    }
+
+    /**
+     * Parses a {@code String assists} into an {@code Assists}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code assists} is invalid.
+     */
+    public static Assists parseAssists(String assists) throws ParseException {
+        requireNonNull(assists);
+        String trimmedAssists = assists.trim();
+        if (!Assists.isValidAssists(trimmedAssists)) {
+            throw new ParseException(Assists.MESSAGE_CONSTRAINTS);
+        }
+        return new Assists(trimmedAssists);
+    }
+
+    /**
+     * Parses a {@code String result} into a {@code Result}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code result} is invalid.
+     */
+    public static Result parseResult(String result) throws ParseException {
+        requireNonNull(result);
+        String trimmedResult = result.trim().toUpperCase();
+        if (!Result.isValidResult(trimmedResult)) {
+            throw new ParseException(Result.MESSAGE_CONSTRAINTS);
+        }
+        return new Result(trimmedResult);
+    }
+
+    /**
+     * Parses {@code argStatistics} into a {@code Statistics}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code argStatistics} is invalid.
+     */
+    public static Statistics parseStatistics(String argStatistics) throws ParseException {
+        String regex = "^(\\d+)-(\\d+)-(\\d+)";
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(argStatistics);
+        if (!matcher.matches()) {
+            throw new ParseException(MESSAGE_INVALID_STATISTICS_FORMAT);
+        }
+
+        Kills kills = ParserUtil.parseKills(matcher.group(1));
+        Deaths deaths = ParserUtil.parseDeaths(matcher.group(2));
+        Assists assists = ParserUtil.parseAssists(matcher.group(3));
+
+        return new Statistics.Builder()
+                .withKills(kills)
+                .withDeaths(deaths)
+                .withAssists(assists)
+                .build();
+    }
+
+    /**
+     * Parses {@code argIgn, argEntities, argStatistics} into a {@code PlayersInMatch}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code argIgn, argStatistics} are invalid.
+     */
+    public static PlayersInMatch parsePlayers(List<String> argIgn, List<String> argEntities,
+                List<String> argStatistics) throws ParseException {
+        int noPlayers = argIgn.size();
+
+        if (noPlayers != argStatistics.size() || noPlayers != argEntities.size()) {
+            throw new ParseException(String.format(MESSAGE_FIELD_QUANTITY_MISMATCH));
+        }
+        List<PlayerInMatch> players = new ArrayList<>(noPlayers);
+        for (int i = 0; i < noPlayers; i++) {
+            InGameName ign = ParserUtil.parseIgn(argIgn.get(i));
+            Entity entity = ParserUtil.parseEntity(argEntities.get(i));
+            Statistics statistics = parseStatistics(argStatistics.get(i));
+            players.add(new PlayerInMatch(ign, statistics, entity));
+        }
+
+        if (!PlayersInMatch.isValidPlayerList(players)) {
+            throw new ParseException(PlayersInMatch.MESSAGE_CONSTRAINTS);
+        }
+
+        return new PlayersInMatch(players);
+
+    }
+
+    /**
+     * Parses a {@code String entity} into a {@code Entity}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code entity} is invalid.
+     */
+    public static Entity parseEntity(String entity) throws ParseException {
+        requireNonNull(entity);
+        String trimmedEntity = entity.trim().toUpperCase();
+        return EntityReference.findByName(trimmedEntity)
+            .orElseThrow(() -> new ParseException(String.format(Entity.NOT_FOUND, trimmedEntity)));
+    }
+
 }

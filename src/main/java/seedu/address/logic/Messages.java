@@ -5,6 +5,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import seedu.address.logic.parser.Prefix;
+import seedu.address.model.match.Match;
 import seedu.address.model.person.Person;
 
 /**
@@ -16,6 +17,10 @@ public class Messages {
     public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
     public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
     public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
+    public static final String MESSAGE_GLOBAL_INDEX_CUE = "Note: The displayed index is a global index based on "
+            + "the full player list; find/filter changes visibility only and does not renumber indices.";
+    public static final String MESSAGE_GLOBAL_INDEX_COMMAND_CUE = "Note: This command interprets index inputs as "
+            + "global indices from the full player list.";
     public static final String MESSAGE_DUPLICATE_FIELDS =
                 "Multiple values specified for the following single-valued field(s): ";
 
@@ -41,10 +46,27 @@ public class Messages {
                 .append(person.getPhone())
                 .append("; Email: ")
                 .append(person.getEmail())
-                .append("; Address: ")
-                .append(person.getAddress())
+                .append("; IGN: ")
+                .append(person.getIgn())
+                .append("; Role: ")
+                .append(person.getRole())
+                .append("; Rank: ")
+                .append(person.getRank())
                 .append("; Tags: ");
         person.getTags().forEach(builder::append);
+        return builder.toString();
+    }
+
+    /**
+     * Formats the {@code match} for display to the user.
+     */
+    public static String format(Match match) {
+        final StringBuilder builder = new StringBuilder();
+        builder.append(match.getDate())
+                .append("; Result: ")
+                .append(match.getResult())
+                .append(";\nPlayers: ")
+                .append(match.getPlayers());
         return builder.toString();
     }
 

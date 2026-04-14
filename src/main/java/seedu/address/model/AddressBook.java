@@ -6,6 +6,7 @@ import java.util.List;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.util.ToStringBuilder;
+import seedu.address.model.match.Match;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.UniquePersonList;
 
@@ -84,6 +85,17 @@ public class AddressBook implements ReadOnlyAddressBook {
         requireNonNull(editedPerson);
 
         persons.setPerson(target, editedPerson);
+    }
+
+    /**
+     * Find the persons with the name of the players provided and add the statistics to those persons.
+     * If one person cannot be found in the address book, no other person's statistics will be updated.
+     * @param match The match
+     */
+    public void addStatistics(Match match) {
+        requireNonNull(match);
+
+        persons.addStatistics(match);
     }
 
     /**
