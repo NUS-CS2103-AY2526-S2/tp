@@ -11,5 +11,11 @@ public class CliSyntax {
     public static final Prefix PREFIX_EMAIL = new Prefix("e/");
     public static final Prefix PREFIX_ADDRESS = new Prefix("a/");
     public static final Prefix PREFIX_TAG = new Prefix("t/");
+    public static final Prefix PREFIX_REMARK = new Prefix("r/");
+    public static final Prefix PREFIX_TRAINER = new Prefix("t/");
+    public static final Prefix PREFIX_CALORIE = new Prefix("cal/");
+    public static final Prefix PREFIX_CLIENT = new Prefix("c/");
+    public static final Prefix PREFIX_FOCUS = new Prefix("f/");
+    public static final Prefix PREFIX_VALIDITY = new Prefix("v/");
 
 }

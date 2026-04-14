@@ -1,0 +1,26 @@
+@startuml
+start
+:User enters a find command;
+:AddressBookParser selects the appropriate
+find command parser;
+:Trim input;
+
+if () then ([at least 1 keyword])
+  :Split by whitespace;
+  :Validate each keyword
+  against allowed pattern
+  (alphanumerics and - ' / .);
+
+  if () then ([all keywords valid])
+    :Create NameContainsKeywordsPredicate;
+    :Create Find command;
+
+    :Execute Find command Ψ;
+  else ([invalid keyword found])
+    :Show invalid command format;
+  endif
+else ([no keywords provided])
+  :Show invalid command format;
+endif
+stop
+@enduml

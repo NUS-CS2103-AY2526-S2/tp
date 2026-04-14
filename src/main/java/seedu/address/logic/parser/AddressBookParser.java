@@ -8,15 +8,30 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import seedu.address.commons.core.LogsCenter;
-import seedu.address.logic.commands.AddCommand;
+import seedu.address.logic.commands.AddClientCommand;
+import seedu.address.logic.commands.AddTrainerCommand;
 import seedu.address.logic.commands.ClearCommand;
 import seedu.address.logic.commands.Command;
 import seedu.address.logic.commands.DeleteCommand;
-import seedu.address.logic.commands.EditCommand;
+import seedu.address.logic.commands.EditClientCommand;
+import seedu.address.logic.commands.EditTrainerCommand;
 import seedu.address.logic.commands.ExitCommand;
+import seedu.address.logic.commands.ExportCommand;
+import seedu.address.logic.commands.FindClientsCommand;
 import seedu.address.logic.commands.FindCommand;
+import seedu.address.logic.commands.FindTrainersCommand;
 import seedu.address.logic.commands.HelpCommand;
+import seedu.address.logic.commands.ImportCommand;
+import seedu.address.logic.commands.ListClientsCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.ListTrainersCommand;
+import seedu.address.logic.commands.LogCalorieIntakeCommand;
+import seedu.address.logic.commands.ReassignClientCommand;
+import seedu.address.logic.commands.RemarkCommand;
+import seedu.address.logic.commands.SetCalorieTargetCommand;
+import seedu.address.logic.commands.SetFocusCommand;
+import seedu.address.logic.commands.SetValidityCommand;
+import seedu.address.logic.commands.StatsCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 
 /**
@@ -43,24 +58,48 @@ public class AddressBookParser {
             throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, HelpCommand.MESSAGE_USAGE));
         }
 
-        final String commandWord = matcher.group("commandWord");
+        final String commandWord = matcher.group("commandWord").toLowerCase();
         final String arguments = matcher.group("arguments");
 
-        // Note to developers: Change the log level in config.json to enable lower level (i.e., FINE, FINER and lower)
+        // Note to developers: Change the log level in config.json to enable lower level
+        // (i.e., FINE, FINER and lower)
         // log messages such as the one below.
         // Lower level log messages are used sparingly to minimize noise in the code.
         logger.fine("Command word: " + commandWord + "; Arguments: " + arguments);
 
         switch (commandWord) {
 
-        case AddCommand.COMMAND_WORD:
-            return new AddCommandParser().parse(arguments);
+        case AddTrainerCommand.COMMAND_WORD:
+            return new AddTrainerCommandParser().parse(arguments);
 
-        case EditCommand.COMMAND_WORD:
-            return new EditCommandParser().parse(arguments);
+        case AddClientCommand.COMMAND_WORD:
+            return new AddClientCommandParser().parse(arguments);
+
+        case EditClientCommand.COMMAND_WORD:
+            return new EditClientCommandParser().parse(arguments);
+        case EditTrainerCommand.COMMAND_WORD:
+            return new EditTrainerCommandParser().parse(arguments);
 
         case DeleteCommand.COMMAND_WORD:
             return new DeleteCommandParser().parse(arguments);
+
+        case SetCalorieTargetCommand.COMMAND_WORD:
+            return new SetCalorieTargetCommandParser().parse(arguments);
+
+        case LogCalorieIntakeCommand.COMMAND_WORD:
+            return new LogCalorieIntakeCommandParser().parse(arguments);
+
+        case SetFocusCommand.COMMAND_WORD:
+            return new SetFocusCommandParser().parse(arguments);
+
+        case SetValidityCommand.COMMAND_WORD:
+            return new SetValidityCommandParser().parse(arguments);
+
+        case ReassignClientCommand.COMMAND_WORD:
+            return new ReassignClientCommandParser().parse(arguments);
+
+        case RemarkCommand.COMMAND_WORD:
+            return new RemarkCommandParser().parse(arguments);
 
         case ClearCommand.COMMAND_WORD:
             return new ClearCommand();
@@ -68,14 +107,35 @@ public class AddressBookParser {
         case FindCommand.COMMAND_WORD:
             return new FindCommandParser().parse(arguments);
 
+        case FindTrainersCommand.COMMAND_WORD:
+            return new FindTrainersCommandParser().parse(arguments);
+
+        case FindClientsCommand.COMMAND_WORD:
+            return new FindClientsCommandParser().parse(arguments);
+
         case ListCommand.COMMAND_WORD:
             return new ListCommand();
+
+        case ListTrainersCommand.COMMAND_WORD:
+            return new ListTrainersCommand();
+
+        case StatsCommand.COMMAND_WORD:
+            return new StatsCommand();
+
+        case ListClientsCommand.COMMAND_WORD:
+            return new ListClientsCommandParser().parse(arguments);
 
         case ExitCommand.COMMAND_WORD:
             return new ExitCommand();
 
         case HelpCommand.COMMAND_WORD:
             return new HelpCommand();
+
+        case ExportCommand.COMMAND_WORD:
+            return new ExportCommandParser().parse(arguments);
+
+        case ImportCommand.COMMAND_WORD:
+            return new ImportCommandParser().parse(arguments);
 
         default:
             logger.finer("This user input caused a ParseException: " + userInput);

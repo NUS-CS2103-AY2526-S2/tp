@@ -4,16 +4,15 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.AppUtil.checkArgument;
 
 /**
- * Represents a Person's phone number in the address book.
- * Guarantees: immutable; is valid as declared in {@link #isValidPhone(String)}
+ * Represents a Person's phone number in the address book. Guarantees:
+ * immutable; is valid as declared in {@link #isValidPhone(String)}
  */
 public class Phone {
 
-
     public static final String MESSAGE_CONSTRAINTS =
-            "Phone numbers should only contain numbers, and it should be at least 3 digits long";
-    public static final String VALIDATION_REGEX = "\\d{3,}";
-    public final String value;
+        "Phone numbers must contain digits only, with at least 3 and no more than 20 digits.";
+    public static final String VALIDATION_REGEX = "\\d+";
+    private final String value;
 
     /**
      * Constructs a {@code Phone}.
@@ -26,10 +25,21 @@ public class Phone {
         value = phone;
     }
 
+    public String getValue() {
+        return value;
+    }
+
     /**
      * Returns true if a given string is a valid phone number.
      */
     public static boolean isValidPhone(String test) {
+        if (test == null || test.length() > 20) {
+            return false;
+        }
+        int digitCount = test.replaceAll("\\D", "").length();
+        if (digitCount < 3) {
+            return false;
+        }
         return test.matches(VALIDATION_REGEX);
     }
 

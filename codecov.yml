@@ -1,0 +1,13 @@
+ignore:
+  - "src/main/java/seedu/address/ui"
+
+coverage:
+  status:
+    project:
+      default:
+        target: 75%
+        threshold: 0%
+    patch:
+      default:
+        target: 75%
+        threshold: 0%

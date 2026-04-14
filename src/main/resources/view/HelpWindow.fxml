@@ -7,38 +7,39 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.image.Image?>
 <?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
 <?import javafx.stage.Stage?>
 
-<fx:root resizable="false" title="Help" type="javafx.stage.Stage" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
+<fx:root resizable="false" title="GymOps Help" type="javafx.stage.Stage" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1">
   <icons>
     <Image url="@/images/help_icon.png" />
   </icons>
   <scene>
     <Scene>
       <stylesheets>
+        <URL value="@DarkTheme.css" />
         <URL value="@HelpWindow.css" />
       </stylesheets>
 
-      <HBox alignment="CENTER" fx:id="helpMessageContainer">
-        <children>
-          <Label fx:id="helpMessage" text="Label">
-            <HBox.margin>
-              <Insets right="5.0" />
-            </HBox.margin>
-          </Label>
-          <Button fx:id="copyButton" mnemonicParsing="false" onAction="#copyUrl" text="Copy URL">
-            <HBox.margin>
-              <Insets left="5.0" />
-            </HBox.margin>
-          </Button>
-        </children>
-        <opaqueInsets>
-          <Insets bottom="10.0" left="5.0" right="10.0" top="5.0" />
-        </opaqueInsets>
+      <VBox styleClass="help-root" spacing="16.0">
         <padding>
-          <Insets bottom="10.0" left="5.0" right="10.0" top="5.0" />
+          <Insets top="24.0" right="24.0" bottom="24.0" left="24.0" />
         </padding>
-      </HBox>
+
+        <Label text="GymOps Help" styleClass="help-title" />
+
+        <Label text="USER GUIDE" styleClass="help-section-header" />
+
+        <HBox alignment="CENTER_LEFT" spacing="10.0" styleClass="help-url-row">
+          <padding>
+            <Insets top="10.0" right="12.0" bottom="10.0" left="12.0" />
+          </padding>
+          <Label fx:id="helpMessage" styleClass="help-url-label" wrapText="true" HBox.hgrow="ALWAYS" />
+          <Button fx:id="copyButton" mnemonicParsing="false" onAction="#copyUrl"
+                  text="Copy URL" styleClass="help-copy-button" minWidth="80" HBox.hgrow="NEVER" />
+        </HBox>
+
+      </VBox>
     </Scene>
   </scene>
 </fx:root>

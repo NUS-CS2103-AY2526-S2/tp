@@ -35,4 +35,6 @@ XYZCommandParser ..> ParserUtil
 ParserUtil .down.> Prefix
 ArgumentTokenizer .down.> Prefix
 XYZCommand -up-|> Command
+
+note right of XYZCommandParser: XYZCommandParser = AddClientCommandParser,\nAddTrainerCommandParser, DeleteCommandParser,\nEditClientCommandParser, EditTrainerCommandParser,\nFindCommandParser, FindClientsCommandParser,\nFindTrainersCommandParser, RemarkCommandParser,\nSetCalorieTargetCommandParser, LogCalorieIntakeCommandParser,\nSetFocusCommandParser, SetValidityCommandParser,\nReassignClientCommandParser, ListClientsCommandParser,\nExportCommandParser, ImportCommandParser, etc
 @enduml

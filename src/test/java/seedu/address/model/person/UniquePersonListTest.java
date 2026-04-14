@@ -3,7 +3,6 @@ package seedu.address.model.person;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_ADDRESS_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
@@ -42,8 +41,7 @@ public class UniquePersonListTest {
     @Test
     public void contains_personWithSameIdentityFieldsInList_returnsTrue() {
         uniquePersonList.add(ALICE);
-        Person editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND)
-                .build();
+        Person editedAlice = new PersonBuilder(ALICE).withTags(VALID_TAG_HUSBAND).build();
         assertTrue(uniquePersonList.contains(editedAlice));
     }
 
@@ -85,8 +83,7 @@ public class UniquePersonListTest {
     @Test
     public void setPerson_editedPersonHasSameIdentity_success() {
         uniquePersonList.add(ALICE);
-        Person editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND)
-                .build();
+        Person editedAlice = new PersonBuilder(ALICE).withTags(VALID_TAG_HUSBAND).build();
         uniquePersonList.setPerson(ALICE, editedAlice);
         UniquePersonList expectedUniquePersonList = new UniquePersonList();
         expectedUniquePersonList.add(editedAlice);
@@ -171,5 +168,39 @@ public class UniquePersonListTest {
     @Test
     public void toStringMethod() {
         assertEquals(uniquePersonList.asUnmodifiableObservableList().toString(), uniquePersonList.toString());
+    }
+
+    @Test
+    public void equals() {
+        // same object -> returns true
+        assertTrue(uniquePersonList.equals(uniquePersonList));
+
+        // different type -> returns false
+        assertFalse(uniquePersonList.equals(1));
+
+        // null -> returns false
+        assertFalse(uniquePersonList.equals(null));
+
+        // different list -> returns false
+        UniquePersonList otherList = new UniquePersonList();
+        otherList.add(ALICE);
+        assertFalse(uniquePersonList.equals(otherList));
+
+        // same values -> returns true
+        UniquePersonList copy = new UniquePersonList();
+        assertTrue(uniquePersonList.equals(copy));
+    }
+
+    @Test
+    public void hashCode_sameValues_sameHashCode() {
+        UniquePersonList copy = new UniquePersonList();
+        assertEquals(uniquePersonList.hashCode(), copy.hashCode());
+    }
+
+    @Test
+    public void iterator_iteratesOverElements() {
+        uniquePersonList.add(ALICE);
+        assertTrue(uniquePersonList.iterator().hasNext());
+        assertEquals(ALICE, uniquePersonList.iterator().next());
     }
 }

@@ -3,7 +3,6 @@ package seedu.address.logic;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
-import static seedu.address.logic.commands.CommandTestUtil.ADDRESS_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.EMAIL_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_AMY;
@@ -18,7 +17,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import seedu.address.logic.commands.AddCommand;
+import seedu.address.commons.core.GuiSettings;
+import seedu.address.logic.commands.AddTrainerCommand;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.ListCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
@@ -27,7 +27,10 @@ import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.UserPrefs;
-import seedu.address.model.person.Person;
+import seedu.address.model.person.Client;
+import seedu.address.model.person.Name;
+import seedu.address.model.person.Phone;
+import seedu.address.model.person.Trainer;
 import seedu.address.storage.JsonAddressBookStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
 import seedu.address.storage.StorageManager;
@@ -60,7 +63,7 @@ public class LogicManagerTest {
 
     @Test
     public void execute_commandExecutionError_throwsCommandException() {
-        String deleteCommand = "delete 9";
+        String deleteCommand = "delete t/9";
         assertCommandException(deleteCommand, MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
     }
 
@@ -85,6 +88,64 @@ public class LogicManagerTest {
     @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredPersonList().remove(0));
+    }
+
+    @Test
+    public void getFilteredTrainerList_modifyList_throwsUnsupportedOperationException() {
+        assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredTrainerList().remove(0));
+    }
+
+    @Test
+    public void getFilteredClientList_modifyList_throwsUnsupportedOperationException() {
+        assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredClientList().remove(0));
+    }
+
+    @Test
+    public void selectedTrainer_setClearGet_delegatesToModel() {
+        Trainer trainer = (Trainer) new PersonBuilder().withName("John").withPhone("91234567")
+                .withEmail("john@example.com").withTags().build();
+        Client client = new Client(new Name("Alice"), new Phone("81234567"),
+                trainer.getPhone(), trainer.getName(), new java.util.HashSet<>());
+        model.addPerson(trainer);
+        model.addPerson(client);
+
+        logic.setSelectedTrainer(trainer);
+        assertEquals(java.util.Optional.of(trainer), logic.getSelectedTrainer());
+
+        logic.clearSelectedTrainer();
+        assertEquals(java.util.Optional.empty(), logic.getSelectedTrainer());
+    }
+
+    @Test
+    public void isTrainerListFiltered_delegatesToModel() throws Exception {
+        Trainer trainerA = (Trainer) new PersonBuilder().withName("Alice Smith").withPhone("91234567")
+                .withEmail("alice@example.com").withTags().build();
+        Trainer trainerB = (Trainer) new PersonBuilder().withName("Bob Jones").withPhone("98765432")
+                .withEmail("bob@example.com").withTags().build();
+        model.addPerson(trainerA);
+        model.addPerson(trainerB);
+
+        // Default: not filtered
+        assertEquals(false, logic.isTrainerListFiltered());
+
+        // After find-t: filtered
+        logic.execute("find-t Alice");
+        assertEquals(true, logic.isTrainerListFiltered());
+
+        // After list-t: not filtered
+        logic.execute("list-t");
+        assertEquals(false, logic.isTrainerListFiltered());
+    }
+
+    @Test
+    public void accessorsAndSettings_delegatesToModel() {
+        assertEquals(model.getAddressBook(), logic.getAddressBook());
+        assertEquals(model.getAddressBookFilePath(), logic.getAddressBookFilePath());
+
+        GuiSettings guiSettings = new GuiSettings(1, 2, 3, 4);
+        logic.setGuiSettings(guiSettings);
+        assertEquals(guiSettings, logic.getGuiSettings());
+        assertEquals(guiSettings, model.getGuiSettings());
     }
 
     /**
@@ -165,9 +226,9 @@ public class LogicManagerTest {
         logic = new LogicManager(model, storage);
 
         // Triggers the saveAddressBook method by executing an add command
-        String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
-                + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
-        Person expectedPerson = new PersonBuilder(AMY).withTags().build();
+        String addCommand = AddTrainerCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
+                + EMAIL_DESC_AMY;
+        Trainer expectedPerson = (Trainer) new PersonBuilder(AMY).withTags().build();
         ModelManager expectedModel = new ModelManager();
         expectedModel.addPerson(expectedPerson);
         assertCommandFailure(addCommand, CommandException.class, expectedMessage, expectedModel);

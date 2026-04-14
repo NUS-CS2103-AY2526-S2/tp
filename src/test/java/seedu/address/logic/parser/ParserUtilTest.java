@@ -14,7 +14,6 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
@@ -22,14 +21,12 @@ import seedu.address.model.tag.Tag;
 
 public class ParserUtilTest {
     private static final String INVALID_NAME = "R@chel";
-    private static final String INVALID_PHONE = "+651234";
-    private static final String INVALID_ADDRESS = " ";
+    private static final String INVALID_PHONE = "+65 1234a";
     private static final String INVALID_EMAIL = "example.com";
     private static final String INVALID_TAG = "#friend";
 
     private static final String VALID_NAME = "Rachel Walker";
     private static final String VALID_PHONE = "123456";
-    private static final String VALID_ADDRESS = "123 Main Street #0505";
     private static final String VALID_EMAIL = "rachel@example.com";
     private static final String VALID_TAG_1 = "friend";
     private static final String VALID_TAG_2 = "neighbour";
@@ -54,6 +51,32 @@ public class ParserUtilTest {
 
         // Leading and trailing whitespaces
         assertEquals(INDEX_FIRST_PERSON, ParserUtil.parseIndex("  1  "));
+    }
+
+    @Test
+    public void parseCalories_outOfRange_throwsParseException() {
+        String tooLarge = Long.toString((long) Integer.MAX_VALUE + 1);
+        assertThrows(ParseException.class, "That is too many calories. Please enter a smaller value.", ()
+                -> ParserUtil.parseCalories(tooLarge));
+    }
+
+    @Test
+    public void parseCalorieIntakeTotal_zero_success() throws Exception {
+        assertEquals(0, ParserUtil.parseCalorieIntakeTotal("0"));
+        assertEquals(0, ParserUtil.parseCalorieIntakeTotal(WHITESPACE + "0" + WHITESPACE));
+    }
+
+    @Test
+    public void parseCalorieTarget_outOfRange_throwsParseException() {
+        String tooLarge = Long.toString((long) Integer.MAX_VALUE + 1);
+        assertThrows(ParseException.class, "That is too many calories. Please enter a smaller value.", ()
+                -> ParserUtil.parseCalorieTarget(tooLarge));
+    }
+
+    @Test
+    public void parseCalorieTarget_zero_success() throws Exception {
+        assertEquals(0, ParserUtil.parseCalorieTarget("0"));
+        assertEquals(0, ParserUtil.parseCalorieTarget(WHITESPACE + "0" + WHITESPACE));
     }
 
     @Test
@@ -102,28 +125,7 @@ public class ParserUtilTest {
         assertEquals(expectedPhone, ParserUtil.parsePhone(phoneWithWhitespace));
     }
 
-    @Test
-    public void parseAddress_null_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> ParserUtil.parseAddress((String) null));
-    }
 
-    @Test
-    public void parseAddress_invalidValue_throwsParseException() {
-        assertThrows(ParseException.class, () -> ParserUtil.parseAddress(INVALID_ADDRESS));
-    }
-
-    @Test
-    public void parseAddress_validValueWithoutWhitespace_returnsAddress() throws Exception {
-        Address expectedAddress = new Address(VALID_ADDRESS);
-        assertEquals(expectedAddress, ParserUtil.parseAddress(VALID_ADDRESS));
-    }
-
-    @Test
-    public void parseAddress_validValueWithWhitespace_returnsTrimmedAddress() throws Exception {
-        String addressWithWhitespace = WHITESPACE + VALID_ADDRESS + WHITESPACE;
-        Address expectedAddress = new Address(VALID_ADDRESS);
-        assertEquals(expectedAddress, ParserUtil.parseAddress(addressWithWhitespace));
-    }
 
     @Test
     public void parseEmail_null_throwsNullPointerException() {
@@ -192,5 +194,38 @@ public class ParserUtilTest {
         Set<Tag> expectedTagSet = new HashSet<Tag>(Arrays.asList(new Tag(VALID_TAG_1), new Tag(VALID_TAG_2)));
 
         assertEquals(expectedTagSet, actualTagSet);
+    }
+
+    @Test
+    public void parseValidity_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseValidity(null));
+    }
+
+    @Test
+    public void parseValidity_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseValidity("invalid"));
+    }
+
+    @Test
+    public void parseValidity_pastDate_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseValidity("2000-01-01"));
+    }
+
+    @Test
+    public void parseValidity_validValueWithoutWhitespace_returnsValidity() throws Exception {
+        seedu.address.model.person.Validity expectedValidity = new seedu.address.model.person.Validity("2026-12-31");
+        assertEquals(expectedValidity, ParserUtil.parseValidity("2026-12-31"));
+    }
+
+    @Test
+    public void parseValidity_validValueWithWhitespace_returnsTrimmedValidity() throws Exception {
+        String validityWithWhitespace = WHITESPACE + "2026-12-31" + WHITESPACE;
+        seedu.address.model.person.Validity expectedValidity = new seedu.address.model.person.Validity("2026-12-31");
+        assertEquals(expectedValidity, ParserUtil.parseValidity(validityWithWhitespace));
+    }
+
+    @Test
+    public void constructor_coverage() {
+        new ParserUtil();
     }
 }

@@ -2,6 +2,7 @@ package seedu.address.logic.parser;
 
 import static java.util.Objects.requireNonNull;
 
+import java.time.LocalDate;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
@@ -9,10 +10,12 @@ import java.util.Set;
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Remark;
+import seedu.address.model.person.Validity;
+import seedu.address.model.person.WorkoutFocus;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -66,21 +69,6 @@ public class ParserUtil {
     }
 
     /**
-     * Parses a {@code String address} into an {@code Address}.
-     * Leading and trailing whitespaces will be trimmed.
-     *
-     * @throws ParseException if the given {@code address} is invalid.
-     */
-    public static Address parseAddress(String address) throws ParseException {
-        requireNonNull(address);
-        String trimmedAddress = address.trim();
-        if (!Address.isValidAddress(trimmedAddress)) {
-            throw new ParseException(Address.MESSAGE_CONSTRAINTS);
-        }
-        return new Address(trimmedAddress);
-    }
-
-    /**
      * Parses a {@code String email} into an {@code Email}.
      * Leading and trailing whitespaces will be trimmed.
      *
@@ -111,6 +99,63 @@ public class ParserUtil {
     }
 
     /**
+     * Parses a {@code String calories} into a positive {@code int} calorie amount.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code calories} is not a positive integer.
+     */
+    public static int parseCalories(String calories) throws ParseException {
+        requireNonNull(calories);
+        String trimmedCalories = calories.trim();
+        if (trimmedCalories.equals("0")) {
+            throw new ParseException("Calories must be a positive integer.");
+        }
+        if (!trimmedCalories.matches("[1-9]\\d*")) {
+            throw new ParseException("Calories must be a positive integer.");
+        }
+        try {
+            return Integer.parseInt(trimmedCalories);
+        } catch (NumberFormatException e) {
+            throw new ParseException("That is too many calories. Please enter a smaller value.");
+        }
+    }
+
+    /**
+     * Parses a {@code String calories} into a non-negative {@code int} calorie intake total.
+     * Accepts 0.
+     */
+    public static int parseCalorieIntakeTotal(String calories) throws ParseException {
+        requireNonNull(calories);
+        String trimmedCalories = calories.trim();
+        if (trimmedCalories.equals("0")) {
+            return 0;
+        }
+        return parseCalories(trimmedCalories);
+    }
+
+    /**
+     * Parses a {@code String calories} into a non-negative {@code int} calorie target.
+     * Accepts 0 (meaning "not set") or any positive integer.
+     *
+     * @throws ParseException if the given {@code calories} is not a non-negative integer.
+     */
+    public static int parseCalorieTarget(String calories) throws ParseException {
+        requireNonNull(calories);
+        String trimmed = calories.trim();
+        if (trimmed.equals("0")) {
+            return 0;
+        }
+        if (!trimmed.matches("[1-9]\\d*")) {
+            throw new ParseException("Calorie target must be a non-negative integer (use 0 to clear).");
+        }
+        try {
+            return Integer.parseInt(trimmed);
+        } catch (NumberFormatException e) {
+            throw new ParseException("That is too many calories. Please enter a smaller value.");
+        }
+    }
+
+    /**
      * Parses {@code Collection<String> tags} into a {@code Set<Tag>}.
      */
     public static Set<Tag> parseTags(Collection<String> tags) throws ParseException {
@@ -121,4 +166,53 @@ public class ParserUtil {
         }
         return tagSet;
     }
+
+    /**
+     * Parses a {@code String workoutFocus} into a {@code WorkoutFocus}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code workoutFocus} is invalid.
+     */
+    public static WorkoutFocus parseWorkoutFocus(String workoutFocus) throws ParseException {
+        requireNonNull(workoutFocus);
+        String trimmedFocus = workoutFocus.trim();
+        if (!WorkoutFocus.isValidWorkoutFocus(trimmedFocus)) {
+            throw new ParseException(WorkoutFocus.MESSAGE_CONSTRAINTS);
+        }
+        return new WorkoutFocus(trimmedFocus);
+    }
+
+    /**
+     * Parses a {@code String remark} into a {@code Remark}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code remark} is invalid.
+     */
+    public static Remark parseRemark(String remark) throws ParseException {
+        requireNonNull(remark);
+        String trimmedRemark = remark.trim();
+        if (!Remark.isValidRemark(trimmedRemark)) {
+            throw new ParseException(Remark.MESSAGE_CONSTRAINTS);
+        }
+        return new Remark(trimmedRemark);
+    }
+
+    /**
+     * Parses a {@code String validity} into a {@code Validity}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code validity} is invalid.
+     */
+    public static Validity parseValidity(String validity) throws ParseException {
+        requireNonNull(validity);
+        String trimmedValidity = validity.trim();
+        if (!Validity.isValidValidity(trimmedValidity)) {
+            throw new ParseException(Validity.MESSAGE_CONSTRAINTS);
+        }
+        if (LocalDate.parse(trimmedValidity).isBefore(LocalDate.now())) {
+            throw new ParseException(Validity.MESSAGE_PAST_DATE);
+        }
+        return new Validity(trimmedValidity);
+    }
 }
+

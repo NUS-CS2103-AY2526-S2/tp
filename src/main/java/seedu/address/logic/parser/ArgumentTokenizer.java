@@ -3,6 +3,7 @@ package seedu.address.logic.parser;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -29,6 +30,31 @@ public class ArgumentTokenizer {
     }
 
     /**
+     * Returns true if {@code argsString} contains any prefix-like token (of the form {@code [a-zA-Z]+/})
+     * that is not among the given {@code knownPrefixes}. Used to detect unknown prefixes before they
+     * are silently absorbed into an adjacent field's value.
+     *
+     * @param argsString   Arguments string to inspect
+     * @param knownPrefixes Prefixes that are valid for the current command
+     * @return             True if an unrecognised prefix-like token is present
+     */
+    public static boolean hasUnknownPrefix(String argsString, Prefix... knownPrefixes) {
+        Set<String> knownSet = Arrays.stream(knownPrefixes)
+                .map(Prefix::getPrefix)
+                .collect(Collectors.toSet());
+        for (String token : argsString.trim().split("\\s+")) {
+            int slashIdx = token.indexOf('/');
+            if (slashIdx > 0) {
+                String potentialPrefix = token.substring(0, slashIdx + 1);
+                if (potentialPrefix.matches("[a-zA-Z]+/") && !knownSet.contains(potentialPrefix)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
      * Finds all zero-based prefix positions in the given arguments string.
      *
      * @param argsString Arguments string of the form: {@code preamble <prefix>value <prefix>value ...}
@@ -51,7 +77,8 @@ public class ArgumentTokenizer {
         while (prefixPosition != -1) {
             PrefixPosition extendedPrefix = new PrefixPosition(prefix, prefixPosition);
             positions.add(extendedPrefix);
-            prefixPosition = findPrefixPosition(argsString, prefix.getPrefix(), prefixPosition);
+            prefixPosition = findPrefixPosition(argsString, prefix.getPrefix(),
+                    prefixPosition + prefix.getPrefix().length());
         }
 
         return positions;
@@ -59,9 +86,10 @@ public class ArgumentTokenizer {
 
     /**
      * Returns the index of the first occurrence of {@code prefix} in
-     * {@code argsString} starting from index {@code fromIndex}. An occurrence
-     * is valid if there is a whitespace before {@code prefix}. Returns -1 if no
-     * such occurrence can be found.
+    * {@code argsString} starting from index {@code fromIndex}. An occurrence
+    * is valid if {@code prefix} is at the beginning of {@code argsString} or
+    * if there is a whitespace character immediately before {@code prefix}.
+    * Returns -1 if no such occurrence can be found.
      *
      * E.g if {@code argsString} = "e/hip/900", {@code prefix} = "p/" and
      * {@code fromIndex} = 0, this method returns -1 as there are no valid
@@ -70,9 +98,14 @@ public class ArgumentTokenizer {
      * {@code fromIndex} = 0, this method returns 5.
      */
     private static int findPrefixPosition(String argsString, String prefix, int fromIndex) {
-        int prefixIndex = argsString.indexOf(" " + prefix, fromIndex);
-        return prefixIndex == -1 ? -1
-                : prefixIndex + 1; // +1 as offset for whitespace
+        int prefixIndex = argsString.indexOf(prefix, fromIndex);
+        while (prefixIndex != -1) {
+            if (prefixIndex == 0 || Character.isWhitespace(argsString.charAt(prefixIndex - 1))) {
+                return prefixIndex;
+            }
+            prefixIndex = argsString.indexOf(prefix, prefixIndex + 1);
+        }
+        return -1;
     }
 
     /**

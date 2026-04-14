@@ -2,8 +2,11 @@ package seedu.address.ui;
 
 import java.util.logging.Logger;
 
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.scene.control.Hyperlink;
+import javafx.scene.control.Menu;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCombination;
@@ -16,10 +19,12 @@ import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.person.Person;
+import seedu.address.model.person.Trainer;
 
 /**
- * The Main Window. Provides the basic application layout containing
- * a menu bar and space where other JavaFX elements can be placed.
+ * The Main Window. Provides the basic application layout containing a menu bar
+ * and space where other JavaFX elements can be placed.
  */
 public class MainWindow extends UiPart<Stage> {
 
@@ -31,7 +36,8 @@ public class MainWindow extends UiPart<Stage> {
     private Logic logic;
 
     // Independent Ui parts residing in this Ui container
-    private PersonListPanel personListPanel;
+    private PersonListPanel trainerListPanel;
+    private PersonListPanel clientListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
 
@@ -39,10 +45,22 @@ public class MainWindow extends UiPart<Stage> {
     private StackPane commandBoxPlaceholder;
 
     @FXML
+    private Menu helpMenu;
+
+    @FXML
     private MenuItem helpMenuItem;
 
     @FXML
-    private StackPane personListPanelPlaceholder;
+    private StackPane trainerListPanelPlaceholder;
+
+    @FXML
+    private StackPane clientListPanelPlaceholder;
+
+    @FXML
+    private Hyperlink clientFilterLink;
+
+    @FXML
+    private Hyperlink trainerFilterLink;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -51,7 +69,8 @@ public class MainWindow extends UiPart<Stage> {
     private StackPane statusbarPlaceholder;
 
     /**
-     * Creates a {@code MainWindow} with the given {@code Stage} and {@code Logic}.
+     * Creates a {@code MainWindow} with the given {@code Stage} and
+     * {@code Logic}.
      */
     public MainWindow(Stage primaryStage, Logic logic) {
         super(FXML, primaryStage);
@@ -68,6 +87,9 @@ public class MainWindow extends UiPart<Stage> {
         helpWindow = new HelpWindow();
     }
 
+    /**
+     * Returns the primary stage of the application.
+     */
     public Stage getPrimaryStage() {
         return primaryStage;
     }
@@ -78,6 +100,7 @@ public class MainWindow extends UiPart<Stage> {
 
     /**
      * Sets the accelerator of a MenuItem.
+     *
      * @param keyCombination the KeyCombination value of the accelerator
      */
     private void setAccelerator(MenuItem menuItem, KeyCombination keyCombination) {
@@ -110,8 +133,19 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
-        personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
+        trainerListPanel = new PersonListPanel(
+            logic.getFilteredTrainerList(),
+            logic.getAddressBook().getPersonList());
+        trainerListPanelPlaceholder.getChildren().add(trainerListPanel.getRoot());
+
+        clientListPanel = new PersonListPanel(
+            logic.getFilteredClientList(),
+            logic.getAddressBook().getPersonList());
+        clientListPanelPlaceholder.getChildren().add(clientListPanel.getRoot());
+
+        trainerListPanel.setOnSelectedPersonChanged(this::handleSelectedTrainerChanged);
+        updateClientFilterLinkText();
+        updateTrainerFilterLinkState();
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
@@ -136,6 +170,17 @@ public class MainWindow extends UiPart<Stage> {
     }
 
     /**
+     * Intercepts the Help menu opening and directly shows the help window instead.
+     */
+    @FXML
+    private void handleHelpMenuShowing() {
+        Platform.runLater(() -> {
+            helpMenu.hide();
+            handleHelp();
+        });
+    }
+
+    /**
      * Opens the help window or focuses on it if it's already opened.
      */
     @FXML
@@ -156,15 +201,63 @@ public class MainWindow extends UiPart<Stage> {
      */
     @FXML
     private void handleExit() {
-        GuiSettings guiSettings = new GuiSettings(primaryStage.getWidth(), primaryStage.getHeight(),
-                (int) primaryStage.getX(), (int) primaryStage.getY());
+        GuiSettings guiSettings = new GuiSettings(
+                primaryStage.getWidth(),
+                primaryStage.getHeight(),
+                (int) primaryStage.getX(),
+                (int) primaryStage.getY());
         logic.setGuiSettings(guiSettings);
         helpWindow.hide();
         primaryStage.hide();
     }
 
+    /**
+     * Returns the trainer list panel.
+     */
     public PersonListPanel getPersonListPanel() {
-        return personListPanel;
+        return trainerListPanel;
+    }
+
+    @FXML
+    private void handleClearSelectedTrainer() {
+        try {
+            executeCommand("list-c");
+        } catch (CommandException | ParseException e) {
+            logger.info("Failed to list all clients: " + e.getMessage());
+        }
+    }
+
+    @FXML
+    private void handleListAllTrainers() {
+        try {
+            executeCommand("list-t");
+        } catch (CommandException | ParseException e) {
+            logger.info("Failed to list all trainers: " + e.getMessage());
+        }
+    }
+
+    private void handleSelectedTrainerChanged(Person selectedPerson) {
+        if (selectedPerson instanceof Trainer) {
+            logic.setSelectedTrainer((Trainer) selectedPerson);
+        } else {
+            logic.clearSelectedTrainer();
+        }
+        updateClientFilterLinkText();
+    }
+
+    private void updateClientFilterLinkText() {
+        String linkText = logic.getSelectedTrainer()
+                .map(trainer -> "Showing: " + trainer.getName().getFullName())
+                .orElseGet(() -> logic.isClientListFiltered()
+                        ? "Showing: Filtered"
+                        : "Showing All");
+        clientFilterLink.setText(linkText);
+    }
+
+    private void updateTrainerFilterLinkState() {
+        boolean filtered = logic.isTrainerListFiltered();
+        trainerFilterLink.setDisable(false);
+        trainerFilterLink.setText(filtered ? "Show All Trainers" : "Showing All");
     }
 
     /**
@@ -177,6 +270,13 @@ public class MainWindow extends UiPart<Stage> {
             CommandResult commandResult = logic.execute(commandText);
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
+
+            if (commandResult.isClearTrainer()) {
+                trainerListPanel.clearSelection();
+            }
+
+            updateClientFilterLinkText();
+            updateTrainerFilterLinkState();
 
             if (commandResult.isShowHelp()) {
                 handleHelp();
