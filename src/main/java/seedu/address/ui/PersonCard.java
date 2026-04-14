@@ -31,15 +31,27 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label name;
     @FXML
-    private Label id;
+    private Label age;
     @FXML
-    private Label phone;
+    private Label id;
     @FXML
     private Label address;
     @FXML
-    private Label email;
-    @FXML
     private FlowPane tags;
+    @FXML
+    private Label parentName;
+    @FXML
+    private Label parentPhone;
+    @FXML
+    private Label parentEmail;
+    @FXML
+    private Label remark;
+    @FXML
+    private Label dietaryRemark;
+    @FXML
+    private Label classRemark;
+    @FXML
+    private Label behaviorRemark;
 
     /**
      * Creates a {@code PersonCode} with the given {@code Person} and index to display.
@@ -49,11 +61,44 @@ public class PersonCard extends UiPart<Region> {
         this.person = person;
         id.setText(displayedIndex + ". ");
         name.setText(person.getName().fullName);
-        phone.setText(person.getPhone().value);
-        address.setText(person.getAddress().value);
-        email.setText(person.getEmail().value);
+        age.setText("Age: " + person.getAge().value);
+        address.setText("Address: " + person.getAddress().value);
+        if (person.getRemark().value.isEmpty()) {
+            remark.setVisible(false);
+            remark.setManaged(false);
+        } else {
+            remark.setText("Remarks: " + person.getRemark().toString());
+        }
+
+        if (person.getDietaryRemark().value.isEmpty()) {
+            dietaryRemark.setVisible(false);
+            dietaryRemark.setManaged(false);
+        } else {
+            dietaryRemark.setText("Dietary Information: "
+                    + person.getDietaryRemark().toString());
+        }
+
+        if (person.getClassRemark().value.isEmpty()) {
+            classRemark.setVisible(false);
+            classRemark.setManaged(false);
+        } else {
+            classRemark.setText("Class: "
+                    + person.getClassRemark().toString());
+        }
+
+        if (person.getBehaviorRemark().value.isEmpty()) {
+            behaviorRemark.setVisible(false);
+            behaviorRemark.setManaged(false);
+        } else {
+            behaviorRemark.setText("Behavioral Information: "
+                    + person.getBehaviorRemark().toString());
+        }
+
         person.getTags().stream()
                 .sorted(Comparator.comparing(tag -> tag.tagName))
                 .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+        parentName.setText("Parent Name: " + person.getParentName().fullName);
+        parentPhone.setText("Parent Phone: " + person.getParentPhone().value);
+        parentEmail.setText("Parent Email: " + person.getParentEmail().value);
     }
 }

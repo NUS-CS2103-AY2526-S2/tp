@@ -8,17 +8,18 @@ import seedu.address.model.Model;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
 
 /**
- * Finds and lists all persons in address book whose name contains any of the argument keywords.
- * Keyword matching is case insensitive.
+ * Finds and lists all persons in address book whose names or parent's names contain any of the argument keywords.
+ * Keyword matching is case in-sensitive.
  */
 public class FindCommand extends Command {
 
     public static final String COMMAND_WORD = "find";
 
-    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Finds all persons whose names contain any of "
-            + "the specified keywords (case-insensitive) and displays them as a list with index numbers.\n"
-            + "Parameters: KEYWORD [MORE_KEYWORDS]...\n"
-            + "Example: " + COMMAND_WORD + " alice bob charlie";
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Finds persons by attributes.\n"
+            + "Parameters: [NAME...] [n/NAME] [a/AGE] [ad/ADDRESS] [t/TAG] "
+            + "[pn/PARENT_NAME] [pc/PARENT_PHONE] [pe/PARENT_EMAIL] "
+            + "[d/DIETARY] [c/CLASS] [b/BEHAVIOR]\n"
+            + "Example: " + COMMAND_WORD + " n/Alice a/15 d/Vegetarian";
 
     private final NameContainsKeywordsPredicate predicate;
 
@@ -29,7 +30,12 @@ public class FindCommand extends Command {
     @Override
     public CommandResult execute(Model model) {
         requireNonNull(model);
+        assert predicate != null : "FindCommand must have a predicate to execute";
+
         model.updateFilteredPersonList(predicate);
+
+        assert model.getFilteredPersonList() != null : "Model filtered list should not be null after update";
+
         return new CommandResult(
                 String.format(Messages.MESSAGE_PERSONS_LISTED_OVERVIEW, model.getFilteredPersonList().size()));
     }

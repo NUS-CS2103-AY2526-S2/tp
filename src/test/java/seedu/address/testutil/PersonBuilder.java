@@ -4,10 +4,15 @@ import java.util.HashSet;
 import java.util.Set;
 
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Age;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.remarks.BehaviorRemark;
+import seedu.address.model.person.remarks.ClassRemark;
+import seedu.address.model.person.remarks.DietaryRemark;
+import seedu.address.model.person.remarks.Remark;
 import seedu.address.model.tag.Tag;
 import seedu.address.model.util.SampleDataUtil;
 
@@ -17,25 +22,43 @@ import seedu.address.model.util.SampleDataUtil;
 public class PersonBuilder {
 
     public static final String DEFAULT_NAME = "Amy Bee";
-    public static final String DEFAULT_PHONE = "85355255";
-    public static final String DEFAULT_EMAIL = "amy@gmail.com";
+    public static final String DEFAULT_AGE = "10";
     public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
+    public static final String DEFAULT_PARENT_NAME = "Parent Bee";
+    public static final String DEFAULT_PARENT_PHONE = "98765432";
+    public static final String DEFAULT_PARENT_EMAIL = "parent@gmail.com";
+    public static final String DEFAULT_REMARK = "She likes aardvarks.";
+    public static final String DEFAULT_DIETARYREMARK = "Fish";
+    public static final String DEFAULT_CLASSREMARK = "1-A";
+    public static final String DEFAULT_BEHAVIORREMARK = "Likes to scream";
 
     private Name name;
-    private Phone phone;
-    private Email email;
+    private Age age;
     private Address address;
+    private Remark remark;
+    private DietaryRemark dietaryRemark;
+    private ClassRemark classRemark;
+    private BehaviorRemark behaviorRemark;
     private Set<Tag> tags;
+    private Name parentName;
+    private Phone parentPhone;
+    private Email parentEmail;
 
     /**
      * Creates a {@code PersonBuilder} with the default details.
      */
     public PersonBuilder() {
         name = new Name(DEFAULT_NAME);
-        phone = new Phone(DEFAULT_PHONE);
-        email = new Email(DEFAULT_EMAIL);
+        age = new Age(DEFAULT_AGE);
         address = new Address(DEFAULT_ADDRESS);
+        remark = new Remark(DEFAULT_REMARK);
+        dietaryRemark = new DietaryRemark(DEFAULT_DIETARYREMARK);
+        classRemark = new ClassRemark(DEFAULT_CLASSREMARK);
+        behaviorRemark = new BehaviorRemark(DEFAULT_BEHAVIORREMARK);
         tags = new HashSet<>();
+        parentName = new Name(DEFAULT_PARENT_NAME);
+        parentPhone = new Phone(DEFAULT_PARENT_PHONE);
+        parentEmail = new Email(DEFAULT_PARENT_EMAIL);
     }
 
     /**
@@ -43,10 +66,16 @@ public class PersonBuilder {
      */
     public PersonBuilder(Person personToCopy) {
         name = personToCopy.getName();
-        phone = personToCopy.getPhone();
-        email = personToCopy.getEmail();
+        age = personToCopy.getAge();
         address = personToCopy.getAddress();
+        remark = personToCopy.getRemark();
+        dietaryRemark = personToCopy.getDietaryRemark();
+        classRemark = personToCopy.getClassRemark();
+        behaviorRemark = personToCopy.getBehaviorRemark();
         tags = new HashSet<>(personToCopy.getTags());
+        parentName = personToCopy.getParentName();
+        parentPhone = personToCopy.getParentPhone();
+        parentEmail = personToCopy.getParentEmail();
     }
 
     /**
@@ -54,6 +83,14 @@ public class PersonBuilder {
      */
     public PersonBuilder withName(String name) {
         this.name = new Name(name);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Age} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withAge(String age) {
+        this.age = new Age(age);
         return this;
     }
 
@@ -74,23 +111,69 @@ public class PersonBuilder {
     }
 
     /**
-     * Sets the {@code Phone} of the {@code Person} that we are building.
+     * Sets the {@code ParentName} of the {@code Person} that we are building.
      */
-    public PersonBuilder withPhone(String phone) {
-        this.phone = new Phone(phone);
+    public PersonBuilder withParentName(String parentName) {
+        this.parentName = new Name(parentName);
         return this;
     }
 
     /**
-     * Sets the {@code Email} of the {@code Person} that we are building.
+     * Sets the {@code ParentPhone} of the {@code Person} that we are building.
      */
-    public PersonBuilder withEmail(String email) {
-        this.email = new Email(email);
+    public PersonBuilder withParentPhone(String parentPhone) {
+        this.parentPhone = new Phone(parentPhone);
         return this;
     }
 
+    /**
+     * Sets the {@code ParentEmail} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withParentEmail(String parentEmail) {
+        this.parentEmail = new Email(parentEmail);
+        return this;
+    }
+
+    /**
+     * Sets the {@code Remark} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withRemark(String remark) {
+        this.remark = new Remark(remark);
+        return this;
+    }
+
+    /**
+     * Sets the {@code DietaryRemark} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withDietaryRemark(String dietaryRemark) {
+        this.dietaryRemark = new DietaryRemark(dietaryRemark);
+        return this;
+    }
+
+    /**
+     * Sets the {@code ClassRemark} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withClassRemark(String classRemark) {
+        this.classRemark = new ClassRemark(classRemark);
+        return this;
+    }
+
+    /**
+     * Sets the {@code BehaviorRemark} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withBehaviorRemark(String behaviorRemark) {
+        this.behaviorRemark = new BehaviorRemark(behaviorRemark);
+        return this;
+    }
+
+    /**
+     * Initializes the {@code Person} object with the current configuration of this builder.
+     *
+     * @return A new instance of {@code Person}.
+     */
     public Person build() {
-        return new Person(name, phone, email, address, tags);
+        return new Person(name, age, address, tags, parentName, parentPhone, parentEmail,
+                remark, dietaryRemark, classRemark, behaviorRemark);
     }
 
 }

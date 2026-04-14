@@ -2,11 +2,12 @@ package seedu.address.logic.commands;
 
 import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_AGE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PARENT_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PARENT_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PARENT_PHONE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
-import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -22,10 +23,15 @@ import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Age;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.remarks.BehaviorRemark;
+import seedu.address.model.person.remarks.ClassRemark;
+import seedu.address.model.person.remarks.DietaryRemark;
+import seedu.address.model.person.remarks.Remark;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -40,23 +46,27 @@ public class EditCommand extends Command {
             + "Existing values will be overwritten by the input values.\n"
             + "Parameters: INDEX (must be a positive integer) "
             + "[" + PREFIX_NAME + "NAME] "
-            + "[" + PREFIX_PHONE + "PHONE] "
-            + "[" + PREFIX_EMAIL + "EMAIL] "
+            + "[" + PREFIX_AGE + "AGE] "
             + "[" + PREFIX_ADDRESS + "ADDRESS] "
+            + "[" + PREFIX_PARENT_NAME + "PARENT NAME] "
+            + "[" + PREFIX_PARENT_PHONE + "PARENT PHONE] "
+            + "[" + PREFIX_PARENT_EMAIL + "PARENT EMAIL] "
             + "[" + PREFIX_TAG + "TAG]...\n"
-            + "Example: " + COMMAND_WORD + " 1 "
-            + PREFIX_PHONE + "91234567 "
-            + PREFIX_EMAIL + "johndoe@example.com";
+            + "Example: " + COMMAND_WORD + " 1 n/John Doe";
 
     public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited Person: %1$s";
     public static final String MESSAGE_NOT_EDITED = "At least one field to edit must be provided.";
     public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book.";
+    public static final String MESSAGE_EDIT_PERSON_WARNING = """
+            Warning: A similar name exists in the address book.
+            Please check for possible duplicates.
+            """;
 
     private final Index index;
     private final EditPersonDescriptor editPersonDescriptor;
 
     /**
-     * @param index of the person in the filtered person list to edit
+     * @param index                of the person in the filtered person list to edit
      * @param editPersonDescriptor details to edit the person with
      */
     public EditCommand(Index index, EditPersonDescriptor editPersonDescriptor) {
@@ -83,9 +93,20 @@ public class EditCommand extends Command {
             throw new CommandException(MESSAGE_DUPLICATE_PERSON);
         }
 
+        String feedbackToUser = String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
+
+        boolean isDuplicateWarningApplicable = !personToEdit.hasSimilarName(editedPerson)
+                && model.hasSimilarPerson(editedPerson);
+
         model.setPerson(personToEdit, editedPerson);
-        model.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
-        return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson)));
+
+        if (isDuplicateWarningApplicable) {
+            feedbackToUser = MESSAGE_EDIT_PERSON_WARNING + feedbackToUser;
+            model.updateFilteredPersonList(person -> person.hasSimilarName(editedPerson));
+            assert model.getFilteredPersonList() != null : "Model filtered list should not be null after update";
+        }
+
+        return new CommandResult(feedbackToUser);
     }
 
     /**
@@ -96,12 +117,20 @@ public class EditCommand extends Command {
         assert personToEdit != null;
 
         Name updatedName = editPersonDescriptor.getName().orElse(personToEdit.getName());
-        Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
-        Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
+        Age updatedAge = editPersonDescriptor.getAge().orElse(personToEdit.getAge());
         Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
+        Remark updatedRemark = personToEdit.getRemark(); // edit command does not allow editing remarks
+        DietaryRemark updatedDietaryRemark = personToEdit.getDietaryRemark();
+        ClassRemark updatedClassRemark = personToEdit.getClassRemark();
+        BehaviorRemark updatedBehaviorRemark = personToEdit.getBehaviorRemark();
         Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
+        Name updatedParentName = editPersonDescriptor.getParentName().orElse(personToEdit.getParentName());
+        Phone updatedParentPhone = editPersonDescriptor.getParentPhone().orElse(personToEdit.getParentPhone());
+        Email updatedParentEmail = editPersonDescriptor.getParentEmail().orElse(personToEdit.getParentEmail());
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        return new Person(updatedName, updatedAge, updatedAddress, updatedTags, updatedParentName,
+                updatedParentPhone, updatedParentEmail, updatedRemark, updatedDietaryRemark,
+                updatedClassRemark, updatedBehaviorRemark);
     }
 
     @Override
@@ -134,12 +163,15 @@ public class EditCommand extends Command {
      */
     public static class EditPersonDescriptor {
         private Name name;
-        private Phone phone;
-        private Email email;
+        private Age age;
         private Address address;
         private Set<Tag> tags;
+        private Name parentName;
+        private Phone parentPhone;
+        private Email parentEmail;
 
-        public EditPersonDescriptor() {}
+        public EditPersonDescriptor() {
+        }
 
         /**
          * Copy constructor.
@@ -147,17 +179,19 @@ public class EditCommand extends Command {
          */
         public EditPersonDescriptor(EditPersonDescriptor toCopy) {
             setName(toCopy.name);
-            setPhone(toCopy.phone);
-            setEmail(toCopy.email);
+            setAge(toCopy.age);
             setAddress(toCopy.address);
             setTags(toCopy.tags);
+            setParentName(toCopy.parentName);
+            setParentPhone(toCopy.parentPhone);
+            setParentEmail(toCopy.parentEmail);
         }
 
         /**
          * Returns true if at least one field is edited.
          */
         public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+            return CollectionUtil.isAnyNonNull(name, age, address, tags, parentName, parentPhone, parentEmail);
         }
 
         public void setName(Name name) {
@@ -168,20 +202,12 @@ public class EditCommand extends Command {
             return Optional.ofNullable(name);
         }
 
-        public void setPhone(Phone phone) {
-            this.phone = phone;
+        public void setAge(Age age) {
+            this.age = age;
         }
 
-        public Optional<Phone> getPhone() {
-            return Optional.ofNullable(phone);
-        }
-
-        public void setEmail(Email email) {
-            this.email = email;
-        }
-
-        public Optional<Email> getEmail() {
-            return Optional.ofNullable(email);
+        public Optional<Age> getAge() {
+            return Optional.ofNullable(age);
         }
 
         public void setAddress(Address address) {
@@ -209,6 +235,30 @@ public class EditCommand extends Command {
             return (tags != null) ? Optional.of(Collections.unmodifiableSet(tags)) : Optional.empty();
         }
 
+        public void setParentName(Name parentName) {
+            this.parentName = parentName;
+        }
+
+        public Optional<Name> getParentName() {
+            return Optional.ofNullable(parentName);
+        }
+
+        public void setParentPhone(Phone parentPhone) {
+            this.parentPhone = parentPhone;
+        }
+
+        public Optional<Phone> getParentPhone() {
+            return Optional.ofNullable(parentPhone);
+        }
+
+        public void setParentEmail(Email parentEmail) {
+            this.parentEmail = parentEmail;
+        }
+
+        public Optional<Email> getParentEmail() {
+            return Optional.ofNullable(parentEmail);
+        }
+
         @Override
         public boolean equals(Object other) {
             if (other == this) {
@@ -222,20 +272,24 @@ public class EditCommand extends Command {
 
             EditPersonDescriptor otherEditPersonDescriptor = (EditPersonDescriptor) other;
             return Objects.equals(name, otherEditPersonDescriptor.name)
-                    && Objects.equals(phone, otherEditPersonDescriptor.phone)
-                    && Objects.equals(email, otherEditPersonDescriptor.email)
+                    && Objects.equals(age, otherEditPersonDescriptor.age)
                     && Objects.equals(address, otherEditPersonDescriptor.address)
-                    && Objects.equals(tags, otherEditPersonDescriptor.tags);
+                    && Objects.equals(tags, otherEditPersonDescriptor.tags)
+                    && Objects.equals(parentName, otherEditPersonDescriptor.parentName)
+                    && Objects.equals(parentPhone, otherEditPersonDescriptor.parentPhone)
+                    && Objects.equals(parentEmail, otherEditPersonDescriptor.parentEmail);
         }
 
         @Override
         public String toString() {
             return new ToStringBuilder(this)
                     .add("name", name)
-                    .add("phone", phone)
-                    .add("email", email)
+                    .add("age", age)
                     .add("address", address)
                     .add("tags", tags)
+                    .add("parentName", parentName)
+                    .add("parentPhone", parentPhone)
+                    .add("parentEmail", parentEmail)
                     .toString();
         }
     }

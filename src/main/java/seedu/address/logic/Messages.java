@@ -1,5 +1,6 @@
 package seedu.address.logic;
 
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
@@ -37,10 +38,10 @@ public class Messages {
     public static String format(Person person) {
         final StringBuilder builder = new StringBuilder();
         builder.append(person.getName())
-                .append("; Phone: ")
-                .append(person.getPhone())
-                .append("; Email: ")
-                .append(person.getEmail())
+                .append("; Parent Phone: ")
+                .append(person.getParentPhone())
+                .append("; Parent Email: ")
+                .append(person.getParentEmail())
                 .append("; Address: ")
                 .append(person.getAddress())
                 .append("; Tags: ");
@@ -48,4 +49,14 @@ public class Messages {
         return builder.toString();
     }
 
+    /**
+     * Formats a list of persons into a newline-separated string.
+     * @param persons list of persons to format
+     * @return formatted string for display
+     */
+    public static String formatPersonList(List<Person> persons) {
+        return persons.stream()
+                .map(Messages::format)
+                .collect(Collectors.joining("\n"));
+    }
 }
