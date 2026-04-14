@@ -14,10 +14,15 @@ public class Messages {
 
     public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
     public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
+    public static final String MESSAGE_BLANK_FIND_FIELD_INPUT = "Input for find fields cannot be empty! \n%1$s";
     public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
+    public static final String MESSAGE_MIX_GLOBAL_AND_PREFIX_SEARCH = "Cannot mix global search with prefixed search.";
     public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
+    public static final String MESSAGE_MEETINGS_LISTED_OVERVIEW = "%1$d meetings listed!";
     public static final String MESSAGE_DUPLICATE_FIELDS =
                 "Multiple values specified for the following single-valued field(s): ";
+    public static final String MEETING_TYPE = "Meeting";
+    public static final String CONTACT_TYPE = "Contact";
 
     /**
      * Returns an error message indicating the duplicate prefixes.
@@ -36,16 +41,21 @@ public class Messages {
      */
     public static String format(Person person) {
         final StringBuilder builder = new StringBuilder();
-        builder.append(person.getName())
-                .append("; Phone: ")
-                .append(person.getPhone())
-                .append("; Email: ")
-                .append(person.getEmail())
-                .append("; Address: ")
-                .append(person.getAddress())
-                .append("; Tags: ");
+        builder.append(person.getName());
+
+        if (person.getPhone() != null) {
+            builder.append("; Phone: ")
+                    .append(person.getPhone());
+        }
+
+        if (person.getEmail() != null) {
+            builder.append("; Email: ")
+                    .append(person.getEmail());
+        }
+
+        builder.append("; Tags: ");
         person.getTags().forEach(builder::append);
+
         return builder.toString();
     }
-
 }

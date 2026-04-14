@@ -1,15 +1,19 @@
 package seedu.address.logic.parser;
 
 import static java.util.Objects.requireNonNull;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_COMMA;
 
 import java.util.Collection;
+import java.util.Collections;
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.Address;
+import seedu.address.model.meeting.Description;
+import seedu.address.model.meeting.MeetingDate;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
@@ -20,19 +24,69 @@ import seedu.address.model.tag.Tag;
  */
 public class ParserUtil {
 
-    public static final String MESSAGE_INVALID_INDEX = "Index is not a non-zero unsigned integer.";
+    public static final String MESSAGE_INVALID_INDEX =
+            "%s index must be a non-zero unsigned integer.";
 
     /**
-     * Parses {@code oneBasedIndex} into an {@code Index} and returns it. Leading and trailing whitespaces will be
-     * trimmed.
-     * @throws ParseException if the specified index is invalid (not non-zero unsigned integer).
+     * Returns true if the prefix contains empty {@code Optional} values in the given
+     * {@code ArgumentMultimap}.
      */
-    public static Index parseIndex(String oneBasedIndex) throws ParseException {
+    public static boolean isPrefixPresent(ArgumentMultimap argumentMultimap, Prefix prefix) {
+        return argumentMultimap.getValue(prefix).isPresent();
+    }
+
+    /**
+     * Parses {@code oneBasedIndex} into an {@code Index} and returns it.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @param oneBasedIndex The input string representing a one-based index.
+     * @param indexType The type of index being parsed (e.g., "Contact", "Meeting"),
+     *                  used to customise the invalid index error message.
+     * @param message The message to display if the input is blank.
+     * @return The corresponding {@code Index} object parsed from the input.
+     * @throws ParseException If the input is blank, or if the specified index is invalid.
+     */
+    public static Index parseIndex(String oneBasedIndex, String indexType, String message)
+            throws ParseException {
         String trimmedIndex = oneBasedIndex.trim();
-        if (!StringUtil.isNonZeroUnsignedInteger(trimmedIndex)) {
-            throw new ParseException(MESSAGE_INVALID_INDEX);
+
+        if (trimmedIndex.isEmpty()) {
+            throw new ParseException(message);
         }
+
+        if (!StringUtil.isNonZeroUnsignedInteger(trimmedIndex)) {
+            throw new ParseException(String.format(MESSAGE_INVALID_INDEX, indexType));
+        }
+
         return Index.fromOneBased(Integer.parseInt(trimmedIndex));
+    }
+
+    /**
+     * Parses a comma-separated string of indices into a {@code Set<Index>}.
+     * Each index must be a non-zero unsigned integer (e.g., "1,2,3").
+     * Whitespace around each index will be trimmed before parsing.
+     * If duplicate indices are provided, they will be ignored.
+     *
+     * @param indicesString String containing indices separated by commas.
+     * @param indexType The type of index being parsed (e.g., "Contact", "Meeting").
+     * @param message The message to display if any {@code Index} input is empty after trimming.
+     * @return Set of parsed {@code Index}.
+     * @throws ParseException If any index is invalid or does not conform to the expected format.
+     */
+    public static Set<Index> parseIndices(String indicesString, String indexType, String message)
+            throws ParseException {
+
+        requireNonNull(indicesString);
+        requireNonNull(message);
+
+        String[] indices = indicesString.split(PREFIX_COMMA.toString());
+        Set<Index> indexSet = new HashSet<>();
+
+        for (String index : indices) {
+            indexSet.add(ParserUtil.parseIndex(index, indexType, message));
+        }
+
+        return indexSet;
     }
 
     /**
@@ -51,6 +105,48 @@ public class ParserUtil {
     }
 
     /**
+     * Parses a {@code String description} into a {@code Description}.
+     * Leading and trailing whitespaces are trimmed.
+     *
+     * @param description Description string to parse.
+     * @return Parsed {@code Description}.
+     * @throws ParseException If the given {@code description} is invalid.
+     */
+    public static Description parseDescription(String description) throws ParseException {
+        requireNonNull(description);
+
+        String trimmedDescription = description.trim();
+
+        if (!Description.isValidDescription(trimmedDescription)) {
+            throw new ParseException(Description.MESSAGE_DESCRIPTION_CONSTRAINTS);
+        }
+        return new Description(trimmedDescription);
+    }
+
+    /**
+     * Parses a {@code String date} into a {@code MeetingDate}.
+     * Leading and trailing whitespaces are trimmed.
+     *
+     * @param date Date string to parse.
+     * @return Parsed {@code MeetingDate}.
+     * @throws ParseException If the given {@code date} is invalid.
+     */
+    public static MeetingDate parseDate(String date) throws ParseException {
+        requireNonNull(date);
+        String trimmedDate = date.trim();
+
+        if (!MeetingDate.isValidDateFormat(trimmedDate)) {
+            throw new ParseException(MeetingDate.MESSAGE_DATE_WRONG_FORMAT);
+        }
+
+        if (!MeetingDate.isValidDate(trimmedDate)) {
+            throw new ParseException(MeetingDate.MESSAGE_INVALID_DATE);
+        }
+
+        return new MeetingDate(trimmedDate);
+    }
+
+    /**
      * Parses a {@code String phone} into a {@code Phone}.
      * Leading and trailing whitespaces will be trimmed.
      *
@@ -63,21 +159,6 @@ public class ParserUtil {
             throw new ParseException(Phone.MESSAGE_CONSTRAINTS);
         }
         return new Phone(trimmedPhone);
-    }
-
-    /**
-     * Parses a {@code String address} into an {@code Address}.
-     * Leading and trailing whitespaces will be trimmed.
-     *
-     * @throws ParseException if the given {@code address} is invalid.
-     */
-    public static Address parseAddress(String address) throws ParseException {
-        requireNonNull(address);
-        String trimmedAddress = address.trim();
-        if (!Address.isValidAddress(trimmedAddress)) {
-            throw new ParseException(Address.MESSAGE_CONSTRAINTS);
-        }
-        return new Address(trimmedAddress);
     }
 
     /**
@@ -120,5 +201,20 @@ public class ParserUtil {
             tagSet.add(parseTag(tagName));
         }
         return tagSet;
+    }
+
+    /**
+     * Parses {@code Collection<String> tags} into a {@code Set<Tag>} if {@code tags} is non-empty.
+     * If {@code tags} contain only one element which is an empty string, it will be parsed into a
+     * {@code Set<Tag>} containing zero tags.
+     */
+    public static Optional<Set<Tag>> parseTagsOptional(Collection<String> tags) throws ParseException {
+        if (tags.isEmpty()) {
+            return Optional.empty();
+        }
+
+        // returns an empty Set<Tag> if tagSet is empty
+        Collection<String> tagSet = tags.size() == 1 && tags.contains("") ? Collections.emptySet() : tags;
+        return Optional.of(parseTags(tagSet));
     }
 }

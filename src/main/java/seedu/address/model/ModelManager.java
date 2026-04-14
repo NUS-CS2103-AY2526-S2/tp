@@ -11,7 +11,9 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.model.meeting.Meeting;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.PersonId;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -22,6 +24,9 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final FilteredList<Meeting> filteredMeetings;
+    private Predicate<Person> currentPredicatePerson = PREDICATE_SHOW_ALL_PERSONS;
+    private Predicate<Meeting> currentPredicateMeeting = PREDICATE_SHOW_ALL_MEETINGS;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -34,6 +39,7 @@ public class ModelManager implements Model {
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        filteredMeetings = new FilteredList<>(this.addressBook.getMeetingList());
     }
 
     public ModelManager() {
@@ -87,6 +93,8 @@ public class ModelManager implements Model {
         return addressBook;
     }
 
+    //=========== Person-level operations ====================================================================
+
     @Override
     public boolean hasPerson(Person person) {
         requireNonNull(person);
@@ -111,6 +119,11 @@ public class ModelManager implements Model {
         addressBook.setPerson(target, editedPerson);
     }
 
+    @Override
+    public Person getPerson(PersonId id) {
+        return addressBook.getPerson(id);
+    }
+
     //=========== Filtered Person List Accessors =============================================================
 
     /**
@@ -122,10 +135,88 @@ public class ModelManager implements Model {
         return filteredPersons;
     }
 
+    /**
+     * Updates the filter of the filtered person list to filter by the given
+     * {@code predicate}.
+     *
+     * @throws NullPointerException if {@code predicate} is null.
+     */
     @Override
     public void updateFilteredPersonList(Predicate<Person> predicate) {
         requireNonNull(predicate);
+        currentPredicatePerson = predicate; // sets the current predicate to whatever has been passed by the user
         filteredPersons.setPredicate(predicate);
+    }
+
+    /**
+     * Updates the filter of the filtered person list to filter by all previous {@code predicate}.
+     *
+     * @param predicate The new predicate to be appended to the existing predicates.
+     */
+    @Override
+    public void updateFilteredPersonListStacked(Predicate<Person> predicate) {
+        requireNonNull(predicate);
+        Predicate<Person> stackedPredicate = currentPredicatePerson.and(predicate);
+        currentPredicatePerson = stackedPredicate; // update the stored predicate
+        filteredPersons.setPredicate(stackedPredicate);
+    }
+
+    //=========== Meeting-level operations ====================================================================
+
+    @Override
+    public boolean hasMeeting(Meeting meeting) {
+        requireNonNull(meeting);
+        return addressBook.hasMeeting(meeting);
+    }
+
+    @Override
+    public void deleteMeeting(Meeting target) {
+        addressBook.removeMeeting(target);
+    }
+
+    @Override
+    public void addMeeting(Meeting meeting) {
+        addressBook.addMeeting(meeting);
+        updateFilteredMeetingList(PREDICATE_SHOW_ALL_MEETINGS);
+    }
+
+    @Override
+    public void setMeeting(Meeting target, Meeting editedMeeting) {
+        requireAllNonNull(target, editedMeeting);
+
+        addressBook.setMeeting(target, editedMeeting);
+    }
+
+    //=========== Filtered Meeting List Accessors =============================================================
+
+    @Override
+    public ObservableList<Meeting> getFilteredMeetingList() {
+        return filteredMeetings;
+    }
+
+    /**
+     * Updates the filter of the filtered meeting list to filter by the given {@code predicate}.
+     *
+     * @throws NullPointerException If {@code predicate} is null.
+     */
+    @Override
+    public void updateFilteredMeetingList(Predicate<Meeting> predicate) {
+        requireNonNull(predicate);
+        currentPredicateMeeting = predicate;
+        filteredMeetings.setPredicate(predicate);
+    }
+
+    /**
+     * Updates the filter of the filtered meeting list to filter by all previous {@code predicate}.
+     *
+     * @param predicate The new predicate to be appended to the existing predicates.
+     */
+    @Override
+    public void updateFilteredMeetingListStacked(Predicate<Meeting> predicate) {
+        requireNonNull(predicate);
+        Predicate<Meeting> stackedPredicate = currentPredicateMeeting.and(predicate);
+        currentPredicateMeeting = stackedPredicate;
+        filteredMeetings.setPredicate(stackedPredicate);
     }
 
     @Override
@@ -142,7 +233,7 @@ public class ModelManager implements Model {
         ModelManager otherModelManager = (ModelManager) other;
         return addressBook.equals(otherModelManager.addressBook)
                 && userPrefs.equals(otherModelManager.userPrefs)
-                && filteredPersons.equals(otherModelManager.filteredPersons);
+                && filteredPersons.equals(otherModelManager.filteredPersons)
+                && filteredMeetings.equals(otherModelManager.filteredMeetings);
     }
-
 }

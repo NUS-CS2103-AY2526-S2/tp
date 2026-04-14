@@ -8,6 +8,7 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import seedu.address.model.person.Person;
+import seedu.address.model.tag.Tag;
 
 /**
  * An UI component that displays information of a {@code Person}.
@@ -35,8 +36,6 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label phone;
     @FXML
-    private Label address;
-    @FXML
     private Label email;
     @FXML
     private FlowPane tags;
@@ -47,13 +46,40 @@ public class PersonCard extends UiPart<Region> {
     public PersonCard(Person person, int displayedIndex) {
         super(FXML);
         this.person = person;
+
         id.setText(displayedIndex + ". ");
         name.setText(person.getName().fullName);
-        phone.setText(person.getPhone().value);
-        address.setText(person.getAddress().value);
-        email.setText(person.getEmail().value);
+
+        if (person.getPhone() != null) {
+            phone.setText(person.getPhone().value);
+        } else {
+            phone.setManaged(false);
+            phone.setVisible(false);
+        }
+
+        if (person.getEmail() != null) {
+            email.setText(person.getEmail().value);
+        } else {
+            email.setManaged(false);
+            email.setVisible(false);
+        }
+
+        Tag starTag = new Tag(Tag.STAR_TAG);
+
+        // show the STAR tag first
         person.getTags().stream()
+                .filter(tag -> tag.equals(starTag))
+                .forEach(tag -> {
+                    Label tagLabel = new Label(tag.tagName);
+                    tagLabel.setStyle("-fx-background-color: gold; -fx-text-fill: black;");
+                    tags.getChildren().add(tagLabel);
+                });
+
+        // then show the rest of the tags
+        person.getTags().stream()
+                .filter(tag -> !tag.equals(starTag))
                 .sorted(Comparator.comparing(tag -> tag.tagName))
                 .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+
     }
 }

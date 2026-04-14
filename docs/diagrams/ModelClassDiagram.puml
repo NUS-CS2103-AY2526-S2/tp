@@ -14,11 +14,16 @@ Class UserPrefs
 
 Class UniquePersonList
 Class Person
-Class Address
 Class Email
 Class Name
 Class Phone
 Class Tag
+Class PersonId
+
+Class UniqueMeetingList
+Class Meeting
+Class Description
+Class MeetingDate
 
 Class I #FFFFFF
 }
@@ -36,19 +41,24 @@ ModelManager -right-> "1" UserPrefs
 UserPrefs .up.|> ReadOnlyUserPrefs
 
 AddressBook *--> "1" UniquePersonList
+AddressBook *--> "1" UniqueMeetingList
 UniquePersonList --> "~* all" Person
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
+UniqueMeetingList --> "~* all" Meeting
+Person *--> "1" PersonId
+Person *--> "1" Name
+Person *--> "0..1" Phone
+Person *--> "0..1" Email
 Person *--> "*" Tag
+
+Meeting *--> "*" PersonId
+Meeting *--> "1" MeetingDate
+Meeting *--> "1" Description
 
 Person -[hidden]up--> I
 UniquePersonList -[hidden]right-> I
+Person -[hidden]right-->Meeting
 
 Name -[hidden]right-> Phone
-Phone -[hidden]right-> Address
-Address -[hidden]right-> Email
 
 ModelManager --> "~* filtered" Person
 @enduml

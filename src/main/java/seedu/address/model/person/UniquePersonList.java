@@ -28,12 +28,32 @@ public class UniquePersonList implements Iterable<Person> {
     private final ObservableList<Person> internalUnmodifiableList =
             FXCollections.unmodifiableObservableList(internalList);
 
+    private void sortPersons() {
+        FXCollections.sort(internalList, PersonComparator.STAR_FIRST_ALPHABETICAL);
+    }
+
     /**
      * Returns true if the list contains an equivalent person as the given argument.
      */
     public boolean contains(Person toCheck) {
         requireNonNull(toCheck);
         return internalList.stream().anyMatch(toCheck::isSamePerson);
+    }
+
+    /**
+     * Returns true if the list has a person with the same {@code ID} as {@code toCheck}.
+     */
+    public boolean hasSameID(Person toCheck) {
+        requireNonNull(toCheck);
+        return internalList.stream().anyMatch(person -> person.getId().equals(toCheck.getId()));
+    }
+
+    /**
+     * Returns true if the list has a person with the same {@code PersonId} of {@code id}.
+     */
+    public boolean hasSameID(PersonId id) {
+        requireNonNull(id);
+        return internalList.stream().anyMatch(person -> person.getId().equals(id));
     }
 
     /**
@@ -46,6 +66,7 @@ public class UniquePersonList implements Iterable<Person> {
             throw new DuplicatePersonException();
         }
         internalList.add(toAdd);
+        sortPersons();
     }
 
     /**
@@ -66,6 +87,7 @@ public class UniquePersonList implements Iterable<Person> {
         }
 
         internalList.set(index, editedPerson);
+        sortPersons();
     }
 
     /**
@@ -77,11 +99,13 @@ public class UniquePersonList implements Iterable<Person> {
         if (!internalList.remove(toRemove)) {
             throw new PersonNotFoundException();
         }
+        sortPersons();
     }
 
     public void setPersons(UniquePersonList replacement) {
         requireNonNull(replacement);
         internalList.setAll(replacement.internalList);
+        sortPersons();
     }
 
     /**
@@ -95,6 +119,7 @@ public class UniquePersonList implements Iterable<Person> {
         }
 
         internalList.setAll(persons);
+        sortPersons();
     }
 
     /**

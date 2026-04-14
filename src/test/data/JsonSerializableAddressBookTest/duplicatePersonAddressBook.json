@@ -1,14 +1,16 @@
 {
   "persons": [ {
+    "id": "00000000-0000-0000-0000-000000000001",
     "name": "Alice Pauline",
     "phone": "94351253",
     "email": "alice@example.com",
-    "address": "123, Jurong West Ave 6, #08-111",
-    "tags": [ "friends" ]
+    "tags" : ["friends"]
   }, {
+    "id": "00000000-0000-0000-0000-000000000001",
     "name": "Alice Pauline",
     "phone": "94351253",
-    "email": "pauline@example.com",
-    "address": "4th street"
-  } ]
+    "email": "alice@example.com",
+    "tags" : ["friends"]
+  } ],
+  "meetings": [ ]
 }
