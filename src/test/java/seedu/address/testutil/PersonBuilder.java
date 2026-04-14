@@ -4,10 +4,14 @@ import java.util.HashSet;
 import java.util.Set;
 
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Age;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.EmergencyContact;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.StartDate;
+import seedu.address.model.person.availableday.AvailableDay;
 import seedu.address.model.tag.Tag;
 import seedu.address.model.util.SampleDataUtil;
 
@@ -17,25 +21,36 @@ import seedu.address.model.util.SampleDataUtil;
 public class PersonBuilder {
 
     public static final String DEFAULT_NAME = "Amy Bee";
+    public static final String DEFAULT_AGE = "18";
     public static final String DEFAULT_PHONE = "85355255";
     public static final String DEFAULT_EMAIL = "amy@gmail.com";
     public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
+    public static final String DEFAULT_EMERGENCY_CONTACT = "Mother 91234567";
+    public static final String DEFAULT_START_DATE = "01/01/2001";
 
     private Name name;
+    private Age age;
     private Phone phone;
     private Email email;
     private Address address;
+    private StartDate startDate;
     private Set<Tag> tags;
+    private Set<AvailableDay> availableDays;
+    private EmergencyContact emergencyContact;
 
     /**
      * Creates a {@code PersonBuilder} with the default details.
      */
     public PersonBuilder() {
         name = new Name(DEFAULT_NAME);
+        age = new Age(DEFAULT_AGE);
         phone = new Phone(DEFAULT_PHONE);
         email = new Email(DEFAULT_EMAIL);
         address = new Address(DEFAULT_ADDRESS);
+        startDate = new StartDate(DEFAULT_START_DATE);
         tags = new HashSet<>();
+        emergencyContact = new EmergencyContact(DEFAULT_EMERGENCY_CONTACT);
+        availableDays = new HashSet<>();
     }
 
     /**
@@ -43,10 +58,14 @@ public class PersonBuilder {
      */
     public PersonBuilder(Person personToCopy) {
         name = personToCopy.getName();
+        age = personToCopy.getAge();
         phone = personToCopy.getPhone();
         email = personToCopy.getEmail();
         address = personToCopy.getAddress();
+        startDate = personToCopy.getStartDate();
         tags = new HashSet<>(personToCopy.getTags());
+        emergencyContact = personToCopy.getEmergencyContact();
+        availableDays = new HashSet<>(personToCopy.getAvailableDays());
     }
 
     /**
@@ -58,10 +77,27 @@ public class PersonBuilder {
     }
 
     /**
-     * Parses the {@code tags} into a {@code Set<Tag>} and set it to the {@code Person} that we are building.
+     * Sets the {@code Age} of the {@code Person} that we are building.
      */
-    public PersonBuilder withTags(String ... tags) {
+    public PersonBuilder withAge(String age) {
+        this.age = new Age(age);
+        return this;
+    }
+
+    /**
+     * Parses the {@code tags} into a {@code Set<Tag>} and sets it to the {@code Person} that we are building.
+     */
+    public PersonBuilder withTags(String... tags) {
         this.tags = SampleDataUtil.getTagSet(tags);
+        return this;
+    }
+
+    /**
+     * Parses the {@code availableDays} into a {@code Set<AvailableDay>} and sets it to the
+     * {@code Person} that we are building.
+     */
+    public PersonBuilder withAvailableDays(String... availableDays) {
+        this.availableDays = SampleDataUtil.getAvailableDaySet(availableDays);
         return this;
     }
 
@@ -89,8 +125,23 @@ public class PersonBuilder {
         return this;
     }
 
-    public Person build() {
-        return new Person(name, phone, email, address, tags);
+    /**
+     * Sets the {@code EmergencyContact} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withEmergencyContact(String emergencyContact) {
+        this.emergencyContact = new EmergencyContact(emergencyContact);
+        return this;
     }
 
+    /**
+     * Sets the {@code StartDate} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withStartDate(String startDate) {
+        this.startDate = new StartDate(startDate);
+        return this;
+    }
+
+    public Person build() {
+        return new Person(name, age, phone, email, address, emergencyContact, startDate, tags, availableDays);
+    }
 }
