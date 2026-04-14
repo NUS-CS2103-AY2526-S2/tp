@@ -12,13 +12,14 @@ Class AddressBook
 Class ModelManager
 Class UserPrefs
 
-Class UniquePersonList
-Class Person
-Class Address
-Class Email
-Class Name
-Class Phone
-Class Tag
+Class UniqueContactList
+Class Contact
+Class UniqueAssignmentList
+Class Assignment
+Class UniqueContactAssignmentList
+Class ContactAssignment
+Class UniqueClassGroupList
+Class ClassGroup
 
 Class I #FFFFFF
 }
@@ -32,23 +33,24 @@ ModelManager .up.|> Model
 Model .right.> ReadOnlyUserPrefs
 Model .left.> ReadOnlyAddressBook
 ModelManager -left-> "1" AddressBook
-ModelManager -right-> "1" UserPrefs
+ModelManager --> "1" UserPrefs
 UserPrefs .up.|> ReadOnlyUserPrefs
 
-AddressBook *--> "1" UniquePersonList
-UniquePersonList --> "~* all" Person
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
-Person *--> "*" Tag
+AddressBook *-down-> "1" UniqueContactList
+AddressBook *-down-> "1" UniqueAssignmentList
+AddressBook *-down-> "1" UniqueContactAssignmentList
+AddressBook *-down-> "1" UniqueClassGroupList
 
-Person -[hidden]up--> I
-UniquePersonList -[hidden]right-> I
+UniqueContactList -down-> "~* all" Contact
+UniqueAssignmentList --> "~* all" Assignment
+UniqueContactAssignmentList --> "~* all" ContactAssignment
+UniqueClassGroupList --> "~* all" ClassGroup
 
-Name -[hidden]right-> Phone
-Phone -[hidden]right-> Address
-Address -[hidden]right-> Email
+Contact -[hidden]up--> I
+UniqueContactList -[hidden]right-> I
 
-ModelManager --> "~* filtered" Person
+ModelManager --> "~* filtered" Contact
+ModelManager -down-> "~* filtered" Assignment
+ModelManager -down-> "~* filtered" ClassGroup
+
 @enduml

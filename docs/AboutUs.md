@@ -1,59 +1,64 @@
 ---
-layout: page
-title: About Us
+layout: default.md
+title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 ## Project team
 
-### John Doe
+### Toh Yi Zhong
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/tohyzhong.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[linkedin](https://www.linkedin.com/in/yizhongtoh)]
+[[github](https://github.com/tohyzhong)]
+[[portfolio](team/tohyzhong.md)]
 
 * Role: Developer
-* Responsibilities: Data
 
-### Jean Doe
+### Li Zuyi
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/zsyuyiie.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[linkedin](https://www.linkedin.com/in/zuyi-li-ba692b327/)]
+[[github](https://github.com/zsyuyiie)]
+[[portfolio](team/zsyuyiie.md)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+Major: Computer Science Year 2
 
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+Nationality: Chinese
 
 * Role: Developer
-* Responsibilities: UI
+
+### Wong Eu En
+
+<img src="images/euenw.png" width="200px">
+
+[[linkedin](https://www.linkedin.com/in/eu-en-wong-1547b9234/)]
+[[github](https://github.com/euenw)]
+[[portfolio](team/euenw.md)]
+
+* Role: Developer
+
+### Terry Si
+
+<img src="images/blerargh.png" width="200px">
+
+[[linkedin](https://www.linkedin.com/in/terry-si/)]
+[[github](https://github.com/blerargh)]
+[[portfolio](team/blerargh.md)]
+
+* Role: Developer
+
+### Gabriel Tan
+
+<img src="images/underscoregt.png" width="200px">
+
+[[linkedin](https://www.linkedin.com/in/gabriel-tan-aaa390201/)]
+[[github](https://github.com/underscoregt)]
+[[portfolio](team/underscoregt.md)]
+
+* Role: Developer
