@@ -6,20 +6,26 @@ import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_POSTAL_CODE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 import static seedu.address.testutil.Assert.assertThrows;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
+import seedu.address.model.outlet.Outlet;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
 import seedu.address.model.person.Person;
+import seedu.address.testutil.EditOutletDescriptorBuilder;
 import seedu.address.testutil.EditPersonDescriptorBuilder;
+import seedu.address.ui.UiAction;
+import seedu.address.ui.content.RightPaneContent;
 
 /**
  * Contains helper methods for testing commands.
@@ -34,8 +40,18 @@ public class CommandTestUtil {
     public static final String VALID_EMAIL_BOB = "bob@example.com";
     public static final String VALID_ADDRESS_AMY = "Block 312, Amy Street 1";
     public static final String VALID_ADDRESS_BOB = "Block 123, Bobby Street 3";
+    public static final String VALID_POSTAL_CODE_AMY = "560312";
+    public static final String VALID_POSTAL_CODE_BOB = "470123";
     public static final String VALID_TAG_HUSBAND = "husband";
     public static final String VALID_TAG_FRIEND = "friend";
+    public static final String VALID_TAG_PYTHON = "python";
+    public static final String VALID_OUTLET_NAME_ALPHA = "TechCo";
+    public static final String VALID_OUTLET_NAME_BETA = "FinServ";
+    public static final String VALID_OUTLET_ADDRESS_ALPHA = "Raffles Place";
+    public static final String VALID_OUTLET_ADDRESS_BETA = "Marina Bay";
+    public static final String VALID_OUTLET_POSTAL_CODE_ALPHA = "048623";
+    public static final String VALID_OUTLET_POSTAL_CODE_BETA = "018956";
+    public static final String VALID_TAG_COMBO_NAME = "ml dev";
 
     public static final String NAME_DESC_AMY = " " + PREFIX_NAME + VALID_NAME_AMY;
     public static final String NAME_DESC_BOB = " " + PREFIX_NAME + VALID_NAME_BOB;
@@ -45,28 +61,53 @@ public class CommandTestUtil {
     public static final String EMAIL_DESC_BOB = " " + PREFIX_EMAIL + VALID_EMAIL_BOB;
     public static final String ADDRESS_DESC_AMY = " " + PREFIX_ADDRESS + VALID_ADDRESS_AMY;
     public static final String ADDRESS_DESC_BOB = " " + PREFIX_ADDRESS + VALID_ADDRESS_BOB;
+    public static final String POSTAL_CODE_DESC_AMY = " " + PREFIX_POSTAL_CODE + VALID_POSTAL_CODE_AMY;
+    public static final String POSTAL_CODE_DESC_BOB = " " + PREFIX_POSTAL_CODE + VALID_POSTAL_CODE_BOB;
     public static final String TAG_DESC_FRIEND = " " + PREFIX_TAG + VALID_TAG_FRIEND;
     public static final String TAG_DESC_HUSBAND = " " + PREFIX_TAG + VALID_TAG_HUSBAND;
+    public static final String TAG_DESC_PYTHON = " " + PREFIX_TAG + VALID_TAG_PYTHON;
+    public static final String OUTLET_NAME_DESC_ALPHA = " " + PREFIX_NAME + VALID_OUTLET_NAME_ALPHA;
+    public static final String OUTLET_NAME_DESC_BETA = " " + PREFIX_NAME + VALID_OUTLET_NAME_BETA;
+    public static final String OUTLET_ADDRESS_DESC_ALPHA = " " + PREFIX_ADDRESS + VALID_OUTLET_ADDRESS_ALPHA;
+    public static final String OUTLET_ADDRESS_DESC_BETA = " " + PREFIX_ADDRESS + VALID_OUTLET_ADDRESS_BETA;
+    public static final String OUTLET_POSTAL_CODE_DESC_ALPHA =
+            " " + PREFIX_POSTAL_CODE + VALID_OUTLET_POSTAL_CODE_ALPHA;
+    public static final String OUTLET_POSTAL_CODE_DESC_BETA =
+            " " + PREFIX_POSTAL_CODE + VALID_OUTLET_POSTAL_CODE_BETA;
 
     public static final String INVALID_NAME_DESC = " " + PREFIX_NAME + "James&"; // '&' not allowed in names
     public static final String INVALID_PHONE_DESC = " " + PREFIX_PHONE + "911a"; // 'a' not allowed in phones
     public static final String INVALID_EMAIL_DESC = " " + PREFIX_EMAIL + "bob!yahoo"; // missing '@' symbol
     public static final String INVALID_ADDRESS_DESC = " " + PREFIX_ADDRESS; // empty string not allowed for addresses
+    public static final String INVALID_POSTAL_CODE_DESC = " " + PREFIX_POSTAL_CODE + "123A";
     public static final String INVALID_TAG_DESC = " " + PREFIX_TAG + "hubby*"; // '*' not allowed in tags
+    public static final String INVALID_OUTLET_POSTAL_CODE_DESC = " " + PREFIX_POSTAL_CODE + "12A456";
+    public static final String INVALID_TAG_COMBO_NAME = "ml_dev";
 
     public static final String PREAMBLE_WHITESPACE = "\t  \r  \n";
     public static final String PREAMBLE_NON_EMPTY = "NonEmptyPreamble";
 
     public static final EditCommand.EditPersonDescriptor DESC_AMY;
     public static final EditCommand.EditPersonDescriptor DESC_BOB;
+    public static final EditOutletCommand.EditOutletDescriptor DESC_ALPHA;
+    public static final EditOutletCommand.EditOutletDescriptor DESC_BETA;
 
     static {
         DESC_AMY = new EditPersonDescriptorBuilder().withName(VALID_NAME_AMY)
                 .withPhone(VALID_PHONE_AMY).withEmail(VALID_EMAIL_AMY).withAddress(VALID_ADDRESS_AMY)
+                .withPostalCode(VALID_POSTAL_CODE_AMY)
                 .withTags(VALID_TAG_FRIEND).build();
         DESC_BOB = new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB)
                 .withPhone(VALID_PHONE_BOB).withEmail(VALID_EMAIL_BOB).withAddress(VALID_ADDRESS_BOB)
+                .withPostalCode(VALID_POSTAL_CODE_BOB)
                 .withTags(VALID_TAG_HUSBAND, VALID_TAG_FRIEND).build();
+    }
+
+    static {
+        DESC_ALPHA = new EditOutletDescriptorBuilder().withName(VALID_OUTLET_NAME_ALPHA)
+                        .withAddress(VALID_OUTLET_ADDRESS_ALPHA).withPostalCode(VALID_OUTLET_POSTAL_CODE_ALPHA).build();
+        DESC_BETA = new EditOutletDescriptorBuilder().withName(VALID_OUTLET_NAME_BETA)
+                        .withAddress(VALID_OUTLET_ADDRESS_BETA).withPostalCode(VALID_OUTLET_POSTAL_CODE_BETA).build();
     }
 
     /**
@@ -90,8 +131,19 @@ public class CommandTestUtil {
      * that takes a string {@code expectedMessage}.
      */
     public static void assertCommandSuccess(Command command, Model actualModel, String expectedMessage,
-            Model expectedModel) {
+                                            Model expectedModel) {
         CommandResult expectedCommandResult = new CommandResult(expectedMessage);
+        assertCommandSuccess(command, actualModel, expectedCommandResult, expectedModel);
+    }
+
+    /**
+     * Convenience wrapper to {@link #assertCommandSuccess(Command, Model, CommandResult, Model)}
+     * that takes a string {@code expectedMessage} and right pane expectations.
+     */
+    public static void assertCommandSuccess(Command command, Model actualModel, String expectedMessage,
+                                            Model expectedModel, UiAction expectedUiAction,
+                                            Optional<RightPaneContent> expectedContent) {
+        CommandResult expectedCommandResult = new CommandResult(expectedMessage, expectedUiAction, expectedContent);
         assertCommandSuccess(command, actualModel, expectedCommandResult, expectedModel);
     }
 
@@ -106,10 +158,12 @@ public class CommandTestUtil {
         // only do so by copying its components.
         AddressBook expectedAddressBook = new AddressBook(actualModel.getAddressBook());
         List<Person> expectedFilteredList = new ArrayList<>(actualModel.getFilteredPersonList());
+        List<Outlet> expectedFilteredOutletList = new ArrayList<>(actualModel.getFilteredOutletList());
 
         assertThrows(CommandException.class, expectedMessage, () -> command.execute(actualModel));
         assertEquals(expectedAddressBook, actualModel.getAddressBook());
         assertEquals(expectedFilteredList, actualModel.getFilteredPersonList());
+        assertEquals(expectedFilteredOutletList, actualModel.getFilteredOutletList());
     }
     /**
      * Updates {@code model}'s filtered list to show only the person at the given {@code targetIndex} in the
@@ -123,6 +177,18 @@ public class CommandTestUtil {
         model.updateFilteredPersonList(new NameContainsKeywordsPredicate(Arrays.asList(splitName[0])));
 
         assertEquals(1, model.getFilteredPersonList().size());
+    }
+
+    /**
+     * Updates {@code model}'s filtered outlet list to show only the outlet at the given {@code targetIndex}.
+     */
+    public static void showOutletAtIndex(Model model, Index targetIndex) {
+        assertTrue(targetIndex.getZeroBased() < model.getFilteredOutletList().size());
+
+        Outlet outlet = model.getFilteredOutletList().get(targetIndex.getZeroBased());
+        model.updateFilteredOutletList(candidate -> candidate.equals(outlet));
+
+        assertEquals(1, model.getFilteredOutletList().size());
     }
 
 }

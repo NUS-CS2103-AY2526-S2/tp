@@ -1,19 +1,39 @@
-#copyButton, #helpMessage {
-    -fx-text-fill: white;
+/* TextArea styling to match LightTheme */
+#helpMessage {
+    -fx-font-family: "monospace";
+    -fx-font-size: 12pt;
+    -fx-text-fill: #222222;
 }
 
+#helpMessage .content {
+    -fx-background-color: #ffffff;
+}
+
+/* Fixed ScrollPane style to match LightTheme of MainWindow */
+.scroll-pane {
+    -fx-background-color: #f0f0f0;
+    -fx-border-color: transparent;
+}
+
+.scroll-pane .viewport {
+    -fx-background-color: #ffffff;
+}
+
+/* Fix Root background to match LightTheme */
+.root {
+    -fx-background-color: #f0f0f0;
+}
+
+/* Fix copy button styling to match LightTheme */
 #copyButton {
-    -fx-background-color: dimgray;
+    -fx-text-fill: #333333;
+    -fx-background-color: #e0e0e0;
 }
 
 #copyButton:hover {
-    -fx-background-color: gray;
+    -fx-background-color: #cccccc;
 }
 
 #copyButton:armed {
-    -fx-background-color: darkgray;
-}
-
-#helpMessageContainer {
-    -fx-background-color: derive(#1d1d1d, 20%);
+    -fx-background-color: #b0b0b0;
 }

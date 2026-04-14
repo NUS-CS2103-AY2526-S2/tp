@@ -1,10 +1,11 @@
 package seedu.address.ui;
 
+import java.io.InputStream;
 import java.util.logging.Logger;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Button;
-import javafx.scene.control.Label;
+import javafx.scene.control.TextArea;
 import javafx.scene.input.Clipboard;
 import javafx.scene.input.ClipboardContent;
 import javafx.stage.Stage;
@@ -15,17 +16,23 @@ import seedu.address.commons.core.LogsCenter;
  */
 public class HelpWindow extends UiPart<Stage> {
 
-    public static final String USERGUIDE_URL = "https://se-education.org/addressbook-level3/UserGuide.html";
-    public static final String HELP_MESSAGE = "Refer to the user guide: " + USERGUIDE_URL;
+    public static final String USERGUIDE_URL = "https://github.com/AY2526S2-CS2103-F08-3/tp/"
+            + "blob/master/docs/UserGuide.md";
 
     private static final Logger logger = LogsCenter.getLogger(HelpWindow.class);
     private static final String FXML = "HelpWindow.fxml";
+
+    // Heading line from Userguide.md to start from
+    private static final String START_HEADING = "## Features";
+
+    // The heading line to stop reading at (exclusive), or null to read to end of file
+    private static final String END_HEADING = null;
 
     @FXML
     private Button copyButton;
 
     @FXML
-    private Label helpMessage;
+    private TextArea helpMessage;
 
     /**
      * Creates a new HelpWindow.
@@ -34,7 +41,9 @@ public class HelpWindow extends UiPart<Stage> {
      */
     public HelpWindow(Stage root) {
         super(FXML, root);
-        helpMessage.setText(HELP_MESSAGE);
+        helpMessage.setText(loadUserGuide());
+        helpMessage.setWrapText(true);
+        helpMessage.setEditable(false);
     }
 
     /**
@@ -87,6 +96,21 @@ public class HelpWindow extends UiPart<Stage> {
      */
     public void focus() {
         getRoot().requestFocus();
+    }
+
+    /**
+     * Reads UserGuide.md from src/main/resources
+     * runs extractUserGuide to extract UserGuide from START_HEADING to END_HEADING.
+     */
+    private String loadUserGuide() {
+        try {
+            InputStream stream = HelpWindow.class.getResourceAsStream("/UserGuide.md");
+            UserGuideParser parser = new UserGuideParser();
+            return parser.loadFromStream(stream, START_HEADING, END_HEADING);
+        } catch (Exception e) {
+            logger.warning("Failed to load UserGuide.md: " + e.getMessage());
+            return "Failed to load local user-guide. \n Visit: " + USERGUIDE_URL + " instead";
+        }
     }
 
     /**

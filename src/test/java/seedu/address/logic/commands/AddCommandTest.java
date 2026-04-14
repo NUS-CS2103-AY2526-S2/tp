@@ -16,13 +16,19 @@ import org.junit.jupiter.api.Test;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.commons.core.index.Index;
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
+import seedu.address.model.outlet.Outlet;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.exceptions.DuplicatePersonException;
+import seedu.address.model.tag.TagCombo;
+import seedu.address.model.tag.TagComboName;
+import seedu.address.model.tag.TagCounter;
 import seedu.address.testutil.PersonBuilder;
 
 public class AddCommandTest {
@@ -50,7 +56,9 @@ public class AddCommandTest {
         AddCommand addCommand = new AddCommand(validPerson);
         ModelStub modelStub = new ModelStubWithPerson(validPerson);
 
-        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, () -> addCommand.execute(modelStub));
+        assertThrows(CommandException.class,
+                String.format(AddCommand.MESSAGE_DUPLICATE_PERSON,
+                        Messages.format(validPerson)), () -> addCommand.execute(modelStub));
     }
 
     @Test
@@ -124,6 +132,10 @@ public class AddCommandTest {
         }
 
         @Override
+        public void addPersonAtIndex(Person person, Index index) {
+            throw new AssertionError("This method should not be called.");
+        }
+        @Override
         public void setAddressBook(ReadOnlyAddressBook newData) {
             throw new AssertionError("This method should not be called.");
         }
@@ -157,6 +169,111 @@ public class AddCommandTest {
         public void updateFilteredPersonList(Predicate<Person> predicate) {
             throw new AssertionError("This method should not be called.");
         }
+
+        @Override
+        public void resetFilteredPersonList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean hasOutlet(Outlet outlet) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void deleteOutlet(Outlet target) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addOutlet(Outlet outlet) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addOutletAtIndex(Outlet outlet, Index index) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setOutlet(Outlet target, Outlet editedOutlet) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public ObservableList<Outlet> getFilteredOutletList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateFilteredOutletList(Predicate<Outlet> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void resetFilteredOutletList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public TagCounter getTagCounter() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void recordCommand(UndoableCommand undoableCommand) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public CommandResult undo() throws CommandException {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public CommandResult redo() throws CommandException {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setFilteredPersonPredicate(Predicate<? super Person> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public Predicate<? super Person> getFilteredPersonPredicate() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public ObservableList<TagCombo> getTagComboList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean hasTagCombo(TagCombo tagCombo) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void deleteTagCombo(TagCombo target) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addTagCombo(TagCombo tagCombo) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addTagComboAtIndex(TagCombo tagCombo, Index index) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public TagCombo getTagCombo(TagComboName tagComboName) {
+            throw new AssertionError("This method should not be called.");
+        }
     }
 
     /**
@@ -174,6 +291,16 @@ public class AddCommandTest {
         public boolean hasPerson(Person person) {
             requireNonNull(person);
             return this.person.isSamePerson(person);
+        }
+
+        @Override
+        public void addPerson(Person person) {
+            requireNonNull(person);
+            if (this.person.isSamePerson(person)) {
+                throw new DuplicatePersonException(
+                        "A person with this phone number and email address is already in the address book."
+                );
+            }
         }
     }
 
@@ -196,9 +323,13 @@ public class AddCommandTest {
         }
 
         @Override
+        public Predicate<? super Person> getFilteredPersonPredicate() {
+            return null;
+        }
+
+        @Override
         public ReadOnlyAddressBook getAddressBook() {
             return new AddressBook();
         }
     }
-
 }

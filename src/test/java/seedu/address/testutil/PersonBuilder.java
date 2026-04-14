@@ -3,11 +3,13 @@ package seedu.address.testutil;
 import java.util.HashSet;
 import java.util.Set;
 
+import seedu.address.model.outlet.Outlet;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.PostalCode;
 import seedu.address.model.tag.Tag;
 import seedu.address.model.util.SampleDataUtil;
 
@@ -20,11 +22,14 @@ public class PersonBuilder {
     public static final String DEFAULT_PHONE = "85355255";
     public static final String DEFAULT_EMAIL = "amy@gmail.com";
     public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
+    public static final String DEFAULT_POSTAL_CODE = "640123";
 
     private Name name;
     private Phone phone;
     private Email email;
     private Address address;
+    private PostalCode postalCode;
+    private Outlet workingAddress;
     private Set<Tag> tags;
 
     /**
@@ -35,6 +40,8 @@ public class PersonBuilder {
         phone = new Phone(DEFAULT_PHONE);
         email = new Email(DEFAULT_EMAIL);
         address = new Address(DEFAULT_ADDRESS);
+        postalCode = new PostalCode(DEFAULT_POSTAL_CODE);
+        workingAddress = null;
         tags = new HashSet<>();
     }
 
@@ -46,6 +53,8 @@ public class PersonBuilder {
         phone = personToCopy.getPhone();
         email = personToCopy.getEmail();
         address = personToCopy.getAddress();
+        postalCode = personToCopy.getPostalCode();
+        workingAddress = personToCopy.getWorkingAddress();
         tags = new HashSet<>(personToCopy.getTags());
     }
 
@@ -74,6 +83,14 @@ public class PersonBuilder {
     }
 
     /**
+     * Sets the {@code PostalCode} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withPostalCode(String postalCode) {
+        this.postalCode = new PostalCode(postalCode);
+        return this;
+    }
+
+    /**
      * Sets the {@code Phone} of the {@code Person} that we are building.
      */
     public PersonBuilder withPhone(String phone) {
@@ -89,8 +106,16 @@ public class PersonBuilder {
         return this;
     }
 
+    /**
+     * Sets the {@code workingAddress} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withWorkingAddress(Outlet workingAddress) {
+        this.workingAddress = workingAddress;
+        return this;
+    }
+
     public Person build() {
-        return new Person(name, phone, email, address, tags);
+        return new Person(name, phone, email, address, postalCode, tags, workingAddress);
     }
 
 }

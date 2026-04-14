@@ -8,7 +8,9 @@ import java.util.List;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import seedu.address.commons.core.index.Index;
 import seedu.address.model.person.exceptions.DuplicatePersonException;
+import seedu.address.model.person.exceptions.ExceededPersonListCapacityException;
 import seedu.address.model.person.exceptions.PersonNotFoundException;
 
 /**
@@ -24,6 +26,7 @@ import seedu.address.model.person.exceptions.PersonNotFoundException;
  */
 public class UniquePersonList implements Iterable<Person> {
 
+    public static final int MAX_LEN_PERSON_LIST = 999;
     private final ObservableList<Person> internalList = FXCollections.observableArrayList();
     private final ObservableList<Person> internalUnmodifiableList =
             FXCollections.unmodifiableObservableList(internalList);
@@ -45,7 +48,22 @@ public class UniquePersonList implements Iterable<Person> {
         if (contains(toAdd)) {
             throw new DuplicatePersonException();
         }
+        if (internalList.size() >= MAX_LEN_PERSON_LIST) {
+            throw new ExceededPersonListCapacityException();
+        }
         internalList.add(toAdd);
+    }
+
+    /**
+     * Adds a person to the list at the specified index.
+     * The person must not already exist in the list.
+     */
+    public void addAtIndex(Person toAdd, Index index) {
+        requireNonNull(toAdd);
+        if (contains(toAdd)) {
+            throw new DuplicatePersonException();
+        }
+        internalList.add(index.getZeroBased(), toAdd);
     }
 
     /**

@@ -9,51 +9,34 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Low Wei Jian
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/tortin.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/tortin)]
 
-* Role: Project Advisor
+* Role: Team Lead, Developer
 
-### Jane Doe
+### Heather Marie Lee Wen Xin
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/cairaith.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/CaIraith)]
 
-* Role: Team Lead
-* Responsibilities: UI
+* Role: Documentation, Developer
 
-### Johnny Doe
+### Ryan Justyn
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/rjustyn1.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](https://github.com/rjustyn1)]
 
-* Role: Developer
-* Responsibilities: Data
+* Role: Testing, Developer
 
-### Jean Doe
+### Aaron Quak
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/aqfw.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/aqfw)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: UI
+* Role: Code Quality, Developer
