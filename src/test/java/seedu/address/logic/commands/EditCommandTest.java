@@ -2,22 +2,34 @@ package seedu.address.logic.commands;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static seedu.address.logic.Messages.MESSAGE_NO_CONTACT_METHOD_AFTER_EDIT;
 import static seedu.address.logic.commands.CommandTestUtil.DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.DESC_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_ADDRESS_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_FACEBOOK_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_INSTAGRAM_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_NAME_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_PHONE_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_REMARK_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandFailure;
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandSuccess;
 import static seedu.address.logic.commands.CommandTestUtil.showPersonAtIndex;
+import static seedu.address.testutil.TypicalAddressBook.getTypicalAddressBook;
 import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
 import static seedu.address.testutil.TypicalIndexes.INDEX_SECOND_PERSON;
-import static seedu.address.testutil.TypicalPersons.getTypicalAddressBook;
+
+import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.index.Index;
+import seedu.address.logic.DuplicateContactMatcher;
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.model.AddressBook;
@@ -34,6 +46,21 @@ import seedu.address.testutil.PersonBuilder;
 public class EditCommandTest {
 
     private Model model = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+
+    @Test
+    public void constructor_nullArguments_throwsNullPointerException() {
+        EditPersonDescriptor descriptor = new EditPersonDescriptor();
+
+        assertThrows(NullPointerException.class, () -> new EditCommand(null, descriptor));
+        assertThrows(NullPointerException.class, () -> new EditCommand(INDEX_FIRST_PERSON, null));
+    }
+
+    @Test
+    public void execute_nullModel_throwsNullPointerException() {
+        EditCommand editCommand = new EditCommand(INDEX_FIRST_PERSON, new EditPersonDescriptor());
+
+        assertThrows(NullPointerException.class, () -> editCommand.execute(null));
+    }
 
     @Test
     public void execute_allFieldsSpecifiedUnfilteredList_success() {
@@ -68,6 +95,98 @@ public class EditCommandTest {
         expectedModel.setPerson(lastPerson, editedPerson);
 
         assertCommandSuccess(editCommand, model, expectedMessage, expectedModel);
+    }
+
+    @Test
+    public void execute_singleFieldSpecifiedUnfilteredList_success() {
+        Person personToEdit = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
+
+        // Only remark is updated (non-contact field)
+        Person editedPerson = new PersonBuilder(personToEdit).withRemark(VALID_REMARK_BOB).build();
+
+        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder().withRemark(VALID_REMARK_BOB).build();
+        EditCommand editCommand = new EditCommand(INDEX_FIRST_PERSON, descriptor);
+
+        String expectedMessage = String.format(EditCommand.MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
+
+        Model expectedModel = new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs());
+        expectedModel.setPerson(personToEdit, editedPerson);
+
+        assertCommandSuccess(editCommand, model, expectedMessage, expectedModel);
+    }
+
+    @Test
+    public void execute_clearOptionalFieldsKeepingAtLeastOneContactMethod_success() {
+        Person personToEdit = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
+
+        // Ensure phone exists so clearing other contact fields still satisfies the rule.
+        assertTrue(personToEdit.getPhone().isPresent());
+
+        Person editedPerson = new PersonBuilder(personToEdit)
+                .withoutFacebook()
+                .withoutInstagram()
+                .build();
+
+        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder()
+                .clearFacebook()
+                .clearInstagram()
+                .clearRemark()
+                .build();
+        EditCommand editCommand = new EditCommand(INDEX_FIRST_PERSON, descriptor);
+
+        String expectedMessage = String.format(EditCommand.MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
+
+        Model expectedModel = new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs());
+        expectedModel.setPerson(personToEdit, editedPerson);
+
+        assertCommandSuccess(editCommand, model, expectedMessage, expectedModel);
+    }
+
+    @Test
+    public void execute_clearLastContactMethodViaPhone_failure() {
+        Person person = new PersonBuilder()
+                .withoutFacebook()
+                .withoutInstagram()
+                .withPhone(VALID_PHONE_BOB)
+                .build();
+
+        assertClearLastContactMethodFails(person, new EditPersonDescriptorBuilder().clearPhone().build());
+    }
+
+    @Test
+    public void execute_clearLastContactMethodViaFacebook_failure() {
+        Person person = new PersonBuilder()
+                .withoutPhone()
+                .withoutInstagram()
+                .withoutAddress()
+                .withFacebook(VALID_FACEBOOK_BOB)
+                .build();
+
+        assertClearLastContactMethodFails(person, new EditPersonDescriptorBuilder().clearFacebook().build());
+    }
+
+    @Test
+    public void execute_clearLastContactMethodViaInstagram_failure() {
+        Person person = new PersonBuilder()
+                .withoutPhone()
+                .withoutFacebook()
+                .withoutAddress()
+                .withInstagram(VALID_INSTAGRAM_BOB)
+                .build();
+
+        assertClearLastContactMethodFails(person, new EditPersonDescriptorBuilder().clearInstagram().build());
+    }
+
+    @Test
+    public void execute_clearLastContactMethodViaAddress_failure() {
+        Person person = new PersonBuilder()
+                .withoutPhone()
+                .withoutFacebook()
+                .withoutInstagram()
+                .withAddress(VALID_ADDRESS_BOB)
+                .build();
+
+        assertClearLastContactMethodFails(person, new EditPersonDescriptorBuilder().clearAddress().build());
     }
 
     @Test
@@ -121,6 +240,31 @@ public class EditCommandTest {
     }
 
     @Test
+    public void execute_matchingContactDetailsWithExistingPerson_showsWarningButEditsSuccessfully() {
+        Person personToEdit = model.getFilteredPersonList().get(INDEX_SECOND_PERSON.getZeroBased());
+        String matchingPhone = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased())
+                .getPhone().orElseThrow().toString();
+        Person editedPerson = new PersonBuilder(personToEdit).withPhone(matchingPhone).build();
+
+        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder().withPhone(matchingPhone).build();
+        EditCommand editCommand = new EditCommand(INDEX_SECOND_PERSON, descriptor);
+
+        List<Person> existingPersons = model.getAddressBook().getPersonList().stream()
+                .filter(person -> !person.getId().equals(personToEdit.getId()))
+                .collect(Collectors.toList());
+        String warning = DuplicateContactMatcher.findWarning(editedPerson, existingPersons)
+                .map(fields -> Messages.formatDuplicateContactWarning(fields, editedPerson))
+                .orElse("");
+        String expectedMessage = warning
+                + String.format(EditCommand.MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
+
+        Model expectedModel = new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs());
+        expectedModel.setPerson(personToEdit, editedPerson);
+
+        assertCommandSuccess(editCommand, model, expectedMessage, expectedModel);
+    }
+
+    @Test
     public void execute_invalidPersonIndexUnfilteredList_failure() {
         Index outOfBoundIndex = Index.fromOneBased(model.getFilteredPersonList().size() + 1);
         EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB).build();
@@ -137,6 +281,7 @@ public class EditCommandTest {
     public void execute_invalidPersonIndexFilteredList_failure() {
         showPersonAtIndex(model, INDEX_FIRST_PERSON);
         Index outOfBoundIndex = INDEX_SECOND_PERSON;
+
         // ensures that outOfBoundIndex is still in bounds of address book list
         assertTrue(outOfBoundIndex.getZeroBased() < model.getAddressBook().getPersonList().size());
 
@@ -144,6 +289,26 @@ public class EditCommandTest {
                 new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB).build());
 
         assertCommandFailure(editCommand, model, Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+    }
+
+    @Test
+    public void execute_editPreservesPersonId_success() {
+        Person personToEdit = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
+        UUID originalId = personToEdit.getId();
+
+        Person editedPerson = new PersonBuilder(personToEdit).withRemark(VALID_REMARK_BOB).build();
+        EditCommand editCommand = new EditCommand(INDEX_FIRST_PERSON,
+                new EditPersonDescriptorBuilder().withRemark(VALID_REMARK_BOB).build());
+
+        String expectedMessage = String.format(EditCommand.MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
+
+        Model expectedModel = new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs());
+        expectedModel.setPerson(personToEdit, editedPerson);
+
+        assertCommandSuccess(editCommand, model, expectedMessage, expectedModel);
+        Person editedPersonWithSameId = model.findPersonById(originalId);
+        assertNotNull(editedPersonWithSameId);
+        assertEquals(originalId, editedPersonWithSameId.getId());
     }
 
     @Test
@@ -181,4 +346,15 @@ public class EditCommandTest {
         assertEquals(expected, editCommand.toString());
     }
 
+    private Model createSinglePersonModel(Person person) {
+        Model customModel = new ModelManager(new AddressBook(), new UserPrefs());
+        customModel.addPerson(person);
+        return customModel;
+    }
+
+    private void assertClearLastContactMethodFails(Person person, EditPersonDescriptor descriptor) {
+        Model customModel = createSinglePersonModel(person);
+        EditCommand editCommand = new EditCommand(Index.fromOneBased(1), descriptor);
+        assertCommandFailure(editCommand, customModel, MESSAGE_NO_CONTACT_METHOD_AFTER_EDIT);
+    }
 }

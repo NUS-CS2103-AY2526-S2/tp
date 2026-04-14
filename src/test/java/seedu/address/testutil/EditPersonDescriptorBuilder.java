@@ -6,10 +6,12 @@ import java.util.stream.Stream;
 
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
+import seedu.address.model.person.Facebook;
+import seedu.address.model.person.Instagram;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Remark;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -33,9 +35,11 @@ public class EditPersonDescriptorBuilder {
     public EditPersonDescriptorBuilder(Person person) {
         descriptor = new EditPersonDescriptor();
         descriptor.setName(person.getName());
-        descriptor.setPhone(person.getPhone());
-        descriptor.setEmail(person.getEmail());
-        descriptor.setAddress(person.getAddress());
+        person.getPhone().ifPresent(descriptor::setPhone);
+        person.getFacebook().ifPresent(descriptor::setFacebook);
+        person.getInstagram().ifPresent(descriptor::setInstagram);
+        person.getAddress().ifPresent(descriptor::setAddress);
+        person.getRemark().ifPresent(descriptor::setRemark);
         descriptor.setTags(person.getTags());
     }
 
@@ -55,11 +59,37 @@ public class EditPersonDescriptorBuilder {
         return this;
     }
 
+    /** Clears the {@code Phone} in the {@code EditPersonDescriptor} that we are building. */
+    public EditPersonDescriptorBuilder clearPhone() {
+        descriptor.clearPhone();
+        return this;
+    }
+
     /**
-     * Sets the {@code Email} of the {@code EditPersonDescriptor} that we are building.
+     * Sets the {@code Facebook} of the {@code EditPersonDescriptor} that we are building.
      */
-    public EditPersonDescriptorBuilder withEmail(String email) {
-        descriptor.setEmail(new Email(email));
+    public EditPersonDescriptorBuilder withFacebook(String facebook) {
+        descriptor.setFacebook(new Facebook(facebook));
+        return this;
+    }
+
+    /** Clears the {@code Facebook} in the {@code EditPersonDescriptor} that we are building. */
+    public EditPersonDescriptorBuilder clearFacebook() {
+        descriptor.clearFacebook();
+        return this;
+    }
+
+    /**
+     * Sets the {@code Instagram} of the {@code EditPersonDescriptor} that we are building.
+     */
+    public EditPersonDescriptorBuilder withInstagram(String instagram) {
+        descriptor.setInstagram(new Instagram(instagram));
+        return this;
+    }
+
+    /** Clears the {@code Instagram} in the {@code EditPersonDescriptor} that we are building. */
+    public EditPersonDescriptorBuilder clearInstagram() {
+        descriptor.clearInstagram();
         return this;
     }
 
@@ -68,6 +98,26 @@ public class EditPersonDescriptorBuilder {
      */
     public EditPersonDescriptorBuilder withAddress(String address) {
         descriptor.setAddress(new Address(address));
+        return this;
+    }
+
+    /** Clears the {@code Address} in the {@code EditPersonDescriptor} that we are building. */
+    public EditPersonDescriptorBuilder clearAddress() {
+        descriptor.clearAddress();
+        return this;
+    }
+
+    /**
+     * Sets the {@code Remark} of the {@code EditPersonDescriptor} that we are building.
+     */
+    public EditPersonDescriptorBuilder withRemark(String remark) {
+        descriptor.setRemark(new Remark(remark));
+        return this;
+    }
+
+    /** Clears the {@code Remark} in the {@code EditPersonDescriptor} that we are building. */
+    public EditPersonDescriptorBuilder clearRemark() {
+        descriptor.clearRemark();
         return this;
     }
 

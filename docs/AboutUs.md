@@ -1,58 +1,55 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 ## Project team
 
-### John Doe
+### Kai Jie
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/kj-infosec.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/KJ-infosec)]
 
-* Role: Project Advisor
+* Role: Project Developer
 
-### Jane Doe
+### Gracia Chew
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/gracias022.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/gracias022)]
 
 * Role: Developer
-* Responsibilities: Data
+* Responsibilities: Deliverables
 
-### Jean Doe
+### Tricia Chew
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/tc363.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/tc363)] [[portfolio](team/johndoe.md)]
+
+* Role: Developer
+* Responsibilities: Deliverables
+
+### Nathan Wong Yong Jie
+
+<img src="images/nathan0820.png" width="200px">
+
+[[github](http://github.com/Nathan0820)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Responsibilities: Function
 
-### James Doe
+### Chen Haozhe
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/chenzmxy.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](https://github.com/chenzmxy)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Developer

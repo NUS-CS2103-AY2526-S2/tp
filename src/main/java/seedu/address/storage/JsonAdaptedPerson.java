@@ -4,30 +4,41 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import seedu.address.commons.exceptions.IllegalValueException;
 import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
+import seedu.address.model.person.Facebook;
+import seedu.address.model.person.Instagram;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Remark;
 import seedu.address.model.tag.Tag;
 
 /**
  * Jackson-friendly version of {@link Person}.
  */
+@JsonInclude(JsonInclude.Include.NON_NULL)
 class JsonAdaptedPerson {
 
+    public static final String MISSING_CONTACT_METHOD_MESSAGE =
+            "Person must have at least one contact method (phone, Facebook, or Instagram).";
     public static final String MISSING_FIELD_MESSAGE_FORMAT = "Person's %s field is missing!";
+    public static final String INVALID_UUID_MESSAGE = "Invalid UUID for person's id: %s";
 
     private final String name;
     private final String phone;
-    private final String email;
+    private final String facebook;
+    private final String instagram;
     private final String address;
+    private final String remark;
+    private final String id;
     private final List<JsonAdaptedTag> tags = new ArrayList<>();
 
     /**
@@ -35,12 +46,16 @@ class JsonAdaptedPerson {
      */
     @JsonCreator
     public JsonAdaptedPerson(@JsonProperty("name") String name, @JsonProperty("phone") String phone,
-            @JsonProperty("email") String email, @JsonProperty("address") String address,
-            @JsonProperty("tags") List<JsonAdaptedTag> tags) {
+            @JsonProperty("facebook") String facebook, @JsonProperty("instagram") String instagram,
+            @JsonProperty("address") String address, @JsonProperty("remark") String remark,
+            @JsonProperty("tags") List<JsonAdaptedTag> tags, @JsonProperty("id") String id) {
         this.name = name;
         this.phone = phone;
-        this.email = email;
+        this.facebook = facebook;
+        this.instagram = instagram;
         this.address = address;
+        this.remark = remark;
+        this.id = id;
         if (tags != null) {
             this.tags.addAll(tags);
         }
@@ -51,9 +66,12 @@ class JsonAdaptedPerson {
      */
     public JsonAdaptedPerson(Person source) {
         name = source.getName().fullName;
-        phone = source.getPhone().value;
-        email = source.getEmail().value;
-        address = source.getAddress().value;
+        phone = source.getPhone().map(p -> p.value).orElse(null);
+        facebook = source.getFacebook().map(fb -> fb.value).orElse(null);
+        instagram = source.getInstagram().map(ig -> ig.value).orElse(null);
+        address = source.getAddress().map(a -> a.value).orElse(null);
+        remark = source.getRemark().map(r -> r.value).orElse(null);
+        id = source.getId().toString();
         tags.addAll(source.getTags().stream()
                 .map(JsonAdaptedTag::new)
                 .collect(Collectors.toList()));
@@ -78,32 +96,50 @@ class JsonAdaptedPerson {
         }
         final Name modelName = new Name(name);
 
-        if (phone == null) {
-            throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Phone.class.getSimpleName()));
-        }
-        if (!Phone.isValidPhone(phone)) {
+        if (phone != null && !Phone.isValidPhone(phone)) {
             throw new IllegalValueException(Phone.MESSAGE_CONSTRAINTS);
         }
-        final Phone modelPhone = new Phone(phone);
+        final Phone modelPhone = phone != null ? new Phone(phone) : null;
 
-        if (email == null) {
-            throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Email.class.getSimpleName()));
+        if (facebook != null && !Facebook.isValidFacebook(facebook)) {
+            throw new IllegalValueException(Facebook.MESSAGE_CONSTRAINTS);
         }
-        if (!Email.isValidEmail(email)) {
-            throw new IllegalValueException(Email.MESSAGE_CONSTRAINTS);
-        }
-        final Email modelEmail = new Email(email);
+        final Facebook modelFacebook = facebook != null ? new Facebook(facebook) : null;
 
-        if (address == null) {
-            throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Address.class.getSimpleName()));
+        if (instagram != null && !Instagram.isValidInstagram(instagram)) {
+            throw new IllegalValueException(Instagram.MESSAGE_CONSTRAINTS);
         }
-        if (!Address.isValidAddress(address)) {
+        final Instagram modelInstagram = instagram != null ? new Instagram(instagram) : null;
+
+        if (modelPhone == null && modelFacebook == null && modelInstagram == null) {
+            throw new IllegalValueException(MISSING_CONTACT_METHOD_MESSAGE);
+        }
+
+        if (address != null && !Address.isValidAddress(address)) {
             throw new IllegalValueException(Address.MESSAGE_CONSTRAINTS);
         }
-        final Address modelAddress = new Address(address);
+        final Address modelAddress = address != null ? new Address(address) : null;
+
+        if (remark != null && !Remark.isValidRemark(remark)) {
+            throw new IllegalValueException(Remark.MESSAGE_CONSTRAINTS);
+        }
+        final Remark modelRemark = remark != null ? new Remark(remark) : null;
 
         final Set<Tag> modelTags = new HashSet<>(personTags);
-        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelTags);
+
+        final UUID modelId;
+        if (id != null) {
+            try {
+                modelId = UUID.fromString(id);
+            } catch (IllegalArgumentException e) {
+                throw new IllegalValueException(String.format(INVALID_UUID_MESSAGE, id));
+            }
+        } else {
+            modelId = UUID.randomUUID();
+        }
+
+        return new Person(modelName, modelPhone, modelFacebook, modelInstagram, modelAddress, modelRemark, modelTags,
+                modelId);
     }
 
 }

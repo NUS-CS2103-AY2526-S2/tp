@@ -1,10 +1,12 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.UUID;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.model.order.Order;
 import seedu.address.model.person.Person;
 
 /**
@@ -13,6 +15,7 @@ import seedu.address.model.person.Person;
 public interface Model {
     /** {@code Predicate} that always evaluate to true */
     Predicate<Person> PREDICATE_SHOW_ALL_PERSONS = unused -> true;
+    Predicate<Order> PREDICATE_SHOW_ALL_ORDERS = unused -> true;
 
     /**
      * Replaces user prefs data with the data in {@code userPrefs}.
@@ -78,10 +81,37 @@ public interface Model {
 
     /** Returns an unmodifiable view of the filtered person list */
     ObservableList<Person> getFilteredPersonList();
+    ObservableList<Order> getFilteredOrderList();
 
     /**
      * Updates the filter of the filtered person list to filter by the given {@code predicate}.
      * @throws NullPointerException if {@code predicate} is null.
      */
     void updateFilteredPersonList(Predicate<Person> predicate);
+    void updateFilteredOrderList(Predicate<Order> predicate);
+
+    Person findPersonById(UUID id);
+
+    /**
+     * Adds the given {@code order}.
+     */
+    void addOrder(Order order);
+
+    /**
+     * Replaces the given order {@code target} in the address book with {@code editedOrder}.
+     * {@code target} must exist in the address book.
+     */
+    void setOrder(Order target, Order editedOrder);
+
+    /**
+     * Deletes the given order from the address book.
+     * The order must exist in the address book.
+     */
+    void deleteOrder(Order order);
+
+    /**
+     * Removes all orders belonging to the customer identified by {@code customerId}.
+     */
+    void deleteOrdersForCustomer(UUID customerId);
+
 }

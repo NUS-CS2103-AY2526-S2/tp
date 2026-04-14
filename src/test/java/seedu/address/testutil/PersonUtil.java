@@ -1,9 +1,11 @@
 package seedu.address.testutil;
 
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_FACEBOOK;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_INSTAGRAM;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_REMARK;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 
 import java.util.Set;
@@ -31,9 +33,27 @@ public class PersonUtil {
     public static String getPersonDetails(Person person) {
         StringBuilder sb = new StringBuilder();
         sb.append(PREFIX_NAME + person.getName().fullName + " ");
-        sb.append(PREFIX_PHONE + person.getPhone().value + " ");
-        sb.append(PREFIX_EMAIL + person.getEmail().value + " ");
-        sb.append(PREFIX_ADDRESS + person.getAddress().value + " ");
+
+        person.getPhone().ifPresent(p ->
+                sb.append(PREFIX_PHONE + p.value + " ")
+        );
+
+        person.getFacebook().ifPresent(fb ->
+                sb.append(PREFIX_FACEBOOK + fb.value + " ")
+        );
+
+        person.getInstagram().ifPresent(ig ->
+                sb.append(PREFIX_INSTAGRAM + ig.value + " ")
+        );
+
+        person.getAddress().ifPresent(a ->
+                sb.append(PREFIX_ADDRESS + a.value + " ")
+        );
+
+        person.getRemark().ifPresent(r ->
+                sb.append(PREFIX_REMARK + r.value + " ")
+        );
+
         person.getTags().stream().forEach(
             s -> sb.append(PREFIX_TAG + s.tagName + " ")
         );
@@ -46,9 +66,16 @@ public class PersonUtil {
     public static String getEditPersonDescriptorDetails(EditPersonDescriptor descriptor) {
         StringBuilder sb = new StringBuilder();
         descriptor.getName().ifPresent(name -> sb.append(PREFIX_NAME).append(name.fullName).append(" "));
-        descriptor.getPhone().ifPresent(phone -> sb.append(PREFIX_PHONE).append(phone.value).append(" "));
-        descriptor.getEmail().ifPresent(email -> sb.append(PREFIX_EMAIL).append(email.value).append(" "));
-        descriptor.getAddress().ifPresent(address -> sb.append(PREFIX_ADDRESS).append(address.value).append(" "));
+        appendOptionalEditField(sb, PREFIX_PHONE.toString(), descriptor.isPhoneEdited(),
+                descriptor.getPhone().map(phone -> phone.value).orElse(null));
+        appendOptionalEditField(sb, PREFIX_FACEBOOK.toString(), descriptor.isFacebookEdited(),
+                descriptor.getFacebook().map(facebook -> facebook.value).orElse(null));
+        appendOptionalEditField(sb, PREFIX_INSTAGRAM.toString(), descriptor.isInstagramEdited(),
+                descriptor.getInstagram().map(instagram -> instagram.value).orElse(null));
+        appendOptionalEditField(sb, PREFIX_ADDRESS.toString(), descriptor.isAddressEdited(),
+                descriptor.getAddress().map(address -> address.value).orElse(null));
+        appendOptionalEditField(sb, PREFIX_REMARK.toString(), descriptor.isRemarkEdited(),
+                descriptor.getRemark().map(remark -> remark.value).orElse(null));
         if (descriptor.getTags().isPresent()) {
             Set<Tag> tags = descriptor.getTags().get();
             if (tags.isEmpty()) {
@@ -58,5 +85,17 @@ public class PersonUtil {
             }
         }
         return sb.toString();
+    }
+
+    /** Appends either a set value (prefix+value) or a clear marker (bare prefix) for edited optional fields. */
+    private static void appendOptionalEditField(StringBuilder sb, String prefix, boolean isEdited, String value) {
+        if (!isEdited) {
+            return;
+        }
+        sb.append(prefix);
+        if (value != null) {
+            sb.append(value);
+        }
+        sb.append(" ");
     }
 }

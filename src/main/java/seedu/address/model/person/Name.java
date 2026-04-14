@@ -9,14 +9,20 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  */
 public class Name {
 
-    public static final String MESSAGE_CONSTRAINTS =
-            "Names should only contain alphanumeric characters and spaces, and it should not be blank";
+    public static final int MAX_NAME_LENGTH = 100;
+    public static final String MESSAGE_CONSTRAINTS = """
+        Customer name must:
+        • be 1 to %d characters long
+        • begin with a letter or a number
+        • contain only letters, numbers, spaces, and the following punctuation: ' / ( ) -
+        • use \\/ in the command if you need a literal /
+        """.formatted(MAX_NAME_LENGTH);
 
     /*
-     * The first character of the address must not be a whitespace,
+     * The first character of the name must not be whitespace,
      * otherwise " " (a blank string) becomes a valid input.
      */
-    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
+    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum}' /()-]{0,99}";
 
     public final String fullName;
 
@@ -28,7 +34,7 @@ public class Name {
     public Name(String name) {
         requireNonNull(name);
         checkArgument(isValidName(name), MESSAGE_CONSTRAINTS);
-        fullName = name;
+        fullName = name.trim(); // defensive trimming
     }
 
     /**
@@ -37,7 +43,6 @@ public class Name {
     public static boolean isValidName(String test) {
         return test.matches(VALIDATION_REGEX);
     }
-
 
     @Override
     public String toString() {
@@ -56,12 +61,26 @@ public class Name {
         }
 
         Name otherName = (Name) other;
-        return fullName.equals(otherName.fullName);
+        String normalizedThis = normalizeFullName(fullName);
+        String normalizedOther = normalizeFullName(otherName.fullName);
+        return normalizedThis.equals(normalizedOther);
+    }
+
+    /**
+     * Normalizes a full name for consistent comparison and storage.
+     * Converts the name to lowercase and collapses consecutive whitespace
+     * characters into a single space.
+     *
+     * @param fullName The name to normalize.
+     * @return The normalized name in lowercase with single spaces.
+     */
+    private static String normalizeFullName(String fullName) {
+        return fullName.toLowerCase().replaceAll("\\s+", " ");
     }
 
     @Override
     public int hashCode() {
-        return fullName.hashCode();
+        return normalizeFullName(fullName).hashCode();
     }
 
 }

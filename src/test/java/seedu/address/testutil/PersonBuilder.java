@@ -2,12 +2,15 @@ package seedu.address.testutil;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
+import seedu.address.model.person.Facebook;
+import seedu.address.model.person.Instagram;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Remark;
 import seedu.address.model.tag.Tag;
 import seedu.address.model.util.SampleDataUtil;
 
@@ -18,14 +21,18 @@ public class PersonBuilder {
 
     public static final String DEFAULT_NAME = "Amy Bee";
     public static final String DEFAULT_PHONE = "85355255";
-    public static final String DEFAULT_EMAIL = "amy@gmail.com";
+    public static final String DEFAULT_FACEBOOK = "amy.bee55";
+    public static final String DEFAULT_INSTAGRAM = "amy_bee";
     public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
 
     private Name name;
     private Phone phone;
-    private Email email;
+    private Facebook facebook;
+    private Instagram instagram;
     private Address address;
+    private Remark remark;
     private Set<Tag> tags;
+    private UUID id;
 
     /**
      * Creates a {@code PersonBuilder} with the default details.
@@ -33,9 +40,12 @@ public class PersonBuilder {
     public PersonBuilder() {
         name = new Name(DEFAULT_NAME);
         phone = new Phone(DEFAULT_PHONE);
-        email = new Email(DEFAULT_EMAIL);
+        facebook = new Facebook(DEFAULT_FACEBOOK);
+        instagram = new Instagram(DEFAULT_INSTAGRAM);
         address = new Address(DEFAULT_ADDRESS);
+        remark = null;
         tags = new HashSet<>();
+        id = UUID.randomUUID();
     }
 
     /**
@@ -43,10 +53,13 @@ public class PersonBuilder {
      */
     public PersonBuilder(Person personToCopy) {
         name = personToCopy.getName();
-        phone = personToCopy.getPhone();
-        email = personToCopy.getEmail();
-        address = personToCopy.getAddress();
+        phone = personToCopy.getPhone().orElse(null);
+        facebook = personToCopy.getFacebook().orElse(null);
+        instagram = personToCopy.getInstagram().orElse(null);
+        address = personToCopy.getAddress().orElse(null);
+        remark = personToCopy.getRemark().orElse(null);
         tags = new HashSet<>(personToCopy.getTags());
+        id = personToCopy.getId();
     }
 
     /**
@@ -74,6 +87,14 @@ public class PersonBuilder {
     }
 
     /**
+     * Removes the {@code Address} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withoutAddress() {
+        this.address = null;
+        return this;
+    }
+
+    /**
      * Sets the {@code Phone} of the {@code Person} that we are building.
      */
     public PersonBuilder withPhone(String phone) {
@@ -82,15 +103,63 @@ public class PersonBuilder {
     }
 
     /**
-     * Sets the {@code Email} of the {@code Person} that we are building.
+     * Removes the {@code Phone} of the {@code Person} that we are building.
      */
-    public PersonBuilder withEmail(String email) {
-        this.email = new Email(email);
+    public PersonBuilder withoutPhone() {
+        this.phone = null;
+        return this;
+    }
+
+    /**
+     * Sets the {@code Facebook} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withFacebook(String facebook) {
+        this.facebook = new Facebook(facebook);
+        return this;
+    }
+
+    /**
+     * Removes the {@code Facebook} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withoutFacebook() {
+        this.facebook = null;
+        return this;
+    }
+
+    /**
+     * Sets the {@code Instagram} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withInstagram(String instagram) {
+        this.instagram = new Instagram(instagram);
+        return this;
+    }
+
+    /**
+     * Removes the {@code Instagram} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withoutInstagram() {
+        this.instagram = null;
+        return this;
+    }
+
+    /**
+     * Sets the {@code Remark} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withRemark(String remark) {
+        this.remark = new Remark(remark);
+        return this;
+    }
+
+    /**
+     * Removes the {@code Remark} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withoutRemark() {
+        this.remark = null;
         return this;
     }
 
     public Person build() {
-        return new Person(name, phone, email, address, tags);
+        return new Person(name, phone, facebook, instagram, address, remark, tags);
     }
 
 }
