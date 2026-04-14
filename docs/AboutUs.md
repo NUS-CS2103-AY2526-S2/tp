@@ -9,51 +9,47 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Yeo Eng Hao, Cameron
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/camyeo.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+
+[[github](https://github.com/CamYeo)]
 
 * Role: Project Advisor
 
-### Jane Doe
+### Jordan Goh
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/jordangoh4.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/JordanGoh4)]
 
-* Role: Team Lead
+* Role: Team Member
 * Responsibilities: UI
 
-### Johnny Doe
+### Wang Junwei
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/wjunwei2001.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/wjunwei2001)]
 
 * Role: Developer
 * Responsibilities: Data
 
-### Jean Doe
+### Chloe Low
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/chloryfish.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/chloryfish)]
 
 * Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Responsibilities:
 
-### James Doe
+### Wu Xuande
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/xdewu0508.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/xdewu0508)]
 
 * Role: Developer
 * Responsibilities: UI
