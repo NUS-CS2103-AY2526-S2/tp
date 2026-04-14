@@ -15,7 +15,7 @@ import seedu.address.commons.core.LogsCenter;
  */
 public class HelpWindow extends UiPart<Stage> {
 
-    public static final String USERGUIDE_URL = "https://se-education.org/addressbook-level3/UserGuide.html";
+    public static final String USERGUIDE_URL = "https://ay2526s2-cs2103t-t10-2.github.io/tp/UserGuide.html";
     public static final String HELP_MESSAGE = "Refer to the user guide: " + USERGUIDE_URL;
 
     private static final Logger logger = LogsCenter.getLogger(HelpWindow.class);
@@ -46,21 +46,21 @@ public class HelpWindow extends UiPart<Stage> {
 
     /**
      * Shows the help window.
-     * @throws IllegalStateException
-     *     <ul>
+     *
+     * @throws IllegalStateException <ul>
      *         <li>
-     *             if this method is called on a thread other than the JavaFX Application Thread.
+     *         if this method is called on a thread other than the JavaFX Application Thread.
      *         </li>
      *         <li>
-     *             if this method is called during animation or layout processing.
+     *         if this method is called during animation or layout processing.
      *         </li>
      *         <li>
-     *             if this method is called on the primary stage.
+     *         if this method is called on the primary stage.
      *         </li>
      *         <li>
-     *             if {@code dialogStage} is already showing.
+     *         if the root stage (returned by {@link #getRoot()}) is already showing.
      *         </li>
-     *     </ul>
+     *         </ul>
      */
     public void show() {
         logger.fine("Showing help page about the application.");
