@@ -9,13 +9,18 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  */
 public class Address {
 
-    public static final String MESSAGE_CONSTRAINTS = "Addresses can take any values, and it should not be blank";
+    public static final String MESSAGE_CONSTRAINTS =
+           "Addresses should consist of only alphanumeric characters,\n"
+            + "and these three special characters # , -\n"
+            + "and should be at most 100 characters long.\n\n"
+            + "Utility:\nLeading and trailing whitespaces will be trimmed. "
+            + "Internal whitespaces will be trimmed to 1.";
 
-    /*
-     * The first character of the address must not be a whitespace,
-     * otherwise " " (a blank string) becomes a valid input.
+    /**
+     * (1) Must not exceed 100 characters.
+     * (2) Only alphanumeric characters, spaces, and (# , -) are allowed.
      */
-    public static final String VALIDATION_REGEX = "[^\\s].*";
+    public static final String VALIDATION_REGEX = "^[a-zA-Z0-9\\s#\\-,]{0,100}$";
 
     public final String value;
 
@@ -32,8 +37,12 @@ public class Address {
 
     /**
      * Returns true if a given string is a valid email.
+     * The address field can be empty.
      */
     public static boolean isValidAddress(String test) {
+        if (test == null || test.trim().isEmpty()) {
+            return true;
+        }
         return test.matches(VALIDATION_REGEX);
     }
 
@@ -54,7 +63,7 @@ public class Address {
         }
 
         Address otherAddress = (Address) other;
-        return value.equals(otherAddress.value);
+        return value.equalsIgnoreCase(otherAddress.value);
     }
 
     @Override

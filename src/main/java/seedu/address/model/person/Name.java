@@ -7,16 +7,20 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  * Represents a Person's name in the address book.
  * Guarantees: immutable; is valid as declared in {@link #isValidName(String)}
  */
-public class Name {
+public class Name implements Comparable<Name> {
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Names should only contain alphanumeric characters and spaces, and it should not be blank";
+            "Names cannot be empty. It should contain only letters, spaces and forward slashes.\n"
+            + "Names should not contain any substring that matches a command prefix case-sensitively.\n"
+            + "Uppercase letters must precede and come after forward slash. (eg S/O, D /  O)\n\n"
+            + "Utility: leading and trailing whitespaces are trimmed. Internal whitespaces are trimmed to 1.";
 
     /*
-     * The first character of the address must not be a whitespace,
-     * otherwise " " (a blank string) becomes a valid input.
+     * (1) Only alphabetical characters, spaces, and forward slashes.
+     * (2) Cannot be blank.
+     * (3) Letters immediately beside a forward slash must be uppercase.
      */
-    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
+    public static final String VALIDATION_REGEX = "^(?=.*[a-zA-Z])[a-zA-Z ]*([A-Z]/[A-Z]|[a-zA-Z ])[a-zA-Z ]*$";
 
     public final String fullName;
 
@@ -33,9 +37,15 @@ public class Name {
 
     /**
      * Returns true if a given string is a valid name.
+     * The name field cannot be empty.
      */
     public static boolean isValidName(String test) {
         return test.matches(VALIDATION_REGEX);
+    }
+
+    @Override
+    public int compareTo(Name otherName) {
+        return this.fullName.compareTo(otherName.fullName);
     }
 
 
@@ -56,7 +66,8 @@ public class Name {
         }
 
         Name otherName = (Name) other;
-        return fullName.equals(otherName.fullName);
+        // Case-insensitive comparison for duplicate checks
+        return fullName.equalsIgnoreCase(otherName.fullName);
     }
 
     @Override
