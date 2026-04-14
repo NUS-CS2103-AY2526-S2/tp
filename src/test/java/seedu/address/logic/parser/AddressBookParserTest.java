@@ -5,29 +5,31 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
+import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_APPLICATION;
 
 import java.util.Arrays;
-import java.util.List;
-import java.util.stream.Collectors;
+import java.util.Collections;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.commands.AddCommand;
+import seedu.address.logic.commands.ArchiveCommand;
 import seedu.address.logic.commands.ClearCommand;
 import seedu.address.logic.commands.DeleteCommand;
 import seedu.address.logic.commands.EditCommand;
-import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.logic.commands.ExitCommand;
 import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.OpenCommand;
+import seedu.address.logic.commands.SummaryCommand;
+import seedu.address.logic.commands.UnarchiveCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
-import seedu.address.model.person.Person;
-import seedu.address.testutil.EditPersonDescriptorBuilder;
-import seedu.address.testutil.PersonBuilder;
-import seedu.address.testutil.PersonUtil;
+import seedu.address.model.application.Application;
+import seedu.address.model.application.ApplicationMatchesPredicate;
+import seedu.address.testutil.ApplicationBuilder;
+import seedu.address.testutil.ApplicationUtil;
+import seedu.address.testutil.EditApplicationDescriptorBuilder;
 
 public class AddressBookParserTest {
 
@@ -35,9 +37,9 @@ public class AddressBookParserTest {
 
     @Test
     public void parseCommand_add() throws Exception {
-        Person person = new PersonBuilder().build();
-        AddCommand command = (AddCommand) parser.parseCommand(PersonUtil.getAddCommand(person));
-        assertEquals(new AddCommand(person), command);
+        Application application = new ApplicationBuilder().build();
+        AddCommand command = (AddCommand) parser.parseCommand(ApplicationUtil.getAddCommand(application));
+        assertEquals(new AddCommand(application), command);
     }
 
     @Test
@@ -49,17 +51,32 @@ public class AddressBookParserTest {
     @Test
     public void parseCommand_delete() throws Exception {
         DeleteCommand command = (DeleteCommand) parser.parseCommand(
-                DeleteCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
-        assertEquals(new DeleteCommand(INDEX_FIRST_PERSON), command);
+                DeleteCommand.COMMAND_WORD + " " + INDEX_FIRST_APPLICATION.getOneBased());
+        assertEquals(new DeleteCommand(INDEX_FIRST_APPLICATION), command);
+    }
+
+    @Test
+    public void parseCommand_archive() throws Exception {
+        ArchiveCommand command = (ArchiveCommand) parser.parseCommand(
+                ArchiveCommand.COMMAND_WORD + " " + INDEX_FIRST_APPLICATION.getOneBased());
+        assertEquals(new ArchiveCommand(INDEX_FIRST_APPLICATION), command);
+    }
+
+    @Test
+    public void parseCommand_unarchive() throws Exception {
+        UnarchiveCommand command = (UnarchiveCommand) parser.parseCommand(
+                UnarchiveCommand.COMMAND_WORD + " " + INDEX_FIRST_APPLICATION.getOneBased());
+        assertEquals(new UnarchiveCommand(INDEX_FIRST_APPLICATION), command);
     }
 
     @Test
     public void parseCommand_edit() throws Exception {
-        Person person = new PersonBuilder().build();
-        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder(person).build();
+        Application application = new ApplicationBuilder().build();
+        EditCommand.EditApplicationDescriptor descriptor = new EditApplicationDescriptorBuilder(application).build();
         EditCommand command = (EditCommand) parser.parseCommand(EditCommand.COMMAND_WORD + " "
-                + INDEX_FIRST_PERSON.getOneBased() + " " + PersonUtil.getEditPersonDescriptorDetails(descriptor));
-        assertEquals(new EditCommand(INDEX_FIRST_PERSON, descriptor), command);
+                + INDEX_FIRST_APPLICATION.getOneBased() + " "
+                + ApplicationUtil.getEditApplicationDescriptorDetails(descriptor));
+        assertEquals(new EditCommand(INDEX_FIRST_APPLICATION, descriptor), command);
     }
 
     @Test
@@ -70,10 +87,51 @@ public class AddressBookParserTest {
 
     @Test
     public void parseCommand_find() throws Exception {
-        List<String> keywords = Arrays.asList("foo", "bar", "baz");
+        FindCommand command = (FindCommand) parser.parseCommand("find n/Google");
+
+        ApplicationMatchesPredicate expectedPredicate = new ApplicationMatchesPredicate(
+                "Google", null, null, null,
+                null, null, null, Collections.emptyList());
+
+        assertEquals(new FindCommand(expectedPredicate), command);
+    }
+
+    @Test
+    public void parseCommand_find_multiplePrefixes() throws Exception {
         FindCommand command = (FindCommand) parser.parseCommand(
-                FindCommand.COMMAND_WORD + " " + keywords.stream().collect(Collectors.joining(" ")));
-        assertEquals(new FindCommand(new NameContainsKeywordsPredicate(keywords)), command);
+                "find n/Google r/Engineer s/Pending");
+
+        ApplicationMatchesPredicate expectedPredicate =
+                new ApplicationMatchesPredicate(
+                        "Google", "Engineer", null, null,
+                        null, null, "Pending", Collections.emptyList());
+
+        assertEquals(new FindCommand(expectedPredicate), command);
+    }
+
+    @Test
+    public void parseCommand_find_tagPrefix() throws Exception {
+        FindCommand command = (FindCommand) parser.parseCommand(
+                "find t/AI t/Python");
+
+        ApplicationMatchesPredicate expectedPredicate =
+                new ApplicationMatchesPredicate(
+                        null, null, null, null,
+                        null, null, null, Arrays.asList("AI", "Python"));
+
+        assertEquals(new FindCommand(expectedPredicate), command);
+    }
+
+    @Test
+    public void parseCommand_find_emptyPrefix() throws Exception {
+        FindCommand command = (FindCommand) parser.parseCommand("find e/");
+
+        ApplicationMatchesPredicate expectedPredicate =
+                new ApplicationMatchesPredicate(
+                        null, null, "", null,
+                        null, null, null, Collections.emptyList());
+
+        assertEquals(new FindCommand(expectedPredicate), command);
     }
 
     @Test
@@ -84,8 +142,20 @@ public class AddressBookParserTest {
 
     @Test
     public void parseCommand_list() throws Exception {
-        assertTrue(parser.parseCommand(ListCommand.COMMAND_WORD) instanceof ListCommand);
-        assertTrue(parser.parseCommand(ListCommand.COMMAND_WORD + " 3") instanceof ListCommand);
+        assertEquals(new ListCommand(), parser.parseCommand(ListCommand.COMMAND_WORD));
+        assertEquals(new ListCommand(true), parser.parseCommand(ListCommand.COMMAND_WORD + " archived"));
+    }
+
+    @Test
+    public void parseCommand_summary() throws Exception {
+        assertTrue(parser.parseCommand(SummaryCommand.COMMAND_WORD) instanceof SummaryCommand);
+    }
+
+    @Test
+    public void parseCommand_open() throws Exception {
+        OpenCommand command = (OpenCommand) parser.parseCommand(
+                OpenCommand.COMMAND_WORD + " " + INDEX_FIRST_APPLICATION.getOneBased());
+        assertEquals(new OpenCommand(INDEX_FIRST_APPLICATION, false), command);
     }
 
     @Test

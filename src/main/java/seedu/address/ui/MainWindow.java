@@ -2,6 +2,7 @@ package seedu.address.ui;
 
 import java.util.logging.Logger;
 
+import javafx.collections.ListChangeListener;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.MenuItem;
@@ -16,6 +17,7 @@ import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.application.Application;
 
 /**
  * The Main Window. Provides the basic application layout containing
@@ -25,15 +27,19 @@ public class MainWindow extends UiPart<Stage> {
 
     private static final String FXML = "MainWindow.fxml";
 
-    private final Logger logger = LogsCenter.getLogger(getClass());
+    private static final Logger logger = LogsCenter.getLogger(MainWindow.class);
 
     private Stage primaryStage;
     private Logic logic;
 
     // Independent Ui parts residing in this Ui container
-    private PersonListPanel personListPanel;
+    private ApplicationListPanel applicationListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private NotesWindow notesWindow;
+    private SummaryWindow summaryWindow;
+
+    private boolean isAutoRefreshingSummary = false;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -42,7 +48,10 @@ public class MainWindow extends UiPart<Stage> {
     private MenuItem helpMenuItem;
 
     @FXML
-    private StackPane personListPanelPlaceholder;
+    private MenuItem summaryMenuItem;
+
+    @FXML
+    private StackPane applicationListPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -66,6 +75,8 @@ public class MainWindow extends UiPart<Stage> {
         setAccelerators();
 
         helpWindow = new HelpWindow();
+        summaryWindow = new SummaryWindow();
+        notesWindow = new NotesWindow();
     }
 
     public Stage getPrimaryStage() {
@@ -74,6 +85,7 @@ public class MainWindow extends UiPart<Stage> {
 
     private void setAccelerators() {
         setAccelerator(helpMenuItem, KeyCombination.valueOf("F1"));
+        setAccelerator(summaryMenuItem, KeyCombination.valueOf("F2"));
     }
 
     /**
@@ -110,8 +122,8 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
-        personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
+        applicationListPanel = new ApplicationListPanel(logic.getFilteredApplicationList());
+        applicationListPanelPlaceholder.getChildren().add(applicationListPanel.getRoot());
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
@@ -121,6 +133,23 @@ public class MainWindow extends UiPart<Stage> {
 
         CommandBox commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        logic.getFilteredApplicationList().addListener((ListChangeListener<Application>) change -> {
+            if (summaryWindow.isShowing()) {
+                refreshSummary();
+            }
+        });
+    }
+
+    private void refreshSummary() {
+        try {
+            isAutoRefreshingSummary = true;
+            executeCommand("summary");
+        } catch (CommandException | ParseException e) {
+            logger.info("Failed to auto-refresh summary: " + e.getMessage());
+        } finally {
+            isAutoRefreshingSummary = false;
+        }
     }
 
     /**
@@ -140,11 +169,57 @@ public class MainWindow extends UiPart<Stage> {
      */
     @FXML
     public void handleHelp() {
-        if (!helpWindow.isShowing()) {
-            helpWindow.show();
-        } else {
-            helpWindow.focus();
+        helpWindow.show();
+    }
+
+    /**
+     * Opens the summary window or focuses on it if already open (called from menu).
+     */
+    @FXML
+    public void handleSummaryMenu() {
+        try {
+            executeCommand("summary");
+        } catch (CommandException | ParseException e) {
+            logger.info("Failed to execute summary from menu: " + e.getMessage());
         }
+    }
+
+    /**
+     * Opens the summary window with the given content, or focuses on it if already open.
+     */
+    public void handleSummary(String summaryText) {
+        summaryWindow.setContent(summaryText);
+        summaryWindow.show();
+    }
+
+    /**
+     * Refreshes the summary window content without bringing it to the front.
+     */
+    public void refreshSummaryContent(String summaryText) {
+        summaryWindow.setContent(summaryText);
+    }
+
+    /**
+     * Opens the notes window in read-only mode for the selected application.
+     */
+    private void handleShowNotes() {
+        seedu.address.model.application.Application app = logic.getSelectedNotesApplication();
+        notesWindow.setViewMode(app.getNotes(), app.getCompanyName().toString());
+        notesWindow.show();
+    }
+
+    /**
+     * Opens the notes window in edit mode for the selected application.
+     */
+    private void handleEditNotes() {
+        Application app = logic.getSelectedNotesApplication();
+        notesWindow.setEditMode(
+                app.getNotes(),
+                notes -> logic.saveApplicationNotes(notes),
+                app.getCompanyName().toString()
+        );
+
+        notesWindow.show();
     }
 
     void show() {
@@ -160,11 +235,13 @@ public class MainWindow extends UiPart<Stage> {
                 (int) primaryStage.getX(), (int) primaryStage.getY());
         logic.setGuiSettings(guiSettings);
         helpWindow.hide();
+        summaryWindow.hide();
+        notesWindow.hide();
         primaryStage.hide();
     }
 
-    public PersonListPanel getPersonListPanel() {
-        return personListPanel;
+    public ApplicationListPanel getApplicationListPanel() {
+        return applicationListPanel;
     }
 
     /**
@@ -178,19 +255,61 @@ public class MainWindow extends UiPart<Stage> {
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
 
-            if (commandResult.isShowHelp()) {
-                handleHelp();
-            }
-
-            if (commandResult.isExit()) {
-                handleExit();
-            }
+            processCommandResult(commandResult);
+            updateNotesWindowIfShowing();
 
             return commandResult;
         } catch (CommandException | ParseException e) {
             logger.info("An error occurred while executing command: " + commandText);
             resultDisplay.setFeedbackToUser(e.getMessage());
             throw e;
+        }
+    }
+
+    /**
+     * Processes the command result by triggering the appropriate UI actions
+     * based on the flags set in the given {@code commandResult}.
+     */
+    private void processCommandResult(CommandResult commandResult) {
+        if (commandResult.isShowHelp()) {
+            handleHelp();
+        }
+
+        if (commandResult.isShowSummary()) {
+            if (isAutoRefreshingSummary) {
+                refreshSummaryContent(commandResult.getFeedbackToUser());
+            } else {
+                handleSummary(commandResult.getFeedbackToUser());
+            }
+        }
+
+        if (commandResult.isShowNote()) {
+            handleShowNotes();
+        }
+
+        if (commandResult.isEditNote()) {
+            handleEditNotes();
+        }
+
+        if (commandResult.isExit()) {
+            handleExit();
+        }
+    }
+
+    /**
+     * Refreshes the notes window with the current selected application's
+     * company name, or closes it if the application is no longer available.
+     */
+    private void updateNotesWindowIfShowing() {
+        if (!notesWindow.isShowing()) {
+            return;
+        }
+
+        Application selectedApp = logic.getSelectedNotesApplication();
+        if (selectedApp != null) {
+            notesWindow.refreshCompanyName(selectedApp.getCompanyName().toString());
+        } else {
+            notesWindow.showApplicationUnavailableAndClose();
         }
     }
 }

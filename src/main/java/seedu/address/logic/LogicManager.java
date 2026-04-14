@@ -15,7 +15,7 @@ import seedu.address.logic.parser.AddressBookParser;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
-import seedu.address.model.person.Person;
+import seedu.address.model.application.Application;
 import seedu.address.storage.Storage;
 
 /**
@@ -27,7 +27,7 @@ public class LogicManager implements Logic {
     public static final String FILE_OPS_PERMISSION_ERROR_FORMAT =
             "Could not save data to file %s due to insufficient permissions to write to the file or the folder.";
 
-    private final Logger logger = LogsCenter.getLogger(LogicManager.class);
+    private static final Logger logger = LogsCenter.getLogger(LogicManager.class);
 
     private final Model model;
     private final Storage storage;
@@ -67,8 +67,8 @@ public class LogicManager implements Logic {
     }
 
     @Override
-    public ObservableList<Person> getFilteredPersonList() {
-        return model.getFilteredPersonList();
+    public ObservableList<Application> getFilteredApplicationList() {
+        return model.getFilteredApplicationList();
     }
 
     @Override
@@ -84,5 +84,41 @@ public class LogicManager implements Logic {
     @Override
     public void setGuiSettings(GuiSettings guiSettings) {
         model.setGuiSettings(guiSettings);
+    }
+
+    @Override
+    public Application getSelectedNotesApplication() {
+        return model.getSelectedNotesApplication();
+    }
+
+    @Override
+    public NotesSaveStatus saveApplicationNotes(String notes) {
+        Application originalApplication = model.getSelectedNotesApplication();
+        if (originalApplication == null || !model.hasApplication(originalApplication)) {
+            return NotesSaveStatus.APPLICATION_UNAVAILABLE;
+        }
+
+        Application updatedApplication = new Application(
+                originalApplication.getCompanyName(),
+                originalApplication.getRole(),
+                originalApplication.getEmail(),
+                originalApplication.getWebsite(),
+                originalApplication.getAddress(),
+                originalApplication.getDate(),
+                originalApplication.getStatus(),
+                originalApplication.getTags(),
+                notes,
+                originalApplication.isArchived()
+        );
+
+        try {
+            model.setApplication(originalApplication, updatedApplication);
+            storage.saveAddressBook(model.getAddressBook());
+            return NotesSaveStatus.SUCCESS;
+        } catch (IOException ioe) {
+            model.setApplication(updatedApplication, originalApplication);
+            logger.warning("Failed to save address book after notes update: " + ioe.getMessage());
+            return NotesSaveStatus.STORAGE_FAILURE;
+        }
     }
 }

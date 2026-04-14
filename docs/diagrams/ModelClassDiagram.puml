@@ -12,13 +12,25 @@ Class AddressBook
 Class ModelManager
 Class UserPrefs
 
-Class UniquePersonList
-Class Person
+Class UniqueApplicationList
+Class Application {
+    - notes: String
+    - isArchived: boolean
+}
 Class Address
 Class Email
-Class Name
-Class Phone
+Class CompanyName
+Class Website
+Class Role
+Class Date
+Class Status
 Class Tag
+
+Enum StatusType {
+    PENDING
+    OFFERED
+    REJECTED
+}
 
 Class I #FFFFFF
 }
@@ -35,20 +47,32 @@ ModelManager -left-> "1" AddressBook
 ModelManager -right-> "1" UserPrefs
 UserPrefs .up.|> ReadOnlyUserPrefs
 
-AddressBook *--> "1" UniquePersonList
-UniquePersonList --> "~* all" Person
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
-Person *--> "*" Tag
+AddressBook *--> "1" UniqueApplicationList
+UniqueApplicationList --> "~* all" Application
+Application *--> CompanyName
+Application *--> "0..1" Email
+Application *--> "0..1" Address
+Application *--> "0..1" Website
+Application *--> Role
+Application *--> Date
+Application *--> Status
+Status *--> "1" StatusType
+Application *--> "*" Tag
+ModelManager --> "~* filtered" Application
 
-Person -[hidden]up--> I
-UniquePersonList -[hidden]right-> I
+Application -[hidden]up--> I
+UniqueApplicationList -[hidden]right-> I
 
-Name -[hidden]right-> Phone
-Phone -[hidden]right-> Address
-Address -[hidden]right-> Email
+CompanyName -[hidden]right-> Role
+Role -[hidden]right-> Date
+Date -[hidden]right-> Status
+Email -[hidden]right-> Website
+Website -[hidden]right-> Address
+Address -[hidden]right-> Tag
+CompanyName -[hidden]down-> Email
+Role -[hidden]down-> Website
+Date -[hidden]down-> Address
+Status -[hidden]down-> Tag
 
-ModelManager --> "~* filtered" Person
+
 @enduml

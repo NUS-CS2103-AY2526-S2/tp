@@ -1,9 +1,9 @@
 package seedu.address.logic.commands;
 
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandSuccess;
-import static seedu.address.logic.commands.CommandTestUtil.showPersonAtIndex;
-import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
-import static seedu.address.testutil.TypicalPersons.getTypicalAddressBook;
+import static seedu.address.logic.commands.CommandTestUtil.showApplicationAtIndex;
+import static seedu.address.testutil.TypicalApplications.getTypicalAddressBook;
+import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_APPLICATION;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,12 +28,42 @@ public class ListCommandTest {
 
     @Test
     public void execute_listIsNotFiltered_showsSameList() {
-        assertCommandSuccess(new ListCommand(), model, ListCommand.MESSAGE_SUCCESS, expectedModel);
+        assertCommandSuccess(new ListCommand(),
+                model,
+                String.format(ListCommand.MESSAGE_SUCCESS, expectedModel.getFilteredApplicationList().size()),
+                expectedModel);
     }
 
     @Test
     public void execute_listIsFiltered_showsEverything() {
-        showPersonAtIndex(model, INDEX_FIRST_PERSON);
-        assertCommandSuccess(new ListCommand(), model, ListCommand.MESSAGE_SUCCESS, expectedModel);
+        showApplicationAtIndex(model, INDEX_FIRST_APPLICATION);
+        assertCommandSuccess(new ListCommand(),
+                model,
+                String.format(ListCommand.MESSAGE_SUCCESS, expectedModel.getFilteredApplicationList().size()),
+                expectedModel);
+    }
+
+    @Test
+    // Check when address book is empty, it should returns MESSAGE_SUCCESS_EMPTY_LIST
+    public void execute_emptyList_showsFailureMessage() {
+        Model emptyModel = new ModelManager();
+        Model expectedEmptyModel = new ModelManager();
+        assertCommandSuccess(new ListCommand(), emptyModel, ListCommand.MESSAGE_SUCCESS_EMPTY_LIST, expectedEmptyModel);
+    }
+
+    @Test
+    public void execute_listArchived_showsOnlyArchivedApplications() {
+        model.setApplication(model.getFilteredApplicationList().get(0),
+                new seedu.address.testutil.ApplicationBuilder(model.getFilteredApplicationList().get(0))
+                        .withArchived(true).build());
+        expectedModel.setApplication(expectedModel.getFilteredApplicationList().get(0),
+                new seedu.address.testutil.ApplicationBuilder(expectedModel.getFilteredApplicationList().get(0))
+                        .withArchived(true).build());
+        expectedModel.updateFilteredApplicationList(Model.PREDICATE_SHOW_ARCHIVED_APPLICATIONS);
+
+        assertCommandSuccess(new ListCommand(true),
+                model,
+                String.format(ListCommand.MESSAGE_SUCCESS_ARCHIVED, expectedModel.getFilteredApplicationList().size()),
+                expectedModel);
     }
 }

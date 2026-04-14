@@ -2,11 +2,13 @@ package seedu.address.logic.commands;
 
 import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_DATE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ROLE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_STATUS;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
-import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_WEBSITE;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -21,87 +23,113 @@ import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Person;
-import seedu.address.model.person.Phone;
+import seedu.address.model.application.Address;
+import seedu.address.model.application.Application;
+import seedu.address.model.application.CompanyName;
+import seedu.address.model.application.Date;
+import seedu.address.model.application.Email;
+import seedu.address.model.application.Role;
+import seedu.address.model.application.Status;
+import seedu.address.model.application.Website;
 import seedu.address.model.tag.Tag;
 
 /**
- * Edits the details of an existing person in the address book.
+ * Edits the details of an existing application in the address book.
  */
 public class EditCommand extends Command {
 
     public static final String COMMAND_WORD = "edit";
 
-    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Edits the details of the person identified "
-            + "by the index number used in the displayed person list. "
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Edits the details of the application identified "
+            + "by the index number used in the displayed application list. "
             + "Existing values will be overwritten by the input values.\n"
-            + "Parameters: INDEX (must be a positive integer) "
-            + "[" + PREFIX_NAME + "NAME] "
-            + "[" + PREFIX_PHONE + "PHONE] "
-            + "[" + PREFIX_EMAIL + "EMAIL] "
-            + "[" + PREFIX_ADDRESS + "ADDRESS] "
-            + "[" + PREFIX_TAG + "TAG]...\n"
+            + "Format: edit INDEX FIELD [FIELD]...\n"
+            + "INDEX must be a positive integer and within bounds of the current list. "
+            + "At least one field must be provided.\n"
+            + "Fields: "
+            + PREFIX_NAME + "COMPANY_NAME, "
+            + PREFIX_ROLE + "ROLE, "
+            + PREFIX_EMAIL + "EMAIL, "
+            + PREFIX_WEBSITE + "WEBSITE, "
+            + PREFIX_ADDRESS + "ADDRESS, "
+            + PREFIX_DATE + "DATE, "
+            + PREFIX_STATUS + "STATUS, "
+            + PREFIX_TAG + "TAG\n"
             + "Example: " + COMMAND_WORD + " 1 "
-            + PREFIX_PHONE + "91234567 "
+            + PREFIX_ROLE + "Backend Developer Intern "
             + PREFIX_EMAIL + "johndoe@example.com";
 
-    public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited Person: %1$s";
+    public static final String MESSAGE_EDIT_APPLICATION_SUCCESS = "Edited Application: %1$s";
     public static final String MESSAGE_NOT_EDITED = "At least one field to edit must be provided.";
-    public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book.";
+    public static final String MESSAGE_DUPLICATE_APPLICATION = "This application already exists in the address book.";
 
     private final Index index;
-    private final EditPersonDescriptor editPersonDescriptor;
+    private final EditApplicationDescriptor editApplicationDescriptor;
 
     /**
-     * @param index of the person in the filtered person list to edit
-     * @param editPersonDescriptor details to edit the person with
+     * @param index of the application in the filtered application list to edit
+     * @param editApplicationDescriptor details to edit the application with
      */
-    public EditCommand(Index index, EditPersonDescriptor editPersonDescriptor) {
+    public EditCommand(Index index, EditApplicationDescriptor editApplicationDescriptor) {
         requireNonNull(index);
-        requireNonNull(editPersonDescriptor);
+        requireNonNull(editApplicationDescriptor);
 
         this.index = index;
-        this.editPersonDescriptor = new EditPersonDescriptor(editPersonDescriptor);
+        this.editApplicationDescriptor = new EditApplicationDescriptor(editApplicationDescriptor);
     }
 
     @Override
     public CommandResult execute(Model model) throws CommandException {
         requireNonNull(model);
-        List<Person> lastShownList = model.getFilteredPersonList();
+        List<Application> lastShownList = model.getFilteredApplicationList();
 
         if (index.getZeroBased() >= lastShownList.size()) {
-            throw new CommandException(Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+            throw new CommandException(Messages.MESSAGE_INVALID_APPLICATION_DISPLAYED_INDEX);
         }
 
-        Person personToEdit = lastShownList.get(index.getZeroBased());
-        Person editedPerson = createEditedPerson(personToEdit, editPersonDescriptor);
+        Application applicationToEdit = lastShownList.get(index.getZeroBased());
+        Application editedApplication = createEditedApplication(applicationToEdit, editApplicationDescriptor);
 
-        if (!personToEdit.isSamePerson(editedPerson) && model.hasPerson(editedPerson)) {
-            throw new CommandException(MESSAGE_DUPLICATE_PERSON);
+        if (!applicationToEdit.isSameApplication(editedApplication) && model.hasApplication(editedApplication)) {
+            throw new CommandException(MESSAGE_DUPLICATE_APPLICATION);
         }
 
-        model.setPerson(personToEdit, editedPerson);
-        model.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
-        return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson)));
+        model.setApplication(applicationToEdit, editedApplication);
+        model.updateFilteredApplicationList(model.getFilteredApplicationListPredicate());
+        return new CommandResult(String.format(MESSAGE_EDIT_APPLICATION_SUCCESS, Messages.format(editedApplication)));
     }
 
     /**
-     * Creates and returns a {@code Person} with the details of {@code personToEdit}
-     * edited with {@code editPersonDescriptor}.
+     * Creates and returns a {@code Application} with the details of {@code applicationToEdit}
+     * edited with {@code editApplicationDescriptor}.
      */
-    private static Person createEditedPerson(Person personToEdit, EditPersonDescriptor editPersonDescriptor) {
-        assert personToEdit != null;
+    private static Application createEditedApplication(Application applicationToEdit,
+                                                       EditApplicationDescriptor editApplicationDescriptor) {
+        assert applicationToEdit != null;
 
-        Name updatedName = editPersonDescriptor.getName().orElse(personToEdit.getName());
-        Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
-        Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
-        Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
-        Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
+        CompanyName updatedName = editApplicationDescriptor.getCompanyName().orElse(applicationToEdit.getCompanyName());
+        Role updatedRole = editApplicationDescriptor.getRole().orElse(applicationToEdit.getRole());
+        Date updatedDate = editApplicationDescriptor.getDate().orElse(applicationToEdit.getDate());
+        Status updatedStatus = editApplicationDescriptor.getStatus().orElse(applicationToEdit.getStatus());
+        Set<Tag> updatedTags = editApplicationDescriptor.getTags().orElse(applicationToEdit.getTags());
+        Email updatedEmail = applicationToEdit.getEmail();
+        if (editApplicationDescriptor.isEmailEdited()) {
+            updatedEmail = editApplicationDescriptor.getEmail().orElse(null);
+        }
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        Website updatedWebsite = applicationToEdit.getWebsite();
+        if (editApplicationDescriptor.isWebsiteEdited()) {
+            updatedWebsite = editApplicationDescriptor.getWebsite().orElse(null);
+        }
+
+        Address updatedAddress = applicationToEdit.getAddress();
+        if (editApplicationDescriptor.isAddressEdited()) {
+            updatedAddress = editApplicationDescriptor.getAddress().orElse(null);
+        }
+
+        return new Application(updatedName, updatedRole, updatedEmail,
+                updatedWebsite, updatedAddress, updatedDate, updatedStatus, updatedTags,
+                applicationToEdit.getNotes(), applicationToEdit.isArchived());
     }
 
     @Override
@@ -117,79 +145,137 @@ public class EditCommand extends Command {
 
         EditCommand otherEditCommand = (EditCommand) other;
         return index.equals(otherEditCommand.index)
-                && editPersonDescriptor.equals(otherEditCommand.editPersonDescriptor);
+                && editApplicationDescriptor.equals(otherEditCommand.editApplicationDescriptor);
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
                 .add("index", index)
-                .add("editPersonDescriptor", editPersonDescriptor)
+                .add("editApplicationDescriptor", editApplicationDescriptor)
                 .toString();
     }
 
     /**
-     * Stores the details to edit the person with. Each non-empty field value will replace the
-     * corresponding field value of the person.
+     * Stores the details to edit the application with. Each non-empty field value will replace the
+     * corresponding field value of the application.
      */
-    public static class EditPersonDescriptor {
-        private Name name;
-        private Phone phone;
+    public static class EditApplicationDescriptor {
+        private CompanyName companyName;
+        private Role role;
         private Email email;
+        private Website website;
         private Address address;
+        private Date date;
+        private Status status;
         private Set<Tag> tags;
+        private boolean isEmailEdited = false;
+        private boolean isWebsiteEdited = false;
+        private boolean isAddressEdited = false;
 
-        public EditPersonDescriptor() {}
+        public EditApplicationDescriptor() {}
 
         /**
          * Copy constructor.
          * A defensive copy of {@code tags} is used internally.
          */
-        public EditPersonDescriptor(EditPersonDescriptor toCopy) {
-            setName(toCopy.name);
-            setPhone(toCopy.phone);
-            setEmail(toCopy.email);
-            setAddress(toCopy.address);
+        public EditApplicationDescriptor(EditApplicationDescriptor toCopy) {
+            setCompanyName(toCopy.companyName);
+            setRole(toCopy.role);
+            setDate(toCopy.date);
+            setStatus(toCopy.status);
             setTags(toCopy.tags);
+
+            if (toCopy.isEmailEdited) {
+                setEmail(toCopy.email);
+            }
+            if (toCopy.isWebsiteEdited) {
+                setWebsite(toCopy.website);
+            }
+            if (toCopy.isAddressEdited) {
+                setAddress(toCopy.address);
+            }
         }
 
         /**
          * Returns true if at least one field is edited.
          */
         public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+            return CollectionUtil.isAnyNonNull(companyName, role, email, website, address, date, status, tags)
+                    || isEmailEdited
+                    || isWebsiteEdited
+                    || isAddressEdited;
         }
 
-        public void setName(Name name) {
-            this.name = name;
+        public boolean isEmailEdited() {
+            return isEmailEdited;
         }
 
-        public Optional<Name> getName() {
-            return Optional.ofNullable(name);
+        public boolean isWebsiteEdited() {
+            return isWebsiteEdited;
         }
 
-        public void setPhone(Phone phone) {
-            this.phone = phone;
+        public boolean isAddressEdited() {
+            return isAddressEdited;
         }
 
-        public Optional<Phone> getPhone() {
-            return Optional.ofNullable(phone);
+        public void setCompanyName(CompanyName name) {
+            this.companyName = name;
+        }
+
+        public Optional<CompanyName> getCompanyName() {
+            return Optional.ofNullable(companyName);
+        }
+
+        public void setRole(Role role) {
+            this.role = role;
+        }
+
+        public Optional<Role> getRole() {
+            return Optional.ofNullable(role);
         }
 
         public void setEmail(Email email) {
             this.email = email;
+            isEmailEdited = true;
         }
 
         public Optional<Email> getEmail() {
             return Optional.ofNullable(email);
         }
 
+        public void setWebsite(Website website) {
+            this.website = website;
+            isWebsiteEdited = true;
+        }
+
+        public Optional<Website> getWebsite() {
+            return Optional.ofNullable(website);
+        }
+
         public void setAddress(Address address) {
             this.address = address;
+            isAddressEdited = true;
         }
 
         public Optional<Address> getAddress() {
             return Optional.ofNullable(address);
+        }
+
+        public void setDate(Date date) {
+            this.date = date;
+        }
+
+        public Optional<Date> getDate() {
+            return Optional.ofNullable(date);
+        }
+
+        public void setStatus(Status status) {
+            this.status = status;
+        }
+
+        public Optional<Status> getStatus() {
+            return Optional.ofNullable(status);
         }
 
         /**
@@ -216,27 +302,41 @@ public class EditCommand extends Command {
             }
 
             // instanceof handles nulls
-            if (!(other instanceof EditPersonDescriptor)) {
+            if (!(other instanceof EditApplicationDescriptor)) {
                 return false;
             }
 
-            EditPersonDescriptor otherEditPersonDescriptor = (EditPersonDescriptor) other;
-            return Objects.equals(name, otherEditPersonDescriptor.name)
-                    && Objects.equals(phone, otherEditPersonDescriptor.phone)
-                    && Objects.equals(email, otherEditPersonDescriptor.email)
-                    && Objects.equals(address, otherEditPersonDescriptor.address)
-                    && Objects.equals(tags, otherEditPersonDescriptor.tags);
+            EditApplicationDescriptor otherEditApplicationDescriptor = (EditApplicationDescriptor) other;
+            return Objects.equals(companyName, otherEditApplicationDescriptor.companyName)
+                    && Objects.equals(role, otherEditApplicationDescriptor.role)
+                    && Objects.equals(email, otherEditApplicationDescriptor.email)
+                    && Objects.equals(website, otherEditApplicationDescriptor.website)
+                    && Objects.equals(address, otherEditApplicationDescriptor.address)
+                    && Objects.equals(date, otherEditApplicationDescriptor.date)
+                    && Objects.equals(status, otherEditApplicationDescriptor.status)
+                    && Objects.equals(tags, otherEditApplicationDescriptor.tags);
         }
 
         @Override
         public String toString() {
-            return new ToStringBuilder(this)
-                    .add("name", name)
-                    .add("phone", phone)
-                    .add("email", email)
-                    .add("address", address)
-                    .add("tags", tags)
-                    .toString();
+            ToStringBuilder builder = new ToStringBuilder(this)
+                    .add("companyName", companyName)
+                    .add("role", role)
+                    .add("date", date)
+                    .add("status", status)
+                    .add("tags", tags);
+
+            if (email != null) {
+                builder.add("email", email);
+            }
+            if (website != null) {
+                builder.add("website", website);
+            }
+            if (address != null) {
+                builder.add("address", address);
+            }
+
+            return builder.toString();
         }
     }
 }
