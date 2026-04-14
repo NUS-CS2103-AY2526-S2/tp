@@ -9,51 +9,44 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Min Wai Phyo
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/minwaiphyo.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/minwaiphyo)]
+* Role: Code quality
+* Responsibility: Looks after code quality, ensures adherence to coding standards, etc.
 
-* Role: Project Advisor
+### Sim Ying Zhong Bryan
+<img src="images/mashmllo.png" width="200px">
 
-### Jane Doe
+[[github](https://github.com/mashmllo)]
+* Role: Integration
+* Responsibility: In charge of versioning of the code, maintaining the code repository, integrating various parts of the software to create a whole.
 
-<img src="images/johndoe.png" width="200px">
+### Arrick Ang
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+<img src="images/arrickgit.png" width="200px">
 
-* Role: Team Lead
-* Responsibilities: UI
+[[github](https://github.com/arrickgit)]
 
-### Johnny Doe
+* Role: Developer
+* Responsibilities: Dev Ops
 
-<img src="images/johndoe.png" width="200px">
+### Daniel Qian
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+<img src="images/danielq13.png" width="200px">
+
+[[github](http://github.com/DanielQ13)]
 
 * Role: Developer
 * Responsibilities: Data
 
-### Jean Doe
+### Nicholas Kee
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/frankwotfurters.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/frankwotfurters)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: Backend Logic

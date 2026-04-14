@@ -70,7 +70,7 @@ public class NameContainsKeywordsPredicateTest {
 
         // Keywords match phone, email and address, but does not match name
         predicate = new NameContainsKeywordsPredicate(Arrays.asList("12345", "alice@email.com", "Main", "Street"));
-        assertFalse(predicate.test(new PersonBuilder().withName("Alice").withPhone("12345")
+        assertFalse(predicate.test(new PersonBuilder().withName("Alice").withPhone("92345678")
                 .withEmail("alice@email.com").withAddress("Main Street").build()));
     }
 
@@ -81,5 +81,81 @@ public class NameContainsKeywordsPredicateTest {
 
         String expected = NameContainsKeywordsPredicate.class.getCanonicalName() + "{keywords=" + keywords + "}";
         assertEquals(expected, predicate.toString());
+    }
+
+    @Test
+    public void test_partialMatch_returnsTrue() {
+        NameContainsKeywordsPredicate predicate =
+                new NameContainsKeywordsPredicate(List.of("Ali"));
+
+        assertTrue(predicate.test(new PersonBuilder().withName("Alice Bob").build()));
+    }
+
+    @Test
+    public void test_fuzzyMatchTypo_returnsTrue() {
+        NameContainsKeywordsPredicate predicate =
+                new NameContainsKeywordsPredicate(List.of("Alic"));
+
+        assertTrue(predicate.test(new PersonBuilder().withName("Alice Bob").build()));
+    }
+
+    @Test
+    public void test_fuzzyMatchMultipleWords_returnsTrue() {
+        NameContainsKeywordsPredicate predicate =
+                new NameContainsKeywordsPredicate(List.of("Bbo"));
+
+        assertTrue(predicate.test(new PersonBuilder().withName("Alice Bob").build()));
+    }
+
+    @Test
+    public void test_fuzzyBelowThreshold_returnsFalse() {
+        NameContainsKeywordsPredicate predicate =
+                new NameContainsKeywordsPredicate(List.of("xyz"));
+
+        assertFalse(predicate.test(new PersonBuilder().withName("Alice Bob").build()));
+    }
+
+    @Test
+    public void test_partialMatchWithinSingleToken_returnsTrue() {
+        NameContainsKeywordsPredicate predicate =
+                new NameContainsKeywordsPredicate(List.of("lic"));
+
+        assertTrue(predicate.test(new PersonBuilder().withName("Alice").build()));
+    }
+
+    @Test
+    public void test_completelyDifferent_returnsFalse() {
+        NameContainsKeywordsPredicate predicate =
+                new NameContainsKeywordsPredicate(List.of("Zebra"));
+
+        assertFalse(predicate.test(new PersonBuilder().withName("Alice Bob").build()));
+    }
+
+    @Test
+    public void test_fuzzyLongerQueryAgainstShorterName_returnsTrue() {
+        // BVA: query length crosses the 5/6-character threshold boundary
+        NameContainsKeywordsPredicate predicate =
+                new NameContainsKeywordsPredicate(List.of("aliceee"));
+
+        assertTrue(predicate.test(new PersonBuilder().withName("Alice Bob").build()));
+    }
+
+    @Test
+    public void test_fuzzyLongerQueryBeyondBoundary_returnsFalse() {
+        // BVA: query length moves further beyond the fuzzy-match boundary
+        NameContainsKeywordsPredicate predicate =
+                new NameContainsKeywordsPredicate(List.of("aliceeee"));
+
+        assertFalse(predicate.test(new PersonBuilder().withName("Alice Bob").build()));
+    }
+
+    @Test
+    public void constructor_nullKeyword_ignoresInvalidKeyword() {
+        // Robustness Testing: null keyword should be ignored instead of crashing.
+        // Error Guessing: malformed keyword list passed directly to the predicate.
+        NameContainsKeywordsPredicate predicate =
+                new NameContainsKeywordsPredicate(Arrays.asList(null, "Alice"));
+
+        assertTrue(predicate.test(new PersonBuilder().withName("Alice Bob").build()));
     }
 }

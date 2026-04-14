@@ -9,14 +9,19 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  */
 public class Name {
 
+    public static final int MAX_LENGTH = 80;
+
     public static final String MESSAGE_CONSTRAINTS =
-            "Names should only contain alphanumeric characters and spaces, and it should not be blank";
+            "Names should only contain English letters (A-Z, a-z) and spaces, "
+            + "and it should not be blank. No digits or special characters are allowed."
+            + "Name must be at most " + MAX_LENGTH + " characters long.";
 
     /*
-     * The first character of the address must not be a whitespace,
-     * otherwise " " (a blank string) becomes a valid input.
+     * The first character must be an English letter (A-Za-z).
+     * Subsequent characters may be English letters or spaces.
+     * Digits and special characters are not permitted.
      */
-    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
+    public static final String VALIDATION_REGEX = "[A-Za-z][A-Za-z ]*";
 
     public final String fullName;
 
@@ -33,9 +38,11 @@ public class Name {
 
     /**
      * Returns true if a given string is a valid name.
+     * Name must match the alphanumeric regex and not exceed {@code MAX_LENGTH} characters.
      */
     public static boolean isValidName(String test) {
-        return test.matches(VALIDATION_REGEX);
+        requireNonNull(test);
+        return test.matches(VALIDATION_REGEX) && test.length() <= MAX_LENGTH;
     }
 
 
@@ -57,6 +64,20 @@ public class Name {
 
         Name otherName = (Name) other;
         return fullName.equals(otherName.fullName);
+    }
+
+    /**
+     * Provides a case-insensitive comparison and is intended for scenarios
+     * such as duplicate detection where names like "John Doe" and "john doe"
+     * should be considered the same.
+     *
+     * @param other  The other {@code Name} to compare with.
+     * @return {@code true} if both names are equal ignoring case, {@code false} otherwise.
+     * @throws NullPointerException if {@code other} is null.
+     */
+    public boolean equalsIgnoreCase(Name other) {
+        requireNonNull(other);
+        return this.fullName.equalsIgnoreCase(other.fullName);
     }
 
     @Override

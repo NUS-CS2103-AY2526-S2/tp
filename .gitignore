@@ -1,23 +1,23 @@
-# Gradle build files
-/.gradle/
-/build/
-src/main/resources/docs/
+# VSCode stuff
+.vscode/*
 
-# IDEA files
-/.idea/
-/out/
-/*.iml
+# Gradle
+.gradle/
+build/
 
-# Storage/log files
-/data/
-/config.json
-/preferences.json
-/*.log.*
-hs_err_pid[0-9]*.log
+# IntelliJ
+.idea/
+*.iml
+out/
 
-# Test sandbox files
-src/test/data/sandbox/
+# Logs
+*.log
+*.log.*
 
-# MacOS custom attributes files created by Finder
+# OS files
 .DS_Store
-docs/_site/
+
+# Runtime data
+data/
+config.json
+preferences.json

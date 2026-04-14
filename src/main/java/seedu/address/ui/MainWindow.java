@@ -1,5 +1,6 @@
 package seedu.address.ui;
 
+
 import java.util.logging.Logger;
 
 import javafx.event.ActionEvent;
@@ -32,8 +33,9 @@ public class MainWindow extends UiPart<Stage> {
 
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
-    private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private ResultDisplay resultDisplay;
+    private CandidateDetailsPanel detailsPanel;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -44,11 +46,15 @@ public class MainWindow extends UiPart<Stage> {
     @FXML
     private StackPane personListPanelPlaceholder;
 
-    @FXML
-    private StackPane resultDisplayPlaceholder;
 
     @FXML
     private StackPane statusbarPlaceholder;
+
+    @FXML
+    private StackPane candidateDetailsContainer;
+
+    @FXML
+    private StackPane commandOutputContainer;
 
     /**
      * Creates a {@code MainWindow} with the given {@code Stage} and {@code Logic}.
@@ -110,17 +116,26 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
+        personListPanel = new PersonListPanel(logic.getFilteredPersonList(),
+                logic.getFullPersonList());
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
-
-        resultDisplay = new ResultDisplay();
-        resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
 
         StatusBarFooter statusBarFooter = new StatusBarFooter(logic.getAddressBookFilePath());
         statusbarPlaceholder.getChildren().add(statusBarFooter.getRoot());
 
         CommandBox commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        detailsPanel = new CandidateDetailsPanel();
+        candidateDetailsContainer.getChildren().add(detailsPanel.getRoot());
+
+        resultDisplay = new ResultDisplay();
+        commandOutputContainer.getChildren().add(resultDisplay.getRoot());
+
+        personListPanel.getPersonListView().getSelectionModel()
+                .selectedItemProperty().addListener((obs, oldSelection, newSelection) -> {
+                    detailsPanel.setPerson(newSelection);
+                });
     }
 
     /**
@@ -176,7 +191,9 @@ public class MainWindow extends UiPart<Stage> {
         try {
             CommandResult commandResult = logic.execute(commandText);
             logger.info("Result: " + commandResult.getFeedbackToUser());
-            resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
+
+            resultDisplay.showSuccess(commandResult.getFeedbackToUser());
+            resultDisplay.showCommand(commandText);
 
             if (commandResult.isShowHelp()) {
                 handleHelp();
@@ -189,7 +206,8 @@ public class MainWindow extends UiPart<Stage> {
             return commandResult;
         } catch (CommandException | ParseException e) {
             logger.info("An error occurred while executing command: " + commandText);
-            resultDisplay.setFeedbackToUser(e.getMessage());
+            resultDisplay.showError(e.getMessage());
+            resultDisplay.showCommand(commandText);
             throw e;
         }
     }
