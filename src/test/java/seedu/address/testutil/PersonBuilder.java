@@ -1,13 +1,17 @@
 package seedu.address.testutil;
 
-import java.util.HashSet;
+import java.util.LinkedHashSet;
 import java.util.Set;
 
-import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.property.Price;
+import seedu.address.model.property.Property;
+import seedu.address.model.property.PropertyAddress;
+import seedu.address.model.property.PropertyType;
+import seedu.address.model.property.Size;
 import seedu.address.model.tag.Tag;
 import seedu.address.model.util.SampleDataUtil;
 
@@ -19,13 +23,12 @@ public class PersonBuilder {
     public static final String DEFAULT_NAME = "Amy Bee";
     public static final String DEFAULT_PHONE = "85355255";
     public static final String DEFAULT_EMAIL = "amy@gmail.com";
-    public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
 
     private Name name;
     private Phone phone;
     private Email email;
-    private Address address;
     private Set<Tag> tags;
+    private Set<Property> properties;
 
     /**
      * Creates a {@code PersonBuilder} with the default details.
@@ -34,8 +37,8 @@ public class PersonBuilder {
         name = new Name(DEFAULT_NAME);
         phone = new Phone(DEFAULT_PHONE);
         email = new Email(DEFAULT_EMAIL);
-        address = new Address(DEFAULT_ADDRESS);
-        tags = new HashSet<>();
+        tags = new LinkedHashSet<>();
+        properties = new LinkedHashSet<>();
     }
 
     /**
@@ -45,8 +48,8 @@ public class PersonBuilder {
         name = personToCopy.getName();
         phone = personToCopy.getPhone();
         email = personToCopy.getEmail();
-        address = personToCopy.getAddress();
-        tags = new HashSet<>(personToCopy.getTags());
+        tags = new LinkedHashSet<>(personToCopy.getTags());
+        properties = new LinkedHashSet<>(personToCopy.getProperties());
     }
 
     /**
@@ -66,14 +69,6 @@ public class PersonBuilder {
     }
 
     /**
-     * Sets the {@code Address} of the {@code Person} that we are building.
-     */
-    public PersonBuilder withAddress(String address) {
-        this.address = new Address(address);
-        return this;
-    }
-
-    /**
      * Sets the {@code Phone} of the {@code Person} that we are building.
      */
     public PersonBuilder withPhone(String phone) {
@@ -89,8 +84,28 @@ public class PersonBuilder {
         return this;
     }
 
+    /**
+     * Adds a property to the person being built.
+     */
+    public PersonBuilder withProperty(String propertyAddress, String price, String size, String type) {
+        properties.add(new Property(
+                new PropertyAddress(propertyAddress),
+                new Price(price),
+                new Size(size),
+                new PropertyType(type)));
+        return this;
+    }
+
+    /**
+     * Sets the {@code properties} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withProperties(Set<Property> properties) {
+        this.properties = new LinkedHashSet<>(properties);
+        return this;
+    }
+
     public Person build() {
-        return new Person(name, phone, email, address, tags);
+        return new Person(name, phone, email, tags, properties);
     }
 
 }

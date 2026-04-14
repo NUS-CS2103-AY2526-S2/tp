@@ -13,19 +13,22 @@ import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
-import seedu.address.logic.commands.AddCommand;
+import seedu.address.logic.commands.AddClientCommand;
 import seedu.address.logic.commands.ClearCommand;
-import seedu.address.logic.commands.DeleteCommand;
-import seedu.address.logic.commands.EditCommand;
-import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
+import seedu.address.logic.commands.DeleteClientCommand;
 import seedu.address.logic.commands.ExitCommand;
-import seedu.address.logic.commands.FindCommand;
+import seedu.address.logic.commands.FilterClientCommand;
+import seedu.address.logic.commands.FilterPropertyCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.RemarkPropertyCommand;
+import seedu.address.logic.commands.SortPropertyCommand;
+import seedu.address.logic.commands.ViewClientCommand;
+import seedu.address.logic.commands.ViewPropertyCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
 import seedu.address.model.person.Person;
-import seedu.address.testutil.EditPersonDescriptorBuilder;
+import seedu.address.model.person.PersonMatchesFilterPredicate;
+import seedu.address.model.property.PropertyMatchesFilterPredicate;
 import seedu.address.testutil.PersonBuilder;
 import seedu.address.testutil.PersonUtil;
 
@@ -36,8 +39,8 @@ public class AddressBookParserTest {
     @Test
     public void parseCommand_add() throws Exception {
         Person person = new PersonBuilder().build();
-        AddCommand command = (AddCommand) parser.parseCommand(PersonUtil.getAddCommand(person));
-        assertEquals(new AddCommand(person), command);
+        AddClientCommand command = (AddClientCommand) parser.parseCommand(PersonUtil.getAddClientCommand(person));
+        assertEquals(new AddClientCommand(person), command);
     }
 
     @Test
@@ -48,18 +51,9 @@ public class AddressBookParserTest {
 
     @Test
     public void parseCommand_delete() throws Exception {
-        DeleteCommand command = (DeleteCommand) parser.parseCommand(
-                DeleteCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
-        assertEquals(new DeleteCommand(INDEX_FIRST_PERSON), command);
-    }
-
-    @Test
-    public void parseCommand_edit() throws Exception {
-        Person person = new PersonBuilder().build();
-        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder(person).build();
-        EditCommand command = (EditCommand) parser.parseCommand(EditCommand.COMMAND_WORD + " "
-                + INDEX_FIRST_PERSON.getOneBased() + " " + PersonUtil.getEditPersonDescriptorDetails(descriptor));
-        assertEquals(new EditCommand(INDEX_FIRST_PERSON, descriptor), command);
+        DeleteClientCommand command = (DeleteClientCommand) parser.parseCommand(
+                DeleteClientCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
+        assertEquals(new DeleteClientCommand(INDEX_FIRST_PERSON), command);
     }
 
     @Test
@@ -69,11 +63,64 @@ public class AddressBookParserTest {
     }
 
     @Test
-    public void parseCommand_find() throws Exception {
+    public void parseCommand_filterClient() throws Exception {
         List<String> keywords = Arrays.asList("foo", "bar", "baz");
-        FindCommand command = (FindCommand) parser.parseCommand(
-                FindCommand.COMMAND_WORD + " " + keywords.stream().collect(Collectors.joining(" ")));
-        assertEquals(new FindCommand(new NameContainsKeywordsPredicate(keywords)), command);
+        FilterClientCommand nameCommand = (FilterClientCommand) parser.parseCommand(
+                FilterClientCommand.COMMAND_WORD + " n/"
+                + keywords.stream().collect(Collectors.joining(" ")));
+        assertEquals(new FilterClientCommand(new PersonMatchesFilterPredicate(keywords, List.of())), nameCommand);
+
+        List<String> tagKeywords = Arrays.asList("owesMoney", "friends");
+        FilterClientCommand tagCommand = (FilterClientCommand) parser.parseCommand(
+                FilterClientCommand.COMMAND_WORD + " t/"
+                + tagKeywords.stream().collect(Collectors.joining(" ")));
+        assertEquals(new FilterClientCommand(new PersonMatchesFilterPredicate(List.of(), tagKeywords)), tagCommand);
+
+        FilterClientCommand nameAndTagCommand = (FilterClientCommand) parser.parseCommand(
+                FilterClientCommand.COMMAND_WORD + " n/"
+                + keywords.stream().collect(Collectors.joining(" "))
+                + " t/" + tagKeywords.stream().collect(Collectors.joining(" ")));
+        assertEquals(new FilterClientCommand(new PersonMatchesFilterPredicate(
+                keywords, tagKeywords)), nameAndTagCommand);
+
+    }
+
+    @Test
+    public void parseCommand_filterProperty() throws Exception {
+        List<String> keywords = Arrays.asList("clementi", "punggol");
+        FilterPropertyCommand command = (FilterPropertyCommand) parser.parseCommand(
+                FilterPropertyCommand.COMMAND_WORD + " a/"
+                + keywords.stream().collect(Collectors.joining(" ")));
+        assertEquals(new FilterPropertyCommand(new PropertyMatchesFilterPredicate(
+            keywords, List.of(), 0, Long.MAX_VALUE, 0, Long.MAX_VALUE)), command);
+    }
+
+    @Test
+    public void parseCommand_remarkProperty() throws Exception {
+        RemarkPropertyCommand command = (RemarkPropertyCommand) parser.parseCommand(
+                RemarkPropertyCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased() + " r/Near MRT");
+        assertEquals(new RemarkPropertyCommand(INDEX_FIRST_PERSON, "Near MRT"), command);
+    }
+
+    @Test
+    public void parseCommand_sortProperty() throws Exception {
+        SortPropertyCommand command = (SortPropertyCommand) parser.parseCommand(
+                SortPropertyCommand.COMMAND_WORD + " st/price o/up");
+        assertEquals(new SortPropertyCommand("price", "up"), command);
+    }
+
+    @Test
+    public void parseCommand_viewClient() throws Exception {
+        ViewClientCommand command = (ViewClientCommand) parser.parseCommand(
+                ViewClientCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
+        assertEquals(new ViewClientCommand(INDEX_FIRST_PERSON), command);
+    }
+
+    @Test
+    public void parseCommand_viewProperty() throws Exception {
+        ViewPropertyCommand command = (ViewPropertyCommand) parser.parseCommand(
+                ViewPropertyCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
+        assertEquals(new ViewPropertyCommand(INDEX_FIRST_PERSON), command);
     }
 
     @Test

@@ -1,59 +1,58 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Khoo Wui Kong
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/wuikong.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/wuikong)]
 
-* Role: Project Advisor
+* Role: Developer
+* Role: Integration
 
-### Jane Doe
+### Liu Zhiyuan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/liu-zhiyuan-source.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/LIU-ZHIYUAN-source)]
+[[portfolio](team/zhiyuan.md)]
 
 * Role: Team Lead
 * Responsibilities: UI
 
-### Johnny Doe
+### Ong Yong Yue
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/ongyongyue.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/ongyongyue)]
+
+* Role: Team Member
+* Responsibilities: Do Stuff
+
+### Ryan Ngau
+
+<img src="images/creomeow.png" width="200px">
+
+[[github](http://github.com/creomeow)]
 
 * Role: Developer
-* Responsibilities: Data
+* Responsibilities: intern
 
-### Jean Doe
+### Wong Han Yao
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/superwhynot.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/superwhynot)]
 
 * Role: Developer
 * Responsibilities: UI
