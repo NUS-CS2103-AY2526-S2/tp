@@ -4,12 +4,16 @@ import static java.util.Objects.requireNonNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static seedu.address.logic.Messages.MESSAGE_DUPLICATE_PHONE;
+import static seedu.address.logic.Messages.MESSAGE_DUPLICATE_RESIDENT;
+import static seedu.address.logic.Messages.MESSAGE_DUPLICATE_UNITNUMBER;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalPersons.ALICE;
+import static seedu.address.testutil.TypicalResidents.ALICE;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
@@ -22,41 +26,67 @@ import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
-import seedu.address.model.person.Person;
-import seedu.address.testutil.PersonBuilder;
+import seedu.address.model.resident.Phone;
+import seedu.address.model.resident.Resident;
+import seedu.address.model.resident.UnitNumber;
+import seedu.address.testutil.ResidentBuilder;
 
 public class AddCommandTest {
 
     @Test
-    public void constructor_nullPerson_throwsNullPointerException() {
+    public void constructor_nullResident_throwsNullPointerException() {
         assertThrows(NullPointerException.class, () -> new AddCommand(null));
     }
 
     @Test
-    public void execute_personAcceptedByModel_addSuccessful() throws Exception {
-        ModelStubAcceptingPersonAdded modelStub = new ModelStubAcceptingPersonAdded();
-        Person validPerson = new PersonBuilder().build();
+    public void execute_residentAcceptedByModel_addSuccessful() throws Exception {
+        ModelStubAcceptingResidentAdded modelStub = new ModelStubAcceptingResidentAdded();
+        Resident validResident = new ResidentBuilder().build();
 
-        CommandResult commandResult = new AddCommand(validPerson).execute(modelStub);
+        CommandResult commandResult = new AddCommand(validResident).execute(modelStub);
 
-        assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPerson)),
+        assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validResident)),
                 commandResult.getFeedbackToUser());
-        assertEquals(Arrays.asList(validPerson), modelStub.personsAdded);
+        assertEquals(Arrays.asList(validResident), modelStub.residentsAdded);
     }
 
     @Test
-    public void execute_duplicatePerson_throwsCommandException() {
-        Person validPerson = new PersonBuilder().build();
-        AddCommand addCommand = new AddCommand(validPerson);
-        ModelStub modelStub = new ModelStubWithPerson(validPerson);
+    public void execute_duplicateResident_throwsCommandException() {
+        Resident validResident = new ResidentBuilder().build();
+        AddCommand addCommand = new AddCommand(validResident);
+        ModelStub modelStub = new ModelStubWithResident(validResident);
 
-        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, () -> addCommand.execute(modelStub));
+        assertThrows(CommandException.class,
+                MESSAGE_DUPLICATE_RESIDENT, () -> addCommand.execute(modelStub));
+    }
+
+    @Test
+    public void execute_duplicatePhone_throwsCommandException() {
+        Resident validResident = new ResidentBuilder().withPhone("98765432").build();
+        AddCommand addCommand = new AddCommand(validResident);
+        // Stub that specifically reports the phone is taken
+        // since no duplicate phone should be found
+        ModelStub modelStub = new ModelStubWithPhone(new Phone("98765432"));
+
+        assertThrows(CommandException.class,
+                MESSAGE_DUPLICATE_PHONE, () -> addCommand.execute(modelStub));
+    }
+
+    @Test
+    public void execute_duplicateUnitNumber_throwsCommandException() {
+        Resident validResident = new ResidentBuilder().withUnitNumber("01-01").build();
+        AddCommand addCommand = new AddCommand(validResident);
+        // Stub that specifically reports the unit is taken
+        ModelStub modelStub = new ModelStubWithUnitNumber(new UnitNumber("01-01"));
+
+        assertThrows(CommandException.class,
+                MESSAGE_DUPLICATE_UNITNUMBER, () -> addCommand.execute(modelStub));
     }
 
     @Test
     public void equals() {
-        Person alice = new PersonBuilder().withName("Alice").build();
-        Person bob = new PersonBuilder().withName("Bob").build();
+        Resident alice = new ResidentBuilder().withName("Alice").build();
+        Resident bob = new ResidentBuilder().withName("Bob").build();
         AddCommand addAliceCommand = new AddCommand(alice);
         AddCommand addBobCommand = new AddCommand(bob);
 
@@ -119,7 +149,7 @@ public class AddCommandTest {
         }
 
         @Override
-        public void addPerson(Person person) {
+        public void addResident(Resident resident) {
             throw new AssertionError("This method should not be called.");
         }
 
@@ -134,71 +164,169 @@ public class AddCommandTest {
         }
 
         @Override
-        public boolean hasPerson(Person person) {
+        public boolean hasResident(Resident resident) {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
-        public void deletePerson(Person target) {
+        public void deleteResident(Resident target) {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
-        public void setPerson(Person target, Person editedPerson) {
+        public void setResident(Resident target, Resident editedResident) {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
-        public ObservableList<Person> getFilteredPersonList() {
+        public ObservableList<Resident> getFilteredResidentList() {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
-        public void updateFilteredPersonList(Predicate<Person> predicate) {
+        public boolean hasListEntries() {
+            return false;
+        }
+
+        @Override
+        public void updateFilteredResidentsList(Predicate<Resident> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateSortedResidentsList(Comparator<Resident> comparator) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void resetSortedResidentsList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean hasPhone(Phone phone) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean hasUnitNumber(UnitNumber unitNumber) {
             throw new AssertionError("This method should not be called.");
         }
     }
 
     /**
-     * A Model stub that contains a single person.
+     * A Model stub that contains a single resident.
      */
-    private class ModelStubWithPerson extends ModelStub {
-        private final Person person;
+    private class ModelStubWithResident extends ModelStub {
+        private final Resident resident;
 
-        ModelStubWithPerson(Person person) {
-            requireNonNull(person);
-            this.person = person;
+        ModelStubWithResident(Resident resident) {
+            requireNonNull(resident);
+            this.resident = resident;
         }
 
         @Override
-        public boolean hasPerson(Person person) {
-            requireNonNull(person);
-            return this.person.isSamePerson(person);
+        public boolean hasResident(Resident resident) {
+            requireNonNull(resident);
+            return this.resident.isSameResident(resident);
+        }
+
+
+    }
+
+    /**
+     * A Model stub that contains a specific phone number.
+     *
+     */
+    private class ModelStubWithPhone extends ModelStub {
+        private final Phone phone;
+
+        ModelStubWithPhone(Phone phone) {
+            requireNonNull(phone);
+            this.phone = phone;
+        }
+
+        @Override
+        public boolean hasPhone(Phone phone) {
+            requireNonNull(phone);
+            return this.phone.equals(phone); // Return true if it matches
+        }
+
+        @Override
+        public boolean hasUnitNumber(UnitNumber unitNumber) {
+            // to prevent assertion Error
+            return false;
+        }
+
+        @Override
+        public boolean hasResident(Resident resident) {
+            // to prevent assertion Error
+            return false;
         }
     }
 
     /**
-     * A Model stub that always accept the person being added.
+     * A Model stub that contains a specific unitNumber.
      */
-    private class ModelStubAcceptingPersonAdded extends ModelStub {
-        final ArrayList<Person> personsAdded = new ArrayList<>();
+    private class ModelStubWithUnitNumber extends ModelStub {
+        private final UnitNumber unitNumber;
 
-        @Override
-        public boolean hasPerson(Person person) {
-            requireNonNull(person);
-            return personsAdded.stream().anyMatch(person::isSamePerson);
+        ModelStubWithUnitNumber(UnitNumber unitNumber) {
+            this.unitNumber = unitNumber;
         }
 
         @Override
-        public void addPerson(Person person) {
-            requireNonNull(person);
-            personsAdded.add(person);
+        public boolean hasUnitNumber(UnitNumber unitNumber) {
+            return this.unitNumber.equals(unitNumber);
+        }
+
+        @Override
+        public boolean hasPhone(Phone phone) {
+            // to prevent assertion Error
+            return false;
+        }
+
+        @Override
+        public boolean hasResident(Resident resident) {
+            // to prevent assertion Error
+            return false;
+        }
+    }
+
+    /**
+     * A Model stub that always accept the resident being added.
+     */
+    private class ModelStubAcceptingResidentAdded extends ModelStub {
+        final ArrayList<Resident> residentsAdded = new ArrayList<>();
+
+        @Override
+        public boolean hasResident(Resident resident) {
+            requireNonNull(resident);
+            return residentsAdded.stream().anyMatch(resident::isSameResident);
+        }
+
+        @Override
+        public void addResident(Resident resident) {
+            requireNonNull(resident);
+            residentsAdded.add(resident);
         }
 
         @Override
         public ReadOnlyAddressBook getAddressBook() {
             return new AddressBook();
         }
+
+        @Override
+        public boolean hasPhone(Phone phone) {
+            return false;
+        }
+
+        @Override
+        public boolean hasUnitNumber(UnitNumber unitNumber) {
+            return false;
+        }
     }
+
+
 
 }

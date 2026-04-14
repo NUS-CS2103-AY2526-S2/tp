@@ -1,18 +1,21 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
-import seedu.address.model.person.Person;
+import seedu.address.model.resident.Phone;
+import seedu.address.model.resident.Resident;
+import seedu.address.model.resident.UnitNumber;
 
 /**
  * The API of the Model component.
  */
 public interface Model {
     /** {@code Predicate} that always evaluate to true */
-    Predicate<Person> PREDICATE_SHOW_ALL_PERSONS = unused -> true;
+    Predicate<Resident> PREDICATE_SHOW_ALL_RESIDENTS = unused -> true;
 
     /**
      * Replaces user prefs data with the data in {@code userPrefs}.
@@ -53,35 +56,67 @@ public interface Model {
     ReadOnlyAddressBook getAddressBook();
 
     /**
-     * Returns true if a person with the same identity as {@code person} exists in the address book.
+     * Returns true if a resident with the same identity as {@code resident} exists in the address book.
      */
-    boolean hasPerson(Person person);
+    boolean hasResident(Resident resident);
 
     /**
-     * Deletes the given person.
-     * The person must exist in the address book.
+     * Deletes the given resident.
+     * The resident must exist in the address book.
      */
-    void deletePerson(Person target);
+    void deleteResident(Resident target);
 
     /**
-     * Adds the given person.
-     * {@code person} must not already exist in the address book.
+     * Adds the given resident.
+     * {@code resident} must not already exist in the address book.
      */
-    void addPerson(Person person);
+    void addResident(Resident resident);
 
     /**
-     * Replaces the given person {@code target} with {@code editedPerson}.
+     * Replaces the given resident {@code target} with {@code editedResident}.
      * {@code target} must exist in the address book.
-     * The person identity of {@code editedPerson} must not be the same as another existing person in the address book.
+     * The resident identity of {@code editedResident}
+     * must not be the same as another existing resident in the address book.
      */
-    void setPerson(Person target, Person editedPerson);
+    void setResident(Resident target, Resident editedResident);
 
-    /** Returns an unmodifiable view of the filtered person list */
-    ObservableList<Person> getFilteredPersonList();
+    /** Returns an unmodifiable view of the filtered resident list */
+    ObservableList<Resident> getFilteredResidentList();
 
     /**
-     * Updates the filter of the filtered person list to filter by the given {@code predicate}.
+     * Returns true if the current list has entries.
+     * @return True if the current list has entries.
+     */
+    boolean hasListEntries();
+
+    /**
+     * Updates the filter of the filtered residents list to filter by the given {@code predicate}.
      * @throws NullPointerException if {@code predicate} is null.
      */
-    void updateFilteredPersonList(Predicate<Person> predicate);
+    void updateFilteredResidentsList(Predicate<Resident> predicate);
+
+    /**
+     * Updates the sort order of the displayed residents list using the given {@code comparator}.
+     * @throws NullPointerException if {@code comparator} is null.
+     */
+    void updateSortedResidentsList(Comparator<Resident> comparator);
+
+    /**
+     * Resets the sort order of the displayed residents list.
+     */
+    void resetSortedResidentsList();
+
+    /**
+     * Returns true if the current list has resident with the {@code phone}.
+     * @param phone
+     * @return True if the current list has resident with the {@code phone}.
+     */
+    boolean hasPhone(Phone phone);
+
+    /**
+     * Returns true if the current list has resident with the {@code unitNumber}.
+     * @param unitNumber
+     * @return True if the current list has resident with the {@code unitNumber}.
+     */
+    boolean hasUnitNumber(UnitNumber unitNumber);
 }

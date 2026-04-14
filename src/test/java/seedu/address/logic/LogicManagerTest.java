@@ -1,18 +1,19 @@
 package seedu.address.logic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static seedu.address.logic.Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX;
+import static seedu.address.logic.Messages.MESSAGE_INVALID_RESIDENT_DISPLAYED_INDEX;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
 import static seedu.address.logic.commands.CommandTestUtil.ADDRESS_DESC_AMY;
-import static seedu.address.logic.commands.CommandTestUtil.EMAIL_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.ROLE_DESC_AMY;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalPersons.AMY;
+import static seedu.address.testutil.TypicalResidents.AMY;
 
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.Path;
+import java.util.Arrays;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,17 +22,18 @@ import org.junit.jupiter.api.io.TempDir;
 import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.SortCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.UserPrefs;
-import seedu.address.model.person.Person;
+import seedu.address.model.resident.Resident;
 import seedu.address.storage.JsonAddressBookStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
 import seedu.address.storage.StorageManager;
-import seedu.address.testutil.PersonBuilder;
+import seedu.address.testutil.ResidentBuilder;
 
 public class LogicManagerTest {
     private static final IOException DUMMY_IO_EXCEPTION = new IOException("dummy IO exception");
@@ -61,13 +63,61 @@ public class LogicManagerTest {
     @Test
     public void execute_commandExecutionError_throwsCommandException() {
         String deleteCommand = "delete 9";
-        assertCommandException(deleteCommand, MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        assertCommandException(deleteCommand, MESSAGE_INVALID_RESIDENT_DISPLAYED_INDEX);
+    }
+
+    @Test
+    public void execute_validCommand_empty() throws Exception {
+        String listCommand = ListCommand.COMMAND_WORD;
+        assertCommandSuccess(listCommand, ListCommand.MESSAGE_EMPTY, model);
     }
 
     @Test
     public void execute_validCommand_success() throws Exception {
         String listCommand = ListCommand.COMMAND_WORD;
+        model.addResident(new ResidentBuilder(AMY).build());
         assertCommandSuccess(listCommand, ListCommand.MESSAGE_SUCCESS, model);
+    }
+
+    @Test
+    public void execute_sortCommand_sortsDisplayedResidentList() throws Exception {
+        //Keeping these test residents local until we need more hardening of sort command logic
+        Resident zed = new ResidentBuilder().withName("Zed Tan").withPhone("300").withUnitNumber("Gamma Block").build();
+        Resident amy = new ResidentBuilder().withName("Amy Lim").withPhone("200").withUnitNumber("Alpha Block").build();
+        Resident mike = new ResidentBuilder().withName("Mike Goh").withPhone("100").withUnitNumber("Beta Block")
+                .build();
+        model.addResident(zed);
+        model.addResident(amy);
+        model.addResident(mike);
+
+        CommandResult result = logic.execute(SortCommand.COMMAND_WORD + " name");
+
+        assertEquals(getExpectedSortSuccessMessage(SortCommand.SortField.NAME), result.getFeedbackToUser());
+        assertEquals(Arrays.asList(amy, mike, zed), logic.getFilteredResidentList());
+    }
+
+    @Test
+    public void execute_sortCommandWithoutField_throwsParseException() {
+        assertParseException(SortCommand.COMMAND_WORD,
+                String.format(Messages.MESSAGE_INVALID_COMMAND_FORMAT, SortCommand.MESSAGE_USAGE));
+    }
+
+    @Test
+    public void execute_listAfterSort_resetsDisplayedResidentOrder() throws Exception {
+        Resident zed = new ResidentBuilder().withName("Zed Tan").withPhone("300").withUnitNumber("Gamma Block").build();
+        Resident amy = new ResidentBuilder().withName("Amy Lim").withPhone("1000")
+                .withUnitNumber("Alpha Block").build();
+        Resident mike = new ResidentBuilder().withName("Mike Goh").withPhone("200").withUnitNumber("Beta Block")
+                .build();
+        model.addResident(zed);
+        model.addResident(amy);
+        model.addResident(mike);
+
+        logic.execute(SortCommand.COMMAND_WORD + " name");
+        CommandResult result = logic.execute(ListCommand.COMMAND_WORD);
+
+        assertEquals(ListCommand.MESSAGE_SUCCESS, result.getFeedbackToUser());
+        assertEquals(Arrays.asList(zed, amy, mike), logic.getFilteredResidentList());
     }
 
     @Test
@@ -83,8 +133,8 @@ public class LogicManagerTest {
     }
 
     @Test
-    public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
-        assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredPersonList().remove(0));
+    public void getFilteredResidentList_modifyList_throwsUnsupportedOperationException() {
+        assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredResidentList().remove(0));
     }
 
     /**
@@ -166,10 +216,14 @@ public class LogicManagerTest {
 
         // Triggers the saveAddressBook method by executing an add command
         String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
-                + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
-        Person expectedPerson = new PersonBuilder(AMY).withTags().build();
+                 + ADDRESS_DESC_AMY + ROLE_DESC_AMY;
+        Resident expectedResident = new ResidentBuilder(AMY).build();
         ModelManager expectedModel = new ModelManager();
-        expectedModel.addPerson(expectedPerson);
+        expectedModel.addResident(expectedResident);
         assertCommandFailure(addCommand, CommandException.class, expectedMessage, expectedModel);
+    }
+
+    private String getExpectedSortSuccessMessage(SortCommand.SortField sortField) {
+        return String.format("Sorted residents by %s in ascending order.", sortField.getDisplayName());
     }
 }

@@ -1,0 +1,9 @@
+{
+  "residents": [ {
+    "name": "Hans Muster",
+    "phone": "invalid-phone",
+    "email": "invalid@email!3e",
+    "address": "4th street",
+    "role": "INVALIDrole"
+  } ]
+}

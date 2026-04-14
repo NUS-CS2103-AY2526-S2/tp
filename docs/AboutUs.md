@@ -1,59 +1,48 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+    title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Lee Qi Zheng
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/iamqz.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/iamqz)]
 
-* Role: Project Advisor
+* Role: Team Lead, Scheduling & Deliverables
+* Responsibilities: Overall project coordination, defining, allocating and tracking tasks, ensuring tasks are done on time and in the right format
 
-### Jane Doe
+### Nguyen Huy Dat (Andrew)
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/andrew250402.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/andrew250402)]
 
-* Role: Team Lead
-* Responsibilities: UI
+* Role: Documentation, Code Quality
+* Responsibilities: Quality of various project documents, ensuring adherence to coding standards and code quality
 
-### Johnny Doe
+### Ronald Pang
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/frrostyboi.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/frrostyboi)]
 
-* Role: Developer
-* Responsibilities: Data
+* Role: Code Quality, Integration
+* Responsibilities: Versioning of the code, maintaining the code repository, integrating various parts of the software to create a whole
 
-### Jean Doe
+### Sherman Liam
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/siimen111.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/Siimen111)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: UI
+* Role: Testing
+* Responsibilities: Ensuring the various features and components of the project work as intended

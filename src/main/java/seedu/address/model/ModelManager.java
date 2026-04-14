@@ -4,14 +4,18 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
-import seedu.address.model.person.Person;
+import seedu.address.model.resident.Phone;
+import seedu.address.model.resident.Resident;
+import seedu.address.model.resident.UnitNumber;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -21,7 +25,8 @@ public class ModelManager implements Model {
 
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
-    private final FilteredList<Person> filteredPersons;
+    private final FilteredList<Resident> filteredResidents;
+    private final SortedList<Resident> sortedResidents;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -33,7 +38,8 @@ public class ModelManager implements Model {
 
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
-        filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        filteredResidents = new FilteredList<>(this.addressBook.getResidentList());
+        sortedResidents = new SortedList<>(filteredResidents);
     }
 
     public ModelManager() {
@@ -88,44 +94,73 @@ public class ModelManager implements Model {
     }
 
     @Override
-    public boolean hasPerson(Person person) {
-        requireNonNull(person);
-        return addressBook.hasPerson(person);
+    public boolean hasResident(Resident resident) {
+        requireNonNull(resident);
+        return addressBook.hasResident(resident);
     }
 
     @Override
-    public void deletePerson(Person target) {
-        addressBook.removePerson(target);
+    public void deleteResident(Resident target) {
+        addressBook.removeResident(target);
     }
 
     @Override
-    public void addPerson(Person person) {
-        addressBook.addPerson(person);
-        updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+    public void addResident(Resident resident) {
+        addressBook.addResident(resident);
+        updateFilteredResidentsList(PREDICATE_SHOW_ALL_RESIDENTS);
     }
 
     @Override
-    public void setPerson(Person target, Person editedPerson) {
-        requireAllNonNull(target, editedPerson);
+    public void setResident(Resident target, Resident editedResident) {
+        requireAllNonNull(target, editedResident);
 
-        addressBook.setPerson(target, editedPerson);
+        addressBook.setResident(target, editedResident);
     }
 
-    //=========== Filtered Person List Accessors =============================================================
+    //=========== Filtered Resident List Accessors =============================================================
 
     /**
-     * Returns an unmodifiable view of the list of {@code Person} backed by the internal list of
+     * Returns an unmodifiable view of the list of {@code Resident} backed by the internal list of
      * {@code versionedAddressBook}
      */
     @Override
-    public ObservableList<Person> getFilteredPersonList() {
-        return filteredPersons;
+    public ObservableList<Resident> getFilteredResidentList() {
+        return sortedResidents;
     }
 
     @Override
-    public void updateFilteredPersonList(Predicate<Person> predicate) {
+    public boolean hasListEntries() {
+        return !getFilteredResidentList().isEmpty();
+    }
+
+    @Override
+    public void updateFilteredResidentsList(Predicate<Resident> predicate) {
         requireNonNull(predicate);
-        filteredPersons.setPredicate(predicate);
+        filteredResidents.setPredicate(predicate);
+    }
+
+    @Override
+    public void updateSortedResidentsList(Comparator<Resident> comparator) {
+        requireNonNull(comparator);
+        sortedResidents.setComparator(comparator);
+    }
+
+    @Override
+    public void resetSortedResidentsList() {
+        sortedResidents.setComparator(null);
+    }
+
+    @Override
+    public boolean hasPhone(Phone phone) {
+        requireNonNull(phone);
+        return addressBook.getResidentList().stream().anyMatch(resident -> resident.getPhone().equals(phone));
+    }
+
+    @Override
+    public boolean hasUnitNumber(UnitNumber unitNumber) {
+        requireNonNull(unitNumber);
+        return addressBook.getResidentList().stream()
+                .anyMatch(resident -> resident.getUnitNumber().equals(unitNumber));
     }
 
     @Override
@@ -142,7 +177,8 @@ public class ModelManager implements Model {
         ModelManager otherModelManager = (ModelManager) other;
         return addressBook.equals(otherModelManager.addressBook)
                 && userPrefs.equals(otherModelManager.userPrefs)
-                && filteredPersons.equals(otherModelManager.filteredPersons);
+                && filteredResidents.equals(otherModelManager.filteredResidents)
+                && sortedResidents.equals(otherModelManager.sortedResidents);
     }
 
 }
