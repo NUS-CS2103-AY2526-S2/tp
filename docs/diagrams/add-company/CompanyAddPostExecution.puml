@@ -1,0 +1,24 @@
+@startuml company-add-post-execution /' Renames the file to kebab-case when exported as an image.'/
+!include ../style.puml
+skinparam ArrowFontStyle plain
+
+skinparam shadowing false
+skinparam ObjectFontColor #FFFFFF
+skinparam ObjectAttributeFontColor #FFFFFF
+skinparam ObjectBorderColor #FFFFFF
+
+show objects
+show members
+
+object "<u>:ModelManager</u>" as ModelManager MODEL_COLOR
+object "<u>:HitList</u>" as HitList MODEL_COLOR
+object "<u>:UniqueCompanyList</u>" as UniqueCompanyList MODEL_COLOR
+object "<u>:Company</u>" as Company MODEL_COLOR
+
+ModelManager --> HitList
+HitList --> UniqueCompanyList
+UniqueCompanyList --> Company : contains >
+
+Company : companyName = "Google"
+Company : companyDescription = "Tech Company"
+@enduml

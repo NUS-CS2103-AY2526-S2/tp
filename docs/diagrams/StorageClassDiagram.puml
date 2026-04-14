@@ -1,4 +1,4 @@
-@startuml
+@startuml storage-class-diagram /' Renames the file to kebab-case when exported as an image.'/
 !include style.puml
 skinparam arrowThickness 1.1
 skinparam arrowColor STORAGE_COLOR
@@ -14,12 +14,14 @@ Class JsonUserPrefsStorage
 Class "<<interface>>\nStorage" as Storage
 Class StorageManager
 
-package "AddressBook Storage" #F4F6F6{
-Class "<<interface>>\nAddressBookStorage" as AddressBookStorage
-Class JsonAddressBookStorage
-Class JsonSerializableAddressBook
+package "HitList Storage" #F4F6F6{
+Class "<<interface>>\nHitListStorage" as HitListStorage
+Class JsonHitListStorage
+Class JsonSerializableHitList
 Class JsonAdaptedPerson
-Class JsonAdaptedTag
+Class JsonAdaptedGroup
+Class JsonAdaptedCompany
+Class JsonAdaptedRole
 }
 
 }
@@ -29,15 +31,18 @@ HiddenOutside ..> Storage
 
 StorageManager .up.|> Storage
 StorageManager -up-> "1" UserPrefsStorage
-StorageManager -up-> "1" AddressBookStorage
+StorageManager -up-> "1" HitListStorage
 
 Storage -left-|> UserPrefsStorage
-Storage -right-|> AddressBookStorage
+Storage -right-|> HitListStorage
 
 JsonUserPrefsStorage .up.|> UserPrefsStorage
-JsonAddressBookStorage .up.|> AddressBookStorage
-JsonAddressBookStorage ..> JsonSerializableAddressBook
-JsonSerializableAddressBook --> "*" JsonAdaptedPerson
-JsonAdaptedPerson --> "*" JsonAdaptedTag
+JsonHitListStorage .up.|> HitListStorage
+JsonHitListStorage ..> JsonSerializableHitList
+JsonSerializableHitList --> "*" JsonAdaptedPerson
+JsonSerializableHitList --> "*" JsonAdaptedGroup
+JsonSerializableHitList --> "*" JsonAdaptedCompany
+JsonSerializableHitList --> "*" JsonAdaptedRole
+
 
 @enduml

@@ -1,59 +1,56 @@
 ---
-layout: page
-title: About Us
+layout: default.md
+title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Luke Tan Zhi Yong
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/lukeetann.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/lukeetann)]
 
-* Role: Project Advisor
+* Role: Developer
 
-### Jane Doe
+### Eugenio Manansala
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/egg-fish.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/Egg-Fish)]
 
-* Role: Team Lead
-* Responsibilities: UI
+* Role: Developer
 
-### Johnny Doe
+### Ngui Jia Le Sherlena
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/c4rr0t02.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[homepage](https://sherlena.c4rr0ting.com)]
+[[github](https://github.com/C4RR0T02)]
 
 * Role: Developer
 * Responsibilities: Data
 
-### Jean Doe
+### Nicholas Ling
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/niclzy.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/niclzy)]
 
 * Role: Developer
 * Responsibilities: Dev Ops + Threading
 
-### James Doe
+### Zuriel Shanley Tanyory
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/leiruz.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/leiruz)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: Data

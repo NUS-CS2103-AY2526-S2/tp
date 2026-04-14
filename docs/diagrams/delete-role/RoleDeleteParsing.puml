@@ -1,0 +1,22 @@
+@startuml role-delete-parsing /' Renames the file to kebab-case when exported as an image.'/
+!include ../style.puml
+skinparam ArrowFontStyle plain
+
+skinparam shadowing false
+skinparam ObjectFontColor #FFFFFF
+skinparam ObjectAttributeFontColor #FFFFFF
+skinparam ObjectBorderColor #FFFFFF
+
+show objects
+show members
+
+object "<u>:HitListParser</u>" as HitListParser LOGIC_COLOR
+object "<u>:DeleteCompanyRoleCommandParser</u>" as Parser LOGIC_COLOR
+object "<u>d:DeleteCompanyRoleCommand</u>" as Command LOGIC_COLOR
+
+HitListParser ..> Parser : creates >
+Parser ..> Command : creates >
+
+Command : companyName = "Google"
+Command : roleName = "Software Engineer"
+@enduml

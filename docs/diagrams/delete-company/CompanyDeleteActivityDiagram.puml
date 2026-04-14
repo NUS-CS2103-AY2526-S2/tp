@@ -1,0 +1,22 @@
+@startuml company-delete-activity-diagram /' Renames the file to kebab-case when exported as an image.'/
+skinparam ActivityFontSize 15
+skinparam ArrowFontSize 12
+start
+:User executes command;
+
+if () then ([Command format is valid])
+    :Parse target (Index or Name);
+
+    if () then ([Target Company exists in Model])
+        :Delete Company from Model;
+        :Save updated HitList to Storage;
+        :Display success message to User;
+    else ([Target Company does not exist])
+        :Display company not found error;
+    endif
+
+else ([Command format is invalid])
+    :Display invalid command format error;
+endif
+stop
+@enduml

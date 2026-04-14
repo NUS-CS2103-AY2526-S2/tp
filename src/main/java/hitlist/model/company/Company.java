@@ -1,0 +1,168 @@
+package hitlist.model.company;
+
+import static hitlist.commons.util.CollectionUtil.requireAllNonNull;
+import static java.util.Objects.requireNonNull;
+
+import java.util.Objects;
+
+import hitlist.model.company.role.Role;
+import hitlist.model.company.role.UniqueRoleList;
+
+/**
+ * Represents a Company in the hitlist.
+ * Guarantees: details are present and not null, field values are validated, immutable.
+ */
+public class Company {
+    public final CompanyName companyName;
+    public final CompanyDescription companyDescription;
+    private final UniqueRoleList uniqueRoleList;
+
+    /**
+     * Constructs a {@code Company} with the given name and description.
+     *
+     * @param companyName The name of the company.
+     * @param companyDescription The description of the company.
+     */
+    public Company(CompanyName companyName, CompanyDescription companyDescription) {
+        requireAllNonNull(companyName, companyDescription);
+        this.companyName = companyName;
+        this.companyDescription = companyDescription;
+        this.uniqueRoleList = new UniqueRoleList();
+    }
+
+    /**
+     * Constructs a {@code Company} with the given name, description and list of roles.
+     *
+     * @param companyName The name of the company.
+     * @param companyDescription The description of the company.
+     * @param uniqueRoleList The list of roles associated with the company.
+     */
+    public Company(CompanyName companyName, CompanyDescription companyDescription, UniqueRoleList uniqueRoleList) {
+        requireAllNonNull(companyName, companyDescription, uniqueRoleList);
+        this.companyName = companyName;
+        this.companyDescription = companyDescription;
+        this.uniqueRoleList = uniqueRoleList;
+    }
+
+    /**
+     * Gets the name of the company.
+     *
+     * @return The name of the company.
+     */
+    public CompanyName getCompanyName() {
+        return this.companyName;
+    }
+
+    /**
+     * Gets the description of the company.
+     *
+     * @return The description of the company.
+     */
+    public CompanyDescription getCompanyDescription() {
+        return this.companyDescription;
+    }
+
+    /**
+     * Gets the list of roles associated with the company.
+     *
+     * @return The list of roles associated with the company.
+     */
+    public UniqueRoleList getUniqueRoleList() {
+        return this.uniqueRoleList;
+    }
+
+    /**
+     * Returns true if the company has the specified role.
+     *
+     * @param role The role to check for.
+     * @return True if the company has the specified role, false otherwise.
+     */
+    public boolean hasRole(Role role) {
+        requireNonNull(role);
+
+        return getUniqueRoleList().contains(role);
+    }
+
+    /**
+     * Adds the specified role to the company.
+     * The role must not already exist in the company.
+     *
+     * @param role The role to be added.
+     */
+    public void addRole(Role role) {
+        requireNonNull(role);
+
+        getUniqueRoleList().add(role);
+        assert getUniqueRoleList().contains(role) : "Role list should contain the added role";
+    }
+
+    /**
+     * Replaces {@code target} with {@code editedRole} in this company.
+     * {@code target} must exist in this company.
+     */
+    public void setRole(Role target, Role editedRole) {
+        requireAllNonNull(target, editedRole);
+        uniqueRoleList.setRole(target, editedRole);
+        assert uniqueRoleList.contains(editedRole) : "Role list should contain the newly edited role";
+    }
+
+    /**
+     * Removes the specified role from this company.
+     * The role must exist in this company.
+     *
+     * @param role The role to be removed.
+     */
+    public void removeRole(Role role) {
+        requireNonNull(role);
+
+        getUniqueRoleList().remove(role);
+        assert !getUniqueRoleList().contains(role) : "Role list should no longer contain the removed role";
+    }
+
+    /**
+    * Returns true if both companies have the same name.
+    * This defines a weaker notion of equality between two companies.
+    *
+    * @param otherCompany The company to compare with this company.
+    * @return True if both companies have the same name, false otherwise.
+    */
+    public boolean isSameCompany(Company otherCompany) {
+        if (otherCompany == this) {
+            return true;
+        }
+
+        return otherCompany != null
+                && this.companyName.equals(otherCompany.companyName);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (other == this) {
+            return true;
+        }
+
+        if (!(other instanceof Company)) {
+            return false;
+        }
+
+        Company otherCompany = (Company) other;
+        return this.companyName.equals(otherCompany.companyName)
+                && this.companyDescription.equals(otherCompany.companyDescription)
+                && this.uniqueRoleList.equals(otherCompany.uniqueRoleList);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(companyName, companyDescription, uniqueRoleList);
+    }
+
+    @Override
+    public String toString() {
+        return "companyName="
+                + companyName
+                + ", companyDescription="
+                + companyDescription
+                + ", roles="
+                + uniqueRoleList;
+    }
+}

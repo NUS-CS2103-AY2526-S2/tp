@@ -3,6 +3,10 @@
 /build/
 src/main/resources/docs/
 
+# VS Code files
+/.vscode/
+/.history/
+
 # IDEA files
 /.idea/
 /out/
@@ -21,3 +25,16 @@ src/test/data/sandbox/
 # MacOS custom attributes files created by Finder
 .DS_Store
 docs/_site/
+docs/_markbind/logs/
+
+.vscode/
+
+# Emacs Stuff
+*~
+\#*\#
+/.emacs.desktop
+/.emacs.desktop.lock
+*.elc
+auto-save-list
+tramp
+.\#*
