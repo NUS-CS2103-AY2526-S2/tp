@@ -1,110 +1,120 @@
 package seedu.address.storage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static seedu.address.storage.JsonAdaptedPerson.MISSING_FIELD_MESSAGE_FORMAT;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalPersons.BENSON;
-
-import java.util.ArrayList;
-import java.util.List;
-import java.util.stream.Collectors;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.exceptions.IllegalValueException;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Phone;
+import seedu.address.model.person.Gender;
+import seedu.address.model.person.MembershipExpiryDate;
+import seedu.address.model.person.MembershipJoinDate;
+import seedu.address.model.person.MembershipType;
+import seedu.address.model.person.Person;
 
 public class JsonAdaptedPersonTest {
-    private static final String INVALID_NAME = "R@chel";
-    private static final String INVALID_PHONE = "+651234";
-    private static final String INVALID_ADDRESS = " ";
-    private static final String INVALID_EMAIL = "example.com";
-    private static final String INVALID_TAG = "#friend";
 
-    private static final String VALID_NAME = BENSON.getName().toString();
-    private static final String VALID_PHONE = BENSON.getPhone().toString();
-    private static final String VALID_EMAIL = BENSON.getEmail().toString();
-    private static final String VALID_ADDRESS = BENSON.getAddress().toString();
-    private static final List<JsonAdaptedTag> VALID_TAGS = BENSON.getTags().stream()
-            .map(JsonAdaptedTag::new)
-            .collect(Collectors.toList());
+    private static final String VALID_ID = "M001";
+    private static final String VALID_NAME = "Alice Pauline";
+    private static final String VALID_PHONE = "94351253";
+    private static final String VALID_GENDER = "F";
+    private static final String VALID_DOB = "01-01-1990";
+    private static final String VALID_EMAIL = "alice@example.com";
+    private static final String VALID_EC = "81236811";
 
-    @Test
-    public void toModelType_validPersonDetails_returnsPerson() throws Exception {
-        JsonAdaptedPerson person = new JsonAdaptedPerson(BENSON);
-        assertEquals(BENSON, person.toModelType());
+    private static JsonAdaptedPerson personWith(String type, String joinDate, String expiryDate) {
+        return new JsonAdaptedPerson(VALID_ID, VALID_NAME, VALID_PHONE, VALID_GENDER, VALID_DOB,
+                VALID_EMAIL, VALID_EC, type, joinDate, expiryDate, "");
+    }
+
+    private static MembershipExpiryDate expectedFirstPeriod(String joinDate, String type) {
+        return new MembershipExpiryDate(new MembershipJoinDate(joinDate).getDate(), new MembershipType(type));
     }
 
     @Test
-    public void toModelType_invalidName_throwsIllegalValueException() {
-        JsonAdaptedPerson person =
-                new JsonAdaptedPerson(INVALID_NAME, VALID_PHONE, VALID_EMAIL, VALID_ADDRESS, VALID_TAGS);
-        String expectedMessage = Name.MESSAGE_CONSTRAINTS;
-        assertThrows(IllegalValueException.class, expectedMessage, person::toModelType);
+    public void toModelType_nullExpiry_throwsIllegalValueException() {
+        JsonAdaptedPerson json = personWith("Annual", "11-03-2026", null);
+        assertThrows(IllegalValueException.class,
+                String.format(JsonAdaptedPerson.MISSING_FIELD_MESSAGE_FORMAT,
+                        MembershipExpiryDate.class.getSimpleName()),
+                json::toModelType);
     }
 
     @Test
-    public void toModelType_nullName_throwsIllegalValueException() {
-        JsonAdaptedPerson person = new JsonAdaptedPerson(null, VALID_PHONE, VALID_EMAIL, VALID_ADDRESS, VALID_TAGS);
-        String expectedMessage = String.format(MISSING_FIELD_MESSAGE_FORMAT, Name.class.getSimpleName());
-        assertThrows(IllegalValueException.class, expectedMessage, person::toModelType);
+    public void toModelType_blankExpiry_throwsIllegalValueException() {
+        JsonAdaptedPerson json = personWith("Monthly", "15-01-2026", "   ");
+        assertThrows(IllegalValueException.class,
+                String.format(JsonAdaptedPerson.MISSING_FIELD_MESSAGE_FORMAT,
+                        MembershipExpiryDate.class.getSimpleName()),
+                json::toModelType);
     }
 
     @Test
-    public void toModelType_invalidPhone_throwsIllegalValueException() {
-        JsonAdaptedPerson person =
-                new JsonAdaptedPerson(VALID_NAME, INVALID_PHONE, VALID_EMAIL, VALID_ADDRESS, VALID_TAGS);
-        String expectedMessage = Phone.MESSAGE_CONSTRAINTS;
-        assertThrows(IllegalValueException.class, expectedMessage, person::toModelType);
+    public void toModelType_expiryTrimmedAndMatching_keepsStored() throws Exception {
+        JsonAdaptedPerson json = personWith("Annual", "11-03-2026", "  11-03-2027  ");
+        Person model = json.toModelType();
+        assertEquals(new MembershipExpiryDate("11-03-2027"), model.getExpiryDate());
     }
 
     @Test
-    public void toModelType_nullPhone_throwsIllegalValueException() {
-        JsonAdaptedPerson person = new JsonAdaptedPerson(VALID_NAME, null, VALID_EMAIL, VALID_ADDRESS, VALID_TAGS);
-        String expectedMessage = String.format(MISSING_FIELD_MESSAGE_FORMAT, Phone.class.getSimpleName());
-        assertThrows(IllegalValueException.class, expectedMessage, person::toModelType);
+    public void toModelType_expiryInconsistent_normalizesToDerived() throws Exception {
+        JsonAdaptedPerson json = personWith("Annual", "11-03-2026", "01-06-2028");
+        Person model = json.toModelType();
+        assertEquals(expectedFirstPeriod("11-03-2026", "Annual"), model.getExpiryDate());
     }
 
     @Test
-    public void toModelType_invalidEmail_throwsIllegalValueException() {
-        JsonAdaptedPerson person =
-                new JsonAdaptedPerson(VALID_NAME, VALID_PHONE, INVALID_EMAIL, VALID_ADDRESS, VALID_TAGS);
-        String expectedMessage = Email.MESSAGE_CONSTRAINTS;
-        assertThrows(IllegalValueException.class, expectedMessage, person::toModelType);
+    public void toModelType_expiryBeforeAnchor_normalizesToDerived() throws Exception {
+        JsonAdaptedPerson json = personWith("Annual", "11-03-2026", "11-03-2026");
+        Person model = json.toModelType();
+        assertEquals(expectedFirstPeriod("11-03-2026", "Annual"), model.getExpiryDate());
     }
 
     @Test
-    public void toModelType_nullEmail_throwsIllegalValueException() {
-        JsonAdaptedPerson person = new JsonAdaptedPerson(VALID_NAME, VALID_PHONE, null, VALID_ADDRESS, VALID_TAGS);
-        String expectedMessage = String.format(MISSING_FIELD_MESSAGE_FORMAT, Email.class.getSimpleName());
-        assertThrows(IllegalValueException.class, expectedMessage, person::toModelType);
+    public void toModelType_expiryNotOnRenewalChain_normalizesToDerived() throws Exception {
+        // Anchor 15-02-2026; next step 15-03-2026; 20-02-2026 falls strictly between steps.
+        JsonAdaptedPerson json = personWith("Monthly", "15-01-2026", "20-02-2026");
+        Person model = json.toModelType();
+        assertEquals(expectedFirstPeriod("15-01-2026", "Monthly"), model.getExpiryDate());
     }
 
     @Test
-    public void toModelType_invalidAddress_throwsIllegalValueException() {
-        JsonAdaptedPerson person =
-                new JsonAdaptedPerson(VALID_NAME, VALID_PHONE, VALID_EMAIL, INVALID_ADDRESS, VALID_TAGS);
-        String expectedMessage = Address.MESSAGE_CONSTRAINTS;
-        assertThrows(IllegalValueException.class, expectedMessage, person::toModelType);
+    public void toModelType_expirySecondRenewalAnnual_keepsStored() throws Exception {
+        JsonAdaptedPerson json = personWith("Annual", "11-03-2025", "11-03-2027");
+        Person model = json.toModelType();
+        assertEquals(new MembershipExpiryDate("11-03-2027"), model.getExpiryDate());
     }
 
     @Test
-    public void toModelType_nullAddress_throwsIllegalValueException() {
-        JsonAdaptedPerson person = new JsonAdaptedPerson(VALID_NAME, VALID_PHONE, VALID_EMAIL, null, VALID_TAGS);
-        String expectedMessage = String.format(MISSING_FIELD_MESSAGE_FORMAT, Address.class.getSimpleName());
-        assertThrows(IllegalValueException.class, expectedMessage, person::toModelType);
+    public void toModelType_expirySecondRenewalMonthly_keepsStored() throws Exception {
+        JsonAdaptedPerson json = personWith("Monthly", "15-01-2026", "15-03-2026");
+        Person model = json.toModelType();
+        assertEquals(new MembershipExpiryDate("15-03-2026"), model.getExpiryDate());
     }
 
     @Test
-    public void toModelType_invalidTags_throwsIllegalValueException() {
-        List<JsonAdaptedTag> invalidTags = new ArrayList<>(VALID_TAGS);
-        invalidTags.add(new JsonAdaptedTag(INVALID_TAG));
-        JsonAdaptedPerson person =
-                new JsonAdaptedPerson(VALID_NAME, VALID_PHONE, VALID_EMAIL, VALID_ADDRESS, invalidTags);
-        assertThrows(IllegalValueException.class, person::toModelType);
+    public void toModelType_invalidExpiryFormat_throwsIllegalValueException() {
+        JsonAdaptedPerson json = personWith("Annual", "11-03-2026", "not-a-date");
+        assertThrows(IllegalValueException.class, MembershipExpiryDate.MESSAGE_CONSTRAINTS, json::toModelType);
     }
 
+    @Test
+    public void toModelType_invalidMemberId_throwsIllegalValueException() {
+        JsonAdaptedPerson json = new JsonAdaptedPerson("BAD", VALID_NAME, VALID_PHONE, VALID_GENDER, VALID_DOB,
+                VALID_EMAIL, VALID_EC, "Annual", "11-03-2026", "11-03-2027", "");
+        assertThrows(IllegalValueException.class, "MemberId should be in the format M###.", json::toModelType);
+    }
+
+    @Test
+    public void toModelType_invalidJoinDate_throwsIllegalValueException() {
+        JsonAdaptedPerson json = personWith("Annual", "not-a-date", "11-03-2027");
+        assertThrows(IllegalValueException.class, MembershipJoinDate.MESSAGE_CONSTRAINTS, json::toModelType);
+    }
+
+    @Test
+    public void toModelType_invalidGender_throwsGenderConstraintsMessage() {
+        JsonAdaptedPerson json = new JsonAdaptedPerson(VALID_ID, VALID_NAME, VALID_PHONE, "Y", VALID_DOB,
+                VALID_EMAIL, VALID_EC, "Annual", "11-03-2026", "11-03-2027", "");
+        assertThrows(IllegalValueException.class, Gender.MESSAGE_CONSTRAINTS, json::toModelType);
+    }
 }

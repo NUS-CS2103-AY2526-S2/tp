@@ -9,7 +9,7 @@ import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.commands.FindCommand;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.PersonContainsKeywordsPredicate;
 
 public class FindCommandParserTest {
 
@@ -22,13 +22,19 @@ public class FindCommandParserTest {
 
     @Test
     public void parse_validArgs_returnsFindCommand() {
-        // no leading and trailing whitespaces
+        // multi-word query treated as literal substring
         FindCommand expectedFindCommand =
-                new FindCommand(new NameContainsKeywordsPredicate(Arrays.asList("Alice", "Bob")));
+                new FindCommand(new PersonContainsKeywordsPredicate(Arrays.asList("Alice Bob")));
         assertParseSuccess(parser, "Alice Bob", expectedFindCommand);
 
-        // multiple whitespaces between keywords
-        assertParseSuccess(parser, " \n Alice \n \t Bob  \t", expectedFindCommand);
+        // leading/trailing whitespace is trimmed
+        assertParseSuccess(parser, " Alice Bob ", expectedFindCommand);
     }
 
+    @Test
+    public void parse_singleKeyword_returnsFindCommand() {
+        FindCommand expectedFindCommand =
+                new FindCommand(new PersonContainsKeywordsPredicate(Arrays.asList("91234567")));
+        assertParseSuccess(parser, "91234567", expectedFindCommand);
+    }
 }
