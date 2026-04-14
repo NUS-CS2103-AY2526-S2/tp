@@ -17,6 +17,7 @@ public class CommandBox extends UiPart<Region> {
     private static final String FXML = "CommandBox.fxml";
 
     private final CommandExecutor commandExecutor;
+    private final CommandHistory commandHistory = new CommandHistory();
 
     @FXML
     private TextField commandTextField;
@@ -29,6 +30,30 @@ public class CommandBox extends UiPart<Region> {
         this.commandExecutor = commandExecutor;
         // calls #setStyleToDefault() whenever there is a change to the text of the command box.
         commandTextField.textProperty().addListener((unused1, unused2, unused3) -> setStyleToDefault());
+        commandTextField.setOnKeyPressed(e -> {
+            switch(e.getCode()) {
+            case UP:
+                displayPreviousCommand();
+                e.consume();
+                break;
+            case DOWN:
+                displayNextCommand();
+                e.consume();
+                break;
+            default:
+                break;
+            }
+        });
+    }
+
+    private void displayPreviousCommand() {
+        String toSet = commandHistory.getPreviousCommand(commandTextField.getText());
+        commandTextField.setText(toSet);
+    }
+
+    private void displayNextCommand() {
+        String toSet = commandHistory.getNextCommand();
+        commandTextField.setText(toSet);
     }
 
     /**
@@ -44,6 +69,7 @@ public class CommandBox extends UiPart<Region> {
         try {
             commandExecutor.execute(commandText);
             commandTextField.setText("");
+            commandHistory.addCommand(commandText);
         } catch (CommandException | ParseException e) {
             setStyleToIndicateCommandFailure();
         }

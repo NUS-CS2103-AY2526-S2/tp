@@ -11,8 +11,12 @@ public class Phone {
 
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Phone numbers should only contain numbers, and it should be at least 3 digits long";
-    public static final String VALIDATION_REGEX = "\\d{3,}";
+            "Patient phone numbers may contain digits, spaces, hyphens, and one optional '+' only at the start.\n"
+                    + "If '+' is not used, the phone number must start with a digit.\n"
+                    + "If '+' is used, it must be followed by a digit.\n"
+                    + "The phone number must be contained in the range of 3 and 15 digits and cannot be blank.\n";
+
+    public static final String VALIDATION_REGEX = "^(\\+)?(?=(?:[ -]*[0-9]){3,15}$)[0-9][0-9 -]*$";
     public final String value;
 
     /**
@@ -22,8 +26,9 @@ public class Phone {
      */
     public Phone(String phone) {
         requireNonNull(phone);
-        checkArgument(isValidPhone(phone), MESSAGE_CONSTRAINTS);
-        value = phone;
+        String trimmedPhone = phone.trim();
+        checkArgument(isValidPhone(trimmedPhone), MESSAGE_CONSTRAINTS);
+        value = trimmedPhone;
     }
 
     /**

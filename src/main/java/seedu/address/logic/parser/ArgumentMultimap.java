@@ -63,6 +63,24 @@ public class ArgumentMultimap {
     }
 
     /**
+     * Returns a map of all prefixes to their respective argument values.
+     */
+    public Map<Prefix, List<String>> getPrefixMap() {
+        Map<Prefix, List<String>> prefixesMap = new HashMap<>(argMultimap);
+        prefixesMap.remove(new Prefix(""));
+        return prefixesMap;
+    }
+
+    /**
+     * Returns the list of prefixes which are present in the argument multimap and have at least one value.
+     */
+    public List<Prefix> getExistingPrefixes(Prefix... prefixes) {
+        return Stream.of(prefixes)
+                .filter(prefix -> argMultimap.containsKey(prefix) && !argMultimap.get(prefix).isEmpty())
+                .toList();
+    }
+
+    /**
      * Throws a {@code ParseException} if any of the prefixes given in {@code prefixes} appeared more than
      * once among the arguments.
      */

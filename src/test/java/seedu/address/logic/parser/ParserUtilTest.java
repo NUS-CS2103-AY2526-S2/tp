@@ -9,30 +9,41 @@ import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import seedu.address.commons.core.index.Index;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.Ic;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.person.UrgencyLevel;
+import seedu.address.model.symptom.Symptom;
 
 public class ParserUtilTest {
+    private static final String INVALID_IC = "S1234567"; // missing last character
     private static final String INVALID_NAME = "R@chel";
-    private static final String INVALID_PHONE = "+651234";
+    private static final String INVALID_PHONE = "/651234";
     private static final String INVALID_ADDRESS = " ";
     private static final String INVALID_EMAIL = "example.com";
-    private static final String INVALID_TAG = "#friend";
+    private static final String INVALID_SYMPTOM = "#friend";
+    private static final String INVALID_URGENCY_LEVEL = "urgent";
+    private static final String INVALID_DOCTOR_NAME = "J@nny";
+    private static final String INVALID_NEXT_OF_KIN_PHONE = "9131a";
 
+    private static final String VALID_IC = "S1234567Z";
     private static final String VALID_NAME = "Rachel Walker";
-    private static final String VALID_PHONE = "123456";
+    private static final String VALID_PHONE = "12345678";
     private static final String VALID_ADDRESS = "123 Main Street #0505";
     private static final String VALID_EMAIL = "rachel@example.com";
-    private static final String VALID_TAG_1 = "friend";
-    private static final String VALID_TAG_2 = "neighbour";
+    private static final String VALID_SYMPTOM_1 = "friend";
+    private static final String VALID_SYMPTOM_2 = "neighbour";
+    private static final String VALID_URGENCY_LEVEL = "high";
+
 
     private static final String WHITESPACE = " \t\r\n";
 
@@ -44,7 +55,7 @@ public class ParserUtilTest {
     @Test
     public void parseIndex_outOfRangeInput_throwsParseException() {
         assertThrows(ParseException.class, MESSAGE_INVALID_INDEX, ()
-            -> ParserUtil.parseIndex(Long.toString(Integer.MAX_VALUE + 1)));
+                -> ParserUtil.parseIndex(Long.toString(Integer.MAX_VALUE + 1)));
     }
 
     @Test
@@ -149,48 +160,154 @@ public class ParserUtilTest {
     }
 
     @Test
-    public void parseTag_null_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> ParserUtil.parseTag(null));
+    public void parseSymptom_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseSymptom(null));
     }
 
     @Test
-    public void parseTag_invalidValue_throwsParseException() {
-        assertThrows(ParseException.class, () -> ParserUtil.parseTag(INVALID_TAG));
+    public void parseSymptom_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseSymptom(INVALID_SYMPTOM));
     }
 
     @Test
-    public void parseTag_validValueWithoutWhitespace_returnsTag() throws Exception {
-        Tag expectedTag = new Tag(VALID_TAG_1);
-        assertEquals(expectedTag, ParserUtil.parseTag(VALID_TAG_1));
+    public void parseSymptom_validValueWithoutWhitespace_returnsSymptom() throws Exception {
+        Symptom expectedSymptom = new Symptom(VALID_SYMPTOM_1);
+        assertEquals(expectedSymptom, ParserUtil.parseSymptom(VALID_SYMPTOM_1));
     }
 
     @Test
-    public void parseTag_validValueWithWhitespace_returnsTrimmedTag() throws Exception {
-        String tagWithWhitespace = WHITESPACE + VALID_TAG_1 + WHITESPACE;
-        Tag expectedTag = new Tag(VALID_TAG_1);
-        assertEquals(expectedTag, ParserUtil.parseTag(tagWithWhitespace));
+    public void parseSymptom_validValueWithWhitespace_returnsTrimmedSymptom() throws Exception {
+        String symptomWithWhitespace = WHITESPACE + VALID_SYMPTOM_1 + WHITESPACE;
+        Symptom expectedSymptom = new Symptom(VALID_SYMPTOM_1);
+        assertEquals(expectedSymptom, ParserUtil.parseSymptom(symptomWithWhitespace));
     }
 
     @Test
-    public void parseTags_null_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> ParserUtil.parseTags(null));
+    public void parseSymptoms_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseSymptoms(null));
     }
 
     @Test
-    public void parseTags_collectionWithInvalidTags_throwsParseException() {
-        assertThrows(ParseException.class, () -> ParserUtil.parseTags(Arrays.asList(VALID_TAG_1, INVALID_TAG)));
+    public void parseSymptoms_collectionWithInvalidSymptoms_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseSymptoms(Arrays.asList(
+                VALID_SYMPTOM_1, INVALID_SYMPTOM)));
     }
 
     @Test
-    public void parseTags_emptyCollection_returnsEmptySet() throws Exception {
-        assertTrue(ParserUtil.parseTags(Collections.emptyList()).isEmpty());
+    public void parseSymptoms_emptyCollection_returnsEmptySet() throws Exception {
+        assertTrue(ParserUtil.parseSymptoms(Collections.emptyList()).isEmpty());
     }
 
     @Test
-    public void parseTags_collectionWithValidTags_returnsTagSet() throws Exception {
-        Set<Tag> actualTagSet = ParserUtil.parseTags(Arrays.asList(VALID_TAG_1, VALID_TAG_2));
-        Set<Tag> expectedTagSet = new HashSet<Tag>(Arrays.asList(new Tag(VALID_TAG_1), new Tag(VALID_TAG_2)));
+    public void parseSymptoms_collectionWithValidSymptoms_returnsSymptomSet() throws Exception {
+        Set<Symptom> actualSymptomSet = ParserUtil.parseSymptoms(Arrays.asList(VALID_SYMPTOM_1, VALID_SYMPTOM_2));
+        Set<Symptom> expectedSymptomSet = new HashSet<Symptom>(Arrays.asList(
+                new Symptom(VALID_SYMPTOM_1), new Symptom(VALID_SYMPTOM_2)));
 
-        assertEquals(expectedTagSet, actualTagSet);
+        assertEquals(expectedSymptomSet, actualSymptomSet);
+    }
+
+    @Test
+    public void parseIc_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseIc((String) null));
+    }
+
+    @Test
+    public void parseIc_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseIc(INVALID_IC));
+    }
+
+    @Test
+    public void parseIc_validValueWithoutWhitespace_returnsIc() throws Exception {
+        Ic expectedIc = new Ic(VALID_IC);
+        assertEquals(expectedIc, ParserUtil.parseIc(VALID_IC));
+    }
+
+    @Test
+    public void parseIc_validValueWithWhitespace_returnsTrimmedIc() throws Exception {
+        String icWithWhitespace = WHITESPACE + VALID_IC + WHITESPACE;
+        Ic expectedIc = new Ic(VALID_IC);
+        assertEquals(expectedIc, ParserUtil.parseIc(icWithWhitespace));
+    }
+
+    @Test
+    public void parseUrgencyLevel_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseUrgencyLevel(null));
+    }
+
+    @Test
+    public void parseUrgencyLevel_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseUrgencyLevel(INVALID_URGENCY_LEVEL));
+    }
+
+    @Test
+    public void parseUrgencyLevel_validValueWithoutWhiteSpace_returnsUrgencyLevel() throws Exception {
+        UrgencyLevel expectedUrgencyLevel = new UrgencyLevel(VALID_URGENCY_LEVEL);
+        assertEquals(expectedUrgencyLevel, ParserUtil.parseUrgencyLevel(VALID_URGENCY_LEVEL));
+    }
+
+    @Test
+    public void parseUrgencyLevel_validValueWithWhiteSpace_returnsTrimmedUrgencyLevel() throws Exception {
+        String urgencyLevelWithWhitespace = WHITESPACE + VALID_URGENCY_LEVEL + WHITESPACE;
+        UrgencyLevel expectedUrgencyLevel = new UrgencyLevel(VALID_URGENCY_LEVEL);
+        assertEquals(expectedUrgencyLevel, ParserUtil.parseUrgencyLevel(urgencyLevelWithWhitespace));
+    }
+
+    @Test
+    public void parseIndices_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseIndices(null));
+    }
+
+    @Test
+    public void parseIndices_emptyInput_throwsParseException() {
+        // Test exact empty string
+        assertThrows(ParseException.class, "Please provide at least one index.", () ->
+                ParserUtil.parseIndices("")
+        );
+
+        // Test string with only spaces
+        assertThrows(ParseException.class, "Please provide at least one index.", () ->
+                ParserUtil.parseIndices("   ")
+        );
+    }
+
+    @Test
+    public void parseIndices_validSingleIndex_returnsIndexList() throws Exception {
+        List<Index> expectedIndexList = Collections.singletonList(Index.fromOneBased(1));
+
+        // No extra spaces
+        assertEquals(expectedIndexList, ParserUtil.parseIndices("1"));
+
+        // With trailing/leading spaces
+        assertEquals(expectedIndexList, ParserUtil.parseIndices("  1  "));
+    }
+
+    @Test
+    public void parseIndices_validMultipleIndices_returnsIndexList() throws Exception {
+        List<Index> expectedIndexList = Arrays.asList(
+                Index.fromOneBased(1),
+                Index.fromOneBased(2),
+                Index.fromOneBased(3)
+        );
+
+        // STRICT FORMAT: Comma separation without spaces
+        assertEquals(expectedIndexList, ParserUtil.parseIndices("1,2,3"));
+    }
+
+    @Test
+    public void parseIndices_invalidIndexPresent_throwsParseException() {
+        // One of the indices is a letter
+        assertThrows(ParseException.class, () -> ParserUtil.parseIndices("1,a,3"));
+
+        // One of the indices is zero (caught by parseIndex)
+        assertThrows(ParseException.class, () -> ParserUtil.parseIndices("1,0,3"));
+
+        // FIX FOR COVERAGE: Consecutive commas causing an empty string during split
+        assertThrows(ParseException.class, () -> ParserUtil.parseIndices("1,,3"));
+
+        // FIX FOR COVERAGE: Leading comma causing an empty string at the start
+        assertThrows(ParseException.class, () -> ParserUtil.parseIndices(",2"));
+
+        assertThrows(ParseException.class, () -> ParserUtil.parseIndices("1,2,3,,,"));
     }
 }
