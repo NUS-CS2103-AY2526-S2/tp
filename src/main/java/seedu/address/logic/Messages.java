@@ -5,7 +5,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import seedu.address.logic.parser.Prefix;
-import seedu.address.model.person.Person;
+import seedu.address.model.application.Application;
 
 /**
  * Container for user visible messages.
@@ -14,10 +14,14 @@ public class Messages {
 
     public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
     public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
-    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
-    public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
+    public static final String MESSAGE_INVALID_APPLICATION_DISPLAYED_INDEX =
+            "Application index is invalid. Please select a valid index from the list.";
+    public static final String MESSAGE_INVALID_APPLICATION_IDENTIFIER =
+            "No application found with the given name and role.";
+    public static final String MESSAGE_APPLICATION_NOT_IN_FILTERED = "Application not in filtered list, return to list";
+    public static final String MESSAGE_APPLICATIONS_LISTED_OVERVIEW = "%1$d applications listed!";
     public static final String MESSAGE_DUPLICATE_FIELDS =
-                "Multiple values specified for the following single-valued field(s): ";
+            "Multiple values specified for the following single-valued field(s): ";
 
     /**
      * Returns an error message indicating the duplicate prefixes.
@@ -25,27 +29,29 @@ public class Messages {
     public static String getErrorMessageForDuplicatePrefixes(Prefix... duplicatePrefixes) {
         assert duplicatePrefixes.length > 0;
 
-        Set<String> duplicateFields =
-                Stream.of(duplicatePrefixes).map(Prefix::toString).collect(Collectors.toSet());
+        Set<String> duplicateFields = Stream.of(duplicatePrefixes)
+                .map(Prefix::toString)
+                .collect(Collectors.toSet());
 
         return MESSAGE_DUPLICATE_FIELDS + String.join(" ", duplicateFields);
     }
 
     /**
-     * Formats the {@code person} for display to the user.
+     * Formats the {@code application} for display to the user.
      */
-    public static String format(Person person) {
+    public static String format(Application application) {
         final StringBuilder builder = new StringBuilder();
-        builder.append(person.getName())
-                .append("; Phone: ")
-                .append(person.getPhone())
-                .append("; Email: ")
-                .append(person.getEmail())
-                .append("; Address: ")
-                .append(person.getAddress())
+        builder.append(application.getName())
+                .append("; Phone: ").append(application.getPhone())
+                .append("; Email: ").append(application.getEmail())
+                .append("; Address: ").append(application.getAddress())
+                .append("; Role: ").append(application.getRole())
+                .append("; Date: ").append(application.getDate())
+                .append("; Status: ").append(application.getStatus())
                 .append("; Tags: ");
-        person.getTags().forEach(builder::append);
+        application.getTags().forEach(builder::append);
+
+        builder.append("; Reminder: ").append(application.getReminder());
         return builder.toString();
     }
-
 }

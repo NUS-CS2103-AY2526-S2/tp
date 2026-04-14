@@ -1,59 +1,61 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
+# About Us
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+You can reach us at the email `e1398129@u.nus.edu`
 
 ## Project team
 
-### John Doe
+### Viswanathan Jasmitha
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/jasmitha-05.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[homepage](https://ay2526s2-cs2103t-f10-4.github.io/tp)]
+[[github](https://github.com/jasmitha-05)]
+[[portfolio](team/jasmitha.md)]
 
 * Role: Project Advisor
 
-### Jane Doe
+### Elliot Tan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/elliotanbz.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/ELLIOTANBZ)]
+[[portfolio](team/elliotanbz.md)]
 
 * Role: Team Lead
 * Responsibilities: UI
 
-### Johnny Doe
+### Enzo Chung
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/enzochung.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/enzochung)]
+[[portfolio](team/enzochung.md)]
 
 * Role: Developer
 * Responsibilities: Data
 
-### Jean Doe
+### Kai Jun
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/kyicode.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/KyiCode)]
+[[portfolio](team/kyicode.md)]
 
 * Role: Developer
 * Responsibilities: Dev Ops + Threading
 
-### James Doe
+### Valerie
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/dpi2-hss-hp217.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/DPI2-HSS-HP217)]
+[[portfolio](team/dpi2-hss-hp217.md)]
 
 * Role: Developer
 * Responsibilities: UI

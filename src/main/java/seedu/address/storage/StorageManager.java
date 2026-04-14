@@ -1,12 +1,19 @@
 package seedu.address.storage;
 
+import java.io.File;
 import java.io.IOException;
+import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.List;
 import java.util.Optional;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.commons.exceptions.DataLoadingException;
+import seedu.address.model.AddressBook;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
 import seedu.address.model.UserPrefs;
@@ -45,12 +52,16 @@ public class StorageManager implements Storage {
         userPrefsStorage.saveUserPrefs(userPrefs);
     }
 
-
     // ================ AddressBook methods ==============================
 
     @Override
     public Path getAddressBookFilePath() {
         return addressBookStorage.getAddressBookFilePath();
+    }
+
+    @Override
+    public void setAddressBookFilePath(Path filePath) {
+        addressBookStorage.setAddressBookFilePath(filePath);
     }
 
     @Override
@@ -73,6 +84,50 @@ public class StorageManager implements Storage {
     public void saveAddressBook(ReadOnlyAddressBook addressBook, Path filePath) throws IOException {
         logger.fine("Attempting to write to data file: " + filePath);
         addressBookStorage.saveAddressBook(addressBook, filePath);
+    }
+
+    // ================ Folder methods ==============================
+
+    @Override
+    public ReadOnlyAddressBook toggleFolder(String folderName) throws IOException, DataLoadingException {
+        Path newPath = Paths.get("data", folderName + ".json");
+        if (!newPath.toFile().exists()) {
+            throw new IOException("Folder '" + folderName + "' not found. Use 'folder' to create a new one.");
+        }
+        addressBookStorage.setAddressBookFilePath(newPath);
+        Optional<ReadOnlyAddressBook> loaded = addressBookStorage.readAddressBook();
+        return loaded.orElse(new AddressBook());
+    }
+
+    @Override
+    public List<String> getAvailableFolders() {
+        Path dataDir = getAddressBookFilePath().getParent();
+        if (dataDir == null) {
+            return List.of();
+        }
+        File dir = dataDir.toFile();
+        if (!dir.exists() || !dir.isDirectory()) {
+            return List.of();
+        }
+        File[] jsonFiles = dir.listFiles((d, name) -> name.endsWith(".json"));
+        if (jsonFiles == null) {
+            return List.of();
+        }
+        return Arrays.stream(jsonFiles)
+                .map(f -> f.getName().replace(".json", ""))
+                .sorted()
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public void createFolder(String folderName) throws IOException, FileAlreadyExistsException {
+        Path newPath = Paths.get("data", folderName + ".json");
+        if (newPath.toFile().exists()) {
+            throw new FileAlreadyExistsException("Folder '" + folderName
+                                                        + "' already exist. Use 'toggle' to switch files.");
+        }
+        addressBookStorage.setAddressBookFilePath(newPath);
+        addressBookStorage.saveAddressBook(new AddressBook());
     }
 
 }

@@ -1,0 +1,67 @@
+package seedu.address.logic.parser;
+
+import static seedu.address.logic.parser.CommandParserTestUtil.assertParseFailure;
+import static seedu.address.logic.parser.CommandParserTestUtil.assertParseSuccess;
+
+import org.junit.jupiter.api.Test;
+
+import seedu.address.logic.commands.FolderCommand;
+
+public class FolderCommandParserTest {
+
+    private final FolderCommandParser parser = new FolderCommandParser();
+
+    @Test
+    public void parse_emptyArgs_throwsParseException() {
+        assertParseFailure(parser, " ",
+                "Folder name cannot be empty.\n" + FolderCommand.MESSAGE_USAGE);
+    }
+
+    @Test
+    public void parse_validArgsWithSpaces_returnsFolderCommand() {
+        assertParseSuccess(parser, "Y1 S2", new FolderCommand("y1 s2"));
+    }
+
+    @Test
+    public void parse_nameWithSpecialChars_throwsParseException() {
+        assertParseFailure(parser, "name!folder",
+                "Folder name can only contain letters, numbers, spaces, "
+                + "underscores (_), hyphens (-), dots (.), and '@' symbols.");
+    }
+
+    @Test
+    public void parse_validArgs_returnsFolderCommand() {
+        assertParseSuccess(parser, "Y1S2", new FolderCommand("y1s2"));
+    }
+
+    @Test
+    public void parse_validArgsWithWhitespace_returnsFolderCommand() {
+        assertParseSuccess(parser, "  Y1S2  ", new FolderCommand("y1s2"));
+    }
+
+    @Test
+    public void parse_validArgsWithHyphen_returnsFolderCommand() {
+        assertParseSuccess(parser, "Y1-S2", new FolderCommand("y1-s2"));
+    }
+
+    @Test
+    public void parse_validArgsWithUnderscore_returnsFolderCommand() {
+        assertParseSuccess(parser, "Y1_S2", new FolderCommand("y1_s2"));
+    }
+
+    @Test
+    public void parse_validArgsNumericOnly_returnsFolderCommand() {
+        assertParseSuccess(parser, "123", new FolderCommand("123"));
+    }
+
+    @Test
+    public void parse_validArgsWithAt_returnsFolderCommand() {
+        assertParseSuccess(parser, "name@folder", new FolderCommand("name@folder"));
+    }
+
+    @Test
+    public void parse_validArgsWithDot_returnsFolderCommand() {
+        assertParseSuccess(parser, "Y1.S2", new FolderCommand("y1.s2"));
+    }
+
+}
