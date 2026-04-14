@@ -1,10 +1,10 @@
 package seedu.address.logic.commands;
 
-import static java.util.Objects.requireNonNull;
-
 import java.util.Objects;
+import java.util.Optional;
 
 import seedu.address.commons.util.ToStringBuilder;
+import seedu.address.logic.pending.PendingAction;
 
 /**
  * Represents the result of a command execution.
@@ -12,28 +12,39 @@ import seedu.address.commons.util.ToStringBuilder;
 public class CommandResult {
 
     private final String feedbackToUser;
-
-    /** Help information should be shown to the user. */
     private final boolean showHelp;
-
-    /** The application should exit. */
     private final boolean exit;
+    private final PendingAction pendingAction;
+    private final boolean shouldSaveAddressBook;
 
     /**
-     * Constructs a {@code CommandResult} with the specified fields.
+     * Constructs a {@code CommandResult} for normal commands.
      */
     public CommandResult(String feedbackToUser, boolean showHelp, boolean exit) {
-        this.feedbackToUser = requireNonNull(feedbackToUser);
-        this.showHelp = showHelp;
-        this.exit = exit;
+        this(feedbackToUser, showHelp, exit, null, false);
     }
 
     /**
-     * Constructs a {@code CommandResult} with the specified {@code feedbackToUser},
-     * and other fields set to their default value.
+     * Constructs a {@code CommandResult} with the specified {@code feedbackToUser}.
      */
     public CommandResult(String feedbackToUser) {
-        this(feedbackToUser, false, false);
+        this(feedbackToUser, false, false, null, false);
+    }
+
+    /**
+     * Constructs a {@code CommandResult} that requires confirmation.
+     */
+    public CommandResult(String feedbackToUser, PendingAction pendingAction) {
+        this(feedbackToUser, false, false, pendingAction, false);
+    }
+
+    private CommandResult(String feedbackToUser, boolean showHelp, boolean exit,
+                          PendingAction pendingAction, boolean shouldSaveAddressBook) {
+        this.feedbackToUser = feedbackToUser;
+        this.showHelp = showHelp;
+        this.exit = exit;
+        this.pendingAction = pendingAction;
+        this.shouldSaveAddressBook = shouldSaveAddressBook;
     }
 
     public String getFeedbackToUser() {
@@ -48,13 +59,35 @@ public class CommandResult {
         return exit;
     }
 
+    public boolean shouldSaveAddressBook() {
+        return shouldSaveAddressBook;
+    }
+
+    /**
+     * Returns a {@code CommandResult} identical to this result, but marked to
+     * trigger an address book save after successful command execution.
+     */
+    public CommandResult withSaveRequired() {
+        if (shouldSaveAddressBook) {
+            return this;
+        }
+        return new CommandResult(feedbackToUser, showHelp, exit, pendingAction, true);
+    }
+
+    public boolean hasPendingAction() {
+        return pendingAction != null;
+    }
+
+    public Optional<PendingAction> getPendingAction() {
+        return Optional.ofNullable(pendingAction);
+    }
+
     @Override
     public boolean equals(Object other) {
         if (other == this) {
             return true;
         }
 
-        // instanceof handles nulls
         if (!(other instanceof CommandResult)) {
             return false;
         }
@@ -62,12 +95,14 @@ public class CommandResult {
         CommandResult otherCommandResult = (CommandResult) other;
         return feedbackToUser.equals(otherCommandResult.feedbackToUser)
                 && showHelp == otherCommandResult.showHelp
-                && exit == otherCommandResult.exit;
+                && exit == otherCommandResult.exit
+                && shouldSaveAddressBook == otherCommandResult.shouldSaveAddressBook
+                && Objects.equals(pendingAction, otherCommandResult.pendingAction);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(feedbackToUser, showHelp, exit);
+        return Objects.hash(feedbackToUser, showHelp, exit, pendingAction, shouldSaveAddressBook);
     }
 
     @Override
@@ -76,7 +111,8 @@ public class CommandResult {
                 .add("feedbackToUser", feedbackToUser)
                 .add("showHelp", showHelp)
                 .add("exit", exit)
+                .add("shouldSaveAddressBook", shouldSaveAddressBook)
+                .add("pendingAction", getPendingAction())
                 .toString();
     }
-
 }

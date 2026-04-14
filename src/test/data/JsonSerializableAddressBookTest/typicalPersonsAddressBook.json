@@ -5,31 +5,41 @@
     "phone" : "94351253",
     "email" : "alice@example.com",
     "address" : "123, Jurong West Ave 6, #08-111",
-    "tags" : [ "friends" ]
+    "notes" : "Prefers SMS before arrival",
+    "tags" : [ "AC-Service" ]
   }, {
     "name" : "Benson Meier",
     "phone" : "98765432",
     "email" : "johnd@example.com",
     "address" : "311, Clementi Ave 2, #02-25",
-    "tags" : [ "owesMoney", "friends" ]
+    "logs" : [ {
+      "timestamp" : "2026-03-22T14:05:31",
+      "message" : "Observed intermittent leakage below sink cabinet."
+    }, {
+      "timestamp" : "2026-03-21T10:18:02",
+      "message" : "Client requested follow-up call next week."
+    } ],
+    "tags" : [ "AC-Service", "Plumbing" ]
   }, {
     "name" : "Carl Kurz",
     "phone" : "95352563",
     "email" : "heinz@example.com",
     "address" : "wall street",
+    "notes" : "Has gate access card",
     "tags" : [ ]
   }, {
     "name" : "Daniel Meier",
     "phone" : "87652533",
     "email" : "cornelia@example.com",
     "address" : "10th street",
-    "tags" : [ "friends" ]
+    "tags" : [ "AC-Service" ]
   }, {
     "name" : "Elle Meyer",
     "phone" : "9482224",
     "email" : "werner@example.com",
     "address" : "michegan ave",
-    "tags" : [ ]
+    "notes" : "Customer has a spare key",
+    "tags" : [ "Plumbing" ]
   }, {
     "name" : "Fiona Kunz",
     "phone" : "9482427",
@@ -41,6 +51,8 @@
     "phone" : "9482442",
     "email" : "anna@example.com",
     "address" : "4th street",
+    "notes" : "Prefers calls after 6pm",
     "tags" : [ ]
-  } ]
+  } ],
+  "tags" : [ "AC-Service", "Plumbing" ]
 }

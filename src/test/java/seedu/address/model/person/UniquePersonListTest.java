@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_ADDRESS_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_PLUMBING;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
 import static seedu.address.testutil.TypicalPersons.BOB;
@@ -15,6 +15,7 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+import javafx.collections.ObservableList;
 import seedu.address.model.person.exceptions.DuplicatePersonException;
 import seedu.address.model.person.exceptions.PersonNotFoundException;
 import seedu.address.testutil.PersonBuilder;
@@ -42,7 +43,7 @@ public class UniquePersonListTest {
     @Test
     public void contains_personWithSameIdentityFieldsInList_returnsTrue() {
         uniquePersonList.add(ALICE);
-        Person editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND)
+        Person editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_PLUMBING)
                 .build();
         assertTrue(uniquePersonList.contains(editedAlice));
     }
@@ -85,7 +86,7 @@ public class UniquePersonListTest {
     @Test
     public void setPerson_editedPersonHasSameIdentity_success() {
         uniquePersonList.add(ALICE);
-        Person editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND)
+        Person editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_PLUMBING)
                 .build();
         uniquePersonList.setPerson(ALICE, editedAlice);
         UniquePersonList expectedUniquePersonList = new UniquePersonList();
@@ -171,5 +172,44 @@ public class UniquePersonListTest {
     @Test
     public void toStringMethod() {
         assertEquals(uniquePersonList.asUnmodifiableObservableList().toString(), uniquePersonList.toString());
+    }
+
+    @Test
+    public void add_outOfOrder_listIsSorted() {
+        uniquePersonList.add(BOB);
+        uniquePersonList.add(ALICE);
+
+        UniquePersonList expectedList = new UniquePersonList();
+        expectedList.add(ALICE);
+        expectedList.add(BOB);
+
+        assertEquals(expectedList, uniquePersonList);
+    }
+
+    @Test
+    public void add_sameNamesDifferentPhones_listIsSortedByPhone() {
+        Person aliceFirst = new PersonBuilder(ALICE).withPhone("11111111").build();
+        Person aliceSecond = new PersonBuilder(ALICE).withPhone("99999999")
+                .withEmail("alice_secondary@example.com").build();
+
+        uniquePersonList.add(aliceSecond);
+        uniquePersonList.add(aliceFirst);
+
+        ObservableList<Person> internalList = uniquePersonList.asUnmodifiableObservableList();
+        assertEquals(aliceFirst, internalList.get(0));
+        assertEquals(aliceSecond, internalList.get(1));
+    }
+
+    @Test
+    public void setPerson_renamePerson_listReorders() {
+        uniquePersonList.add(ALICE);
+        uniquePersonList.add(BOB);
+
+        Person aaron = new PersonBuilder(BOB).withName("Aaron").build();
+        uniquePersonList.setPerson(BOB, aaron);
+
+        ObservableList<Person> internalList = uniquePersonList.asUnmodifiableObservableList();
+        assertEquals(aaron, internalList.get(0));
+        assertEquals(ALICE, internalList.get(1));
     }
 }

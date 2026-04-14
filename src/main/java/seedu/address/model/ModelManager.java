@@ -4,14 +4,19 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
+import javafx.beans.property.SimpleObjectProperty;
+import javafx.beans.value.ObservableValue;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.model.person.Person;
+import seedu.address.model.tag.Tag;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -22,6 +27,9 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final SimpleObjectProperty<Person> selectedPerson =
+            new SimpleObjectProperty<>();
+    private List<Predicate<Person>> activePredicates;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -33,7 +41,8 @@ public class ModelManager implements Model {
 
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
-        filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        this.filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        this.activePredicates = new ArrayList<>(List.of(PREDICATE_SHOW_ALL_PERSONS));
     }
 
     public ModelManager() {
@@ -80,6 +89,7 @@ public class ModelManager implements Model {
     @Override
     public void setAddressBook(ReadOnlyAddressBook addressBook) {
         this.addressBook.resetData(addressBook);
+        selectedPerson.set(null);
     }
 
     @Override
@@ -87,6 +97,7 @@ public class ModelManager implements Model {
         return addressBook;
     }
 
+    // Person Operations
     @Override
     public boolean hasPerson(Person person) {
         requireNonNull(person);
@@ -96,12 +107,16 @@ public class ModelManager implements Model {
     @Override
     public void deletePerson(Person target) {
         addressBook.removePerson(target);
+
+        if (target.equals(selectedPerson.get())) {
+            selectedPerson.set(null);
+        }
     }
 
     @Override
     public void addPerson(Person person) {
         addressBook.addPerson(person);
-        updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+        resetPredicatesFilteredPersonList();
     }
 
     @Override
@@ -109,6 +124,57 @@ public class ModelManager implements Model {
         requireAllNonNull(target, editedPerson);
 
         addressBook.setPerson(target, editedPerson);
+
+        if (target.equals(selectedPerson.get())) {
+            // Check if edited person still matches current filter
+            if (filteredPersons.getPredicate() == null || filteredPersons.getPredicate().test(editedPerson)) {
+                selectedPerson.set(editedPerson);
+            } else {
+                selectedPerson.set(null);
+            }
+        }
+    }
+
+    // Tag Operations
+    @Override
+    public boolean hasTag(Tag tag) {
+        requireNonNull(tag);
+        return addressBook.hasTag(tag);
+    }
+
+    @Override
+    public void setTag(Tag target, Tag editedTag) {
+        requireAllNonNull(target, editedTag);
+
+        addressBook.setTag(target, editedTag);
+
+        resetPredicatesFilteredPersonList();
+        refreshSelectedPersonIfTagAffected(target);
+    }
+
+    @Override
+    public void deleteTag(Tag target) {
+        requireNonNull(target);
+
+        addressBook.removeTag(target);
+
+        resetPredicatesFilteredPersonList();
+        refreshSelectedPersonIfTagAffected(target);
+    }
+
+    /**
+     * Refreshes the {@code selectedPerson} if they are currently assigned the given {@code target} tag.
+     * Ensures the Details View reflects changes made to tags (e.g., renaming or deleting).
+     */
+    private void refreshSelectedPersonIfTagAffected(Tag target) {
+        Person currentlySelected = selectedPerson.getValue();
+        if (currentlySelected != null && currentlySelected.getTags().contains(target)) {
+            selectedPerson.setValue(null);
+            getFilteredPersonList().stream()
+                    .filter(p -> p.isSamePerson(currentlySelected))
+                    .findFirst()
+                    .ifPresent(selectedPerson::setValue);
+        }
     }
 
     //=========== Filtered Person List Accessors =============================================================
@@ -123,9 +189,39 @@ public class ModelManager implements Model {
     }
 
     @Override
-    public void updateFilteredPersonList(Predicate<Person> predicate) {
+    public void resetPredicatesFilteredPersonList() {
+        activePredicates.clear();
+        addPredicateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+        assert activePredicates.size() == 1;
+    }
+
+    @Override
+    public void singlePredicateFilteredPersonList(Predicate<Person> predicate) {
         requireNonNull(predicate);
-        filteredPersons.setPredicate(predicate);
+        activePredicates.clear();
+        resetPredicatesFilteredPersonList();
+        addPredicateFilteredPersonList(predicate);
+        assert activePredicates.size() == 2;
+    }
+
+    @Override
+    public void addPredicateFilteredPersonList(Predicate<Person> predicate) {
+        requireNonNull(predicate);
+        activePredicates.add(predicate);
+        //Solution below inspired by
+        //https://docs.oracle.com/javase/8/docs/api/java/util/function/Predicate.html#and-java.util.function.Predicate-
+        Predicate<Person> uberPredicate = activePredicates.stream().reduce(p -> true, Predicate::and);
+        filteredPersons.setPredicate(uberPredicate);
+    }
+
+    @Override
+    public ObservableValue<Person> getSelectedPerson() {
+        return selectedPerson;
+    }
+
+    @Override
+    public void setSelectedPerson(Person person) {
+        selectedPerson.set(person);
     }
 
     @Override
@@ -144,5 +240,4 @@ public class ModelManager implements Model {
                 && userPrefs.equals(otherModelManager.userPrefs)
                 && filteredPersons.equals(otherModelManager.filteredPersons);
     }
-
 }

@@ -7,6 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import seedu.address.commons.core.index.Index;
+import seedu.address.logic.pending.DeletePendingAction;
+import seedu.address.logic.pending.PendingAction;
+import seedu.address.model.person.Person;
+import seedu.address.testutil.PersonBuilder;
+
 public class CommandResultTest {
     @Test
     public void equals() {
@@ -15,6 +21,9 @@ public class CommandResultTest {
         // same values -> returns true
         assertTrue(commandResult.equals(new CommandResult("feedback")));
         assertTrue(commandResult.equals(new CommandResult("feedback", false, false)));
+
+        // same values including save flag -> returns true
+        assertTrue(commandResult.equals(new CommandResult("feedback")));
 
         // same object -> returns true
         assertTrue(commandResult.equals(commandResult));
@@ -33,6 +42,9 @@ public class CommandResultTest {
 
         // different exit value -> returns false
         assertFalse(commandResult.equals(new CommandResult("feedback", false, true)));
+
+        // different shouldSaveAddressBook value -> returns false
+        assertFalse(commandResult.equals(new CommandResult("feedback").withSaveRequired()));
     }
 
     @Test
@@ -50,6 +62,9 @@ public class CommandResultTest {
 
         // different exit value -> returns different hashcode
         assertNotEquals(commandResult.hashCode(), new CommandResult("feedback", false, true).hashCode());
+
+        // different shouldSaveAddressBook value -> returns different hashcode
+        assertNotEquals(commandResult.hashCode(), new CommandResult("feedback").withSaveRequired().hashCode());
     }
 
     @Test
@@ -57,7 +72,29 @@ public class CommandResultTest {
         CommandResult commandResult = new CommandResult("feedback");
         String expected = CommandResult.class.getCanonicalName() + "{feedbackToUser="
                 + commandResult.getFeedbackToUser() + ", showHelp=" + commandResult.isShowHelp()
-                + ", exit=" + commandResult.isExit() + "}";
+                + ", exit=" + commandResult.isExit() + ", shouldSaveAddressBook="
+                + commandResult.shouldSaveAddressBook() + ", pendingAction=" + commandResult.getPendingAction() + "}";
+        assertEquals(expected, commandResult.toString());
+    }
+
+    @Test
+    public void withSaveRequired() {
+        CommandResult commandResult = new CommandResult("feedback").withSaveRequired();
+
+        assertTrue(commandResult.shouldSaveAddressBook());
+        assertEquals(commandResult, commandResult.withSaveRequired());
+    }
+
+    @Test
+    public void toStringMethod_withPendingAction() {
+        Person person = new PersonBuilder().withName("Test User").build();
+        PendingAction pendingAction = new DeletePendingAction(person, Index.fromOneBased(1));
+        CommandResult commandResult = new CommandResult("confirmation message", pendingAction);
+
+        String expected = CommandResult.class.getCanonicalName() + "{feedbackToUser="
+                + commandResult.getFeedbackToUser() + ", showHelp=" + commandResult.isShowHelp()
+                + ", exit=" + commandResult.isExit() + ", shouldSaveAddressBook="
+                + commandResult.shouldSaveAddressBook() + ", pendingAction=" + commandResult.getPendingAction() + "}";
         assertEquals(expected, commandResult.toString());
     }
 }

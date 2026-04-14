@@ -4,17 +4,22 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
+import seedu.address.commons.core.LogsCenter;
 import seedu.address.commons.exceptions.IllegalValueException;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
+import seedu.address.model.person.Notes;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.log.LogEntry;
+import seedu.address.model.person.log.LogHistory;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -22,12 +27,16 @@ import seedu.address.model.tag.Tag;
  */
 class JsonAdaptedPerson {
 
-    public static final String MISSING_FIELD_MESSAGE_FORMAT = "Person's %s field is missing!";
+    public static final String MISSING_FIELD_MESSAGE_FORMAT = "Client's %s field is missing!";
+    public static final String NULL_LOG_ENTRY_MESSAGE = "Client's logs contain a null entry.";
+    private static final Logger logger = LogsCenter.getLogger(JsonAdaptedPerson.class);
 
     private final String name;
     private final String phone;
     private final String email;
     private final String address;
+    private final String notes;
+    private final List<JsonAdaptedLogEntry> logs = new ArrayList<>();
     private final List<JsonAdaptedTag> tags = new ArrayList<>();
 
     /**
@@ -36,11 +45,16 @@ class JsonAdaptedPerson {
     @JsonCreator
     public JsonAdaptedPerson(@JsonProperty("name") String name, @JsonProperty("phone") String phone,
             @JsonProperty("email") String email, @JsonProperty("address") String address,
+            @JsonProperty("notes") String notes, @JsonProperty("logs") List<JsonAdaptedLogEntry> logs,
             @JsonProperty("tags") List<JsonAdaptedTag> tags) {
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
+        this.notes = notes;
+        if (logs != null) {
+            this.logs.addAll(logs);
+        }
         if (tags != null) {
             this.tags.addAll(tags);
         }
@@ -54,6 +68,10 @@ class JsonAdaptedPerson {
         phone = source.getPhone().value;
         email = source.getEmail().value;
         address = source.getAddress().value;
+        notes = source.getNotes().value;
+        logs.addAll(source.getLogHistory().asUnmodifiableList().stream()
+                .map(JsonAdaptedLogEntry::new)
+                .collect(Collectors.toList()));
         tags.addAll(source.getTags().stream()
                 .map(JsonAdaptedTag::new)
                 .collect(Collectors.toList()));
@@ -70,40 +88,72 @@ class JsonAdaptedPerson {
             personTags.add(tag.toModelType());
         }
 
+        final List<LogEntry> personLogs = new ArrayList<>();
+        for (JsonAdaptedLogEntry log : logs) {
+            if (log == null) {
+                throw new IllegalValueException(NULL_LOG_ENTRY_MESSAGE);
+            }
+            personLogs.add(log.toModelType());
+        }
+
         if (name == null) {
             throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Name.class.getSimpleName()));
         }
-        if (!Name.isValidName(name)) {
+        final String trimmedName = name.trim();
+        if (!Name.isValidName(trimmedName)) {
             throw new IllegalValueException(Name.MESSAGE_CONSTRAINTS);
         }
-        final Name modelName = new Name(name);
+        final Name modelName = new Name(trimmedName);
 
         if (phone == null) {
             throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Phone.class.getSimpleName()));
         }
-        if (!Phone.isValidPhone(phone)) {
+        final String trimmedPhone = phone.trim();
+        if (!Phone.isValidPhone(trimmedPhone)) {
             throw new IllegalValueException(Phone.MESSAGE_CONSTRAINTS);
         }
-        final Phone modelPhone = new Phone(phone);
+        final Phone modelPhone = new Phone(trimmedPhone);
 
         if (email == null) {
             throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Email.class.getSimpleName()));
         }
-        if (!Email.isValidEmail(email)) {
+        final String trimmedEmail = email.trim();
+        if (!Email.isValidEmail(trimmedEmail)) {
             throw new IllegalValueException(Email.MESSAGE_CONSTRAINTS);
         }
-        final Email modelEmail = new Email(email);
+        final Email modelEmail = new Email(trimmedEmail);
 
         if (address == null) {
             throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Address.class.getSimpleName()));
         }
-        if (!Address.isValidAddress(address)) {
+        final String trimmedAddress = address.trim();
+        if (!Address.isValidAddress(trimmedAddress)) {
             throw new IllegalValueException(Address.MESSAGE_CONSTRAINTS);
         }
-        final Address modelAddress = new Address(address);
+        final Address modelAddress = new Address(trimmedAddress);
+
+        final Notes modelNotes;
+        if (notes == null) {
+            logger.fine("Missing notes field in storage record; defaulting to empty notes.");
+            modelNotes = new Notes(Notes.DEFAULT_NOTE);
+        } else {
+            final String trimmedNotes = notes.trim();
+            if (!notes.equals(trimmedNotes)) {
+                logger.fine(() -> String.format("Normalized notes from storage record by trimming boundary "
+                                + "whitespace: rawCodePointLength=%d, trimmedCodePointLength=%d",
+                        notes.codePointCount(0, notes.length()),
+                        trimmedNotes.codePointCount(0, trimmedNotes.length())));
+            }
+            if (!Notes.isValidNotes(trimmedNotes)) {
+                throw new IllegalValueException(Notes.MESSAGE_CONSTRAINTS);
+            }
+            modelNotes = new Notes(trimmedNotes);
+        }
+
+        final LogHistory modelLogHistory = new LogHistory(personLogs);
 
         final Set<Tag> modelTags = new HashSet<>(personTags);
-        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelTags);
+        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelNotes, modelLogHistory, modelTags);
     }
 
 }

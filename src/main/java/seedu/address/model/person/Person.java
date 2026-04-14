@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Set;
 
 import seedu.address.commons.util.ToStringBuilder;
+import seedu.address.model.person.log.LogHistory;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -23,18 +24,31 @@ public class Person {
 
     // Data fields
     private final Address address;
+    private final Notes notes;
+    private final LogHistory logHistory;
     private final Set<Tag> tags = new HashSet<>();
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, Address address, Notes notes, LogHistory logHistory,
+            Set<Tag> tags) {
+        requireAllNonNull(name, phone, email, address, notes, logHistory, tags);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
+        this.notes = notes;
+        this.logHistory = logHistory;
         this.tags.addAll(tags);
+    }
+
+    /**
+     * Every field must be present and not null.
+     * Initializes person with an empty {@code LogHistory}.
+     */
+    public Person(Name name, Phone phone, Email email, Address address, Notes notes, Set<Tag> tags) {
+        this(name, phone, email, address, notes, new LogHistory(), tags);
     }
 
     public Name getName() {
@@ -53,6 +67,14 @@ public class Person {
         return address;
     }
 
+    public Notes getNotes() {
+        return notes;
+    }
+
+    public LogHistory getLogHistory() {
+        return logHistory;
+    }
+
     /**
      * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
      * if modification is attempted.
@@ -62,7 +84,7 @@ public class Person {
     }
 
     /**
-     * Returns true if both persons have the same name.
+     * Returns true if both persons have the same phone or email.
      * This defines a weaker notion of equality between two persons.
      */
     public boolean isSamePerson(Person otherPerson) {
@@ -70,8 +92,22 @@ public class Person {
             return true;
         }
 
-        return otherPerson != null
-                && otherPerson.getName().equals(getName());
+        if (otherPerson == null) {
+            return false;
+        }
+
+        // Extract only digits from phone numbers for comparison
+        String thisPhoneDigits = extractDigits(this.phone.value);
+        String otherPhoneDigits = extractDigits(otherPerson.phone.value);
+
+        // Compare phone digits
+        boolean samePhone = thisPhoneDigits.equals(otherPhoneDigits);
+
+        // Compare emails case-insensitively
+        boolean sameEmail = this.email.value.equalsIgnoreCase(otherPerson.email.value);
+
+        // Check if phone digits match OR email matches
+        return samePhone || sameEmail;
     }
 
     /**
@@ -94,13 +130,23 @@ public class Person {
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
+                && notes.equals(otherPerson.notes)
+                && logHistory.equals(otherPerson.logHistory)
                 && tags.equals(otherPerson.tags);
+    }
+
+    /**
+     * Extracts only numeric digits from a phone string.
+     * Removes -, spaces, and any other non-digit characters.
+     */
+    private String extractDigits(String phoneString) {
+        return phoneString.replaceAll("[^0-9]", "");
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, address, notes, logHistory, tags);
     }
 
     @Override
@@ -110,6 +156,8 @@ public class Person {
                 .add("phone", phone)
                 .add("email", email)
                 .add("address", address)
+                .add("notes", notes)
+                .add("logCount", logHistory.size())
                 .add("tags", tags)
                 .toString();
     }
