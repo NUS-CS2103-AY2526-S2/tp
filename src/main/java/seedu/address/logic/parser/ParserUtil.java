@@ -3,17 +3,22 @@ package seedu.address.logic.parser;
 import static java.util.Objects.requireNonNull;
 
 import java.util.Collection;
-import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.InjuryStatus;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.person.ProgressRecord;
+import seedu.address.model.person.Skill;
+import seedu.address.model.person.TrainingGoal;
+import seedu.address.model.timeslot.Timeslot;
 
 /**
  * Contains utility methods used for parsing strings in the various *Parser classes.
@@ -81,6 +86,41 @@ public class ParserUtil {
     }
 
     /**
+     * Parses a {@code String timeslot} into an {@code Timeslot}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code timeslot} is invalid.
+     */
+    public static Timeslot parseTimeslot(String timeslot) throws ParseException {
+        requireNonNull(timeslot);
+        String trimmedTimeslot = timeslot.trim();
+        if (!Timeslot.isValidTimeslot(trimmedTimeslot)) {
+            throw new ParseException(Timeslot.MESSAGE_CONSTRAINTS);
+        }
+        return new Timeslot(trimmedTimeslot);
+    }
+
+    /**
+     * Parses {@code String timeslot} into an {@code Timeslot}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code timeslot} is invalid.
+     */
+    public static Set<Timeslot> parseTimeslots(Collection<String> timeslots) throws ParseException {
+        requireNonNull(timeslots);
+        final Set<Timeslot> timeslotSet = new TreeSet<>();
+        for (String timeslot : timeslots) {
+            for (String dayTimeslot : timeslot.split(";")) {
+                boolean isSuccessful = timeslotSet.add(parseTimeslot(dayTimeslot));
+                if (!isSuccessful) {
+                    throw new ParseException(Timeslot.MESSAGE_CONSTRAINTS);
+                }
+            }
+        }
+        return timeslotSet;
+    }
+
+    /**
      * Parses a {@code String email} into an {@code Email}.
      * Leading and trailing whitespaces will be trimmed.
      *
@@ -96,29 +136,69 @@ public class ParserUtil {
     }
 
     /**
-     * Parses a {@code String tag} into a {@code Tag}.
+     * Parses a {@code String injuryStatus} into an {@code InjuryStatus}.
      * Leading and trailing whitespaces will be trimmed.
      *
-     * @throws ParseException if the given {@code tag} is invalid.
+     * @throws ParseException if the given {@code injuryStatus} is invalid.
      */
-    public static Tag parseTag(String tag) throws ParseException {
-        requireNonNull(tag);
-        String trimmedTag = tag.trim();
-        if (!Tag.isValidTagName(trimmedTag)) {
-            throw new ParseException(Tag.MESSAGE_CONSTRAINTS);
+    public static InjuryStatus parseInjuryStatus(String injuryStatus) throws ParseException {
+        requireNonNull(injuryStatus);
+        String trimmedInjuryStatus = injuryStatus.trim();
+        if (!InjuryStatus.isValidInjuryStatus(trimmedInjuryStatus)) {
+            throw new ParseException(InjuryStatus.MESSAGE_CONSTRAINTS);
         }
-        return new Tag(trimmedTag);
+        return new InjuryStatus(trimmedInjuryStatus);
     }
 
     /**
-     * Parses {@code Collection<String> tags} into a {@code Set<Tag>}.
+     * Parses a {@code String trainingGoal} into an {@code TrainingGoal}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code trainingGoal} is invalid.
      */
-    public static Set<Tag> parseTags(Collection<String> tags) throws ParseException {
-        requireNonNull(tags);
-        final Set<Tag> tagSet = new HashSet<>();
-        for (String tagName : tags) {
-            tagSet.add(parseTag(tagName));
+    public static TrainingGoal parseTrainingGoal(String trainingGoal) throws ParseException {
+        requireNonNull(trainingGoal);
+        String trimmedTrainingGoal = trainingGoal.trim();
+        if (!TrainingGoal.isValidTrainingGoal(trimmedTrainingGoal)) {
+            throw new ParseException(TrainingGoal.MESSAGE_CONSTRAINTS);
         }
-        return tagSet;
+        return new TrainingGoal(trimmedTrainingGoal);
     }
+
+    /**
+     * Parses an {@code Optional<String> skill} into a {@code Skill}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @return parsed {@code Skill}, or novice if the
+     *         skill value is not present.
+     * @throws ParseException if the given {@code skill} is invalid.
+     */
+    public static Skill parseSkill(Optional<String> skill) throws ParseException {
+        requireNonNull(skill);
+        if (skill.isEmpty()) {
+            return new Skill(Skill.SKILL_BEGINNER);
+        }
+
+        String trimmedSkill = skill.get().trim();
+        if (!Skill.isValidSkill(trimmedSkill)) {
+            throw new ParseException(Skill.MESSAGE_CONSTRAINTS);
+        }
+        return new Skill(trimmedSkill);
+    }
+
+    /**
+     * Parses a {@code String Progress Record} into an {@code ProgressRecord}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code Progress Record} is invalid.
+     */
+    public static ProgressRecord parseProgressRecord(String progressRecord) throws ParseException {
+        requireNonNull(progressRecord);
+        String trimmedProgressRecord = progressRecord.trim();
+        if (!ProgressRecord.isValidProgress(trimmedProgressRecord)) {
+            throw new ParseException(ProgressRecord.MESSAGE_CONSTRAINTS);
+        }
+        return new ProgressRecord(trimmedProgressRecord);
+    }
+
 }

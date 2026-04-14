@@ -1,13 +1,11 @@
 package seedu.address.ui;
 
-import java.util.Comparator;
-
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
-import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Skill;
 
 /**
  * An UI component that displays information of a {@code Person}.
@@ -37,9 +35,17 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label address;
     @FXML
+    private HBox timeslots;
+    @FXML
+    private Label trainingGoal;
+    @FXML
     private Label email;
     @FXML
-    private FlowPane tags;
+    private Label injuryStatus;
+    @FXML
+    private Label skill;
+    @FXML
+    private Label progressRecord;
 
     /**
      * Creates a {@code PersonCode} with the given {@code Person} and index to display.
@@ -48,12 +54,37 @@ public class PersonCard extends UiPart<Region> {
         super(FXML);
         this.person = person;
         id.setText(displayedIndex + ". ");
-        name.setText(person.getName().fullName);
+        String fullName = person.getName().fullName;
+        name.setText(fullName);
         phone.setText(person.getPhone().value);
         address.setText(person.getAddress().value);
+        trainingGoal.setText("Goal: " + person.getTrainingGoal().value);
         email.setText(person.getEmail().value);
-        person.getTags().stream()
-                .sorted(Comparator.comparing(tag -> tag.tagName))
-                .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+        injuryStatus.setText("Injury Status: " + person.getInjuryStatus().value);
+        progressRecord.setText("Progress: " + person.getProgressRecord().value);
+        person.getTimeslots().stream().sorted()
+                .forEach(timeslot -> {
+                    Label timeslotLabel = new Label(timeslot.toString());
+                    timeslotLabel.getStyleClass().add("timeslot-label");
+                    timeslots.getChildren().add(timeslotLabel);
+                });
+
+        // Customised style for skill
+        String skillLevel = person.getSkill().value;
+        skill.setText(skillLevel);
+        switch (skillLevel.toLowerCase()) {
+        case Skill.SKILL_BEGINNER:
+            skill.getStyleClass().add("skill-beginner");
+            break;
+        case Skill.SKILL_INTERMEDIATE:
+            skill.getStyleClass().add("skill-intermediate");
+            break;
+        case Skill.SKILL_EXPERT:
+            skill.getStyleClass().add("skill-expert");
+            break;
+        default:
+            skill.getStyleClass().add("skill-beginner");
+            break;
+        }
     }
 }

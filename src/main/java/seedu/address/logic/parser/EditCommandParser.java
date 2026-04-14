@@ -4,12 +4,15 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_INJURY_STATUS;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PROGRESS_RECORD;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_SKILL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TIMESLOT;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TRAINING_GOAL;
 
 import java.util.Collection;
-import java.util.Collections;
 import java.util.Optional;
 import java.util.Set;
 
@@ -17,7 +20,7 @@ import seedu.address.commons.core.index.Index;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.timeslot.Timeslot;
 
 /**
  * Parses input arguments and creates a new EditCommand object
@@ -32,8 +35,9 @@ public class EditCommandParser implements Parser<EditCommand> {
     public EditCommand parse(String args) throws ParseException {
         requireNonNull(args);
         ArgumentMultimap argMultimap =
-                ArgumentTokenizer.tokenize(args, PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS, PREFIX_TAG);
-
+                ArgumentTokenizer.tokenize(args, PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL,
+                    PREFIX_ADDRESS, PREFIX_INJURY_STATUS, PREFIX_TRAINING_GOAL,
+                    PREFIX_TIMESLOT, PREFIX_PROGRESS_RECORD, PREFIX_SKILL);
         Index index;
 
         try {
@@ -42,7 +46,9 @@ public class EditCommandParser implements Parser<EditCommand> {
             throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, EditCommand.MESSAGE_USAGE), pe);
         }
 
-        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS);
+        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS,
+                PREFIX_TRAINING_GOAL, PREFIX_TIMESLOT,
+                PREFIX_PROGRESS_RECORD, PREFIX_INJURY_STATUS, PREFIX_SKILL);
 
         EditPersonDescriptor editPersonDescriptor = new EditPersonDescriptor();
 
@@ -58,7 +64,23 @@ public class EditCommandParser implements Parser<EditCommand> {
         if (argMultimap.getValue(PREFIX_ADDRESS).isPresent()) {
             editPersonDescriptor.setAddress(ParserUtil.parseAddress(argMultimap.getValue(PREFIX_ADDRESS).get()));
         }
-        parseTagsForEdit(argMultimap.getAllValues(PREFIX_TAG)).ifPresent(editPersonDescriptor::setTags);
+        if (argMultimap.getValue(PREFIX_INJURY_STATUS).isPresent()) {
+            editPersonDescriptor.setInjuryStatus(
+                    ParserUtil.parseInjuryStatus(argMultimap.getValue(PREFIX_INJURY_STATUS).get()));
+        }
+
+        if (argMultimap.getValue(PREFIX_TRAINING_GOAL).isPresent()) {
+            editPersonDescriptor.setTrainingGoal(ParserUtil
+                    .parseTrainingGoal(argMultimap.getValue(PREFIX_TRAINING_GOAL).get()));
+        }
+        if (argMultimap.getValue(PREFIX_PROGRESS_RECORD).isPresent()) {
+            editPersonDescriptor.setProgressRecord(ParserUtil.parseProgressRecord(
+                    argMultimap.getValue(PREFIX_PROGRESS_RECORD).get()));
+        }
+        if (argMultimap.getValue(PREFIX_SKILL).isPresent()) {
+            editPersonDescriptor.setSkill(ParserUtil.parseSkill(argMultimap.getValue(PREFIX_SKILL)));
+        }
+        parseTimeslotsForEdit(argMultimap.getAllValues(PREFIX_TIMESLOT)).ifPresent(editPersonDescriptor::setTimeslots);
 
         if (!editPersonDescriptor.isAnyFieldEdited()) {
             throw new ParseException(EditCommand.MESSAGE_NOT_EDITED);
@@ -68,18 +90,18 @@ public class EditCommandParser implements Parser<EditCommand> {
     }
 
     /**
-     * Parses {@code Collection<String> tags} into a {@code Set<Tag>} if {@code tags} is non-empty.
-     * If {@code tags} contain only one element which is an empty string, it will be parsed into a
-     * {@code Set<Tag>} containing zero tags.
+     * Parses {@code Collection<String> timeslots} into a {@code Set<Timeslot>} if {@code timeslots} is non-empty.
      */
-    private Optional<Set<Tag>> parseTagsForEdit(Collection<String> tags) throws ParseException {
-        assert tags != null;
+    private Optional<Set<Timeslot>> parseTimeslotsForEdit(Collection<String> timeslots) throws ParseException {
+        assert timeslots != null;
 
-        if (tags.isEmpty()) {
+        if (timeslots.isEmpty()) {
             return Optional.empty();
         }
-        Collection<String> tagSet = tags.size() == 1 && tags.contains("") ? Collections.emptySet() : tags;
-        return Optional.of(ParserUtil.parseTags(tagSet));
+        if (timeslots.contains("")) {
+            throw new ParseException(Timeslot.MESSAGE_CONSTRAINTS);
+        }
+        return Optional.of(ParserUtil.parseTimeslots(timeslots));
     }
 
 }

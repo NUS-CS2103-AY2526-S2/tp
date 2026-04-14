@@ -1,59 +1,65 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 ## Project team
 
-### John Doe
+### Seth Tay
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/choppyback.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+&nbsp;
 
-* Role: Project Advisor
+[GitHub: :fab-github:](https://github.com/choppyback)
 
-### Jane Doe
+* Role: Testing
+* Responsibilities: Ensure all code is tested
 
-<img src="images/johndoe.png" width="200px">
+### Tan Je-Deon
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+<img src="images/momentumnn.png" width="200px">
 
-* Role: Team Lead
-* Responsibilities: UI
+&nbsp;
 
-### Johnny Doe
+[GitHub: :fab-github:](https://github.com/momentumnn)
 
-<img src="images/johndoe.png" width="200px">
+* Role: Code quality
+* Responsibilities: Storage
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+### Luke Tan
 
-* Role: Developer
-* Responsibilities: Data
+<img src="images/bingmybongg.png" width="200px">
 
-### Jean Doe
+&nbsp;
 
-<img src="images/johndoe.png" width="200px">
+[GitHub: :fab-github:](https://github.com/bingmybongg)
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+* Role: Deliverables and deadlines
+* Responsibilities: Ensure project deliverables are done on time and in the right format.
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+### Jolyn Toh
 
-### James Doe
+<img src="images/jolyntmj.png" width="200px">
 
-<img src="images/johndoe.png" width="200px">
+&nbsp;
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[GitHub: :fab-github:](https://github.com/jolyntmj)
 
-* Role: Developer
-* Responsibilities: UI
+* Role: Team lead
+* Responsibilities: Coordinate project milestones, manage team progress, and ensure smooth collaboration and code quality across the team.
+
+### Lim Zi Yang
+
+<img src="images/lim-zy.png" width="200px">
+
+&nbsp;
+
+[GitHub: :fab-github:](https://github.com/lim-zy)
+
+* Role: Integration
+* Responsibilities: In charge of versioning of the code, integrating various parts of the software to create a whole.

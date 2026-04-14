@@ -12,6 +12,7 @@ import seedu.address.commons.core.LogsCenter;
 import seedu.address.commons.core.Version;
 import seedu.address.commons.exceptions.DataLoadingException;
 import seedu.address.commons.util.ConfigUtil;
+import seedu.address.commons.util.StartupErrorMessage;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.Logic;
 import seedu.address.logic.LogicManager;
@@ -22,6 +23,7 @@ import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
 import seedu.address.model.UserPrefs;
 import seedu.address.model.util.SampleDataUtil;
+import seedu.address.storage.AddressBookLoadResult;
 import seedu.address.storage.AddressBookStorage;
 import seedu.address.storage.JsonAddressBookStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
@@ -36,7 +38,7 @@ import seedu.address.ui.UiManager;
  */
 public class MainApp extends Application {
 
-    public static final Version VERSION = new Version(0, 2, 2, true);
+    public static final Version VERSION = new Version(1, 6, 0, true);
 
     private static final Logger logger = LogsCenter.getLogger(MainApp.class);
 
@@ -45,6 +47,7 @@ public class MainApp extends Application {
     protected Storage storage;
     protected Model model;
     protected Config config;
+    private String startupErrorMessage;
 
     @Override
     public void init() throws Exception {
@@ -74,23 +77,51 @@ public class MainApp extends Application {
      */
     private Model initModelManager(Storage storage, ReadOnlyUserPrefs userPrefs) {
         logger.info("Using data file : " + storage.getAddressBookFilePath());
-
-        Optional<ReadOnlyAddressBook> addressBookOptional;
-        ReadOnlyAddressBook initialData;
-        try {
-            addressBookOptional = storage.readAddressBook();
-            if (!addressBookOptional.isPresent()) {
-                logger.info("Creating a new data file " + storage.getAddressBookFilePath()
-                        + " populated with a sample AddressBook.");
-            }
-            initialData = addressBookOptional.orElseGet(SampleDataUtil::getSampleAddressBook);
-        } catch (DataLoadingException e) {
-            logger.warning("Data file at " + storage.getAddressBookFilePath() + " could not be loaded."
-                    + " Will be starting with an empty AddressBook.");
-            initialData = new AddressBook();
-        }
-
+        ReadOnlyAddressBook initialData = loadInitialAddressBook(storage);
         return new ModelManager(initialData, userPrefs);
+    }
+
+    /**
+     * Returns the initial address book data to use for the model.
+     * Delegates handling of successful and failed address book loads.
+     */
+    private ReadOnlyAddressBook loadInitialAddressBook(Storage storage) {
+        try {
+            AddressBookLoadResult loadResult = storage.readAddressBookWithResult();
+            return handleAddressBookLoadResult(storage, loadResult);
+        } catch (DataLoadingException e) {
+            return handleAddressBookLoadFailure(storage);
+        }
+    }
+
+    /**
+     * Returns the initial address book data from a successful load result.
+     * Logs when sample data will be used and prepares a startup warning if
+     * invalid entries were skipped.
+     */
+    private ReadOnlyAddressBook handleAddressBookLoadResult(Storage storage, AddressBookLoadResult loadResult) {
+        if (!loadResult.hasDataFile()) {
+            logger.info("Creating a new data file " + storage.getAddressBookFilePath()
+                    + " populated with a sample AddressBook.");
+        }
+        if (loadResult.hasInvalidEntries()) {
+            startupErrorMessage = StartupErrorMessage.buildInvalidEntriesWarning(
+                    storage.getAddressBookFilePath(),
+                    loadResult.getInvalidEntriesFilePath(),
+                    loadResult.getInvalidEntriesSaveFailureMessage().isPresent());
+        }
+        return loadResult.getAddressBook().orElseGet(SampleDataUtil::getSampleAddressBook);
+    }
+
+    /**
+     * Returns an empty address book after an address book load failure.
+     * Also prepares the startup warning message shown to the user.
+     */
+    private ReadOnlyAddressBook handleAddressBookLoadFailure(Storage storage) {
+        startupErrorMessage = StartupErrorMessage.buildDataLoadFailureMessage(storage.getAddressBookFilePath());
+        logger.warning("Data file at " + storage.getAddressBookFilePath() + " could not be loaded."
+                + " Will be starting with an empty AddressBook. \nCheck the logs for more information");
+        return new AddressBook();
     }
 
     private void initLogging(Config config) {
@@ -172,6 +203,9 @@ public class MainApp extends Application {
     public void start(Stage primaryStage) {
         logger.info("Starting AddressBook " + MainApp.VERSION);
         ui.start(primaryStage);
+        if (startupErrorMessage != null) {
+            ui.showStartupErrorMessage(startupErrorMessage);
+        }
     }
 
     @Override

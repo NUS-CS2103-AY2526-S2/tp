@@ -1,70 +1,85 @@
 ---
-layout: page
-title: User Guide
+  layout: default.md
+  title: "User Guide"
+  pageNav: 3
 ---
 
-AddressBook Level 3 (AB3) is a **desktop app for managing contacts, optimized for use via a Command Line Interface** (CLI) while still having the benefits of a Graphical User Interface (GUI). If you can type fast, AB3 can get your contact management tasks done faster than traditional GUI apps.
+# PTcoach User Guide
 
-* Table of Contents
-{:toc}
+PTcoach is a **desktop app for managing client contacts, optimized for use via a Command Line Interface** (CLI) while still having the benefits of a Graphical User Interface (GUI). If you can type fast, PTcoach can get your contact management tasks done faster than traditional GUI apps.
+
+<!-- * Table of Contents -->
+<page-nav-print />
 
 --------------------------------------------------------------------------------------------------------------------
 
 ## Quick start
 
-1. Ensure you have Java `17` or above installed in your Computer.<br>
+1. Ensure you have Java `17` or above installed in your computer.<br>
    **Mac users:** Ensure you have the precise JDK version prescribed [here](https://se-education.org/guides/tutorials/javaInstallationMac.html).
 
-1. Download the latest `.jar` file from [here](https://github.com/se-edu/addressbook-level3/releases).
+2. Download the latest `.jar` file from [here](https://github.com/AY2526S2-CS2103-F11-3/tp/releases).
 
-1. Copy the file to the folder you want to use as the _home folder_ for your AddressBook.
+3. Copy the file to the folder you want to use as the _home folder_ for your PTcoach.
 
-1. Open a command terminal, `cd` into the folder you put the jar file in, and use the `java -jar addressbook.jar` command to run the application.<br>
+4. Open a command terminal, `cd` into the folder you put the jar file in, and use the`java -jar PTcoach-vX.Y.Z.jar` command to run the application
+
+   * Replace `X.Y.Z` with the version number (e.g., `PTcoach-v1.5.1.jar`)<br>
+
+   * The version can be found in[`MainApp.java`](https://github.com/AY2526S2-CS2103-F11-3/tp/blob/master/src/main/java/seedu/address/MainApp.java)<br>
+
    A GUI similar to the below should appear in a few seconds. Note how the app contains some sample data.<br>
    ![Ui](images/Ui.png)
 
-1. Type the command in the command box and press Enter to execute it. e.g. typing **`help`** and pressing Enter will open the help window.<br>
+5. Type the command in the command box and press Enter to execute it. e.g. typing **`help`** and pressing Enter will open the help window.<br>
    Some example commands you can try:
 
-   * `list` : Lists all contacts.
+    * `list` : Lists all contacts.
 
-   * `add n/John Doe p/98765432 e/johnd@example.com a/John street, block 123, #01-01` : Adds a contact named `John Doe` to the Address Book.
+    * `add n/John Doe p/98765432 e/johnd@example.com a/John street, block 123, #01-01 t/Run 100km ts/mon:1,3,5;tue:7 i/Healthy s/Beginner pr/50%` : Adds a contact named `John Doe` to PTcoach.
 
-   * `delete 3` : Deletes the 3rd contact shown in the current list.
+    * `delete 3` : Deletes the 3rd contact shown in the current list.
 
-   * `clear` : Deletes all contacts.
+    * `clear` : Deletes all contacts.
 
-   * `exit` : Exits the app.
+    * `exit` : Exits the app.
 
-1. Refer to the [Features](#features) below for details of each command.
+6. Refer to the [Features](#features) below for details of each command.
+
+**Note:** To start using PTcoach use the `clear` command to delete all contacts
 
 --------------------------------------------------------------------------------------------------------------------
 
 ## Features
 
-<div markdown="block" class="alert alert-info">
+This page is the shared reference for how PTcoach commands are written and interpreted. Read the command format notes once before using the command sections below.
 
-**:information_source: Notes about the command format:**<br>
+### 1. Command format
 
-* Words in `UPPER_CASE` are the parameters to be supplied by the user.<br>
-  e.g. in `add n/NAME`, `NAME` is a parameter which can be used as `add n/John Doe`.
+* Words in `UPPER_CASE` are the parameters to be supplied by the user.
+  For example, in `add n/NAME`, `NAME` is a parameter which can be used as `add n/John Doe`.
 
-* Items in square brackets are optional.<br>
-  e.g `n/NAME [t/TAG]` can be used as `n/John Doe t/friend` or as `n/John Doe`.
+* Items in square brackets are optional.
+  For example, `n/NAME [s/SKILL]` can be used as `n/John Doe s/intermediate` or as `n/John Doe`.
 
-* Items with `…`​ after them can be used multiple times including zero times.<br>
-  e.g. `[t/TAG]…​` can be used as ` ` (i.e. 0 times), `t/friend`, `t/friend t/family` etc.
+* Parameters can be in any order.
+  For example, if the command specifies `n/NAME p/PHONE_NUMBER`, `p/PHONE_NUMBER n/NAME` is also acceptable.
 
-* Parameters can be in any order.<br>
-  e.g. if the command specifies `n/NAME p/PHONE_NUMBER`, `p/PHONE_NUMBER n/NAME` is also acceptable.
-
-* Extraneous parameters for commands that do not take in parameters (such as `help`, `list`, `exit` and `clear`) will be ignored.<br>
+* Extraneous parameters for commands that do not take in parameters (such as `help`, `exit` and `clear`) will be ignored.<br>
   e.g. if the command specifies `help 123`, it will be interpreted as `help`.
 
 * If you are using a PDF version of this document, be careful when copying and pasting commands that span multiple lines as space characters surrounding line-breaks may be omitted when copied over to the application.
-</div>
 
-### Viewing help : `help`
+**Note:** Flags have constraints. See [Flag Constraints](#flag-constraints) for details.
+
+### 2. General notes
+
+* PTcoach does **not** allow duplicate persons.
+* A person is considered a duplicate if they have the same phone number.
+
+### 3. Viewing and finding persons
+
+#### 3.1 Viewing help : `help`
 
 Shows a message explaining how to access the help page.
 
@@ -72,45 +87,18 @@ Shows a message explaining how to access the help page.
 
 Format: `help`
 
+#### 3.2 Listing all persons : `list`
 
-### Adding a person: `add`
+Shows a list of all persons in the address book, with an optional skill filter.
 
-Adds a person to the address book.
-
-Format: `add n/NAME p/PHONE_NUMBER e/EMAIL a/ADDRESS [t/TAG]…​`
-
-<div markdown="span" class="alert alert-primary">:bulb: **Tip:**
-A person can have any number of tags (including 0)
-</div>
+Format: `list [s/SKILL]`
 
 Examples:
-* `add n/John Doe p/98765432 e/johnd@example.com a/John street, block 123, #01-01`
-* `add n/Betsy Crowe t/friend e/betsycrowe@example.com a/Newgate Prison p/1234567 t/criminal`
+* `list` — lists all persons
+* `list s/beginner` — lists all persons with beginner skill level
+* `list s/beginner s/expert` — lists all persons with beginner or expert skill level
 
-### Listing all persons : `list`
-
-Shows a list of all persons in the address book.
-
-Format: `list`
-
-### Editing a person : `edit`
-
-Edits an existing person in the address book.
-
-Format: `edit INDEX [n/NAME] [p/PHONE] [e/EMAIL] [a/ADDRESS] [t/TAG]…​`
-
-* Edits the person at the specified `INDEX`. The index refers to the index number shown in the displayed person list. The index **must be a positive integer** 1, 2, 3, …​
-* At least one of the optional fields must be provided.
-* Existing values will be updated to the input values.
-* When editing tags, the existing tags of the person will be removed i.e adding of tags is not cumulative.
-* You can remove all the person’s tags by typing `t/` without
-    specifying any tags after it.
-
-Examples:
-*  `edit 1 p/91234567 e/johndoe@example.com` Edits the phone number and email address of the 1st person to be `91234567` and `johndoe@example.com` respectively.
-*  `edit 2 n/Betsy Crower t/` Edits the name of the 2nd person to be `Betsy Crower` and clears all existing tags.
-
-### Locating persons by name: `find`
+#### 3.3 Locating persons by name: `find`
 
 Finds persons whose names contain any of the given keywords.
 
@@ -119,18 +107,46 @@ Format: `find KEYWORD [MORE_KEYWORDS]`
 * The search is case-insensitive. e.g `hans` will match `Hans`
 * The order of the keywords does not matter. e.g. `Hans Bo` will match `Bo Hans`
 * Only the name is searched.
-* Only full words will be matched e.g. `Han` will not match `Hans`
+* Partial words will be matched e.g. `Han` will match `Hans`
 * Persons matching at least one keyword will be returned (i.e. `OR` search).
   e.g. `Hans Bo` will return `Hans Gruber`, `Bo Yang`
 
+### 4. Managing persons
+
+#### 4.1 Adding a person: `add`
+
+Adds a person to PTcoach.
+
+Format: `add n/NAME p/PHONE_NUMBER e/EMAIL a/ADDRESS ts/TIMESLOT t/TRAINING_GOAL [pr/PROGRESS_RECORD] [i/INJURY_STATUS] [s/SKILL]`
+
 Examples:
-* `find John` returns `john` and `John Doe`
-* `find alex david` returns `Alex Yeoh`, `David Li`<br>
-  ![result for 'find alex david'](images/findAlexDavidResult.png)
+* `add n/John Doe p/98765432 e/johnd@example.com a/John street, block 123, #01-01 t/Run 50km ts/mon:1,2 i/Shoulder dislocation pr/100%`
+* `add n/Betsy Crowe p/1234567 e/betsycrowe@example.com a/Newgate Prison t/Lift 100kg ts/mon:1,3;sat:2,4`
 
-### Deleting a person : `delete`
+#### 4.2 Editing a person : `edit`
 
-Deletes the specified person from the address book.
+Edits an existing person in the address book.
+
+Format: `edit INDEX [n/NAME] [p/PHONE] [e/EMAIL] [a/ADDRESS] [ts/TIMESLOT] [t/TRAINING GOAL] [pr/PROGRESS_RECORD] [i/INJURY_STATUS] [s/SKILL]`
+
+* Edits the person at the specified `INDEX`. The index refers to the index number shown in the displayed person list. The index **must be a positive integer** 1, 2, 3, …​
+* At least one of the optional fields must be provided.
+* Existing values will be updated to the input values.
+* The value(s) for the field(s) to be edited should be **different from the original value(s)** for the person to be edited.
+
+<box type="info">
+
+**Note:** If a filtered list is currently being shown, using `edit` will update the selected person and the filter remains applied.
+
+</box>
+
+Examples:
+*  `edit 1 p/91234567 e/johndoe@example.com` Edits the phone number and email address of the 1st person to be `91234567` and `johndoe@example.com` respectively.
+*  `edit 2 n/Betsy Crower` Edits the name of the 2nd person to be `Betsy Crower`.
+
+#### 4.3 Deleting a person : `delete`
+
+Deletes the specified person from PTcoach.
 
 Format: `delete INDEX`
 
@@ -138,63 +154,179 @@ Format: `delete INDEX`
 * The index refers to the index number shown in the displayed person list.
 * The index **must be a positive integer** 1, 2, 3, …​
 
+<box type="info">
+
+**Note:** If a filtered list is currently being shown, using `delete` removes the selected person from the current filtered list and the filter remains applied. 
+
+</box>
+
 Examples:
-* `list` followed by `delete 2` deletes the 2nd person in the address book.
+* `list` followed by `delete 2` deletes the 2nd person in PTcoach.
 * `find Betsy` followed by `delete 1` deletes the 1st person in the results of the `find` command.
 
-### Clearing all entries : `clear`
+#### 4.4 Clearing all entries : `clear`
 
-Clears all entries from the address book.
+Clears all entries from PTcoach.
 
 Format: `clear`
 
-### Exiting the program : `exit`
+### 5. Additional information
+
+#### 5.1 Exiting the program : `exit`
 
 Exits the program.
 
 Format: `exit`
 
-### Saving the data
+#### 5.2 Saving the data
 
-AddressBook data are saved in the hard disk automatically after any command that changes the data. There is no need to save manually.
+PTcoach automatically saves data after commands that modify it, so manual saving is not needed. Read-only commands such as `list`, `find`, and `help` do not trigger a save.
 
-### Editing the data file
+The live data resides in `[JAR file location]/data/addressbook.json`.
 
-AddressBook data are saved automatically as a JSON file `[JAR file location]/data/addressbook.json`. Advanced users are welcome to update data directly by editing that data file.
+#### 5.3 Editing the data file
 
-<div markdown="span" class="alert alert-warning">:exclamation: **Caution:**
-If your changes to the data file makes its format invalid, AddressBook will discard all data and start with an empty data file at the next run. Hence, it is recommended to take a backup of the file before editing it.<br>
-Furthermore, certain edits can cause the AddressBook to behave in unexpected ways (e.g., if a value entered is outside of the acceptable range). Therefore, edit the data file only if you are confident that you can update it correctly.
-</div>
+Advanced users are welcome to update data directly by editing `[JAR file location]/data/addressbook.json`.
 
-### Archiving data files `[coming in v2.0]`
+<box type="warning">
 
-_Details coming soon ..._
+**Caution:** If the data file contains invalid entries, PTcoach will ignore those invalid entries during startup and continue loading the valid ones.
+- PTcoach will try to save the invalid entries to a separate file with the file name format: `"<original-file-name>-invalid-yyyyMMdd-HHmmss.txt"`. Hence, it is still recommended to make a backup of the data file before editing it in case file saving fails.<br>
+- Edits that do not follow the required format or valid value range may cause PTcoach to behave in unexpected ways. Edit the data file only if you are confident that you can update it correctly.<br>
+- If you edit the data file while PTcoach is **running**, your changes will not appear in the app immediately and may not be preserved, because the app can overwrite the file when it saves data. Always close PTcoach before editing the data file manually.
+
+</box>
+
+#### 5.4 Logging
+
+PTcoach keeps logs to help diagnose startup, command, and data-loading issues.
+
+* Log messages are written to the console and to log files named `addressbook.log` in the folder where PTcoach is run.
+* PTcoach may create rotated log files such as `addressbook.log.0` automatically when the current log file grows large.
+* If PTcoach shows a message telling you to check the logs, open the latest `addressbook.log` file to inspect the detailed error information.
+
+#### 5.5 Command History Navigation
+
+PTcoach supports command history navigation similar to Unix command-line systems.
+
+* Press the **Up** arrow key to view previously entered commands.
+* Press the **Down** arrow key to move towards more recent commands.
+* This allows users to quickly reuse or edit past commands without retyping them.
+
+--------------------------------------------------------------------------------------------------------------------
+
+## Flag Constraints
+
+**Name (`n/`):**
+* Represents the full name of the client (e.g. `John Doe`)
+* Accepts alphabetical characters, spaces, hyphens (-), and apostrophes (') only — no numbers or symbols
+* Cannot start with a space, hyphen, or apostrophe
+* Cannot be blank
+* Must not exceed 100 characters
+* This field is mandatory
+
+**Phone Number (`p/`):**
+* Represents the contact number of the client (e.g. `98765432`)
+* Accepts numerals only — no spaces, dashes, or other characters
+* Must be between 3 and 15 digits long
+* Cannot be blank
+* This field is mandatory
+
+**Email (`e/`):**
+* Represents the email address of the client (e.g. `johnd@example.com`)
+* Must not exceed 200 characters
+* Must follow the format `local-part@domain` (e.g. `john@example.com`)
+* Both the local-part and domain cannot be blank
+* This field is mandatory
+
+**Address (`a/`):**
+* Represents the home or mailing address of the client (e.g. `John street, block 123, #01-01`)
+* Accepts any non-blank characters
+* Must not contain substrings that resemble flag-like prefixes (e.g. `x/`, `xx/`)
+* Cannot be blank
+* This field is mandatory
+
+**Timeslot (`ts/`):**
+* Represents the weekly training schedule of the client (e.g. `mon:1,3,5;tue:7`)
+* Must follow the format: 'day:slot[,slot...];day:slot'
+  * Multiple slots for the same day are separated by commas
+  * Multiple days are separated by semicolons (without space in between)
+* Days must be 3-letter abbreviations (`mon`, `tue`, `wed`, `thu`, `fri`, `sat`, `sun`)
+* Slots can be entered in two ways:
+  * Integers from **1 to 12**, each representing a fixed 1-hour time period.
+      * e.g. Slot 1 -> `0800-0900` and Slot 12 -> `1900-2000`
+  * 24-hour format `HHMM-HHMM`, where times must start and end exactly on the hour (i.e. the minutes (MM) field must be `00`)
+      * e.g. `0800-0900` or `1900-2000`
+      * only valid 1-hour ranges are allowed
+* No duplicate slots allowed for the same day
+* No duplicate days allowed in the same command
+    * e.g. `mon:1;mon:2` should be `mon:1,2` instead
+* Cannot be blank
+* This field is mandatory
+
+**Training Goal (`t/`):**
+* Represents the fitness or performance goal of the client (e.g. `run 50km`, `lift 100kg`)
+* Accepts any non-blank characters
+* Must not contain substrings that resemble flag-like prefixes (e.g. `x/`, `xx/`)
+* Must not exceed 200 characters
+* Cannot be blank
+* This field is mandatory
+
+**Progress Record (`pr/`):**
+* Represents the client’s training progress as a percentage (e.g. `50%`, `100%`)
+* Accepts integers from `0 to 100`, leading zeroes are not allowed
+* Must be a whole number with % appended at the end (e.g. 0%, 50%)
+* Cannot be blank if provided
+* This field is optional. Will be set to 0% if not provided
+
+**Injury Status (`i/`):**
+* Represents any injury or physical limitation of the client (e.g. `L4/L5 disc herniation`, `ACL tore`)
+* Accepts any non-blank characters
+* Must not contain substrings that resemble flag-like prefixes (e.g. `x/`, `xx/`)
+* Must not exceed 300 characters
+* Cannot be blank if provided
+* This field is optional. Will be set to "Healthy" if not provided
+
+**Skill Level (`s/`):**
+* Represents the client’s current fitness or skill level
+* Must be one of the following values: `beginner`, `intermediate`, `expert`
+* Input is case-insensitive (e.g. `Beginner`, `BEGINNER` are accepted)
+* Will be stored in capitalized form (e.g. `Beginner`)
+* Cannot be blank if provided
+* This field is optional. Will be set to "Beginner" if not provided
 
 --------------------------------------------------------------------------------------------------------------------
 
 ## FAQ
 
-**Q**: How do I transfer my data to another Computer?<br>
-**A**: Install the app in the other computer and overwrite the empty data file it creates with the file that contains the data of your previous AddressBook home folder.
+**Q**: How do I transfer my data to another computer?<br>
+**A**: Copy `addressbook.json` into the folder you want to move to. (e.g `/path/to/PTcoach/data/addressbook.json`). PTcoach will automatically load the data.
 
---------------------------------------------------------------------------------------------------------------------
+**Q**: Why does PTcoach only show one error at a time even if I have multiple invalid parameters?<br>
+**A**: PTcoach validates your command and stops at the first error it finds. Fix that error and rerun the command — if there are further issues, the next error will then be shown.
 
-## Known issues
+**Q**: Can PTcoach show all my errors at once?<br>
+**A**: No - PTcoach detects errors one at a time. Once the first invalid parameter is found, it stops and displays that error. You will need to correct it before PTcoach checks the rest of the command.
 
-1. **When using multiple screens**, if you move the application to a secondary screen, and later switch to using only the primary screen, the GUI will open off-screen. The remedy is to delete the `preferences.json` file created by the application before running the application again.
-2. **If you minimize the Help Window** and then run the `help` command (or use the `Help` menu, or the keyboard shortcut `F1`) again, the original Help Window will remain minimized, and no new Help Window will appear. The remedy is to manually restore the minimized Help Window.
+**Q**: I fixed one error but now I'm seeing a new one — did PTcoach introduce a new error?<br>
+**A**: Not at all! PTcoach stops at the first error it encounters, so earlier errors can hide ones further along. Each fix simply reveals the next issue in the command.
+
+**Q**: If names don't allow flag-like prefixes, how do I enter a client name like "Ryan S/O Duke"?<br>
+**A**: Special characters like `/` aren't supported in names. As a workaround, simply omit the slash — e.g. `Ryan SO Duke` — and your entry will still be saved correctly.
+
+**Q**: My client's address contains a `/` — e.g. `a/Block 123, Clementi Ave 3, Unit B/12` — but it gets treated as a flag prefix. How do I enter it correctly?  
+**A**: This is a known limitation. As a workaround, add a space before the `/` — e.g. `Unit B /12` — and the address will be saved correctly.
 
 --------------------------------------------------------------------------------------------------------------------
 
 ## Command summary
 
-Action | Format, Examples
---------|------------------
-**Add** | `add n/NAME p/PHONE_NUMBER e/EMAIL a/ADDRESS [t/TAG]…​` <br> e.g., `add n/James Ho p/22224444 e/jamesho@example.com a/123, Clementi Rd, 1234665 t/friend t/colleague`
-**Clear** | `clear`
+Action     | Format, Examples
+-----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+**Add**    |`add n/NAME p/PHONE_NUMBER e/EMAIL a/ADDRESS t/TRAINING_GOAL ts/TIMESLOT [i/INJURY_STATUS] [s/SKILL] [pr/PROGRESS_RECORD]` <br> e.g., `add n/James Ho p/22224444 e/jamesho@example.com a/123, Clementi Rd, 1234665 ts/sat:2,3 t/Run 100km`
+**Clear**  | `clear`
 **Delete** | `delete INDEX`<br> e.g., `delete 3`
-**Edit** | `edit INDEX [n/NAME] [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]…​`<br> e.g.,`edit 2 n/James Lee e/jameslee@example.com`
-**Find** | `find KEYWORD [MORE_KEYWORDS]`<br> e.g., `find James Jake`
-**List** | `list`
-**Help** | `help`
+**Edit**   | `edit INDEX [n/NAME] [p/PHONE] [e/EMAIL] [a/ADDRESS] [ts/TIMESLOT] [t/TRAINING GOAL] [pr/PROGRESS_RECORD] [i/INJURY_STATUS] [s/SKILL]`<br> e.g.,`edit 2 n/James Lee e/jameslee@example.com`
+**Find**   | `find KEYWORD [MORE_KEYWORDS]`<br> e.g., `find James Jake`
+**List**   | `list [s/SKILL]`<br> e.g., `list s/intermediate`
+**Help**   | `help`

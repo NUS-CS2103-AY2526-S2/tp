@@ -3,17 +3,20 @@ package seedu.address.logic.commands;
 import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_INJURY_STATUS;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
-import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PROGRESS_RECORD;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_SKILL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TIMESLOT;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TRAINING_GOAL;
 
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.TreeSet;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.CollectionUtil;
@@ -23,10 +26,14 @@ import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.InjuryStatus;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.person.ProgressRecord;
+import seedu.address.model.person.Skill;
+import seedu.address.model.person.TrainingGoal;
+import seedu.address.model.timeslot.Timeslot;
 
 /**
  * Edits the details of an existing person in the address book.
@@ -43,7 +50,11 @@ public class EditCommand extends Command {
             + "[" + PREFIX_PHONE + "PHONE] "
             + "[" + PREFIX_EMAIL + "EMAIL] "
             + "[" + PREFIX_ADDRESS + "ADDRESS] "
-            + "[" + PREFIX_TAG + "TAG]...\n"
+            + "[" + PREFIX_TIMESLOT + "TIMESLOTS] "
+            + "[" + PREFIX_TRAINING_GOAL + "TRAINING GOAL] "
+            + "[" + PREFIX_PROGRESS_RECORD + "PROGRESS_RECORD] "
+            + "[" + PREFIX_INJURY_STATUS + "INJURY_STATUS] "
+            + "[" + PREFIX_SKILL + "SKILL]\n"
             + "Example: " + COMMAND_WORD + " 1 "
             + PREFIX_PHONE + "91234567 "
             + PREFIX_EMAIL + "johndoe@example.com";
@@ -51,6 +62,8 @@ public class EditCommand extends Command {
     public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited Person: %1$s";
     public static final String MESSAGE_NOT_EDITED = "At least one field to edit must be provided.";
     public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book.";
+    public static final String MESSAGE_NO_CHANGES_MADE = "The provided field(s) is/are the same as the current person. "
+            + "No changes were made.";
 
     private final Index index;
     private final EditPersonDescriptor editPersonDescriptor;
@@ -79,12 +92,15 @@ public class EditCommand extends Command {
         Person personToEdit = lastShownList.get(index.getZeroBased());
         Person editedPerson = createEditedPerson(personToEdit, editPersonDescriptor);
 
+        if (personToEdit.equals(editedPerson)) {
+            throw new CommandException(MESSAGE_NO_CHANGES_MADE);
+        }
+
         if (!personToEdit.isSamePerson(editedPerson) && model.hasPerson(editedPerson)) {
             throw new CommandException(MESSAGE_DUPLICATE_PERSON);
         }
 
         model.setPerson(personToEdit, editedPerson);
-        model.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
         return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson)));
     }
 
@@ -99,9 +115,20 @@ public class EditCommand extends Command {
         Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
         Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
         Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
-        Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
+        InjuryStatus updatedInjuryStatus = editPersonDescriptor.getInjuryStatus()
+            .orElse(personToEdit.getInjuryStatus());
+        TrainingGoal updatedTrainingGoal = editPersonDescriptor.getTrainingGoal()
+                                            .orElse(personToEdit.getTrainingGoal());
+        Set<Timeslot> updatedTimeslots = editPersonDescriptor.getTimeslots()
+                .orElse(personToEdit.getTimeslots());
+        ProgressRecord updatedProgressRecord = editPersonDescriptor.getProgressRecord()
+                .orElse(personToEdit.getProgressRecord());
+        Skill updatedSkill = editPersonDescriptor.getSkill()
+                .orElse(personToEdit.getSkill());
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        return new Person(updatedName, updatedPhone, updatedEmail,
+                updatedAddress, updatedInjuryStatus, updatedTrainingGoal, updatedTimeslots,
+                updatedProgressRecord, updatedSkill);
     }
 
     @Override
@@ -137,27 +164,36 @@ public class EditCommand extends Command {
         private Phone phone;
         private Email email;
         private Address address;
-        private Set<Tag> tags;
+        private InjuryStatus injuryStatus;
+        private TrainingGoal trainingGoal;
+        private Set<Timeslot> timeslots;
+        private ProgressRecord progressRecord;
+        private Skill skill;
 
         public EditPersonDescriptor() {}
 
         /**
          * Copy constructor.
-         * A defensive copy of {@code tags} is used internally.
+         * A defensive copy of {@code trainingGoal} is used internally.
          */
         public EditPersonDescriptor(EditPersonDescriptor toCopy) {
             setName(toCopy.name);
             setPhone(toCopy.phone);
             setEmail(toCopy.email);
             setAddress(toCopy.address);
-            setTags(toCopy.tags);
+            setInjuryStatus(toCopy.injuryStatus);
+            setTrainingGoal(toCopy.trainingGoal);
+            setTimeslots(toCopy.timeslots);
+            setProgressRecord(toCopy.progressRecord);
+            setSkill(toCopy.skill);
         }
 
         /**
          * Returns true if at least one field is edited.
          */
         public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+            return CollectionUtil.isAnyNonNull(name, phone, email, address, injuryStatus,
+                    trainingGoal, timeslots, progressRecord, skill);
         }
 
         public void setName(Name name) {
@@ -188,25 +224,57 @@ public class EditCommand extends Command {
             this.address = address;
         }
 
+        public void setInjuryStatus(InjuryStatus injuryStatus) {
+            this.injuryStatus = injuryStatus;
+        }
+
+        public Optional<InjuryStatus> getInjuryStatus() {
+            return Optional.ofNullable(injuryStatus);
+        }
+
         public Optional<Address> getAddress() {
             return Optional.ofNullable(address);
         }
 
-        /**
-         * Sets {@code tags} to this object's {@code tags}.
-         * A defensive copy of {@code tags} is used internally.
-         */
-        public void setTags(Set<Tag> tags) {
-            this.tags = (tags != null) ? new HashSet<>(tags) : null;
+        public void setTrainingGoal(TrainingGoal trainingGoal) {
+            this.trainingGoal = trainingGoal;
+        }
+
+        public Optional<TrainingGoal> getTrainingGoal() {
+            return Optional.ofNullable(trainingGoal);
         }
 
         /**
-         * Returns an unmodifiable tag set, which throws {@code UnsupportedOperationException}
-         * if modification is attempted.
-         * Returns {@code Optional#empty()} if {@code tags} is null.
+         * Sets {@code timeslots} to this object's {@code timeslots}.
+         * A defensive copy of {@code timeslots} is used internally.
          */
-        public Optional<Set<Tag>> getTags() {
-            return (tags != null) ? Optional.of(Collections.unmodifiableSet(tags)) : Optional.empty();
+        public void setTimeslots(Set<Timeslot> timeslots) {
+            this.timeslots = (timeslots != null) ? new TreeSet<>(timeslots) : null;
+        }
+
+        /**
+         * Returns an unmodifiable timeslot set, which throws {@code UnsupportedOperationException}
+         * if modification is attempted.
+         * Returns {@code Optional#empty()} if {@code timeslot} is null.
+         */
+        public Optional<Set<Timeslot>> getTimeslots() {
+            return (timeslots != null) ? Optional.of(Collections.unmodifiableSet(timeslots)) : Optional.empty();
+        }
+
+        public void setProgressRecord(ProgressRecord progressRecord) {
+            this.progressRecord = progressRecord;
+        }
+
+        public Optional<ProgressRecord> getProgressRecord() {
+            return Optional.ofNullable(progressRecord);
+        }
+
+        public void setSkill(Skill skill) {
+            this.skill = skill;
+        }
+
+        public Optional<Skill> getSkill() {
+            return Optional.ofNullable(skill);
         }
 
         @Override
@@ -225,7 +293,11 @@ public class EditCommand extends Command {
                     && Objects.equals(phone, otherEditPersonDescriptor.phone)
                     && Objects.equals(email, otherEditPersonDescriptor.email)
                     && Objects.equals(address, otherEditPersonDescriptor.address)
-                    && Objects.equals(tags, otherEditPersonDescriptor.tags);
+                    && Objects.equals(injuryStatus, otherEditPersonDescriptor.injuryStatus)
+                    && Objects.equals(trainingGoal, otherEditPersonDescriptor.trainingGoal)
+                    && Objects.equals(timeslots, otherEditPersonDescriptor.timeslots)
+                    && Objects.equals(progressRecord, otherEditPersonDescriptor.progressRecord)
+                    && Objects.equals(skill, otherEditPersonDescriptor.skill);
         }
 
         @Override
@@ -235,8 +307,13 @@ public class EditCommand extends Command {
                     .add("phone", phone)
                     .add("email", email)
                     .add("address", address)
-                    .add("tags", tags)
+                    .add("injuryStatus", injuryStatus)
+                    .add("trainingGoal", trainingGoal)
+                    .add("timeslots", timeslots)
+                    .add("progressRecord", progressRecord)
+                    .add("skill", skill)
                     .toString();
         }
+
     }
 }

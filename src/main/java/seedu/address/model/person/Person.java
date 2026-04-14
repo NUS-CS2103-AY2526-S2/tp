@@ -3,12 +3,11 @@ package seedu.address.model.person;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.util.Collections;
-import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
 import seedu.address.commons.util.ToStringBuilder;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.timeslot.Timeslot;
 
 /**
  * Represents a Person in the address book.
@@ -23,18 +22,28 @@ public class Person {
 
     // Data fields
     private final Address address;
-    private final Set<Tag> tags = new HashSet<>();
+    private final InjuryStatus injuryStatus;
+    private final TrainingGoal trainingGoal;
+    private final Set<Timeslot> timeslots;
+    private final Skill skill;
+    private final ProgressRecord progressRecord;
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, Address address,
+                  InjuryStatus injuryStatus, TrainingGoal trainingGoal,
+                  Set<Timeslot> timeslots, ProgressRecord progressRecord, Skill skill) {
+        requireAllNonNull(name, phone, email, address, trainingGoal, skill);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
-        this.tags.addAll(tags);
+        this.trainingGoal = trainingGoal;
+        this.timeslots = timeslots;
+        this.progressRecord = progressRecord;
+        this.injuryStatus = injuryStatus;
+        this.skill = skill;
     }
 
     public Name getName() {
@@ -53,12 +62,24 @@ public class Person {
         return address;
     }
 
-    /**
-     * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
-     * if modification is attempted.
-     */
-    public Set<Tag> getTags() {
-        return Collections.unmodifiableSet(tags);
+    public InjuryStatus getInjuryStatus() {
+        return injuryStatus;
+    }
+
+    public TrainingGoal getTrainingGoal() {
+        return trainingGoal;
+    }
+
+    public Set<Timeslot> getTimeslots() {
+        return Collections.unmodifiableSet(timeslots);
+    }
+
+    public Skill getSkill() {
+        return skill;
+    }
+
+    public ProgressRecord getProgressRecord() {
+        return progressRecord;
     }
 
     /**
@@ -71,7 +92,7 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && otherPerson.getPhone().equals(getPhone());
     }
 
     /**
@@ -94,13 +115,18 @@ public class Person {
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && injuryStatus.equals(otherPerson.injuryStatus)
+                && trainingGoal.equals(otherPerson.trainingGoal)
+                && timeslots.equals(otherPerson.timeslots)
+                && skill.equals(otherPerson.skill)
+                && progressRecord.equals(otherPerson.progressRecord);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, address, injuryStatus,
+            trainingGoal, timeslots, skill, progressRecord);
     }
 
     @Override
@@ -110,7 +136,11 @@ public class Person {
                 .add("phone", phone)
                 .add("email", email)
                 .add("address", address)
-                .add("tags", tags)
+                .add("injuryStatus", injuryStatus)
+                .add("trainingGoal", trainingGoal)
+                .add("timeslots", timeslots)
+                .add("skill", skill)
+                .add("progressRecord", progressRecord)
                 .toString();
     }
 
