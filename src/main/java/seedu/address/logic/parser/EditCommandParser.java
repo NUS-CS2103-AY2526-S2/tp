@@ -2,22 +2,23 @@ package seedu.address.logic.parser;
 
 import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_COMPANY;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_CONTACT_ROLE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_CYCLE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ROLE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_STATUS;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.Optional;
-import java.util.Set;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.logic.commands.EditCommand;
-import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
+import seedu.address.logic.commands.EditCommand.EditOpportunityDescriptor;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.tag.Tag;
 
 /**
  * Parses input arguments and creates a new EditCommand object
@@ -32,54 +33,90 @@ public class EditCommandParser implements Parser<EditCommand> {
     public EditCommand parse(String args) throws ParseException {
         requireNonNull(args);
         ArgumentMultimap argMultimap =
-                ArgumentTokenizer.tokenize(args, PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS, PREFIX_TAG);
+                ArgumentTokenizer.tokenize(args, PREFIX_NAME, PREFIX_EMAIL, PREFIX_CONTACT_ROLE,
+                        PREFIX_COMPANY, PREFIX_ROLE, PREFIX_STATUS, PREFIX_CYCLE, PREFIX_PHONE);
 
-        Index index;
+        List<String> errorMessages = new ArrayList<>();
+        Index index = null;
 
         try {
             index = ParserUtil.parseIndex(argMultimap.getPreamble());
         } catch (ParseException pe) {
-            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, EditCommand.MESSAGE_USAGE), pe);
+            errorMessages.add(String.format(MESSAGE_INVALID_COMMAND_FORMAT, EditCommand.MESSAGE_USAGE));
         }
 
-        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS);
+        try {
+            argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_EMAIL, PREFIX_CONTACT_ROLE,
+                    PREFIX_COMPANY, PREFIX_ROLE, PREFIX_STATUS, PREFIX_CYCLE, PREFIX_PHONE);
+        } catch (ParseException pe) {
+            errorMessages.add(pe.getMessage());
+        }
 
-        EditPersonDescriptor editPersonDescriptor = new EditPersonDescriptor();
+        EditOpportunityDescriptor editOpportunityDescriptor = new EditOpportunityDescriptor();
 
-        if (argMultimap.getValue(PREFIX_NAME).isPresent()) {
-            editPersonDescriptor.setName(ParserUtil.parseName(argMultimap.getValue(PREFIX_NAME).get()));
-        }
-        if (argMultimap.getValue(PREFIX_PHONE).isPresent()) {
-            editPersonDescriptor.setPhone(ParserUtil.parsePhone(argMultimap.getValue(PREFIX_PHONE).get()));
-        }
-        if (argMultimap.getValue(PREFIX_EMAIL).isPresent()) {
-            editPersonDescriptor.setEmail(ParserUtil.parseEmail(argMultimap.getValue(PREFIX_EMAIL).get()));
-        }
-        if (argMultimap.getValue(PREFIX_ADDRESS).isPresent()) {
-            editPersonDescriptor.setAddress(ParserUtil.parseAddress(argMultimap.getValue(PREFIX_ADDRESS).get()));
-        }
-        parseTagsForEdit(argMultimap.getAllValues(PREFIX_TAG)).ifPresent(editPersonDescriptor::setTags);
+        populateDescriptor(argMultimap, editOpportunityDescriptor, errorMessages);
 
-        if (!editPersonDescriptor.isAnyFieldEdited()) {
+        ParserUtil.throwCombinedParseException(errorMessages);
+
+        if (!editOpportunityDescriptor.isAnyFieldEdited()) {
             throw new ParseException(EditCommand.MESSAGE_NOT_EDITED);
         }
 
-        return new EditCommand(index, editPersonDescriptor);
+        return new EditCommand(index, editOpportunityDescriptor);
     }
 
     /**
-     * Parses {@code Collection<String> tags} into a {@code Set<Tag>} if {@code tags} is non-empty.
-     * If {@code tags} contain only one element which is an empty string, it will be parsed into a
-     * {@code Set<Tag>} containing zero tags.
+     * Populates the given {@code EditOpportunityDescriptor} with the parsed values from {@code argMultimap}.
+     * Any parsing errors are caught and added to the {@code errorMessages} list.
      */
-    private Optional<Set<Tag>> parseTagsForEdit(Collection<String> tags) throws ParseException {
-        assert tags != null;
-
-        if (tags.isEmpty()) {
-            return Optional.empty();
-        }
-        Collection<String> tagSet = tags.size() == 1 && tags.contains("") ? Collections.emptySet() : tags;
-        return Optional.of(ParserUtil.parseTags(tagSet));
+    private void populateDescriptor(ArgumentMultimap argMultimap, EditOpportunityDescriptor editOpportunityDescriptor,
+                                    List<String> errorMessages) {
+        parseAndSetField(argMultimap, PREFIX_NAME, ParserUtil::parseName,
+                editOpportunityDescriptor::setName, errorMessages);
+        parseAndSetField(argMultimap, PREFIX_EMAIL, ParserUtil::parseEmail,
+                editOpportunityDescriptor::setEmail, errorMessages);
+        parseAndSetField(argMultimap, PREFIX_CONTACT_ROLE, ParserUtil::parseContactRole,
+                editOpportunityDescriptor::setContactRole, errorMessages);
+        parseAndSetField(argMultimap, PREFIX_COMPANY, ParserUtil::parseCompany,
+                editOpportunityDescriptor::setCompany, errorMessages);
+        parseAndSetField(argMultimap, PREFIX_ROLE, ParserUtil::parseRole,
+                editOpportunityDescriptor::setRole, errorMessages);
+        parseAndSetField(argMultimap, PREFIX_STATUS, ParserUtil::parseStatus,
+                editOpportunityDescriptor::setStatus, errorMessages);
+        parseAndSetField(argMultimap, PREFIX_CYCLE, ParserUtil::parseCycle,
+                editOpportunityDescriptor::setCycle, errorMessages);
+        parseAndSetPhone(argMultimap, editOpportunityDescriptor, errorMessages);
     }
 
+    /**
+     * Parses the value for {@code prefix} using {@code parser} and, if successful, passes the result to
+     * {@code setter}. If the prefix is absent, nothing happens. Any {@link ParseException} is collected
+     * into {@code errorMessages}.
+     */
+    private <T> void parseAndSetField(ArgumentMultimap argMultimap, Prefix prefix,
+                                      FieldParser<T> parser, Consumer<T> setter,
+                                      List<String> errorMessages) {
+        T value = ParserUtil.parseField(argMultimap, prefix, parser, errorMessages);
+        if (value != null) {
+            setter.accept(value);
+        }
+    }
+
+    private void parseAndSetPhone(ArgumentMultimap argMultimap, EditOpportunityDescriptor descriptor,
+                                  List<String> errorMessages) {
+        if (!argMultimap.getValue(PREFIX_PHONE).isPresent()) {
+            return;
+        }
+        String rawPhone = argMultimap.getValue(PREFIX_PHONE).get();
+        if (rawPhone.trim().isEmpty()) {
+            // Empty value signals intent to clear the optional phone field
+            descriptor.setShouldClearPhone(true);
+        } else {
+            try {
+                descriptor.setPhone(ParserUtil.parsePhone(rawPhone));
+            } catch (ParseException pe) {
+                errorMessages.add(pe.getMessage());
+            }
+        }
+    }
 }

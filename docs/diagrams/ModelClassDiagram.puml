@@ -9,46 +9,63 @@ Class "<<interface>>\nReadOnlyAddressBook" as ReadOnlyAddressBook
 Class "<<interface>>\nReadOnlyUserPrefs" as ReadOnlyUserPrefs
 Class "<<interface>>\nModel" as Model
 Class AddressBook
+Class VersionedAddressBook
 Class ModelManager
 Class UserPrefs
 
-Class UniquePersonList
-Class Person
-Class Address
-Class Email
+Class UniqueOpportunityList
+Class Opportunity
 Class Name
+Class Email
+Class ContactRole
+Class Company
+Class Role
+Class Status
+Class Cycle
 Class Phone
-Class Tag
-
-Class I #FFFFFF
 }
 
 Class HiddenOutside #FFFFFF
 HiddenOutside ..> Model
 
 AddressBook .up.|> ReadOnlyAddressBook
-
 ModelManager .up.|> Model
-Model .right.> ReadOnlyUserPrefs
-Model .left.> ReadOnlyAddressBook
-ModelManager -left-> "1" AddressBook
-ModelManager -right-> "1" UserPrefs
 UserPrefs .up.|> ReadOnlyUserPrefs
 
-AddressBook *--> "1" UniquePersonList
-UniquePersonList --> "~* all" Person
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
-Person *--> "*" Tag
+Model .left.> ReadOnlyAddressBook
+Model .right.> ReadOnlyUserPrefs
 
-Person -[hidden]up--> I
-UniquePersonList -[hidden]right-> I
+' Force a strict horizontal row: AddressBook <- VersionedAddressBook <- ModelManager -> UserPrefs
+VersionedAddressBook -left-|> AddressBook
+ModelManager -left-> "1" VersionedAddressBook
+ModelManager -right-> "1" UserPrefs
 
-Name -[hidden]right-> Phone
-Phone -[hidden]right-> Address
-Address -[hidden]right-> Email
+' VersionedAddressBook safely points diagonal-up to ReadOnlyAddressBook without crossing AddressBook
+VersionedAddressBook *-up-> "1..*" ReadOnlyAddressBook
 
-ModelManager --> "~* filtered" Person
+' Drop data structures straight down from their respective owners
+AddressBook *-down-> "1" UniqueOpportunityList
+ModelManager -down-> "~* filtered" Opportunity
+
+' Shoot across the bottom row safely
+UniqueOpportunityList -right-> "~* all" Opportunity
+
+Opportunity *--> "1" Name
+Opportunity *--> "1" Email
+Opportunity *--> "1" ContactRole
+Opportunity *--> "1" Company
+Opportunity *--> "1" Role
+Opportunity *--> "1" Status
+Opportunity *--> "1" Cycle
+Opportunity *--> "0..1" Phone
+
+' Keep properties horizontally aligned at the bottom
+Name -[hidden]right-> Email
+Email -[hidden]right-> ContactRole
+ContactRole -[hidden]right-> Company
+Company -[hidden]right-> Role
+Role -[hidden]right-> Status
+Status -[hidden]right-> Cycle
+Cycle -[hidden]right-> Phone
+
 @enduml

@@ -1,0 +1,22 @@
+{
+    "opportunities": [
+      {
+        "name": "Alice Tan",
+        "email": "alice@stripe.com",
+        "contactRole": "recruiter",
+        "company": "Stripe",
+        "role": "SWE Intern",
+        "status": "APPLIED",
+        "cycle" : "SUMMER 2025"
+      },
+      {
+        "name": "Alice Tan",
+        "email": "alice@stripe.com",
+        "contactRole": "recruiter",
+        "company": "Stripe",
+        "role": "SWE Intern",
+        "status": "APPLIED",
+        "cycle" : "SUMMER 2025"
+      }
+    ]
+  }

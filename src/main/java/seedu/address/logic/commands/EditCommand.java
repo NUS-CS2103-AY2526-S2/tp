@@ -1,19 +1,17 @@
 package seedu.address.logic.commands;
 
 import static java.util.Objects.requireNonNull;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_COMPANY;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_CONTACT_ROLE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_CYCLE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
-import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ROLE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_STATUS;
 
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.CollectionUtil;
@@ -21,87 +19,123 @@ import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Person;
-import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.opportunity.Company;
+import seedu.address.model.opportunity.ContactRole;
+import seedu.address.model.opportunity.Cycle;
+import seedu.address.model.opportunity.Email;
+import seedu.address.model.opportunity.Name;
+import seedu.address.model.opportunity.Opportunity;
+import seedu.address.model.opportunity.Phone;
+import seedu.address.model.opportunity.Role;
+import seedu.address.model.opportunity.Status;
 
 /**
- * Edits the details of an existing person in the address book.
+ * Edits the details of an existing opportunity in the tracker.
  */
 public class EditCommand extends Command {
 
     public static final String COMMAND_WORD = "edit";
 
-    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Edits the details of the person identified "
-            + "by the index number used in the displayed person list. "
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Edits the details of the opportunity identified "
+            + "by the index number used in the displayed opportunity list. "
             + "Existing values will be overwritten by the input values.\n"
             + "Parameters: INDEX (must be a positive integer) "
             + "[" + PREFIX_NAME + "NAME] "
-            + "[" + PREFIX_PHONE + "PHONE] "
             + "[" + PREFIX_EMAIL + "EMAIL] "
-            + "[" + PREFIX_ADDRESS + "ADDRESS] "
-            + "[" + PREFIX_TAG + "TAG]...\n"
+            + "[" + PREFIX_CONTACT_ROLE + "CONTACT_ROLE] "
+            + "[" + PREFIX_COMPANY + "COMPANY] "
+            + "[" + PREFIX_ROLE + "ROLE] "
+            + "[" + PREFIX_STATUS + "STATUS] "
+            + "[" + PREFIX_CYCLE + "CYCLE] "
+            + "[" + PREFIX_PHONE + "PHONE]\n"
+            + "Use " + PREFIX_PHONE + " (with no value) to clear an existing phone number.\n"
             + "Example: " + COMMAND_WORD + " 1 "
-            + PREFIX_PHONE + "91234567 "
-            + PREFIX_EMAIL + "johndoe@example.com";
+            + PREFIX_STATUS + "INTERVIEW "
+            + PREFIX_EMAIL + "new@example.com";
 
-    public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited Person: %1$s";
+    public static final String MESSAGE_EDIT_OPPORTUNITY_SUCCESS = "Edited Opportunity: %1$s";
     public static final String MESSAGE_NOT_EDITED = "At least one field to edit must be provided.";
-    public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book.";
+    public static final String MESSAGE_DUPLICATE_IN_ACTIVE_LIST =
+            "This opportunity already exists in the active list.";
+    public static final String MESSAGE_DUPLICATE_IN_ARCHIVE =
+            "This opportunity already exists in your archive. "
+            + "Use the unarchive command to restore it to your active list.";
 
     private final Index index;
-    private final EditPersonDescriptor editPersonDescriptor;
+    private final EditOpportunityDescriptor editOpportunityDescriptor;
 
     /**
-     * @param index of the person in the filtered person list to edit
-     * @param editPersonDescriptor details to edit the person with
+     * @param index of the opportunity in the filtered opportunity list to edit
+     * @param editOpportunityDescriptor details to edit the opportunity with
      */
-    public EditCommand(Index index, EditPersonDescriptor editPersonDescriptor) {
+    public EditCommand(Index index, EditOpportunityDescriptor editOpportunityDescriptor) {
         requireNonNull(index);
-        requireNonNull(editPersonDescriptor);
+        requireNonNull(editOpportunityDescriptor);
 
         this.index = index;
-        this.editPersonDescriptor = new EditPersonDescriptor(editPersonDescriptor);
+        this.editOpportunityDescriptor = new EditOpportunityDescriptor(editOpportunityDescriptor);
     }
 
     @Override
     public CommandResult execute(Model model) throws CommandException {
         requireNonNull(model);
-        List<Person> lastShownList = model.getFilteredPersonList();
+        List<Opportunity> lastShownList = model.getFilteredOpportunityList();
 
         if (index.getZeroBased() >= lastShownList.size()) {
-            throw new CommandException(Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+            throw new CommandException(Messages.MESSAGE_INVALID_OPPORTUNITY_DISPLAYED_INDEX);
         }
 
-        Person personToEdit = lastShownList.get(index.getZeroBased());
-        Person editedPerson = createEditedPerson(personToEdit, editPersonDescriptor);
+        Opportunity opportunityToEdit = lastShownList.get(index.getZeroBased());
+        Opportunity editedOpportunity = createEditedOpportunity(opportunityToEdit, editOpportunityDescriptor);
 
-        if (!personToEdit.isSamePerson(editedPerson) && model.hasPerson(editedPerson)) {
-            throw new CommandException(MESSAGE_DUPLICATE_PERSON);
+        checkForConflict(model, opportunityToEdit, editedOpportunity);
+
+        model.setOpportunity(opportunityToEdit, editedOpportunity);
+        model.commitAddressBook();
+        return new CommandResult(String.format(MESSAGE_EDIT_OPPORTUNITY_SUCCESS, Messages.format(editedOpportunity)));
+    }
+
+    private void checkForConflict(Model model, Opportunity opportunityToEdit, Opportunity editedOpportunity)
+            throws CommandException {
+        if (!opportunityToEdit.isSameOpportunity(editedOpportunity) && model.hasOpportunity(editedOpportunity)) {
+            Opportunity conflicting = model.getConflictingOpportunity(editedOpportunity)
+                    .orElseThrow(() -> new IllegalStateException(
+                            "Conflicting opportunity must be present when hasOpportunity is true"));
+            if (conflicting.isArchived()) {
+                throw new CommandException(MESSAGE_DUPLICATE_IN_ARCHIVE);
+            } else {
+                throw new CommandException(MESSAGE_DUPLICATE_IN_ACTIVE_LIST);
+            }
         }
-
-        model.setPerson(personToEdit, editedPerson);
-        model.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
-        return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson)));
     }
 
     /**
-     * Creates and returns a {@code Person} with the details of {@code personToEdit}
-     * edited with {@code editPersonDescriptor}.
+     * Creates and returns a {@code Opportunity} with the details of {@code opportunityToEdit}
+     * edited with {@code editOpportunityDescriptor}.
      */
-    private static Person createEditedPerson(Person personToEdit, EditPersonDescriptor editPersonDescriptor) {
-        assert personToEdit != null;
+    private static Opportunity createEditedOpportunity(Opportunity opportunityToEdit,
+            EditOpportunityDescriptor editOpportunityDescriptor) {
+        assert opportunityToEdit != null;
 
-        Name updatedName = editPersonDescriptor.getName().orElse(personToEdit.getName());
-        Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
-        Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
-        Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
-        Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
+        Name updatedName = editOpportunityDescriptor.getName().orElse(opportunityToEdit.getName());
+        Email updatedEmail = editOpportunityDescriptor.getEmail().orElse(opportunityToEdit.getEmail());
+        ContactRole updatedContactRole =
+                editOpportunityDescriptor.getContactRole().orElse(opportunityToEdit.getContactRole());
+        Company updatedCompany = editOpportunityDescriptor.getCompany().orElse(opportunityToEdit.getCompany());
+        Role updatedRole = editOpportunityDescriptor.getRole().orElse(opportunityToEdit.getRole());
+        Status updatedStatus = editOpportunityDescriptor.getStatus().orElse(opportunityToEdit.getStatus());
+        Cycle updatedCycle = editOpportunityDescriptor.getCycle().orElse(opportunityToEdit.getCycle());
+        Phone updatedPhone;
+        if (editOpportunityDescriptor.shouldClearPhone()) {
+            updatedPhone = null;
+        } else {
+            updatedPhone = editOpportunityDescriptor.getPhone().orElse(opportunityToEdit.getPhone().orElse(null));
+        }
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        return new Opportunity(updatedName, updatedEmail, updatedContactRole,
+                updatedCompany, updatedRole, updatedStatus,
+                updatedCycle,
+                opportunityToEdit.isArchived(), updatedPhone);
     }
 
     @Override
@@ -117,47 +151,56 @@ public class EditCommand extends Command {
 
         EditCommand otherEditCommand = (EditCommand) other;
         return index.equals(otherEditCommand.index)
-                && editPersonDescriptor.equals(otherEditCommand.editPersonDescriptor);
+                && editOpportunityDescriptor.equals(otherEditCommand.editOpportunityDescriptor);
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
                 .add("index", index)
-                .add("editPersonDescriptor", editPersonDescriptor)
+                .add("editOpportunityDescriptor", editOpportunityDescriptor)
                 .toString();
     }
 
     /**
-     * Stores the details to edit the person with. Each non-empty field value will replace the
-     * corresponding field value of the person.
+     * Stores the details to edit the opportunity with. Each non-empty field value will replace the
+     * corresponding field value of the opportunity.
      */
-    public static class EditPersonDescriptor {
+    public static class EditOpportunityDescriptor {
         private Name name;
-        private Phone phone;
         private Email email;
-        private Address address;
-        private Set<Tag> tags;
+        private ContactRole contactRole;
+        private Company company;
+        private Role role;
+        private Status status;
+        private Cycle cycle;
+        private Phone phone;
+        /** When true, the phone field should be cleared (set to absent) on the edited opportunity. */
+        private boolean shouldClearPhone = false;
 
-        public EditPersonDescriptor() {}
+        public EditOpportunityDescriptor() {}
 
         /**
          * Copy constructor.
-         * A defensive copy of {@code tags} is used internally.
          */
-        public EditPersonDescriptor(EditPersonDescriptor toCopy) {
+        public EditOpportunityDescriptor(EditOpportunityDescriptor toCopy) {
             setName(toCopy.name);
-            setPhone(toCopy.phone);
             setEmail(toCopy.email);
-            setAddress(toCopy.address);
-            setTags(toCopy.tags);
+            setContactRole(toCopy.contactRole);
+            setCompany(toCopy.company);
+            setRole(toCopy.role);
+            setStatus(toCopy.status);
+            setPhone(toCopy.phone);
+            setCycle(toCopy.cycle);
+            setShouldClearPhone(toCopy.shouldClearPhone);
         }
 
         /**
          * Returns true if at least one field is edited.
          */
         public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+            return CollectionUtil.isAnyNonNull(name, email, contactRole, company, role, status, cycle, phone)
+                    || shouldClearPhone;
         }
 
         public void setName(Name name) {
@@ -168,14 +211,6 @@ public class EditCommand extends Command {
             return Optional.ofNullable(name);
         }
 
-        public void setPhone(Phone phone) {
-            this.phone = phone;
-        }
-
-        public Optional<Phone> getPhone() {
-            return Optional.ofNullable(phone);
-        }
-
         public void setEmail(Email email) {
             this.email = email;
         }
@@ -184,29 +219,68 @@ public class EditCommand extends Command {
             return Optional.ofNullable(email);
         }
 
-        public void setAddress(Address address) {
-            this.address = address;
+        public void setContactRole(ContactRole contactRole) {
+            this.contactRole = contactRole;
         }
 
-        public Optional<Address> getAddress() {
-            return Optional.ofNullable(address);
+        public Optional<ContactRole> getContactRole() {
+            return Optional.ofNullable(contactRole);
+        }
+
+        public void setCompany(Company company) {
+            this.company = company;
+        }
+
+        public Optional<Company> getCompany() {
+            return Optional.ofNullable(company);
+        }
+
+        public void setRole(Role role) {
+            this.role = role;
+        }
+
+        public Optional<Role> getRole() {
+            return Optional.ofNullable(role);
+        }
+
+        public void setStatus(Status status) {
+            this.status = status;
+        }
+
+        public Optional<Status> getStatus() {
+            return Optional.ofNullable(status);
+        }
+
+        public void setCycle(Cycle cycle) {
+            this.cycle = cycle;
+        }
+
+        public Optional<Cycle> getCycle() {
+            return Optional.ofNullable(cycle);
+        }
+
+        public void setPhone(Phone phone) {
+            this.phone = phone;
+        }
+
+        public Optional<Phone> getPhone() {
+            return Optional.ofNullable(phone);
         }
 
         /**
-         * Sets {@code tags} to this object's {@code tags}.
-         * A defensive copy of {@code tags} is used internally.
+         * Sets whether the phone field should be explicitly cleared.
+         * When {@code true}, the phone number will be removed from the opportunity on edit,
+         * regardless of whether a new phone value is provided.
          */
-        public void setTags(Set<Tag> tags) {
-            this.tags = (tags != null) ? new HashSet<>(tags) : null;
+        public void setShouldClearPhone(boolean shouldClearPhone) {
+            this.shouldClearPhone = shouldClearPhone;
         }
 
         /**
-         * Returns an unmodifiable tag set, which throws {@code UnsupportedOperationException}
-         * if modification is attempted.
-         * Returns {@code Optional#empty()} if {@code tags} is null.
+         * Returns true if the phone field should be explicitly cleared on edit.
          */
-        public Optional<Set<Tag>> getTags() {
-            return (tags != null) ? Optional.of(Collections.unmodifiableSet(tags)) : Optional.empty();
+        public boolean shouldClearPhone() {
+            return shouldClearPhone;
         }
 
         @Override
@@ -216,26 +290,34 @@ public class EditCommand extends Command {
             }
 
             // instanceof handles nulls
-            if (!(other instanceof EditPersonDescriptor)) {
+            if (!(other instanceof EditOpportunityDescriptor)) {
                 return false;
             }
 
-            EditPersonDescriptor otherEditPersonDescriptor = (EditPersonDescriptor) other;
-            return Objects.equals(name, otherEditPersonDescriptor.name)
-                    && Objects.equals(phone, otherEditPersonDescriptor.phone)
-                    && Objects.equals(email, otherEditPersonDescriptor.email)
-                    && Objects.equals(address, otherEditPersonDescriptor.address)
-                    && Objects.equals(tags, otherEditPersonDescriptor.tags);
+            EditOpportunityDescriptor otherEditOpportunityDescriptor = (EditOpportunityDescriptor) other;
+            return getName().equals(otherEditOpportunityDescriptor.getName())
+                && getEmail().equals(otherEditOpportunityDescriptor.getEmail())
+                && getContactRole().equals(otherEditOpportunityDescriptor.getContactRole())
+                && getCompany().equals(otherEditOpportunityDescriptor.getCompany())
+                && getRole().equals(otherEditOpportunityDescriptor.getRole())
+                && getStatus().equals(otherEditOpportunityDescriptor.getStatus())
+                && getCycle().equals(otherEditOpportunityDescriptor.getCycle())
+                && getPhone().equals(otherEditOpportunityDescriptor.getPhone())
+                && shouldClearPhone() == otherEditOpportunityDescriptor.shouldClearPhone();
         }
 
         @Override
         public String toString() {
             return new ToStringBuilder(this)
                     .add("name", name)
-                    .add("phone", phone)
                     .add("email", email)
-                    .add("address", address)
-                    .add("tags", tags)
+                    .add("contactRole", contactRole)
+                    .add("company", company)
+                    .add("role", role)
+                    .add("status", status)
+                    .add("cycle", cycle)
+                    .add("phone", phone)
+                    .add("clearPhone", shouldClearPhone)
                     .toString();
         }
     }

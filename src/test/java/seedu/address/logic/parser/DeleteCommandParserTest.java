@@ -3,7 +3,10 @@ package seedu.address.logic.parser;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 import static seedu.address.logic.parser.CommandParserTestUtil.assertParseFailure;
 import static seedu.address.logic.parser.CommandParserTestUtil.assertParseSuccess;
-import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
+import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_OPPORTUNITY;
+import static seedu.address.testutil.TypicalIndexes.INDEX_SECOND_OPPORTUNITY;
+
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
@@ -22,11 +25,28 @@ public class DeleteCommandParserTest {
 
     @Test
     public void parse_validArgs_returnsDeleteCommand() {
-        assertParseSuccess(parser, "1", new DeleteCommand(INDEX_FIRST_PERSON));
+        assertParseSuccess(parser, "1", new DeleteCommand(List.of(INDEX_FIRST_OPPORTUNITY)));
+    }
+
+    @Test
+    public void parse_multipleValidArgs_returnsDeleteCommand() {
+        assertParseSuccess(parser, "1 2",
+                                        new DeleteCommand(List.of(INDEX_FIRST_OPPORTUNITY, INDEX_SECOND_OPPORTUNITY)));
+    }
+
+    @Test
+    public void parse_multipleValidArgsWithExtraSpaces_returnsDeleteCommand() {
+        assertParseSuccess(parser, " \n 1 \t 2 \n",
+                                        new DeleteCommand(List.of(INDEX_FIRST_OPPORTUNITY, INDEX_SECOND_OPPORTUNITY)));
     }
 
     @Test
     public void parse_invalidArgs_throwsParseException() {
         assertParseFailure(parser, "a", String.format(MESSAGE_INVALID_COMMAND_FORMAT, DeleteCommand.MESSAGE_USAGE));
+    }
+
+    @Test
+    public void parse_mixedValidAndInvalidArgs_throwsParseException() {
+        assertParseFailure(parser, "1 a", String.format(MESSAGE_INVALID_COMMAND_FORMAT, DeleteCommand.MESSAGE_USAGE));
     }
 }

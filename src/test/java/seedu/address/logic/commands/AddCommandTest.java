@@ -5,11 +5,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalPersons.ALICE;
+import static seedu.address.testutil.TypicalOpportunities.ALICE;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
@@ -22,41 +23,54 @@ import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
-import seedu.address.model.person.Person;
-import seedu.address.testutil.PersonBuilder;
+import seedu.address.model.opportunity.Opportunity;
+import seedu.address.testutil.OpportunityBuilder;
 
 public class AddCommandTest {
 
     @Test
-    public void constructor_nullPerson_throwsNullPointerException() {
+    public void constructor_nullOpportunity_throwsNullPointerException() {
         assertThrows(NullPointerException.class, () -> new AddCommand(null));
     }
 
     @Test
-    public void execute_personAcceptedByModel_addSuccessful() throws Exception {
-        ModelStubAcceptingPersonAdded modelStub = new ModelStubAcceptingPersonAdded();
-        Person validPerson = new PersonBuilder().build();
+    public void execute_opportunityAcceptedByModel_addSuccessful() throws Exception {
+        ModelStubAcceptingOpportunityAdded modelStub = new ModelStubAcceptingOpportunityAdded();
+        Opportunity validOpportunity = new OpportunityBuilder().build();
 
-        CommandResult commandResult = new AddCommand(validPerson).execute(modelStub);
+        CommandResult commandResult = new AddCommand(validOpportunity).execute(modelStub);
 
-        assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPerson)),
+        assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validOpportunity)),
                 commandResult.getFeedbackToUser());
-        assertEquals(Arrays.asList(validPerson), modelStub.personsAdded);
+        assertEquals(Arrays.asList(validOpportunity), modelStub.opportunitiesAdded);
+        assertFalse(modelStub.opportunitiesAdded.get(0).isArchived());
     }
 
     @Test
-    public void execute_duplicatePerson_throwsCommandException() {
-        Person validPerson = new PersonBuilder().build();
-        AddCommand addCommand = new AddCommand(validPerson);
-        ModelStub modelStub = new ModelStubWithPerson(validPerson);
+    public void execute_duplicateActiveOpportunity_throwsCommandException() {
+        Opportunity activeOpportunity = new OpportunityBuilder().build();
+        AddCommand addCommand = new AddCommand(activeOpportunity);
+        ModelStub modelStub = new ModelStubWithOpportunity(activeOpportunity);
 
-        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, () -> addCommand.execute(modelStub));
+        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_IN_ACTIVE_LIST, ()
+                -> addCommand.execute(modelStub));
+    }
+
+    @Test
+    public void execute_duplicateArchivedOpportunity_throwsCommandException() {
+        Opportunity archivedOpportunity = new OpportunityBuilder().withArchived(true).build();
+        // toAdd has same identity as archivedOpportunity but is not archived
+        AddCommand addCommand = new AddCommand(new OpportunityBuilder().build());
+        ModelStub modelStub = new ModelStubWithOpportunity(archivedOpportunity);
+
+        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_IN_ARCHIVE, ()
+                -> addCommand.execute(modelStub));
     }
 
     @Test
     public void equals() {
-        Person alice = new PersonBuilder().withName("Alice").build();
-        Person bob = new PersonBuilder().withName("Bob").build();
+        Opportunity alice = new OpportunityBuilder().withCompany("Stripe").withRole("SWE").build();
+        Opportunity bob = new OpportunityBuilder().withCompany("Tiktok").withRole("Data").build();
         AddCommand addAliceCommand = new AddCommand(alice);
         AddCommand addBobCommand = new AddCommand(bob);
 
@@ -73,7 +87,7 @@ public class AddCommandTest {
         // null -> returns false
         assertFalse(addAliceCommand.equals(null));
 
-        // different person -> returns false
+        // different opportunity -> returns false
         assertFalse(addAliceCommand.equals(addBobCommand));
     }
 
@@ -119,7 +133,7 @@ public class AddCommandTest {
         }
 
         @Override
-        public void addPerson(Person person) {
+        public void addOpportunity(Opportunity opportunity) {
             throw new AssertionError("This method should not be called.");
         }
 
@@ -134,70 +148,113 @@ public class AddCommandTest {
         }
 
         @Override
-        public boolean hasPerson(Person person) {
+        public boolean hasOpportunity(Opportunity opportunity) {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
-        public void deletePerson(Person target) {
+        public Optional<Opportunity> getConflictingOpportunity(Opportunity opportunity) {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
-        public void setPerson(Person target, Person editedPerson) {
+        public void deleteOpportunity(Opportunity target) {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
-        public ObservableList<Person> getFilteredPersonList() {
+        public void setOpportunity(Opportunity target, Opportunity editedOpportunity) {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
-        public void updateFilteredPersonList(Predicate<Person> predicate) {
+        public ObservableList<Opportunity> getFilteredOpportunityList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateFilteredOpportunityList(Predicate<Opportunity> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean canUndoAddressBook() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void undoAddressBook() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void commitAddressBook() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public Model.StateSnapshot getStateSnapshot() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void restoreState(Model.StateSnapshot stateSnapshot) {
             throw new AssertionError("This method should not be called.");
         }
     }
 
     /**
-     * A Model stub that contains a single person.
+     * A Model stub that contains a single opportunity.
      */
-    private class ModelStubWithPerson extends ModelStub {
-        private final Person person;
+    private class ModelStubWithOpportunity extends ModelStub {
+        private final Opportunity opportunity;
 
-        ModelStubWithPerson(Person person) {
-            requireNonNull(person);
-            this.person = person;
+        ModelStubWithOpportunity(Opportunity opportunity) {
+            requireNonNull(opportunity);
+            this.opportunity = opportunity;
         }
 
         @Override
-        public boolean hasPerson(Person person) {
-            requireNonNull(person);
-            return this.person.isSamePerson(person);
+        public boolean hasOpportunity(Opportunity opportunity) {
+            requireNonNull(opportunity);
+            return this.opportunity.isSameOpportunity(opportunity);
+        }
+
+        @Override
+        public Optional<Opportunity> getConflictingOpportunity(Opportunity opportunity) {
+            requireNonNull(opportunity);
+            return this.opportunity.isSameOpportunity(opportunity)
+                    ? Optional.of(this.opportunity)
+                    : Optional.empty();
         }
     }
 
     /**
-     * A Model stub that always accept the person being added.
+     * A Model stub that always accept the opportunity being added.
      */
-    private class ModelStubAcceptingPersonAdded extends ModelStub {
-        final ArrayList<Person> personsAdded = new ArrayList<>();
+    private class ModelStubAcceptingOpportunityAdded extends ModelStub {
+        final ArrayList<Opportunity> opportunitiesAdded = new ArrayList<>();
 
         @Override
-        public boolean hasPerson(Person person) {
-            requireNonNull(person);
-            return personsAdded.stream().anyMatch(person::isSamePerson);
+        public boolean hasOpportunity(Opportunity opportunity) {
+            requireNonNull(opportunity);
+            return opportunitiesAdded.stream().anyMatch(opportunity::isSameOpportunity);
         }
 
         @Override
-        public void addPerson(Person person) {
-            requireNonNull(person);
-            personsAdded.add(person);
+        public void addOpportunity(Opportunity opportunity) {
+            requireNonNull(opportunity);
+            opportunitiesAdded.add(opportunity);
         }
 
         @Override
         public ReadOnlyAddressBook getAddressBook() {
             return new AddressBook();
+        }
+
+        @Override
+        public void commitAddressBook() {
+            // Do nothing to simulate a successful commit during the unit test
         }
     }
 

@@ -1,0 +1,11 @@
+{
+  "opportunities": [ {
+    "name": "Valid Name",
+    "email": "invalid-email",
+    "contactRole": "recruiter",
+    "company": "Stripe",
+    "role": "SWE Intern",
+    "status": "APPLIED",
+    "cycle": "SUMMER 2025"
+  } ]
+}

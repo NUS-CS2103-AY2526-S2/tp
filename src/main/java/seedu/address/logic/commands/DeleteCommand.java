@@ -9,40 +9,49 @@ import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
-import seedu.address.model.person.Person;
+import seedu.address.model.opportunity.Opportunity;
 
 /**
- * Deletes a person identified using it's displayed index from the address book.
+ * Deletes one or more opportunities identified using their displayed indices from the tracker.
  */
 public class DeleteCommand extends Command {
 
     public static final String COMMAND_WORD = "delete";
 
     public static final String MESSAGE_USAGE = COMMAND_WORD
-            + ": Deletes the person identified by the index number used in the displayed person list.\n"
-            + "Parameters: INDEX (must be a positive integer)\n"
-            + "Example: " + COMMAND_WORD + " 1";
+            + ": Deletes the opportunity identified by the index number used in the displayed opportunity list.\n"
+            + "Parameters: INDEX [MORE_INDICES]... (must be positive integers)\n"
+            + "Example: " + COMMAND_WORD + " 1 2 3";
 
-    public static final String MESSAGE_DELETE_PERSON_SUCCESS = "Deleted Person: %1$s";
+    public static final String MESSAGE_DELETE_OPPORTUNITY_SUCCESS = "Deleted %1$d %2$s:%3$s";
 
-    private final Index targetIndex;
+    private final List<Index> targetIndices;
 
-    public DeleteCommand(Index targetIndex) {
-        this.targetIndex = targetIndex;
+    public DeleteCommand(List<Index> targetIndices) {
+        this.targetIndices = targetIndices;
     }
 
     @Override
     public CommandResult execute(Model model) throws CommandException {
         requireNonNull(model);
-        List<Person> lastShownList = model.getFilteredPersonList();
 
-        if (targetIndex.getZeroBased() >= lastShownList.size()) {
-            throw new CommandException(Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        List<Opportunity> lastShownList = model.getFilteredOpportunityList();
+
+        // Sort indices in descending order so the success message lists later indices first.
+        List<Index> sortedIndices = IndexCommandUtil.getIndicesInDescendingOrder(targetIndices);
+        List<Opportunity> opportunitiesToDelete = IndexCommandUtil.getItemsAtIndices(
+                sortedIndices, lastShownList, Messages.MESSAGE_INVALID_OPPORTUNITY_DISPLAYED_INDEX);
+
+        StringBuilder deletedOpportunities = new StringBuilder();
+        for (Opportunity opportunityToDelete : opportunitiesToDelete) {
+            model.deleteOpportunity(opportunityToDelete);
+            deletedOpportunities.append(String.format("\n%1$s", Messages.format(opportunityToDelete)));
         }
-
-        Person personToDelete = lastShownList.get(targetIndex.getZeroBased());
-        model.deletePerson(personToDelete);
-        return new CommandResult(String.format(MESSAGE_DELETE_PERSON_SUCCESS, Messages.format(personToDelete)));
+        model.commitAddressBook();
+        int count = sortedIndices.size();
+        return new CommandResult(
+                String.format(MESSAGE_DELETE_OPPORTUNITY_SUCCESS, count,
+                        Messages.getOpportunityWord(count), deletedOpportunities.toString()));
     }
 
     @Override
@@ -57,13 +66,13 @@ public class DeleteCommand extends Command {
         }
 
         DeleteCommand otherDeleteCommand = (DeleteCommand) other;
-        return targetIndex.equals(otherDeleteCommand.targetIndex);
+        return targetIndices.equals(otherDeleteCommand.targetIndices);
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
-                .add("targetIndex", targetIndex)
+                .add("targetIndices", targetIndices)
                 .toString();
     }
 }

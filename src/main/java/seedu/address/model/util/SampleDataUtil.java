@@ -1,60 +1,101 @@
 package seedu.address.model.util;
 
-import java.util.Arrays;
-import java.util.Set;
-import java.util.stream.Collectors;
-
 import seedu.address.model.AddressBook;
 import seedu.address.model.ReadOnlyAddressBook;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Person;
-import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.opportunity.Company;
+import seedu.address.model.opportunity.ContactRole;
+import seedu.address.model.opportunity.Cycle;
+import seedu.address.model.opportunity.Email;
+import seedu.address.model.opportunity.Name;
+import seedu.address.model.opportunity.Opportunity;
+import seedu.address.model.opportunity.Phone;
+import seedu.address.model.opportunity.Role;
+import seedu.address.model.opportunity.Status;
 
 /**
  * Contains utility methods for populating {@code AddressBook} with sample data.
  */
 public class SampleDataUtil {
-    public static Person[] getSamplePersons() {
-        return new Person[] {
-            new Person(new Name("Alex Yeoh"), new Phone("87438807"), new Email("alexyeoh@example.com"),
-                new Address("Blk 30 Geylang Street 29, #06-40"),
-                getTagSet("friends")),
-            new Person(new Name("Bernice Yu"), new Phone("99272758"), new Email("berniceyu@example.com"),
-                new Address("Blk 30 Lorong 3 Serangoon Gardens, #07-18"),
-                getTagSet("colleagues", "friends")),
-            new Person(new Name("Charlotte Oliveiro"), new Phone("93210283"), new Email("charlotte@example.com"),
-                new Address("Blk 11 Ang Mo Kio Street 74, #11-04"),
-                getTagSet("neighbours")),
-            new Person(new Name("David Li"), new Phone("91031282"), new Email("lidavid@example.com"),
-                new Address("Blk 436 Serangoon Gardens Street 26, #16-43"),
-                getTagSet("family")),
-            new Person(new Name("Irfan Ibrahim"), new Phone("92492021"), new Email("irfan@example.com"),
-                new Address("Blk 47 Tampines Street 20, #17-35"),
-                getTagSet("classmates")),
-            new Person(new Name("Roy Balakrishnan"), new Phone("92624417"), new Email("royb@example.com"),
-                new Address("Blk 45 Aljunied Street 85, #11-31"),
-                getTagSet("colleagues"))
+    public static Opportunity[] getSampleOpportunities() {
+        return new Opportunity[] {
+            stripeSweSample(),
+            tiktokBackendSample(),
+            accentureTechConsultantSample(),
+            nusResearchInternSample(),
+            spGroupAnalystSample()
         };
+    }
+
+    private static Opportunity stripeSweSample() {
+        return new Opportunity(
+                new Name("Jane Lim"),
+                new Email("jane.lim@stripe.com"),
+                new ContactRole("recruiter"),
+                new Company("Stripe"),
+                new Role("SWE Intern"),
+                new Status("APPLIED"),
+                new Cycle("SUMMER 2026"),
+                false,
+                new Phone("91234567"));
+    }
+
+    private static Opportunity tiktokBackendSample() {
+        return new Opportunity(
+                new Name("David Tan"),
+                new Email("david.tan@tiktok.com"),
+                new ContactRole("hiring manager"),
+                new Company("Tiktok"),
+                new Role("Backend Engineer"),
+                new Status("INTERVIEW"),
+                new Cycle("S1 2026"),
+                false,
+                null);
+    }
+
+    private static Opportunity accentureTechConsultantSample() {
+        return new Opportunity(
+                new Name("Sarah Chen"),
+                new Email("sarah.chen@accenture.com"),
+                new ContactRole("recruiter"),
+                new Company("Accenture"),
+                new Role("Tech Consultant"),
+                new Status("OA"),
+                new Cycle("S2 2026"),
+                false,
+                new Phone("87654321"));
+    }
+
+    private static Opportunity nusResearchInternSample() {
+        return new Opportunity(
+                new Name("John Lee"),
+                new Email("john.lee@nus.edu.sg"),
+                new ContactRole("referrer"),
+                new Company("NUS"),
+                new Role("Research Intern"),
+                new Status("SAVED"),
+                new Cycle("WINTER 2026"),
+                false,
+                null);
+    }
+
+    private static Opportunity spGroupAnalystSample() {
+        return new Opportunity(
+                new Name("Amy Wong"),
+                new Email("amy.wong@spgroup.com.sg"),
+                new ContactRole("interviewer"),
+                new Company("SP Group"),
+                new Role("Analyst Intern"),
+                new Status("OFFER"),
+                new Cycle("SUMMER 2027"),
+                false,
+                new Phone("98887777"));
     }
 
     public static ReadOnlyAddressBook getSampleAddressBook() {
         AddressBook sampleAb = new AddressBook();
-        for (Person samplePerson : getSamplePersons()) {
-            sampleAb.addPerson(samplePerson);
+        for (Opportunity sampleOpportunity : getSampleOpportunities()) {
+            sampleAb.addOpportunity(sampleOpportunity);
         }
         return sampleAb;
     }
-
-    /**
-     * Returns a tag set containing the list of strings given.
-     */
-    public static Set<Tag> getTagSet(String... strings) {
-        return Arrays.stream(strings)
-                .map(Tag::new)
-                .collect(Collectors.toSet());
-    }
-
 }

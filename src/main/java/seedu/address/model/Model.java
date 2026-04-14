@@ -1,18 +1,25 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
-import seedu.address.model.person.Person;
+import seedu.address.model.opportunity.Opportunity;
 
 /**
  * The API of the Model component.
  */
 public interface Model {
     /** {@code Predicate} that always evaluate to true */
-    Predicate<Person> PREDICATE_SHOW_ALL_PERSONS = unused -> true;
+    Predicate<Opportunity> PREDICATE_SHOW_ALL_OPPORTUNITIES = unused -> true;
+
+    /** {@code Predicate} that shows only unarchived opportunities */
+    Predicate<Opportunity> PREDICATE_SHOW_UNARCHIVED_OPPORTUNITIES = opportunity -> !opportunity.isArchived();
+
+    /** {@code Predicate} that shows only archived opportunities */
+    Predicate<Opportunity> PREDICATE_SHOW_ARCHIVED_OPPORTUNITIES = opportunity -> opportunity.isArchived();
 
     /**
      * Replaces user prefs data with the data in {@code userPrefs}.
@@ -53,35 +60,82 @@ public interface Model {
     ReadOnlyAddressBook getAddressBook();
 
     /**
-     * Returns true if a person with the same identity as {@code person} exists in the address book.
+     * Returns true if a opportunity with the same identity as {@code opportunity} exists in the address book.
      */
-    boolean hasPerson(Person person);
+    boolean hasOpportunity(Opportunity opportunity);
 
     /**
-     * Deletes the given person.
-     * The person must exist in the address book.
+     * Returns an {@code Optional} containing the existing opportunity that has the same identity
+     * as {@code opportunity}, or an empty Optional if no such opportunity exists.
      */
-    void deletePerson(Person target);
+    Optional<Opportunity> getConflictingOpportunity(Opportunity opportunity);
 
     /**
-     * Adds the given person.
-     * {@code person} must not already exist in the address book.
+     * Deletes the given opportunity.
+     * The opportunity must exist in the address book.
      */
-    void addPerson(Person person);
+    void deleteOpportunity(Opportunity target);
 
     /**
-     * Replaces the given person {@code target} with {@code editedPerson}.
+     * Adds the given opportunity.
+     * {@code opportunity} must not already exist in the address book.
+     */
+    void addOpportunity(Opportunity opportunity);
+
+    /**
+     * Replaces the given opportunity {@code target} with {@code editedOpportunity}.
      * {@code target} must exist in the address book.
-     * The person identity of {@code editedPerson} must not be the same as another existing person in the address book.
+     * The opportunity identity of {@code editedOpportunity} must not be the same as another existing opportunity
+     * in the address book.
      */
-    void setPerson(Person target, Person editedPerson);
+    void setOpportunity(Opportunity target, Opportunity editedOpportunity);
 
-    /** Returns an unmodifiable view of the filtered person list */
-    ObservableList<Person> getFilteredPersonList();
+    /** Returns an unmodifiable view of the filtered opportunity list */
+    ObservableList<Opportunity> getFilteredOpportunityList();
 
     /**
-     * Updates the filter of the filtered person list to filter by the given {@code predicate}.
+     * Updates the filter of the filtered opportunity list to filter by the given {@code predicate}.
      * @throws NullPointerException if {@code predicate} is null.
      */
-    void updateFilteredPersonList(Predicate<Person> predicate);
+    void updateFilteredOpportunityList(Predicate<Opportunity> predicate);
+
+    /** Returns true if the model is currently in the archive view. */
+    default boolean isArchiveView() {
+        return false;
+    }
+
+    /** Sets the archive view state of the model. */
+    default void setArchiveView(boolean isArchiveView) {
+        // do nothing by default
+    }
+
+    /**
+     * Returns true if the model has previous address book states to restore.
+     */
+    boolean canUndoAddressBook();
+
+    /**
+     * Restores the model's address book to its previous state.
+     */
+    void undoAddressBook();
+
+    /**
+     * Saves the current address book state for undo.
+     */
+    void commitAddressBook();
+
+    /**
+     * Opaque snapshot of model state needed to roll back a mutating command if saving fails.
+     */
+    interface StateSnapshot { }
+
+    /**
+     * Returns a snapshot of the current model state.
+     */
+    StateSnapshot getStateSnapshot();
+
+    /**
+     * Restores the model to a previously captured snapshot.
+     */
+    void restoreState(StateSnapshot stateSnapshot);
 }

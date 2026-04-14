@@ -3,6 +3,9 @@
 /build/
 src/main/resources/docs/
 
+# VS Code
+/.vscode/
+
 # IDEA files
 /.idea/
 /out/
@@ -21,3 +24,12 @@ src/test/data/sandbox/
 # MacOS custom attributes files created by Finder
 .DS_Store
 docs/_site/
+docs/_markbind/logs/
+
+# Ignore compiled binaries
+/bin/
+
+/.vscode/*
+*codebase.txt
+*docs.txt
+*diagrams.txt

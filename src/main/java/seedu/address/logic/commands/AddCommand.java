@@ -1,62 +1,83 @@
 package seedu.address.logic.commands;
 
 import static java.util.Objects.requireNonNull;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_COMPANY;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_CONTACT_ROLE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_CYCLE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ROLE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_STATUS;
+
+import java.util.Optional;
 
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
-import seedu.address.model.person.Person;
+import seedu.address.model.opportunity.Opportunity;
 
 /**
- * Adds a person to the address book.
+ * Adds an opportunity to the tracker.
  */
 public class AddCommand extends Command {
 
     public static final String COMMAND_WORD = "add";
 
-    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Adds a person to the address book. "
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Adds an opportunity to the tracker. "
             + "Parameters: "
             + PREFIX_NAME + "NAME "
-            + PREFIX_PHONE + "PHONE "
             + PREFIX_EMAIL + "EMAIL "
-            + PREFIX_ADDRESS + "ADDRESS "
-            + "[" + PREFIX_TAG + "TAG]...\n"
+            + PREFIX_CONTACT_ROLE + "CONTACT_ROLE "
+            + PREFIX_COMPANY + "COMPANY "
+            + PREFIX_ROLE + "ROLE "
+            + PREFIX_STATUS + "STATUS "
+            + PREFIX_CYCLE + "CYCLE "
+            + "[" + PREFIX_PHONE + "PHONE]\n"
             + "Example: " + COMMAND_WORD + " "
-            + PREFIX_NAME + "John Doe "
-            + PREFIX_PHONE + "98765432 "
-            + PREFIX_EMAIL + "johnd@example.com "
-            + PREFIX_ADDRESS + "311, Clementi Ave 2, #02-25 "
-            + PREFIX_TAG + "friends "
-            + PREFIX_TAG + "owesMoney";
+            + PREFIX_NAME + "Jane Lim "
+            + PREFIX_EMAIL + "jane@stripe.com "
+            + PREFIX_CONTACT_ROLE + "recruiter "
+            + PREFIX_COMPANY + "Stripe "
+            + PREFIX_ROLE + "SWE Intern "
+            + PREFIX_STATUS + "APPLIED "
+            + PREFIX_CYCLE + "SUMMER 2026 "
+            + PREFIX_PHONE + "98765432";
 
-    public static final String MESSAGE_SUCCESS = "New person added: %1$s";
-    public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book";
+    public static final String MESSAGE_SUCCESS = "New opportunity added: %1$s";
+    public static final String MESSAGE_DUPLICATE_IN_ACTIVE_LIST =
+            "This opportunity already exists in the active list.";
+    public static final String MESSAGE_DUPLICATE_IN_ARCHIVE =
+            "This opportunity already exists in your archive. "
+            + "Use the unarchive command to restore it to your active list.";
 
-    private final Person toAdd;
+    private final Opportunity toAdd;
 
     /**
-     * Creates an AddCommand to add the specified {@code Person}
+     * Creates an AddCommand to add the specified {@code Opportunity}
      */
-    public AddCommand(Person person) {
-        requireNonNull(person);
-        toAdd = person;
+    public AddCommand(Opportunity opportunity) {
+        requireNonNull(opportunity);
+        toAdd = opportunity;
     }
 
     @Override
     public CommandResult execute(Model model) throws CommandException {
         requireNonNull(model);
 
-        if (model.hasPerson(toAdd)) {
-            throw new CommandException(MESSAGE_DUPLICATE_PERSON);
+        if (model.hasOpportunity(toAdd)) {
+            Optional<Opportunity> conflicting = model.getConflictingOpportunity(toAdd);
+            assert conflicting.isPresent() : "Conflicting opportunity must be present when hasOpportunity is true";
+            if (conflicting.get().isArchived()) {
+                throw new CommandException(MESSAGE_DUPLICATE_IN_ARCHIVE);
+            } else {
+                throw new CommandException(MESSAGE_DUPLICATE_IN_ACTIVE_LIST);
+            }
         }
 
-        model.addPerson(toAdd);
+        model.addOpportunity(toAdd);
+        model.commitAddressBook();
         return new CommandResult(String.format(MESSAGE_SUCCESS, Messages.format(toAdd)));
     }
 

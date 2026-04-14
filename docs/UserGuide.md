@@ -1,12 +1,15 @@
 ---
-layout: page
-title: User Guide
+  layout: default.md
+  title: "User Guide"
+  pageNav: 3
 ---
 
-AddressBook Level 3 (AB3) is a **desktop app for managing contacts, optimized for use via a Command Line Interface** (CLI) while still having the benefits of a Graphical User Interface (GUI). If you can type fast, AB3 can get your contact management tasks done faster than traditional GUI apps.
+# InternTrack User Guide
 
-* Table of Contents
-{:toc}
+InternTrack is a **desktop app for managing application-related contacts**, optimized for use via a **Command Line Interface** (CLI) while still providing the benefits of a Graphical User Interface (GUI). It is designed for fast-typing undergraduates who are applying to multiple internships and need a lightweight way to capture, update, and retrieve contact details together with the relevant opportunity context more efficiently than traditional GUI apps.
+
+<!-- * Table of Contents -->
+<page-nav-print />
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -15,24 +18,35 @@ AddressBook Level 3 (AB3) is a **desktop app for managing contacts, optimized fo
 1. Ensure you have Java `17` or above installed in your Computer.<br>
    **Mac users:** Ensure you have the precise JDK version prescribed [here](https://se-education.org/guides/tutorials/javaInstallationMac.html).
 
-1. Download the latest `.jar` file from [here](https://github.com/se-edu/addressbook-level3/releases).
+1. Download the latest `.jar` file from [here](https://github.com/AY2526S2-CS2103T-W13-2/tp/releases/).
 
-1. Copy the file to the folder you want to use as the _home folder_ for your AddressBook.
+1. Copy the file to the folder you want to use as the _home folder_ for your InternTrack.
 
-1. Open a command terminal, `cd` into the folder you put the jar file in, and use the `java -jar addressbook.jar` command to run the application.<br>
-   A GUI similar to the below should appear in a few seconds. Note how the app contains some sample data.<br>
-   ![Ui](images/Ui.png)
+1. Open a command terminal:
+    * **Windows**: Command Prompt or PowerShell
+    * **macOS/Linux**: Terminal
+
+  Then change directory (`cd`) to the folder containing the jar file:
+  * macOS example: `cd ~/Downloads`
+  * Windows example: `cd C:\Users\Alice\Downloads`
+
+  Run the app with:
+  * `java -jar interntrack.jar`
+
+  If your downloaded file has a versioned name (e.g., `interntrack-v1.5.jar`), use that exact filename in the command.<br>
+  A GUI similar to the below should appear in a few seconds. Note how the app contains some sample data.<br><br>
+  ![Ui](images/release_v1.5/Ui.png)
 
 1. Type the command in the command box and press Enter to execute it. e.g. typing **`help`** and pressing Enter will open the help window.<br>
    Some example commands you can try:
 
-   * `list` : Lists all contacts.
+   * `list` : Lists all active (unarchived) tracked opportunity contacts.
 
-   * `add n/John Doe p/98765432 e/johnd@example.com a/John street, block 123, #01-01` : Adds a contact named `John Doe` to the Address Book.
+   * `add n/Jane Lim e/jane@stripe.com cr/recruiter c/Stripe r/SWE Intern s/APPLIED cy/SUMMER 2026` : Adds a contact Jane Lim (recruiter at Stripe) linked to your SWE Intern application for the Summer 2026 cycle.
 
    * `delete 3` : Deletes the 3rd contact shown in the current list.
 
-   * `clear` : Deletes all contacts.
+   * `clear` : Deletes all tracked opportunity contacts, including archived ones.
 
    * `exit` : Exits the app.
 
@@ -42,111 +56,298 @@ AddressBook Level 3 (AB3) is a **desktop app for managing contacts, optimized fo
 
 ## Features
 
-<div markdown="block" class="alert alert-info">
+<box type="info" seamless>
 
-**:information_source: Notes about the command format:**<br>
+**Notes about the command format:**<br>
 
 * Words in `UPPER_CASE` are the parameters to be supplied by the user.<br>
-  e.g. in `add n/NAME`, `NAME` is a parameter which can be used as `add n/John Doe`.
+  e.g. in `add n/NAME e/EMAIL cr/CONTACT_ROLE c/COMPANY r/ROLE s/STATUS cy/CYCLE`, `NAME`, `EMAIL`, `CONTACT_ROLE`, `COMPANY`, `ROLE`, `STATUS` and `CYCLE` are parameters which can be used as `add n/Alicia Tan e/alicia.tan@stripe.com cr/recruiter c/Stripe r/SWE Intern s/SAVED cy/SUMMER 2026`.
 
-* Items in square brackets are optional.<br>
-  e.g `n/NAME [t/TAG]` can be used as `n/John Doe t/friend` or as `n/John Doe`.
+* Parameters in square brackets are optional.<br>
+  e.g. `add n/NAME e/EMAIL cr/CONTACT_ROLE c/COMPANY r/ROLE s/STATUS cy/CYCLE [p/PHONE]` can be used as `add n/Alicia Tan e/alicia.tan@stripe.com cr/recruiter c/Stripe r/SWE Intern s/SAVED cy/SUMMER 2026 p/91234567` or as `add n/Alicia Tan e/alicia.tan@stripe.com cr/recruiter c/Stripe r/SWE Intern s/SAVED cy/SUMMER 2026`.
 
-* Items with `…`​ after them can be used multiple times including zero times.<br>
-  e.g. `[t/TAG]…​` can be used as ` ` (i.e. 0 times), `t/friend`, `t/friend t/family` etc.
+* Parameters with `...` after them can be used multiple times, including zero times for the repeated portion.<br>
+  e.g. in `INDEX [MORE_INDICES]...`, the first `INDEX` is required, while `[MORE_INDICES]...` means zero or more additional indices. So valid inputs include `1`, `1 2`, `1 2 3` etc.
 
 * Parameters can be in any order.<br>
-  e.g. if the command specifies `n/NAME p/PHONE_NUMBER`, `p/PHONE_NUMBER n/NAME` is also acceptable.
+  e.g. if the command specifies `n/Alicia Tan e/alicia.tan@stripe.com cr/recruiter c/Stripe r/SWE Intern s/SAVED cy/SUMMER 2026 p/91234567`, `e/alicia.tan@stripe.com n/Alicia Tan c/Stripe r/SWE Intern s/SAVED cy/SUMMER 2026 cr/recruiter p/91234567` is also acceptable.
 
-* Extraneous parameters for commands that do not take in parameters (such as `help`, `list`, `exit` and `clear`) will be ignored.<br>
-  e.g. if the command specifies `help 123`, it will be interpreted as `help`.
+* All command words are case-insensitive.<br>
+  e.g. `list`, `LiSt`, and `LIST` are treated as the same command. Likewise, `archive 2` and `ArChIvE 2` are both valid.
+
+* Some command sub-keywords are also case-insensitive where stated.<br>
+  e.g. `list archive`, `LiSt ArChIvE`, `archive cycle SUMMER 2026`, and `ArChIvE CyClE summer 2026` are all valid.
+
+* Prefixes are case-sensitive and must be entered in lowercase.<br>
+  e.g. use `n/`, `e/`, `cr/`, `c/`, `r/`, `s/`, `cy/`, `p/`, and `a/`, not `N/`, `E/`, `CR/`, `C/`, etc.
+
+* Commands that do not take in parameters (such as `undo`, `help`, `exit`, and `clear`) strictly require no extraneous parameters.<br>
+e.g. if the command specifies `help 123`, it will be rejected with an invalid command format error. However, harmless trailing spaces (e.g., `help   `) will be safely ignored.
 
 * If you are using a PDF version of this document, be careful when copying and pasting commands that span multiple lines as space characters surrounding line-breaks may be omitted when copied over to the application.
-</div>
+</box>
+
+### View indicator
+
+InternTrack displays a **Main** and **Archive** tab just above the opportunity list. The highlighted tab shows which list you are currently viewing. It updates automatically when you run `list`, `list archive`, `find`, or `find a/` — plain `find` highlights **Main**, while `find a/` highlights **Archive**. The tabs are display-only and cannot be clicked.
+
+![ViewIndicator](images/ViewIndicator.png)
 
 ### Viewing help : `help`
 
 Shows a message explaining how to access the help page.
 
-![help message](images/helpMessage.png)
+![help message](images/release_v1.5/Help.png)
 
 Format: `help`
 
 
-### Adding a person: `add`
+### Adding an opportunity contact: `add`
 
-Adds a person to the address book.
+Adds an opportunity contact to InternTrack.
 
-Format: `add n/NAME p/PHONE_NUMBER e/EMAIL a/ADDRESS [t/TAG]…​`
+Format: `add n/NAME e/EMAIL cr/CONTACT_ROLE c/COMPANY r/ROLE s/STATUS cy/CYCLE [p/PHONE]​`
 
-<div markdown="span" class="alert alert-primary">:bulb: **Tip:**
-A person can have any number of tags (including 0)
-</div>
+* `NAME` can contain any characters except forward slash (`/`). Maximum length: 60 characters.
+  * The forward slash is reserved for CLI command syntax (e.g., `n/`, `cr/`, `c/`).
+  * Examples: `John Smith`, `Mr. John Doe`, `Mary (Mei Ling)`, `Dr. O'Brien-Smith, Jr.`, `R&D Team`, `@John`
+  * Supports Unicode: `李明`, `Müller`
+  * Placeholder examples: `...`, `(TBD)`, `---`, `???` (when name is unknown)
+* `EMAIL` must be a valid email address in the format `local@domain` (e.g. `jane@stripe.com`). Maximum length: 254 characters.
+  * The local part may contain alphanumeric characters and the special characters `+`, `_`, `.`, `-`. It must not start or end with `.`, `+`, or `-`, and must not contain consecutive dots (`..`).
+  * The domain must consist of at least two labels separated by `.` (e.g. `stripe.com`). Each label must start and end with an alphanumeric character, and may only contain alphanumeric characters and hyphens in between.
+  * Examples: `jane@stripe.com`, `bob.tan+work@google.com`, `user_name@mail.example.co.uk`
+* `CONTACT_ROLE` can contain any characters except forward slash (`/`). Maximum length: 50 characters.
+  * The forward slash is reserved for CLI command syntax.
+  * Examples: `recruiter`, `Sr. Recruiter`, `HR & Talent Acquisition`, `VP, Engineering (Tech)`, `C++ Developer`
+  * Placeholder examples: `...`, `(TBD)`, `---` (when role is unknown)
+* `COMPANY` can contain any characters except forward slash (`/`). Maximum length: 60 characters.
+  * Examples: `Google`, `Apple Inc.`, `AT&T`, `3M Company`, `$100M Startup`
+  * Supports Unicode and international company names
+* `ROLE` can contain any characters except forward slash (`/`). Maximum length: 80 characters.
+  * Examples: `Software Engineer`, `SWE-ML Engineer`, `C++ Developer`, `Full-Stack (React & Node)`
+  * Note: Use `-`, `&`, or `()` instead of `/` for compound roles (e.g., `SWE-ML` instead of `SWE/ML`)
+* **Important:** Forward slash (`/`) is not allowed in NAME, CONTACT_ROLE, COMPANY, or ROLE fields as it conflicts with the CLI syntax.
+* **Tip:** If you don't yet know a contact's name or role, use a placeholder like `...` or `(TBD)` and update it later with the `edit` command.
+* `p/PHONE` is optional and can be omitted if the contact's phone number is not available. Phone numbers must contain 3 to 15 digits, and must either start with a digit or start with `+` immediately followed by a digit. They must end with a digit. Spaces, hyphens, and parentheses are allowed within the phone number (e.g. `+65 9123 4567`, `+1-800-555-0100`, `+1 (212) 555-0199`). Leading and trailing whitespace is trimmed before saving; otherwise, the entered phone-number formatting is preserved.
+* `STATUS` must be one of: `SAVED`, `APPLIED`, `OA`, `INTERVIEW`, `OFFER`, `REJECTED`, `WITHDRAWN`. Matching is case-insensitive, so inputs like `saved` or `interview` are also accepted and stored in uppercase.
+* `cy/CYCLE` is mandatory and must be one of (SUMMER, WINTER, S1, S2) followed by a space and a 4-digit year (e.g. SUMMER 2025), where `S1` and `S2` refer to Semester 1 and Semester 2 respectively. CLI aliases like `SEM 1`, `semester 2`, and `SemESTer1` are also accepted and normalized to `S1`/`S2`.
+* New opportunity contacts are always added to the active **Main** list. If you run `add` while viewing the **Archive** list, InternTrack switches back to the **Main** list after the contact is added. To archive the new contact, use `archive INDEX` after locating it in the **Main** list.
+* Archived records still count toward duplicate detection. If you try to add a record with the same Email, Company, Role, and Cycle as an archived entry, the add will be rejected. Use `unarchive` to restore the existing entry instead.
+* **Note:** Two opportunities are only considered duplicates when **all four** of Email, Company, Role, and Cycle match. A partial match (e.g. same email but different company) is not considered a duplicate.
+* **Note:** If multiple fields are invalid, all errors are shown at once as a numbered list, so you can fix all issues in one go.
 
 Examples:
-* `add n/John Doe p/98765432 e/johnd@example.com a/John street, block 123, #01-01`
-* `add n/Betsy Crowe t/friend e/betsycrowe@example.com a/Newgate Prison p/1234567 t/criminal`
+* `add n/Jane Lim e/jane@stripe.com cr/recruiter c/Stripe r/SWE Intern s/APPLIED cy/SUMMER 2026 p/98765432`
+* `add n/Bob Tan e/bob@google.com cr/hiring manager c/Google r/Backend Engineer s/INTERVIEW cy/WINTER 2025`
+* `add n/Dr. Mary O'Connor, Ph.D. e/mary@meta.com cr/Sr. VP, R&D (AI) c/Meta r/Research Scientist s/OFFER cy/S1 2026 p/+1-650-555-0100`
+* `add n/... e/placeholder@stripe.com cr/(TBD) c/Stripe r/SWE Intern s/SAVED cy/SUMMER 2026` (using placeholders for unknown details)
+* `add n/@John e/john@example.com cr/C++ Developer c/Tech Corp r/Software Engineer s/SAVED cy/SUMMER 2026` (special characters allowed)
+* `add n/李明 e/liming@example.com cr/recruiter c/北京公司 r/软件工程师 s/APPLIED cy/WINTER 2026` (Unicode characters supported)
 
-### Listing all persons : `list`
+![add](images/release_v1.5/Add.png)
 
-Shows a list of all persons in the address book.
+### Listing all opportunities : `list`
+
+Shows all active (unarchived) tracked opportunity contacts.
 
 Format: `list`
 
-### Editing a person : `edit`
+* The **Main** tab in the view indicator will be highlighted when this command is run.
 
-Edits an existing person in the address book.
+![list](images/release_v1.5/List.png)
 
-Format: `edit INDEX [n/NAME] [p/PHONE] [e/EMAIL] [a/ADDRESS] [t/TAG]…​`
+### Editing an opportunity contact: `edit`
 
-* Edits the person at the specified `INDEX`. The index refers to the index number shown in the displayed person list. The index **must be a positive integer** 1, 2, 3, …​
+Edits an existing opportunity contact in InternTrack.
+
+Format: `edit INDEX [n/NAME] [e/EMAIL] [cr/CONTACT_ROLE] [c/COMPANY] [r/ROLE] [s/STATUS] [cy/CYCLE] [p/PHONE]​`
+
+* Edits the opportunity contact at the specified `INDEX`. The index refers to the index number shown in the displayed opportunity contact list. The index **must be a positive integer** 1, 2, 3, ...​
 * At least one of the optional fields must be provided.
 * Existing values will be updated to the input values.
-* When editing tags, the existing tags of the person will be removed i.e adding of tags is not cumulative.
-* You can remove all the person’s tags by typing `t/` without
-    specifying any tags after it.
+* If the input values are identical to the opportunity contact's current values, the edit is still treated as successful and the success message will be shown.
+* An edit that results in the same Email, Company, Role, and Cycle as an existing record in the tracker, including archived records, will be rejected. Two opportunities are considered duplicates only when **all four** of these fields match — sharing just an email (or any single field) is not sufficient.
+* To clear an existing phone number, use `p/` with no value (e.g. `edit 1 p/`).
+* **Note:** If multiple fields are invalid, all errors are shown at once as a numbered list, so you can fix all issues in one go.
 
 Examples:
-*  `edit 1 p/91234567 e/johndoe@example.com` Edits the phone number and email address of the 1st person to be `91234567` and `johndoe@example.com` respectively.
-*  `edit 2 n/Betsy Crower t/` Edits the name of the 2nd person to be `Betsy Crower` and clears all existing tags.
+*  `edit 1 p/91234567 e/johndoe@example.com` Edits the phone number and email address of the 1st opportunity contact to be `91234567` and `johndoe@example.com` respectively.
+*  `edit 1 p/` Clears the phone number of the 1st opportunity contact.
 
-### Locating persons by name: `find`
+<box type="info" seamless>
 
-Finds persons whose names contain any of the given keywords.
+**Note:** `edit` works on the currently displayed list. If you are viewing archived results via `list archive` or `find a/...`, `edit` updates the selected archived record and keeps it archived. Run `list` first if you want to edit an active record.
 
-Format: `find KEYWORD [MORE_KEYWORDS]`
+</box>
 
-* The search is case-insensitive. e.g `hans` will match `Hans`
-* The order of the keywords does not matter. e.g. `Hans Bo` will match `Bo Hans`
-* Only the name is searched.
-* Only full words will be matched e.g. `Han` will not match `Hans`
-* Persons matching at least one keyword will be returned (i.e. `OR` search).
-  e.g. `Hans Bo` will return `Hans Gruber`, `Bo Yang`
+![edit](images/release_v1.5/Edit.png)
+
+### Locating opportunity contacts: `find`
+
+Finds opportunity contacts whose names contain any of the given keywords, optionally filtered by company.
+By default, `find` searches unarchived opportunities. Use `a/KEYWORD` or `a/ c/COMPANY` to search archived opportunities instead.
+
+Format:
+* `find NAME_KEYWORD [MORE_NAME_KEYWORDS]... [c/COMPANY_KEYWORD [MORE_COMPANY_KEYWORDS]...]`
+* `find c/COMPANY_KEYWORD [MORE_COMPANY_KEYWORDS]...`
+* `find a/NAME_KEYWORD [MORE_NAME_KEYWORDS]... [c/COMPANY_KEYWORD [MORE_COMPANY_KEYWORDS]...]`
+* `find a/ c/COMPANY_KEYWORD [MORE_COMPANY_KEYWORDS]...`
+
+* Name searches do not use the `n/` prefix. Inputs such as `find n/Jane` or `find a/ n/Jane` are treated as searches for the literal keyword `n/Jane`; use `find Jane` or `find a/Jane` instead.
+* The search is case-insensitive. e.g. `jan` will match `Jane`
+* Partial words are matched for both name and company. e.g. `find jan c/Tik` matches `Jane @ TikTok`
+* Multiple name keywords use **OR** matching — a contact is returned if their name matches any of the keywords. e.g. `find alice bob` returns contacts named "Alice Tan" or "Bob Lim".
+* Multiple company keywords also use **OR** matching. e.g. `find c/Stripe Accenture` returns contacts at Stripe or Accenture.
+* When both name and company filters are provided, **both** conditions must be satisfied (AND between fields). e.g. `find alice bob c/Stripe Accenture` returns contacts whose name contains "alice" or "bob", AND whose company contains "Stripe" or "Accenture".
+* You can search by company only by leaving the name blank. e.g. `find c/Visa`
+* Use `a/KEYWORD` to search archived opportunities by name, or `a/ c/COMPANY` to search by company only.
+* `a/` can be followed by a space or attached directly to the first name keyword. e.g. `find a/ jan` and `find a/jan` are both valid. Name keywords must follow `a/`, not precede it. e.g. `find jan a/` is invalid.
+* `a/` may be attached only to archived **name** keywords, e.g. `find a/jane`. For archived **company-only** search, a space is required: `find a/ c/Stripe`. Do not use `find a/c/Stripe` as it will be treated as an archived name search instead of a company search.
+* Only `a/` (archive scope) and `c/` (company filter) are supported in `find`. If no supported filter is detected, the entire input is treated as name keywords. For example, `find Jane r/SWE` is interpreted as searching for names containing `Jane` or `r/SWE`, which usually returns no matches for `r/SWE`.
+* `find`, `find c/`, `find a/`, `find google a/`, and `find a/ c/` are invalid because at least one search term must be provided after `a/` or as a standalone keyword.
 
 Examples:
-* `find John` returns `john` and `John Doe`
-* `find alex david` returns `Alex Yeoh`, `David Li`<br>
-  ![result for 'find alex david'](images/findAlexDavidResult.png)
+* `find Jane` returns contacts whose names contain `Jane`
+* `find a/jan` returns archived contacts whose names contain `jan`
+* `find jan c/Tik` returns contacts whose names contain `jan` and whose company contains `Tik`
+* `find c/Visa a/jan` returns archived contacts whose names contain `jan` and whose company contains `Visa`
+* `find a/ c/Visa` returns archived contacts whose company contains `Visa`
+* `find c/Visa` returns all contacts whose company contains `Visa`
+* `find jane lim` returns contacts whose names contain `jane` or `lim` (or both)
 
-### Deleting a person : `delete`
+![result for 'find Jane'](images/release_v1.5/Find.png)
 
-Deletes the specified person from the address book.
+### Deleting an opportunity contact : `delete`
 
-Format: `delete INDEX`
+Deletes one or more specified opportunity contacts from InternTrack.
 
-* Deletes the person at the specified `INDEX`.
-* The index refers to the index number shown in the displayed person list.
-* The index **must be a positive integer** 1, 2, 3, …​
+Format: `delete INDEX [MORE_INDICES]...`
+
+* Deletes the opportunity contact(s) at the specified `INDEX`es.
+* The index refers to the index number shown in the displayed opportunity contact list.
+* The index **must be a positive integer** 1, 2, 3, ...​
+* If multiple indices are provided, they must be separated by spaces.
+* Duplicate indices are not allowed.
 
 Examples:
-* `list` followed by `delete 2` deletes the 2nd person in the address book.
-* `find Betsy` followed by `delete 1` deletes the 1st person in the results of the `find` command.
+* `list` followed by `delete 2` deletes the 2nd opportunity contact in the tracker.
+* `find c/Stripe` followed by `delete 1 2 3` deletes the 1st, 2nd, and 3rd opportunity contacts in the displayed results.
+
+<box type="warning" seamless>
+
+**Note:** `delete` works on the currently displayed list. If you are viewing archived results via `list archive` or `find a/...`, `delete` permanently removes the selected archived record. Run `list` first if you want to delete from the active list.
+
+</box>
+
+![delete](images/release_v1.5/Delete.png)
+
+### Archiving an opportunity contact : `archive`
+
+Archives one or more specified opportunity contacts in InternTrack.
+
+Format:
+* `archive INDEX [MORE_INDICES]...`
+* `archive cycle CYCLE`
+
+* Archives the opportunity contact(s) at the specified `INDEX`es.
+* The index refers to the index number shown in the displayed unarchived / active opportunity contact list.
+* The index **must be a positive integer** 1, 2, 3, ...​
+* If multiple indices are provided, they must be separated by spaces.
+* Duplicate indices are not allowed.
+* `archive cycle CYCLE` archives all active opportunity contacts with the specified cycle.
+* This command can only be used while in the **Main** view.
+* A cycle must be one of (SUMMER, WINTER, S1, S2) followed by a space and a 4-digit year (e.g. SUMMER 2025). CLI aliases like `SEM 1`, `semester 2`, and `SemESTer1` are also accepted and normalized to `S1`/`S2`.
+* This command works from both the full active list shown by `list` and active filtered results shown by `find ...`.
+* After a successful `archive`, InternTrack resets the display to the full **Main** list, even if the command was run from active filtered results.
+* The command word `archive` is case-insensitive.
+  e.g. `archive 2` and `ArChIvE 2` are both valid.
+* In `archive cycle CYCLE`, the sub-keyword `cycle` is also case-insensitive.
+  e.g. `archive cycle SUMMER 2026` and `ArChIvE CyClE summer 2026` are both valid inputs.
+
+Examples:
+* `list` followed by `archive 2` archives the 2nd opportunity contact in the tracker.
+* `list` followed by `archive 1 2 3` archives the 1st, 2nd, and 3rd unarchived opportunity contacts in the displayed results.
+* `archive cycle S1 2026` archives all active opportunity contacts for `S1 2026`.
+* `archive cycle S2 2026` archives all active opportunity contacts for `S2 2026`.
+
+<box type="info" seamless>
+
+**Note:** `archive` only works while you are viewing active records in the **Main** view. This includes both the full active list shown by `list` and active filtered results shown by `find ...`. After a successful `archive`, InternTrack resets to the full **Main** list. If you want to inspect archived records after archiving, run `list archive` or `find a/...`.
+
+</box>
+
+![archive](images/release_v1.5/Archive.png)
+
+### Unarchiving an opportunity contact : `unarchive`
+
+Unarchives one or more specified opportunity contacts in InternTrack.
+
+Format: `unarchive INDEX [MORE_INDICES]...`
+
+* Unarchives the opportunity contact(s) at the specified `INDEX`es.
+* The index refers to the index number shown in the displayed archived opportunity contact list.
+* This works for both `list archive` results and archived search results from `find a/...`.
+* The index **must be a positive integer** 1, 2, 3, ...​
+* If multiple indices are provided, they must be separated by spaces.
+* Duplicate indices are not allowed.
+* This command only works while you are viewing archived records, i.e. after `list archive` or `find a/...`.
+* After a successful `unarchive`, InternTrack stays in the current archived view instead of switching to the active list.
+
+Examples:
+* `list archive` followed by `unarchive 2` unarchives the 2nd archived opportunity contact in the tracker.
+* `list archive` followed by `unarchive 1 2 3` unarchives the 1st, 2nd, and 3rd archived opportunity contacts in the displayed results.
+<box type="info" seamless>
+
+**Note:** `unarchive` preserves your current archived scope after success. If you ran it from `list archive`, InternTrack remains in the full **Archive** list. If you ran it from `find a/...`, InternTrack remains in that archived filtered view. In both cases, the unarchived record disappears from the displayed list because it is no longer archived. Run `list` if you want to return to the active list.
+
+</box>
+
+![unarchive](images/release_v1.5/Unarchive.png)
+
+### Listing all archived opportunities : `list archive`
+
+Shows all opportunities that have been archived. Use this command to see the indices of archived entries before running `unarchive`.
+
+Format: `list archive`
+
+* Both `list` and the sub-keyword `archive` are case-insensitive.
+  e.g. `list archive`, `LiSt ArChIvE`, and `LIST ARCHIVE` are all valid.
+* The **Archive** tab in the view indicator will be highlighted when this command is run.
+
+![list archive](images/release_v1.5/ListArchive.png)
+
+### Undoing a command: `undo`
+
+Reverts the tracker to its state before the most recent **mutating** command (e.g., `add`, `delete`, `edit`, `clear`, `archive`, `unarchive`) was executed.
+
+Format: `undo`
+
+**Caution:**
+* The `undo` command only works if there is a previous state to restore. If you have just launched the app or have already undone all recent commands, executing `undo` will fail with a "No more commands to undo!" error.
+* Read-only commands (like `list` or `find`) do not modify the tracker's state and cannot be undone.
+
+<box type="info" seamless>
+
+**Note:** `undo` restores the previous opportunity data only. It keeps the current list filter (including any active `find`) and the current **Main/Archive** tab unchanged, and applies that current view to the restored data. If the list looks empty or incomplete after `undo`, run `list`, `list archive`, or the relevant `find` command to switch to the view you expect.
+
+</box>
+
+![undo](images/release_v1.5/Undo.png)
 
 ### Clearing all entries : `clear`
 
-Clears all entries from the address book.
+Clears **all** opportunity contacts from InternTrack, including archived ones, giving you a blank slate.
+
+<box type="warning" seamless>
+
+**Caution:** `clear` removes all opportunity contacts, including archived ones. Use this command carefully. If needed, you may restore the previous state using `undo` immediately after the command.
+
+</box>
 
 Format: `clear`
+
+![clear](images/release_v1.5/Clear.png)
 
 ### Exiting the program : `exit`
 
@@ -156,45 +357,69 @@ Format: `exit`
 
 ### Saving the data
 
-AddressBook data are saved in the hard disk automatically after any command that changes the data. There is no need to save manually.
+InternTrack attempts to save data to disk automatically after any command that changes the data. There is no need to save manually.
 
 ### Editing the data file
 
-AddressBook data are saved automatically as a JSON file `[JAR file location]/data/addressbook.json`. Advanced users are welcome to update data directly by editing that data file.
+InternTrack data are saved automatically as a JSON file `[JAR file location]/data/addressbook.json`. Advanced users are welcome to update data directly by editing that data file.
 
-<div markdown="span" class="alert alert-warning">:exclamation: **Caution:**
-If your changes to the data file makes its format invalid, AddressBook will discard all data and start with an empty data file at the next run. Hence, it is recommended to take a backup of the file before editing it.<br>
-Furthermore, certain edits can cause the AddressBook to behave in unexpected ways (e.g., if a value entered is outside of the acceptable range). Therefore, edit the data file only if you are confident that you can update it correctly.
-</div>
+<box type="warning" seamless>
 
-### Archiving data files `[coming in v2.0]`
+**Caution:**
+If your changes to the data file makes its format invalid, InternTrack will discard all data and start with an empty data file at the next run.  Hence, it is recommended to take a backup of the file before editing it.<br>
+Furthermore, certain edits can cause the InternTrack to behave in unexpected ways (e.g., if a value entered is outside the acceptable range). Therefore, edit the data file only if you are confident that you can update it correctly.
+</box>
 
-_Details coming soon ..._
 
 --------------------------------------------------------------------------------------------------------------------
 
 ## FAQ
 
-**Q**: How do I transfer my data to another Computer?<br>
-**A**: Install the app in the other computer and overwrite the empty data file it creates with the file that contains the data of your previous AddressBook home folder.
+**Q: Where does InternTrack store my data?**
+**A:** InternTrack stores its data in `data/addressbook.json`, where the `data` folder is created in the same directory as the application JAR file. For example, if the JAR file is placed in Desktop, the data file will be stored in `Desktop/data/addressbook.json`.
+
+**Q: Are my changes saved automatically?**
+**A:** InternTrack attempts to save automatically after every state-changing operation (e.g., add, delete, edit, archive, unarchive).
+
+**Q: Does InternTrack need internet access to work?**
+**A:** No. InternTrack is designed to support all core functions fully offline.
+
+**Q: Why is my command rejected due to an invalid index?**
+**A:** The specified index does not match any record in the currently displayed list. Use the index shown in the latest displayed list.
+
+**Q: Can an archived record be restored?**
+**A:** Yes. First use `list archive` or `find a/...` to view archived opportunity contacts, then use `unarchive` to restore the selected archived record. After a successful `unarchive`, InternTrack remains in the current archived view, so run `list` if you want to switch back to the active list and view the restored record there.
+
+**Q: What happens if the data file cannot be read?**
+**A:** If the data file cannot be read due to a loading error, InternTrack starts with an empty data set instead of crashing.
+
+**Q: What happens if the data file cannot be written?**
+**A:** InternTrack will inform you that the save operation has failed. In that case, the command will fail, and the attempted changes will be reverted and not applied.
+
+**Q: Do I need to use the GUI to access core features?**
+**A:** No. All core features can be completed using keyboard-only input.
 
 --------------------------------------------------------------------------------------------------------------------
 
 ## Known issues
 
 1. **When using multiple screens**, if you move the application to a secondary screen, and later switch to using only the primary screen, the GUI will open off-screen. The remedy is to delete the `preferences.json` file created by the application before running the application again.
-2. **If you minimize the Help Window** and then run the `help` command (or use the `Help` menu, or the keyboard shortcut `F1`) again, the original Help Window will remain minimized, and no new Help Window will appear. The remedy is to manually restore the minimized Help Window.
 
 --------------------------------------------------------------------------------------------------------------------
 
 ## Command summary
 
-Action | Format, Examples
---------|------------------
-**Add** | `add n/NAME p/PHONE_NUMBER e/EMAIL a/ADDRESS [t/TAG]…​` <br> e.g., `add n/James Ho p/22224444 e/jamesho@example.com a/123, Clementi Rd, 1234665 t/friend t/colleague`
-**Clear** | `clear`
-**Delete** | `delete INDEX`<br> e.g., `delete 3`
-**Edit** | `edit INDEX [n/NAME] [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]…​`<br> e.g.,`edit 2 n/James Lee e/jameslee@example.com`
-**Find** | `find KEYWORD [MORE_KEYWORDS]`<br> e.g., `find James Jake`
-**List** | `list`
-**Help** | `help`
+Action     | Format, Examples
+-----------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------
+**Add**    | `add n/NAME e/EMAIL cr/CONTACT_ROLE c/COMPANY r/ROLE s/STATUS cy/CYCLE [p/PHONE]​` <br> e.g., `add n/Jane Lim e/jane@stripe.com cr/recruiter c/Stripe r/SWE Intern s/APPLIED cy/SUMMER 2026 p/98765432`
+**Edit**   | `edit INDEX [n/NAME] [e/EMAIL] [cr/CONTACT_ROLE] [c/COMPANY] [r/ROLE] [s/STATUS] [cy/CYCLE] [p/PHONE]​`<br> e.g.,`edit 1 p/91234567 e/johndoe@example.com`
+**List**   | `list`
+**Find**   | `find NAME_KEYWORD [MORE_NAME_KEYWORDS]... [c/COMPANY_KEYWORD [MORE_COMPANY_KEYWORDS]...]`<br>`find c/COMPANY_KEYWORD [MORE_COMPANY_KEYWORDS]...`<br>`find a/NAME_KEYWORD [MORE_NAME_KEYWORDS]... [c/COMPANY_KEYWORD [MORE_COMPANY_KEYWORDS]...]`<br>`find a/ c/COMPANY_KEYWORD [MORE_COMPANY_KEYWORDS]...`<br>e.g., `find Jane`<br>e.g., `find c/Stripe`<br>e.g., `find a/Jane c/Stripe`<br>e.g., `find a/ c/Stripe`
+**Delete** | `delete INDEX [MORE_INDICES]...`<br> e.g., `delete 1 2 3`
+**Archive** | `archive INDEX [MORE_INDICES]...` or `archive cycle CYCLE`<br> e.g., `archive 1 2 3` or `archive cycle SUMMER 2026`
+**Unarchive** | `unarchive INDEX [MORE_INDICES]...`<br> e.g., `unarchive 1 2 3`
+**List Archive** | `list archive`
+**Undo** | `undo`
+**Clear**  | `clear`
+**Help**   | `help`
+**Exit**   | `exit`

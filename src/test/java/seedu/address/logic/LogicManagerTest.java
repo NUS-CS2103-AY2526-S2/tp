@@ -1,24 +1,24 @@
 package seedu.address.logic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static seedu.address.logic.Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static seedu.address.logic.Messages.MESSAGE_INVALID_OPPORTUNITY_DISPLAYED_INDEX;
+import static seedu.address.logic.Messages.MESSAGE_OPPORTUNITIES_LISTED_OVERVIEW;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
-import static seedu.address.logic.commands.CommandTestUtil.ADDRESS_DESC_AMY;
-import static seedu.address.logic.commands.CommandTestUtil.EMAIL_DESC_AMY;
-import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_AMY;
-import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_AMY;
+import static seedu.address.model.Model.PREDICATE_SHOW_ARCHIVED_OPPORTUNITIES;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalPersons.AMY;
+import static seedu.address.testutil.TypicalOpportunities.AMY;
 
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.Path;
+import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.ListCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
@@ -27,11 +27,13 @@ import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.UserPrefs;
-import seedu.address.model.person.Person;
+import seedu.address.model.opportunity.Opportunity;
+import seedu.address.model.opportunity.OpportunityContainsSubstringPredicate;
 import seedu.address.storage.JsonAddressBookStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
 import seedu.address.storage.StorageManager;
-import seedu.address.testutil.PersonBuilder;
+import seedu.address.testutil.OpportunityBuilder;
+import seedu.address.testutil.OpportunityUtil;
 
 public class LogicManagerTest {
     private static final IOException DUMMY_IO_EXCEPTION = new IOException("dummy IO exception");
@@ -61,13 +63,30 @@ public class LogicManagerTest {
     @Test
     public void execute_commandExecutionError_throwsCommandException() {
         String deleteCommand = "delete 9";
-        assertCommandException(deleteCommand, MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        assertCommandException(deleteCommand, MESSAGE_INVALID_OPPORTUNITY_DISPLAYED_INDEX);
     }
 
     @Test
     public void execute_validCommand_success() throws Exception {
         String listCommand = ListCommand.COMMAND_WORD;
-        assertCommandSuccess(listCommand, ListCommand.MESSAGE_SUCCESS, model);
+        assertCommandSuccess(listCommand, ListCommand.MESSAGE_EMPTY_ACTIVE, model);
+    }
+
+    @Test
+    public void execute_findArchived_success() throws Exception {
+        Opportunity archivedAmy = new OpportunityBuilder(AMY).withArchived(true).build();
+        model.addOpportunity(archivedAmy);
+
+        // Initialize an empty model so history is [Empty], then sync the current state
+        Model expectedModel = new ModelManager();
+        expectedModel.setAddressBook(model.getAddressBook());
+        OpportunityContainsSubstringPredicate predicate =
+                new OpportunityContainsSubstringPredicate(List.of("Amy"));
+        expectedModel.setArchiveView(true);
+        expectedModel.updateFilteredOpportunityList(PREDICATE_SHOW_ARCHIVED_OPPORTUNITIES.and(predicate));
+
+        assertCommandSuccess("find a/ Amy",
+            String.format(MESSAGE_OPPORTUNITIES_LISTED_OVERVIEW, 1, "opportunity"), expectedModel);
     }
 
     @Test
@@ -83,8 +102,72 @@ public class LogicManagerTest {
     }
 
     @Test
-    public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
-        assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredPersonList().remove(0));
+    public void getFilteredOpportunityList_modifyList_throwsUnsupportedOperationException() {
+        assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredOpportunityList().remove(0));
+    }
+
+    @Test
+    public void isArchiveView_defaultState_returnsFalse() {
+        assertFalse(logic.isArchiveView());
+    }
+
+    @Test
+    public void isArchiveView_afterListArchive_returnsTrue() throws Exception {
+        // Simulate user typing "list archive"
+        logic.execute(ListCommand.COMMAND_WORD + " archive");
+        assertTrue(logic.isArchiveView());
+    }
+
+    @Test
+    public void isArchiveView_afterListCommand_returnsFalse() throws Exception {
+        // First switch to archive view
+        logic.execute(ListCommand.COMMAND_WORD + " archive");
+        assertTrue(logic.isArchiveView()); // Sanity check
+
+        // Then simulate user typing "list" to switch back to active view
+        logic.execute(ListCommand.COMMAND_WORD);
+        assertFalse(logic.isArchiveView());
+    }
+
+    @Test
+    public void isArchiveView_afterFindArchiveCommand_returnsTrue() throws Exception {
+        Opportunity archivedAmy = new OpportunityBuilder(AMY).withArchived(true).build();
+        model.addOpportunity(archivedAmy);
+        logic.execute("find a/ Amy");
+        assertTrue(logic.isArchiveView());
+    }
+
+    @Test
+    public void execute_storageThrowsException_restoresViewState() throws Exception {
+        model.addOpportunity(AMY);
+        model.commitAddressBook();
+        model.updateFilteredOpportunityList(new OpportunityContainsSubstringPredicate(List.of("zzz"), List.of()));
+        model.setArchiveView(true);
+
+        Path addressBookPath = temporaryFolder.resolve("ExceptionAddressBook.json");
+        JsonAddressBookStorage addressBookStorage = new JsonAddressBookStorage(addressBookPath) {
+            @Override
+            public void saveAddressBook(ReadOnlyAddressBook addressBook, Path filePath)
+                    throws IOException {
+                throw new IOException("dummy exception");
+            }
+        };
+        JsonUserPrefsStorage userPrefsStorage =
+                new JsonUserPrefsStorage(temporaryFolder.resolve("ExceptionUserPrefs.json"));
+        StorageManager storage = new StorageManager(addressBookStorage, userPrefsStorage);
+        logic = new LogicManager(model, storage);
+
+        Opportunity addedOpportunity = new OpportunityBuilder(AMY)
+                .withEmail("different@example.com")
+                .build();
+        String addCommand = OpportunityUtil.getAddCommand(addedOpportunity);
+
+        String expectedMessage = String.format(LogicManager.FILE_OPS_ERROR_FORMAT, "dummy exception");
+        assertThrows(CommandException.class, expectedMessage, () -> logic.execute(addCommand));
+
+        assertTrue(logic.isArchiveView());
+        assertEquals(0, logic.getFilteredOpportunityList().size());
+        assertFalse(model.hasOpportunity(addedOpportunity));
     }
 
     /**
@@ -165,11 +248,11 @@ public class LogicManagerTest {
         logic = new LogicManager(model, storage);
 
         // Triggers the saveAddressBook method by executing an add command
-        String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
-                + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
-        Person expectedPerson = new PersonBuilder(AMY).withTags().build();
+        String addCommand = OpportunityUtil.getAddCommand(AMY);
+
+        // After rollback, model should remain unchanged
         ModelManager expectedModel = new ModelManager();
-        expectedModel.addPerson(expectedPerson);
+
         assertCommandFailure(addCommand, CommandException.class, expectedMessage, expectedModel);
     }
 }
