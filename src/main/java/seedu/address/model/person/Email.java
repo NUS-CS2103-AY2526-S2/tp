@@ -3,6 +3,9 @@ package seedu.address.model.person;
 import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.AppUtil.checkArgument;
 
+import java.util.Arrays;
+import java.util.Locale;
+
 /**
  * Represents a Person's email in the address book.
  * Guarantees: immutable; is valid as declared in {@link #isValidEmail(String)}
@@ -14,7 +17,7 @@ public class Email {
             + "and adhere to the following constraints:\n"
             + "1. The local-part should only contain alphanumeric characters and these special characters, excluding "
             + "the parentheses, (" + SPECIAL_CHARACTERS + "). The local-part may not start or end with any special "
-            + "characters.\n"
+            + "characters. Special characters must be separated by alphanumeric characters.\n"
             + "2. This is followed by a '@' and then a domain name. The domain name is made up of domain labels "
             + "separated by periods.\n"
             + "The domain name must:\n"
@@ -30,7 +33,11 @@ public class Email {
     private static final String DOMAIN_LAST_PART_REGEX = "(" + DOMAIN_PART_REGEX + "){2,}$"; // At least two chars
     private static final String DOMAIN_REGEX = "(" + DOMAIN_PART_REGEX + "\\.)*" + DOMAIN_LAST_PART_REGEX;
     public static final String VALIDATION_REGEX = LOCAL_PART_REGEX + "@" + DOMAIN_REGEX;
-
+    private static final String[] NUS_DOMAINS = {
+        ".nus.edu", ".nus.edu.sg", "@nus.edu.sg",
+        ".duke-nus.edu.sg", "@duke-nus.edu.sg",
+        ".yale-nus.edu.sg", "@yale-nus.edu.sg"
+    };
     public final String value;
 
     /**
@@ -41,7 +48,20 @@ public class Email {
     public Email(String email) {
         requireNonNull(email);
         checkArgument(isValidEmail(email), MESSAGE_CONSTRAINTS);
-        value = email;
+        value = email.toLowerCase(Locale.ROOT);
+    }
+
+    /**
+     * Returns true if this email contains the specified keyword,
+     * ignoring case differences.
+     *
+     * @param keyword The keyword to search for within the email.
+     * @return true if the email contains the keyword (case-insensitive),
+     *         false otherwise.
+     */
+    public boolean containsIgnoreCase(String keyword) {
+        return this.value.toLowerCase()
+                .contains(keyword.toLowerCase());
     }
 
     /**
@@ -76,4 +96,12 @@ public class Email {
         return value.hashCode();
     }
 
+    /**
+     * Returns true if this email belongs to an NUS-affiliated domain.
+     * Recognised domains include NUS student and staff domains, as well as
+     * Duke-NUS and Yale-NUS affiliated domains.
+     */
+    public boolean isNusDomain() {
+        return Arrays.stream(NUS_DOMAINS).anyMatch(value::endsWith);
+    }
 }

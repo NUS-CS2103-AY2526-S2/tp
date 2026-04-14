@@ -5,10 +5,15 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandFailure;
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandSuccess;
+import static seedu.address.logic.commands.CommandTestUtil.assertUndoFailure;
+import static seedu.address.logic.commands.CommandTestUtil.assertUndoSuccess;
 import static seedu.address.logic.commands.CommandTestUtil.showPersonAtIndex;
 import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
 import static seedu.address.testutil.TypicalIndexes.INDEX_SECOND_PERSON;
+import static seedu.address.testutil.TypicalPersons.ALICE;
 import static seedu.address.testutil.TypicalPersons.getTypicalAddressBook;
+
+import java.lang.reflect.Field;
 
 import org.junit.jupiter.api.Test;
 
@@ -18,6 +23,7 @@ import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.UserPrefs;
 import seedu.address.model.person.Person;
+import seedu.address.testutil.PersonBuilder;
 
 /**
  * Contains integration tests (interaction with the Model) and unit tests for
@@ -46,7 +52,9 @@ public class DeleteCommandTest {
         Index outOfBoundIndex = Index.fromOneBased(model.getFilteredPersonList().size() + 1);
         DeleteCommand deleteCommand = new DeleteCommand(outOfBoundIndex);
 
-        assertCommandFailure(deleteCommand, model, Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        String expected = String.format(Messages.MESSAGE_PERSON_NOT_FOUND_DISPLAYED_INDEX,
+                outOfBoundIndex.getOneBased());
+        assertCommandFailure(deleteCommand, model, expected);
     }
 
     @Test
@@ -76,37 +84,112 @@ public class DeleteCommandTest {
 
         DeleteCommand deleteCommand = new DeleteCommand(outOfBoundIndex);
 
-        assertCommandFailure(deleteCommand, model, Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        String expected = String.format(Messages.MESSAGE_PERSON_NOT_FOUND_DISPLAYED_INDEX,
+                outOfBoundIndex.getOneBased());
+        assertCommandFailure(deleteCommand, model, expected);
     }
 
     @Test
     public void equals() {
-        DeleteCommand deleteFirstCommand = new DeleteCommand(INDEX_FIRST_PERSON);
-        DeleteCommand deleteSecondCommand = new DeleteCommand(INDEX_SECOND_PERSON);
+        // Index-based delete commands
+        DeleteCommand deleteFirstIndex = new DeleteCommand(INDEX_FIRST_PERSON);
+        DeleteCommand deleteSecondIndex = new DeleteCommand(INDEX_SECOND_PERSON);
+        DeleteCommand deleteFirstIndexCopy = new DeleteCommand(INDEX_FIRST_PERSON);
 
         // same object -> returns true
-        assertTrue(deleteFirstCommand.equals(deleteFirstCommand));
+        assertTrue(deleteFirstIndex.equals(deleteFirstIndex));
 
         // same values -> returns true
-        DeleteCommand deleteFirstCommandCopy = new DeleteCommand(INDEX_FIRST_PERSON);
-        assertTrue(deleteFirstCommand.equals(deleteFirstCommandCopy));
+        assertTrue(deleteFirstIndex.equals(deleteFirstIndexCopy));
 
         // different types -> returns false
-        assertFalse(deleteFirstCommand.equals(1));
+        assertFalse(deleteFirstIndex.equals(1));
 
         // null -> returns false
-        assertFalse(deleteFirstCommand.equals(null));
+        assertFalse(deleteFirstIndex.equals(null));
 
-        // different person -> returns false
-        assertFalse(deleteFirstCommand.equals(deleteSecondCommand));
+        // different index -> returns false
+        assertFalse(deleteFirstIndex.equals(deleteSecondIndex));
     }
+
 
     @Test
     public void toStringMethod() {
         Index targetIndex = Index.fromOneBased(1);
         DeleteCommand deleteCommand = new DeleteCommand(targetIndex);
-        String expected = DeleteCommand.class.getCanonicalName() + "{targetIndex=" + targetIndex + "}";
+
+        String expected = DeleteCommand.class.getCanonicalName()
+                + "{targetIndex=" + targetIndex + "}";
+
         assertEquals(expected, deleteCommand.toString());
+    }
+
+    @Test
+    public void undo_afterExecute_restoresPerson() {
+        Model model = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        Model expectedBefore = new ModelManager(model.getAddressBook(), new UserPrefs());
+        Person personToDelete = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
+        DeleteCommand deleteCommand = new DeleteCommand(INDEX_FIRST_PERSON);
+
+        String deleteMessage = String.format(DeleteCommand.MESSAGE_DELETE_PERSON_SUCCESS,
+                Messages.format(personToDelete));
+
+        Model expectedAfterDelete = new ModelManager(model.getAddressBook(), new UserPrefs());
+        expectedAfterDelete.deletePerson(personToDelete);
+
+        assertCommandSuccess(deleteCommand, model, deleteMessage, expectedAfterDelete);
+
+        String undoMessage = String.format(DeleteCommand.MESSAGE_UNDO_SUCCESS, Messages.format(personToDelete))
+                + "\n" + Command.MESSAGE_RESTORED_CONTACT_FILTER_NOTE;
+        assertUndoSuccess(deleteCommand, model, undoMessage, expectedBefore);
+    }
+
+    public void undo_beforeExecute_throwsCommandException() {
+        Model model = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        DeleteCommand deleteCommand = new DeleteCommand(INDEX_FIRST_PERSON);
+        assertUndoFailure(deleteCommand, model, "Cannot undo delete before command execution.");
+    }
+
+    @Test
+    public void undo_personAlreadyExists_throwsCommandException() {
+        Model model = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        Person personToDelete = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
+        DeleteCommand deleteCommand = new DeleteCommand(INDEX_FIRST_PERSON);
+
+        Model expectedAfterDelete = new ModelManager(model.getAddressBook(), new UserPrefs());
+        expectedAfterDelete.deletePerson(personToDelete);
+        assertCommandSuccess(deleteCommand, model,
+                String.format(DeleteCommand.MESSAGE_DELETE_PERSON_SUCCESS, Messages.format(personToDelete)),
+                expectedAfterDelete);
+
+        Person benson = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
+        model.setPerson(benson, new PersonBuilder(benson).withEmail(ALICE.getEmail().value).build());
+
+        assertUndoFailure(deleteCommand, model, DeleteCommand.MESSAGE_UNDO_FAILURE);
+    }
+
+    @Test
+    public void undo_deletedPersonIndexInvalid_restoresPersonAtEnd() throws Exception {
+        Model model = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        Person personToDelete = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
+        DeleteCommand deleteCommand = new DeleteCommand(INDEX_FIRST_PERSON);
+
+        Model expectedAfterDelete = new ModelManager(model.getAddressBook(), new UserPrefs());
+        expectedAfterDelete.deletePerson(personToDelete);
+        assertCommandSuccess(deleteCommand, model,
+                String.format(DeleteCommand.MESSAGE_DELETE_PERSON_SUCCESS, Messages.format(personToDelete)),
+                expectedAfterDelete);
+
+        Field deletedPersonIndexField = DeleteCommand.class.getDeclaredField("deletedPersonIndex");
+        deletedPersonIndexField.setAccessible(true);
+        deletedPersonIndexField.set(deleteCommand, model.getAddressBook().getPersonList().size() + 1);
+
+        Model expectedAfterUndo = new ModelManager(expectedAfterDelete.getAddressBook(), new UserPrefs());
+        expectedAfterUndo.addPerson(personToDelete);
+        assertUndoSuccess(deleteCommand, model,
+                String.format(DeleteCommand.MESSAGE_UNDO_SUCCESS, Messages.format(personToDelete))
+                        + "\n" + Command.MESSAGE_RESTORED_CONTACT_FILTER_NOTE,
+                expectedAfterUndo);
     }
 
     /**
