@@ -1,5 +1,6 @@
 package seedu.address.model.person;
 
+import static seedu.address.commons.util.AppUtil.checkArgument;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.util.Collections;
@@ -11,10 +12,12 @@ import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.model.tag.Tag;
 
 /**
- * Represents a Person in the address book.
+ * Represents a Person in the HRmanager.
  * Guarantees: details are present and not null, field values are validated, immutable.
  */
 public class Person {
+
+    public static final int MAX_TAG_COUNT = 20;
 
     // Identity fields
     private final Name name;
@@ -22,18 +25,21 @@ public class Person {
     private final Email email;
 
     // Data fields
-    private final Address address;
+    private final Role role;
+    private final Department department;
     private final Set<Tag> tags = new HashSet<>();
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, Role role, Department department, Set<Tag> tags) {
+        requireAllNonNull(name, phone, email, role, department, tags);
+        checkArgument(tags.size() <= MAX_TAG_COUNT, Tag.MESSAGE_TAG_COUNT_CONSTRAINTS);
         this.name = name;
         this.phone = phone;
         this.email = email;
-        this.address = address;
+        this.role = role;
+        this.department = department;
         this.tags.addAll(tags);
     }
 
@@ -49,8 +55,12 @@ public class Person {
         return email;
     }
 
-    public Address getAddress() {
-        return address;
+    public Role getRole() {
+        return role;
+    }
+
+    public Department getDepartment() {
+        return department;
     }
 
     /**
@@ -93,14 +103,15 @@ public class Person {
         return name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
+                && role.equals(otherPerson.role)
+                && department.equals(otherPerson.department)
                 && tags.equals(otherPerson.tags);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, role, department, tags);
     }
 
     @Override
@@ -109,7 +120,8 @@ public class Person {
                 .add("name", name)
                 .add("phone", phone)
                 .add("email", email)
-                .add("address", address)
+                .add("role", role)
+                .add("department", department)
                 .add("tags", tags)
                 .toString();
     }

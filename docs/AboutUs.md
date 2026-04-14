@@ -1,59 +1,50 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 ## Project team
 
-### John Doe
+### Ruben Teo
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/1rubzz.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/1rubzz)]
 
 * Role: Team Lead
-* Responsibilities: UI
 
-### Johnny Doe
+### Natalia Zhao
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/petelectron.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](https://github.com/petelectron)]
 
-* Role: Developer
-* Responsibilities: Data
+* Role: Team Member
 
-### Jean Doe
+### Gao Wei Jie
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/emperorgaodi.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/emperorgaodi)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Role: Team Member
 
-### James Doe
+### Boo Qi Yang
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/qyscode.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/qyscode)]
 
-* Role: Developer
-* Responsibilities: UI
+* Role: Team Member
+
+### Hoang Tuan Minh
+
+<img src="images/moonmertens.png" width="200px">
+
+[[github](https://github.com/moonmertens)]
+
+* Role: Team Member

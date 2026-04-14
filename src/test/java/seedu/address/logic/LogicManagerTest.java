@@ -1,12 +1,16 @@
 package seedu.address.logic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static seedu.address.logic.Messages.MESSAGE_COMMAND_CANCELLED;
+import static seedu.address.logic.Messages.MESSAGE_INVALID_CONFIRMATION_INPUT;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
-import static seedu.address.logic.commands.CommandTestUtil.ADDRESS_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.DEPARTMENT_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.EMAIL_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.ROLE_DESC_AMY;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.AMY;
 
@@ -18,8 +22,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import seedu.address.commons.core.GuiSettings;
 import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.commands.CommandResult;
+import seedu.address.logic.commands.ConfirmationPromptFormatter;
+import seedu.address.logic.commands.DeleteCommand;
+import seedu.address.logic.commands.ImportCommand;
 import seedu.address.logic.commands.ListCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
@@ -45,8 +53,9 @@ public class LogicManagerTest {
 
     @BeforeEach
     public void setUp() {
+        model = new ModelManager();
         JsonAddressBookStorage addressBookStorage =
-                new JsonAddressBookStorage(temporaryFolder.resolve("addressBook.json"));
+                new JsonAddressBookStorage(temporaryFolder.resolve("HRmanager.json"));
         JsonUserPrefsStorage userPrefsStorage = new JsonUserPrefsStorage(temporaryFolder.resolve("userPrefs.json"));
         StorageManager storage = new StorageManager(addressBookStorage, userPrefsStorage);
         logic = new LogicManager(model, storage);
@@ -59,9 +68,9 @@ public class LogicManagerTest {
     }
 
     @Test
-    public void execute_commandExecutionError_throwsCommandException() {
-        String deleteCommand = "delete 9";
-        assertCommandException(deleteCommand, MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+    public void execute_commandExecutionError_throwsCommandException() throws Exception {
+        assertCommandException("delete 9", MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        assertCommandException("del 9", MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
     }
 
     @Test
@@ -85,6 +94,77 @@ public class LogicManagerTest {
     @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredPersonList().remove(0));
+    }
+
+    @Test
+    public void getAddressBook_returnsModelAddressBook() {
+        assertEquals(model.getAddressBook(), logic.getAddressBook());
+    }
+
+    @Test
+    public void getAddressBookFilePath_returnsModelAddressBookFilePath() {
+        assertEquals(model.getAddressBookFilePath(), logic.getAddressBookFilePath());
+    }
+
+    @Test
+    public void guiSettings_roundTrip_success() {
+        GuiSettings updatedSettings = new GuiSettings(700, 500, 50, 80);
+
+        logic.setGuiSettings(updatedSettings);
+
+        assertEquals(updatedSettings, logic.getGuiSettings());
+    }
+
+    @Test
+    public void execute_confirmableCommandConfirmed_executesSuccessfully() throws Exception {
+        model.addPerson(new PersonBuilder(AMY).withTags().build());
+        String name = model.getFilteredPersonList().get(0).getName().getFullName();
+
+        String deleteCommand = "delete 1";
+        assertCommandSuccess(deleteCommand, getDeleteConfirmationPrompt(name), model);
+
+        String expectedDeleteSuccess = String.format(DeleteCommand.MESSAGE_DELETE_PERSON_SUCCESS, name);
+        assertCommandSuccess("y", expectedDeleteSuccess, model);
+        assertTrue(logic.getFilteredPersonList().isEmpty());
+    }
+
+    @Test
+    public void execute_confirmableCommandCancelled_doesNotExecute() throws Exception {
+        model.addPerson(new PersonBuilder(AMY).withTags().build());
+        String name = model.getFilteredPersonList().get(0).getName().getFullName();
+
+        assertCommandSuccess("delete 1", getDeleteConfirmationPrompt(name), model);
+        assertCommandSuccess("n", String.format(MESSAGE_COMMAND_CANCELLED, DeleteCommand.ACTION_DESCRIPTION), model);
+
+        assertEquals(1, logic.getFilteredPersonList().size());
+    }
+
+    @Test
+    public void execute_confirmableCommandInvalidConfirmationInput_keepsPendingState() throws Exception {
+        model.addPerson(new PersonBuilder(AMY).withTags().build());
+        String name = model.getFilteredPersonList().get(0).getName().getFullName();
+
+        assertCommandSuccess("delete 1", getDeleteConfirmationPrompt(name), model);
+        assertCommandSuccess("abc", MESSAGE_INVALID_CONFIRMATION_INPUT, model);
+        assertCommandSuccess("n", String.format(MESSAGE_COMMAND_CANCELLED, DeleteCommand.ACTION_DESCRIPTION), model);
+
+        assertEquals(1, logic.getFilteredPersonList().size());
+    }
+
+    @Test
+    public void execute_confirmableEditValidationFailure_doesNotSetPendingConfirmation() throws Exception {
+        assertCommandException("edit 1 n/Alice", MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+
+        assertCommandSuccess(ListCommand.COMMAND_WORD, ListCommand.MESSAGE_SUCCESS, model);
+    }
+
+    @Test
+    public void execute_confirmableImportValidationFailure_doesNotSetPendingConfirmation() throws Exception {
+        Path missingPath = temporaryFolder.resolve("missing-employees.csv");
+        String importCommand = "import " + missingPath;
+
+        assertCommandException(importCommand, String.format(ImportCommand.MESSAGE_FILE_NOT_FOUND, missingPath));
+        assertCommandSuccess(ListCommand.COMMAND_WORD, ListCommand.MESSAGE_SUCCESS, model);
     }
 
     /**
@@ -137,7 +217,7 @@ public class LogicManagerTest {
     private void assertCommandFailure(String inputCommand, Class<? extends Throwable> expectedException,
             String expectedMessage, Model expectedModel) {
         assertThrows(expectedException, expectedMessage, () -> logic.execute(inputCommand));
-        assertEquals(expectedModel, model);
+        assertEquals(expectedModel.getAddressBook(), model.getAddressBook());
     }
 
     /**
@@ -166,10 +246,18 @@ public class LogicManagerTest {
 
         // Triggers the saveAddressBook method by executing an add command
         String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
-                + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
+                + EMAIL_DESC_AMY + ROLE_DESC_AMY + DEPARTMENT_DESC_AMY;
         Person expectedPerson = new PersonBuilder(AMY).withTags().build();
         ModelManager expectedModel = new ModelManager();
         expectedModel.addPerson(expectedPerson);
+        expectedModel.commitAddressBook();
         assertCommandFailure(addCommand, CommandException.class, expectedMessage, expectedModel);
+    }
+
+    private String getDeleteConfirmationPrompt(String... targetLabels) {
+        String actionSummary = String.format(DeleteCommand.ACTION_SUMMARY_FORMAT, targetLabels.length);
+        String impactSummary = String.format(DeleteCommand.IMPACT_SUMMARY_WITH_NAMES_FORMAT,
+                String.join(", ", targetLabels));
+        return ConfirmationPromptFormatter.format(actionSummary, impactSummary);
     }
 }

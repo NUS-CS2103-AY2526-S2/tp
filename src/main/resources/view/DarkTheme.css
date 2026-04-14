@@ -142,6 +142,25 @@
      -fx-border-top-width: 1px;
 }
 
+.scroll-pane.stats-scroll-pane,
+#statsScrollPane {
+    -fx-background: #3e3e3e;
+    -fx-background-color: #3e3e3e;
+    -fx-background-insets: 0;
+    -fx-padding: 0;
+}
+
+.scroll-pane.stats-scroll-pane > .viewport,
+.scroll-pane.stats-scroll-pane > .corner,
+#statsScrollPane > .viewport,
+#statsScrollPane > .corner,
+#statsScrollPane .viewport,
+#statsScrollPane .content {
+    -fx-background: #3e3e3e;
+    -fx-background-color: #3e3e3e;
+    -fx-background-insets: 0;
+}
+
 .status-bar {
     -fx-background-color: derive(#1d1d1d, 30%);
 }
@@ -349,4 +368,36 @@
     -fx-border-radius: 2;
     -fx-background-radius: 2;
     -fx-font-size: 11;
+}
+/* Stats Panel - Matching App Theme */
+.stats-panel {
+    -fx-background-color: #3e3e3e;  /* Slightly lighter than main background for contrast */
+    -fx-border-color: #515151;
+    -fx-border-width: 0 0 0 1px;
+}
+
+.stats-header {
+    -fx-text-fill: #e0e0e0;
+    -fx-font-weight: bold;
+}
+
+.stats-label {
+    -fx-text-fill: #a9a9a9;
+    -fx-font-size: 12px;
+}
+
+.stats-value {
+    -fx-text-fill: #e0e0e0;
+    -fx-font-weight: bold;
+    -fx-font-size: 12px;
+}
+
+.tag-distribution {
+    -fx-text-fill: #a9a9a9;
+    -fx-font-size: 11px;
+    -fx-padding: 0 0 0 10;
+}
+
+.separator-line {
+    -fx-background-color: #515151;
 }
