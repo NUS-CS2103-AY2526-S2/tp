@@ -3,10 +3,9 @@ package seedu.address.model;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalPersons.ALICE;
-import static seedu.address.testutil.TypicalPersons.BENSON;
+import static seedu.address.testutil.TypicalContacts.ALICE;
+import static seedu.address.testutil.TypicalContacts.BENSON;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -15,8 +14,12 @@ import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.GuiSettings;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.commons.core.theme.Themes;
+import seedu.address.model.contact.Contact;
+import seedu.address.model.contact.ContactFieldComparator;
+import seedu.address.model.contact.util.ContactPredicateBuilder;
 import seedu.address.testutil.AddressBookBuilder;
+import seedu.address.testutil.ContactBuilder;
 
 public class ModelManagerTest {
 
@@ -38,7 +41,7 @@ public class ModelManagerTest {
     public void setUserPrefs_validUserPrefs_copiesUserPrefs() {
         UserPrefs userPrefs = new UserPrefs();
         userPrefs.setAddressBookFilePath(Paths.get("address/book/file/path"));
-        userPrefs.setGuiSettings(new GuiSettings(1, 2, 3, 4));
+        userPrefs.setGuiSettings(new GuiSettings(1, 2, 3, 4, Themes.get("dark")));
         modelManager.setUserPrefs(userPrefs);
         assertEquals(userPrefs, modelManager.getUserPrefs());
 
@@ -55,9 +58,14 @@ public class ModelManagerTest {
 
     @Test
     public void setGuiSettings_validGuiSettings_setsGuiSettings() {
-        GuiSettings guiSettings = new GuiSettings(1, 2, 3, 4);
+        GuiSettings guiSettings = new GuiSettings(1, 2, 3, 4, Themes.get("dark"));
         modelManager.setGuiSettings(guiSettings);
         assertEquals(guiSettings, modelManager.getGuiSettings());
+    }
+
+    @Test
+    public void getThemeTest() {
+        assertEquals("dark", modelManager.getTheme().getName());
     }
 
     @Test
@@ -73,29 +81,29 @@ public class ModelManagerTest {
     }
 
     @Test
-    public void hasPerson_nullPerson_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> modelManager.hasPerson(null));
+    public void hasContact_nullContact_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> modelManager.hasContact(null));
     }
 
     @Test
-    public void hasPerson_personNotInAddressBook_returnsFalse() {
-        assertFalse(modelManager.hasPerson(ALICE));
+    public void hasContact_contactNotInAddressBook_returnsFalse() {
+        assertFalse(modelManager.hasContact(ALICE));
     }
 
     @Test
-    public void hasPerson_personInAddressBook_returnsTrue() {
-        modelManager.addPerson(ALICE);
-        assertTrue(modelManager.hasPerson(ALICE));
+    public void hasContact_contactInAddressBook_returnsTrue() {
+        modelManager.addContact(ALICE);
+        assertTrue(modelManager.hasContact(ALICE));
     }
 
     @Test
-    public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
-        assertThrows(UnsupportedOperationException.class, () -> modelManager.getFilteredPersonList().remove(0));
+    public void getDisplayedContactList_modifyList_throwsUnsupportedOperationException() {
+        assertThrows(UnsupportedOperationException.class, () -> modelManager.getDisplayedContactList().remove(0));
     }
 
     @Test
     public void equals() {
-        AddressBook addressBook = new AddressBookBuilder().withPerson(ALICE).withPerson(BENSON).build();
+        AddressBook addressBook = new AddressBookBuilder().withContact(ALICE).withContact(BENSON).build();
         AddressBook differentAddressBook = new AddressBook();
         UserPrefs userPrefs = new UserPrefs();
 
@@ -116,17 +124,66 @@ public class ModelManagerTest {
         // different addressBook -> returns false
         assertFalse(modelManager.equals(new ModelManager(differentAddressBook, userPrefs)));
 
-        // different filteredList -> returns false
+        // different filtered list -> returns false
         String[] keywords = ALICE.getName().fullName.split("\\s+");
-        modelManager.updateFilteredPersonList(new NameContainsKeywordsPredicate(Arrays.asList(keywords)));
+        modelManager.filterDisplayedContactList(
+                new ContactPredicateBuilder().nameContainsKeywords(Arrays.asList(keywords)).build());
+        assertFalse(modelManager.equals(new ModelManager(addressBook, userPrefs)));
+
+        // different sorted list -> returns false
+        modelManager.sortDisplayedContactList(
+                new ContactFieldComparator(ContactFieldComparator.Field.NAME, ContactFieldComparator.Order.DESCENDING));
         assertFalse(modelManager.equals(new ModelManager(addressBook, userPrefs)));
 
         // resets modelManager to initial state for upcoming tests
-        modelManager.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+        modelManager.resetDisplayedContactList();
 
         // different userPrefs -> returns false
         UserPrefs differentUserPrefs = new UserPrefs();
         differentUserPrefs.setAddressBookFilePath(Paths.get("differentFilePath"));
         assertFalse(modelManager.equals(new ModelManager(addressBook, differentUserPrefs)));
+    }
+
+    @Test
+    public void sortDisplayedContactList_firstExplicitSort_replacesDefaultSort() {
+        Contact aliceOlder = new ContactBuilder()
+                .withName("Alice")
+                .withLastContacted("1/1/2020")
+                .build();
+        Contact bobNewer = new ContactBuilder()
+                .withName("Bob")
+                .withLastContacted("2/1/2020")
+                .build();
+        modelManager = new ModelManager(
+                new AddressBookBuilder().withContact(aliceOlder).withContact(bobNewer).build(), new UserPrefs());
+
+        modelManager.sortDisplayedContactList(
+                new ContactFieldComparator(ContactFieldComparator.Field.NAME, ContactFieldComparator.Order.ASCENDING));
+
+        assertEquals(aliceOlder, modelManager.getDisplayedContactList().get(0));
+    }
+
+    @Test
+    public void sortDisplayedContactList_secondExplicitSort_replacesFirstExplicitSort() {
+        Contact nameAEmailZ = new ContactBuilder()
+                .withName("A")
+                .withEmail("z@test.com")
+                .withLastContacted("2/1/2020")
+                .build();
+        Contact nameBEmailA = new ContactBuilder()
+                .withName("B")
+                .withEmail("a@test.com")
+                .withLastContacted("1/1/2020")
+                .build();
+        modelManager = new ModelManager(
+                new AddressBookBuilder().withContact(nameAEmailZ).withContact(nameBEmailA).build(), new UserPrefs());
+
+        modelManager.sortDisplayedContactList(
+                new ContactFieldComparator(ContactFieldComparator.Field.NAME, ContactFieldComparator.Order.ASCENDING));
+        modelManager.sortDisplayedContactList(
+                new ContactFieldComparator(ContactFieldComparator.Field.EMAIL, ContactFieldComparator.Order.ASCENDING));
+
+        assertEquals(nameBEmailA, modelManager.getDisplayedContactList().get(0));
+        assertEquals(nameAEmailZ, modelManager.getDisplayedContactList().get(1));
     }
 }

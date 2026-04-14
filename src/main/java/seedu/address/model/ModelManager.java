@@ -4,24 +4,47 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Objects;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
+import javafx.util.Pair;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
-import seedu.address.model.person.Person;
+import seedu.address.commons.core.index.Index;
+import seedu.address.commons.core.theme.Theme;
+import seedu.address.model.contact.Contact;
+import seedu.address.model.contact.ContactComparator;
+import seedu.address.model.contact.ContactFieldComparator;
 
 /**
  * Represents the in-memory model of the address book data.
  */
 public class ModelManager implements Model {
+    public static final String UNDO_LIMIT_MESSAGE = "Model already at earliest snapshot.";
+    public static final String REDO_LIMIT_MESSAGE = "Model already at newest snapshot.";
+    private static final Comparator<Contact> DEFAULT_DISPLAY_COMPARATOR =
+            ContactComparator.REMINDER_COMPARATOR.thenComparing(
+                    new ContactFieldComparator(
+                            ContactFieldComparator.Field.LAST_CONTACTED, ContactComparator.Order.DESCENDING));
+
     private static final Logger logger = LogsCenter.getLogger(ModelManager.class);
+
+    private final List<Pair<String, Snapshot>> snapshots;
 
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
-    private final FilteredList<Person> filteredPersons;
+    private final ObservableList<Contact> displayedContacts;
+    private final FilteredList<Contact> filteredContacts;
+    private final SortedList<Contact> sortedContacts;
+
+    private int snapshotPosition;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -33,7 +56,14 @@ public class ModelManager implements Model {
 
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
-        filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        this.filteredContacts = new FilteredList<>(this.addressBook.getContactList());
+        this.sortedContacts = new SortedList<>(this.filteredContacts);
+        this.sortedContacts.setComparator(DEFAULT_DISPLAY_COMPARATOR);
+        this.displayedContacts = this.sortedContacts;
+
+        snapshots = new ArrayList<>();
+        snapshots.add(new Pair<String, Snapshot>("", getSnapshot()));
+        snapshotPosition = 0;
     }
 
     public ModelManager() {
@@ -65,6 +95,16 @@ public class ModelManager implements Model {
     }
 
     @Override
+    public Theme getTheme() {
+        return userPrefs.getTheme();
+    }
+
+    @Override
+    public void setTheme(Theme theme) {
+        userPrefs.setTheme(theme);
+    }
+
+    @Override
     public Path getAddressBookFilePath() {
         return userPrefs.getAddressBookFilePath();
     }
@@ -88,44 +128,165 @@ public class ModelManager implements Model {
     }
 
     @Override
-    public boolean hasPerson(Person person) {
-        requireNonNull(person);
-        return addressBook.hasPerson(person);
+    public boolean hasSimilarContact(Contact contact) {
+        requireNonNull(contact);
+        return addressBook.hasSimilarContact(contact);
     }
 
     @Override
-    public void deletePerson(Person target) {
-        addressBook.removePerson(target);
+    public boolean hasContact(Contact contact) {
+        requireNonNull(contact);
+        return addressBook.hasContact(contact);
     }
 
     @Override
-    public void addPerson(Person person) {
-        addressBook.addPerson(person);
-        updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+    public void deleteContact(Contact target) {
+        addressBook.removeContact(target);
     }
 
     @Override
-    public void setPerson(Person target, Person editedPerson) {
-        requireAllNonNull(target, editedPerson);
-
-        addressBook.setPerson(target, editedPerson);
+    public void addContact(Contact contact) {
+        addressBook.addContact(contact);
     }
 
-    //=========== Filtered Person List Accessors =============================================================
+    @Override
+    public void setContact(Contact target, Contact editedContact) {
+        requireAllNonNull(target, editedContact);
+
+        addressBook.setContact(target, editedContact);
+    }
+
+    @Override
+    public Index getIndexOf(Contact contact) {
+        return Index.fromZeroBased(displayedContacts.indexOf(contact));
+    }
+
+    //=========== Displayed Contact List Accessors =============================================================
 
     /**
-     * Returns an unmodifiable view of the list of {@code Person} backed by the internal list of
+     * Returns an unmodifiable view of the list of {@code Contact} backed by the internal list of
      * {@code versionedAddressBook}
      */
     @Override
-    public ObservableList<Person> getFilteredPersonList() {
-        return filteredPersons;
+    public ObservableList<Contact> getDisplayedContactList() {
+        return displayedContacts;
     }
 
     @Override
-    public void updateFilteredPersonList(Predicate<Person> predicate) {
+    public void resetDisplayedContactList() {
+        filteredContacts.setPredicate(null);
+        sortedContacts.setComparator(null);
+        sortedContacts.setComparator(DEFAULT_DISPLAY_COMPARATOR);
+    }
+
+    @Override
+    public void filterDisplayedContactList(Predicate<Contact> predicate) {
         requireNonNull(predicate);
-        filteredPersons.setPredicate(predicate);
+        filteredContacts.setPredicate(predicate);
+    }
+
+    @Override
+    public void sortDisplayedContactList(Comparator<Contact> comparator) {
+        requireNonNull(comparator);
+        sortedContacts.setComparator(null);
+        sortedContacts.setComparator(comparator.thenComparing(DEFAULT_DISPLAY_COMPARATOR));
+    }
+
+    //=========== Snapshot ================================================================================
+
+    /**
+     * Returns a {@code Snapshot} of the model for undo/redo features.
+     */
+    @SuppressWarnings("unchecked")
+    @Override
+    public Snapshot getSnapshot() {
+        List<Contact> contactListCopy = List.copyOf(getAddressBook().getContactList());
+
+        ReadOnlyUserPrefs userPrefsCopy = new UserPrefs(userPrefs);
+
+        return new Snapshot(
+                contactListCopy,
+                userPrefsCopy,
+                (Predicate<Contact>) filteredContacts.getPredicate(),
+                (Comparator<Contact>) sortedContacts.getComparator());
+    }
+
+    /**
+     * Returns true if there exists previous snapshots to undo towards.
+     */
+    public boolean canUndo() {
+        return snapshotPosition > 0;
+    }
+
+    /**
+     * Returns true if there exists snapshots to redo towards.
+     */
+    public boolean canRedo() {
+        return snapshotPosition < snapshots.size() - 1;
+    }
+
+    /**
+     * Copies data from a {@code Snapshot} for undo/redo features.
+     */
+    private void copySnapshot(Snapshot snapshot) {
+        requireNonNull(snapshot);
+        addressBook.setContacts(snapshot.contactList());
+        setUserPrefs(snapshot.userPrefs());
+        resetDisplayedContactList();
+        if (snapshot.filterPredicate() != null) {
+            filterDisplayedContactList(snapshot.filterPredicate());
+        }
+        if (snapshot.sortComparator() != null) {
+            sortedContacts.setComparator(snapshot.sortComparator());
+        }
+    }
+
+    /**
+     * Saves a {@code Snapshot} internally for undo/redo features
+     * @param description Name of the snapshot.
+     */
+    @Override
+    public void saveSnapshot(String description) {
+        snapshotPosition++;
+        if (snapshotPosition < snapshots.size()) {
+            snapshots.subList(snapshotPosition, snapshots.size()).clear();
+        }
+        snapshots.add(new Pair<String, Snapshot>(description, getSnapshot()));
+    }
+
+    /**
+     * Moves the model forward or backwards by the indicated number of steps.
+     * @param offset Number of snapshots to move the model by.
+     * @return Name of the snapshot model successfully moved to.
+     */
+    @Override
+    public String moveSnapshot(int offset) throws IndexOutOfBoundsException {
+        assert(offset != 0);
+        if (offset > 0) {
+            int snapshotsToShift = Math.min(snapshots.size() - snapshotPosition - 1, offset);
+            if (snapshotsToShift > 0) {
+                snapshotPosition += snapshotsToShift;
+                copySnapshot(snapshots.get(snapshotPosition).getValue());
+                return snapshots.get(snapshotPosition).getKey();
+            } else {
+                throw new IndexOutOfBoundsException(REDO_LIMIT_MESSAGE);
+            }
+        } else {
+            int snapshotsToShift = Math.min(snapshotPosition, -offset);
+            if (snapshotsToShift > 0) {
+                snapshotPosition -= snapshotsToShift;
+                copySnapshot(snapshots.get(snapshotPosition).getValue());
+                return snapshots.get(snapshotPosition + 1).getKey();
+            } else {
+                throw new IndexOutOfBoundsException(UNDO_LIMIT_MESSAGE);
+            }
+        }
+    }
+    //=========== Override ================================================================================
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(addressBook, userPrefs, displayedContacts);
     }
 
     @Override
@@ -142,7 +303,17 @@ public class ModelManager implements Model {
         ModelManager otherModelManager = (ModelManager) other;
         return addressBook.equals(otherModelManager.addressBook)
                 && userPrefs.equals(otherModelManager.userPrefs)
-                && filteredPersons.equals(otherModelManager.filteredPersons);
+                && displayedContacts.equals(otherModelManager.displayedContacts);
+    }
+
+    @Override
+    public boolean isAddressBookDirty() {
+        return addressBook.isDirty();
+    }
+
+    @Override
+    public void markAddressBookClean() {
+        addressBook.markClean();
     }
 
 }

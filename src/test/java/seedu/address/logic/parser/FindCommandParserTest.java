@@ -1,34 +1,240 @@
 package seedu.address.logic.parser;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
+import static seedu.address.logic.commands.CommandTestUtil.assertCommandSuccess;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_AFTER;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_BEFORE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_LAST_CONTACTED;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ON;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 import static seedu.address.logic.parser.CommandParserTestUtil.assertParseFailure;
 import static seedu.address.logic.parser.CommandParserTestUtil.assertParseSuccess;
+import static seedu.address.testutil.TypicalContacts.ALICE;
+import static seedu.address.testutil.TypicalContacts.BENSON;
+import static seedu.address.testutil.TypicalContacts.CARL;
+import static seedu.address.testutil.TypicalContacts.DANIEL;
+import static seedu.address.testutil.TypicalContacts.ELLE;
+import static seedu.address.testutil.TypicalContacts.FIONA;
+import static seedu.address.testutil.TypicalContacts.GEORGE;
+import static seedu.address.testutil.TypicalContacts.getTypicalAddressBook;
 
+import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.List;
+import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
 
+import seedu.address.commons.core.timepoint.TimePoint;
+import seedu.address.logic.commands.FindAssociationsCommand;
 import seedu.address.logic.commands.FindCommand;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.logic.commands.FindResetCommand;
+import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.Model;
+import seedu.address.model.ModelManager;
+import seedu.address.model.UserPrefs;
+import seedu.address.model.contact.Contact;
+import seedu.address.model.contact.util.ContactPredicateBuilder;
+import seedu.address.testutil.TypicalIndexes;
 
 public class FindCommandParserTest {
+    private Model model = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+    private Model expectedModel = new ModelManager(getTypicalAddressBook(), new UserPrefs());
 
     private FindCommandParser parser = new FindCommandParser();
 
     @Test
-    public void parse_emptyArg_throwsParseException() {
-        assertParseFailure(parser, "     ", String.format(MESSAGE_INVALID_COMMAND_FORMAT, FindCommand.MESSAGE_USAGE));
+    public void parse_emptyArg_success() {
+        assertParseSuccess(parser, "", new FindResetCommand());
     }
 
     @Test
-    public void parse_validArgs_returnsFindCommand() {
-        // no leading and trailing whitespaces
-        FindCommand expectedFindCommand =
-                new FindCommand(new NameContainsKeywordsPredicate(Arrays.asList("Alice", "Bob")));
-        assertParseSuccess(parser, "Alice Bob", expectedFindCommand);
-
-        // multiple whitespaces between keywords
-        assertParseSuccess(parser, " \n Alice \n \t Bob  \t", expectedFindCommand);
+    public void parse_resetFind_test() throws ParseException {
+        FindCommand command = parser.parse("");
+        String expectedMessage = FindResetCommand.MESSAGE_SUCCESS;
+        assertCommandSuccess(command, model, expectedMessage, expectedModel);
+        assertEquals(Arrays.asList(CARL, GEORGE, FIONA, DANIEL, ELLE, ALICE, BENSON), model.getDisplayedContactList());
     }
 
+    @Test
+    public void parse_spacesResetFind_test() throws ParseException {
+        FindCommand command = parser.parse("   ");
+        String expectedMessage = FindResetCommand.MESSAGE_SUCCESS;
+        assertCommandSuccess(command, model, expectedMessage, expectedModel);
+        assertEquals(Arrays.asList(CARL, GEORGE, FIONA, DANIEL, ELLE, ALICE, BENSON), model.getDisplayedContactList());
+    }
+
+    @Test
+    public void parse_findKeyword_test() throws ParseException {
+        FindCommand command = parser.parse("ne");
+        String expectedMessage = "Found 4 contacts matching 'ne'";
+        Predicate<Contact> predicate = (Contact contact) -> contact.contains("ne");
+        expectedModel.filterDisplayedContactList(predicate);
+        assertCommandSuccess(command, model, expectedMessage, expectedModel);
+        assertEquals(Arrays.asList(DANIEL, ELLE, ALICE, BENSON), model.getDisplayedContactList());
+    }
+
+    @Test
+    public void parse_findName_test() throws ParseException {
+        FindCommand command = parser.parse(" " + PREFIX_NAME + "Elle");
+        String expectedMessage = "Found 1 contacts matching 'n/Elle'";
+        Predicate<Contact> predicate = (Contact contact) -> contact.containsInName("Elle");
+        expectedModel.filterDisplayedContactList(predicate);
+        assertCommandSuccess(command, model, expectedMessage, expectedModel);
+        assertEquals(Arrays.asList(ELLE), model.getDisplayedContactList());
+    }
+
+    @Test
+    public void parse_findPhone_test() throws ParseException {
+        FindCommand command = parser.parse(" " + PREFIX_PHONE + "94");
+        String expectedMessage = "Found 4 contacts matching 'p/94'";
+        Predicate<Contact> predicate = (Contact contact) -> contact.containsInPhone("94");
+        expectedModel.filterDisplayedContactList(predicate);
+        assertCommandSuccess(command, model, expectedMessage, expectedModel);
+        assertEquals(Arrays.asList(GEORGE, FIONA, ELLE, ALICE), model.getDisplayedContactList());
+    }
+
+    @Test
+    public void parse_findEmail_test() throws ParseException {
+        FindCommand command = parser.parse(" " + PREFIX_EMAIL + "ANNA");
+        String expectedMessage = "Found 1 contacts matching 'e/ANNA'";
+        Predicate<Contact> predicate = (Contact contact) -> contact.containsInEmail("ANNA");
+        expectedModel.filterDisplayedContactList(predicate);
+        assertCommandSuccess(command, model, expectedMessage, expectedModel);
+        assertEquals(Arrays.asList(GEORGE), model.getDisplayedContactList());
+    }
+
+    @Test
+    public void parse_findAddress_test() throws ParseException {
+        FindCommand command = parser.parse(" " + PREFIX_ADDRESS + "street");
+        String expectedMessage = "Found 3 contacts matching 'a/street'";
+        Predicate<Contact> predicate = (Contact contact) -> contact.containsInAddress("street");
+        expectedModel.filterDisplayedContactList(predicate);
+        assertCommandSuccess(command, model, expectedMessage, expectedModel);
+        assertEquals(Arrays.asList(CARL, GEORGE, DANIEL), model.getDisplayedContactList());
+    }
+
+    @Test
+    public void parse_findTags_test() throws ParseException {
+        FindCommand command = parser.parse(" " + PREFIX_TAG + "friends");
+        String expectedMessage = "Found 3 contacts matching 't/friends'";
+        Predicate<Contact> predicate = (Contact contact) -> contact.hasTag("friends");
+        expectedModel.filterDisplayedContactList(predicate);
+        assertCommandSuccess(command, model, expectedMessage, expectedModel);
+        assertEquals(Arrays.asList(DANIEL, ALICE, BENSON), model.getDisplayedContactList());
+    }
+
+    @Test
+    public void parse_findLastContacted_test() throws ParseException {
+        FindCommand command = parser.parse(" " + PREFIX_LAST_CONTACTED);
+        String expectedMessage = "Found 5 contacts matching 'lc/'";
+        Predicate<Contact> predicate = Contact::hasLastContacted;
+        expectedModel.filterDisplayedContactList(predicate);
+        assertCommandSuccess(command, model, expectedMessage, expectedModel);
+        assertEquals(Arrays.asList(CARL, GEORGE, FIONA, DANIEL, ELLE), model.getDisplayedContactList());
+    }
+
+    @Test
+    public void parse_findLastContactedOnDay_test() throws ParseException {
+        FindCommand command = parser.parse(" " + PREFIX_LAST_CONTACTED + PREFIX_ON + "22/Feb/2026");
+        String expectedMessage = "Found 2 contacts matching 'lc/on/22/Feb/2026'";
+        Predicate<Contact> predicate =
+                contact -> contact.lastContactedIsSameDayAs(TimePoint.of(LocalDate.of(2026, 2, 22)));
+        expectedModel.filterDisplayedContactList(predicate);
+        assertCommandSuccess(command, model, expectedMessage, expectedModel);
+        assertEquals(Arrays.asList(GEORGE, FIONA), model.getDisplayedContactList());
+    }
+
+    @Test
+    public void parse_findLastContactedBeforeDate_test() throws ParseException {
+        FindCommand command = parser.parse(" " + PREFIX_LAST_CONTACTED + PREFIX_BEFORE + "22/Feb/2026");
+        String expectedMessage = "Found 3 contacts matching 'lc/before/22/Feb/2026'";
+        Predicate<Contact> predicate =
+                contact -> contact.lastContactedIsBefore(TimePoint.of(LocalDate.of(2026, 2, 22)));
+        expectedModel.filterDisplayedContactList(predicate);
+        assertCommandSuccess(command, model, expectedMessage, expectedModel);
+        assertEquals(Arrays.asList(GEORGE, FIONA, DANIEL), model.getDisplayedContactList());
+    }
+
+    @Test
+    public void parse_findLastContactedBeforeDateTime_test() throws ParseException {
+        FindCommand command = parser.parse(" " + PREFIX_LAST_CONTACTED + PREFIX_BEFORE + "22/Feb/2026 14:00");
+        String expectedMessage = "Found 2 contacts matching 'lc/before/22/Feb/2026 14:00'";
+        Predicate<Contact> predicate =
+                contact -> contact.lastContactedIsBefore(TimePoint.of(LocalDateTime.of(2026, 2, 22, 14, 0)));
+        expectedModel.filterDisplayedContactList(predicate);
+        assertCommandSuccess(command, model, expectedMessage, expectedModel);
+        assertEquals(Arrays.asList(FIONA, DANIEL), model.getDisplayedContactList());
+    }
+
+    @Test
+    public void parse_findLastContactedAfterDate_test() throws ParseException {
+        FindCommand command = parser.parse(" " + PREFIX_LAST_CONTACTED + PREFIX_AFTER + "22/Feb/2026");
+        String expectedMessage = "Found 3 contacts matching 'lc/after/22/Feb/2026'";
+        Predicate<Contact> predicate =
+                contact -> contact.lastContactedIsAfter(TimePoint.of(LocalDate.of(2026, 2, 22)));
+        expectedModel.filterDisplayedContactList(predicate);
+        assertCommandSuccess(command, model, expectedMessage, expectedModel);
+        assertEquals(Arrays.asList(CARL, GEORGE, FIONA), model.getDisplayedContactList());
+    }
+
+    @Test
+    public void parse_findLastContactedAfterDateTime_test() throws ParseException {
+        FindCommand command = parser.parse(" " + PREFIX_LAST_CONTACTED + PREFIX_AFTER + "22/Feb/2026 14:00");
+        String expectedMessage = "Found 2 contacts matching 'lc/after/22/Feb/2026 14:00'";
+        Predicate<Contact> predicate =
+                contact -> contact.lastContactedIsAfter(TimePoint.of(LocalDateTime.of(2026, 2, 22, 14, 0)));
+        expectedModel.filterDisplayedContactList(predicate);
+        assertCommandSuccess(command, model, expectedMessage, expectedModel);
+        assertEquals(Arrays.asList(CARL, GEORGE), model.getDisplayedContactList());
+    }
+
+    @Test
+    public void parse_findLastContactedContainsWord_test() throws ParseException {
+        FindCommand command = parser.parse(" " + PREFIX_LAST_CONTACTED + "year");
+        String expectedMessage = "Found 1 contacts matching 'lc/year'";
+        Predicate<Contact> predicate = contact -> contact.containsInLastContacted("year");
+        expectedModel.filterDisplayedContactList(predicate);
+        assertCommandSuccess(command, model, expectedMessage, expectedModel);
+        assertEquals(Arrays.asList(ELLE), model.getDisplayedContactList());
+    }
+
+    @Test
+    public void parse_findImpreciseTagName_test() throws ParseException {
+        FindCommand command = parser.parse(" " + PREFIX_TAG + "friend");
+        String expectedMessage = "Found 0 contacts matching 't/friend'";
+        Predicate<Contact> predicate = (Contact contact) -> contact.hasTag("friend");
+        expectedModel.filterDisplayedContactList(predicate);
+        assertCommandSuccess(command, model, expectedMessage, expectedModel);
+        assertEquals(List.of(), model.getDisplayedContactList());
+    }
+
+    @Test
+    public void parse_combinedParameters_test() throws ParseException {
+        FindCommand command = parser.parse(" " + PREFIX_ADDRESS + "street " + PREFIX_TAG + "friends");
+        String expectedMessage = "Found 1 contacts matching 'a/street t/friends'";
+        Predicate<Contact> predicate = new ContactPredicateBuilder().addressContainsKeywords(List.of("street"))
+                .tagsHasKeywords(List.of("friends")).build();
+        expectedModel.filterDisplayedContactList(predicate);
+        assertCommandSuccess(command, model, expectedMessage, expectedModel);
+        assertEquals(Arrays.asList(DANIEL), model.getDisplayedContactList());
+    }
+
+    @Test
+    public void parse_associateIndex_returnsFindCommand() throws ParseException {
+        FindCommand command = parser.parse(" @1");
+        assertEquals(new FindAssociationsCommand(TypicalIndexes.INDEX_FIRST_CONTACT), command);
+    }
+
+    @Test
+    public void parse_associateIndexInvalid_throwsParseException() {
+        assertParseFailure(parser, " @0",
+                String.format(MESSAGE_INVALID_COMMAND_FORMAT, FindCommand.MESSAGE_USAGE));
+    }
 }

@@ -1,17 +1,37 @@
 package seedu.address.logic.parser;
 
+import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_LAST_CONTACTED;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 
 import java.util.Arrays;
+import java.util.List;
+import java.util.function.Predicate;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 
+import seedu.address.commons.core.index.Index;
+import seedu.address.logic.Messages;
+import seedu.address.logic.commands.FindAssociationsCommand;
 import seedu.address.logic.commands.FindCommand;
+import seedu.address.logic.commands.FindFieldsCommand;
+import seedu.address.logic.commands.FindResetCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.contact.Contact;
+import seedu.address.model.contact.util.ContactPredicateBuilder;
 
 /**
  * Parses input arguments and creates a new FindCommand object
  */
 public class FindCommandParser implements Parser<FindCommand> {
+
+    private static final Pattern ASSOCIATE_PATTERN = Pattern.compile("^\\s*@(\\d+)\\s*$");
 
     /**
      * Parses the given {@code String} of arguments in the context of the FindCommand
@@ -19,15 +39,96 @@ public class FindCommandParser implements Parser<FindCommand> {
      * @throws ParseException if the user input does not conform the expected format
      */
     public FindCommand parse(String args) throws ParseException {
-        String trimmedArgs = args.trim();
-        if (trimmedArgs.isEmpty()) {
-            throw new ParseException(
-                    String.format(MESSAGE_INVALID_COMMAND_FORMAT, FindCommand.MESSAGE_USAGE));
+        requireNonNull(args);
+
+        // Check for @INDEX cross-reference syntax
+        Matcher associateMatcher = ASSOCIATE_PATTERN.matcher(args);
+        if (associateMatcher.matches()) {
+            try {
+                Index index = ParserUtil.parseIndex(associateMatcher.group(1));
+                return new FindAssociationsCommand(index);
+            } catch (ParseException pe) {
+                throw new ParseException(
+                        String.format(MESSAGE_INVALID_COMMAND_FORMAT, FindCommand.MESSAGE_USAGE), pe);
+            }
         }
 
-        String[] nameKeywords = trimmedArgs.split("\\s+");
+        ArgumentMultimap argMultimap =
+                ArgumentTokenizer.tokenize(
+                        args, PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL,
+                        PREFIX_ADDRESS, PREFIX_TAG, PREFIX_LAST_CONTACTED);
 
-        return new FindCommand(new NameContainsKeywordsPredicate(Arrays.asList(nameKeywords)));
+        boolean hasAnyKeyword = !argMultimap.getPreamble().isBlank()
+                || !argMultimap.getAllValues(PREFIX_NAME).isEmpty()
+                || !argMultimap.getAllValues(PREFIX_PHONE).isEmpty()
+                || !argMultimap.getAllValues(PREFIX_EMAIL).isEmpty()
+                || !argMultimap.getAllValues(PREFIX_ADDRESS).isEmpty()
+                || !argMultimap.getAllValues(PREFIX_TAG).isEmpty()
+                || !argMultimap.getAllValues(PREFIX_LAST_CONTACTED).isEmpty();
+
+        if (!hasAnyKeyword) {
+            return new FindResetCommand();
+        }
+        // Checks that all search phrases are non-empty
+        validateNonEmptyPhrases(argMultimap);
+
+        Predicate<Contact> cumulativePredicate = makeCumulativePredicate(argMultimap);
+        String searchPhrase = args.trim();
+        return new FindFieldsCommand(cumulativePredicate, searchPhrase);
     }
 
+    /**
+     * Constructs a cumulative predicate that tests if a contact matches any of the
+     * search phrases provided by the user.
+     * <br>
+     * Notably, tag search phrases are treated as exact matches, while prefixed
+     * search phrases are treated as partial matches.
+     *
+     * @param argMultimap
+     * @return the cumulative predicate
+     */
+    private Predicate<Contact> makeCumulativePredicate(ArgumentMultimap argMultimap) {
+        ContactPredicateBuilder predicateBuilder = new ContactPredicateBuilder()
+                .containsKeywords(splitKeywords(argMultimap.getPreamble()))
+                .nameContainsKeywords(argMultimap.getAllValues(PREFIX_NAME))
+                .phoneContainsKeywords(argMultimap.getAllValues(PREFIX_PHONE))
+                .emailContainsKeywords(argMultimap.getAllValues(PREFIX_EMAIL))
+                .addressContainsKeywords(argMultimap.getAllValues(PREFIX_ADDRESS))
+                .tagsHasKeywords(argMultimap.getAllValues(PREFIX_TAG))
+                .addLastContactedPredicate(argMultimap.getAllValues(PREFIX_LAST_CONTACTED));
+        return predicateBuilder.build();
+    }
+
+    /**
+     * Checks that all search phrases are non-empty. Throws a ParseException if any
+     * of the search phrases is empty or blank.
+     *
+     * @param argMultimap
+     * @throws ParseException
+     */
+    private void validateNonEmptyPhrases(ArgumentMultimap argMultimap) throws ParseException {
+        boolean isNameValid = argMultimap.getAllValues(PREFIX_NAME).stream()
+                .allMatch(keyword -> !keyword.isBlank());
+        boolean isPhoneValid = argMultimap.getAllValues(PREFIX_PHONE).stream()
+                .allMatch(keyword -> !keyword.isBlank());
+        boolean isEmailValid = argMultimap.getAllValues(PREFIX_EMAIL).stream()
+                .allMatch(keyword -> !keyword.isBlank());
+        boolean isAddressValid = argMultimap.getAllValues(PREFIX_ADDRESS).stream()
+                .allMatch(keyword -> !keyword.isBlank());
+        boolean isTagValid = argMultimap.getAllValues(PREFIX_TAG).stream().allMatch(keyword -> !keyword.isBlank());
+
+        if (!isNameValid || !isPhoneValid || !isEmailValid || !isAddressValid || !isTagValid) {
+            throw new ParseException(Messages.getCommandErrorWithUsage(Messages.MESSAGE_MISSING_KEYWORD,
+                    FindCommand.MESSAGE_USAGE));
+        }
+    }
+
+    /**
+     * Splits a raw keyword string by whitespace and drops empty tokens.
+     */
+    private List<String> splitKeywords(String rawKeywords) {
+        return Arrays.stream(rawKeywords.trim().split("\\s+"))
+                .filter(keyword -> !keyword.isBlank())
+                .collect(Collectors.toList());
+    }
 }

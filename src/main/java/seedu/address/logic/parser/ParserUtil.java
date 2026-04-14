@@ -8,11 +8,14 @@ import java.util.Set;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
+import seedu.address.logic.Messages;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Phone;
+import seedu.address.model.contact.Address;
+import seedu.address.model.contact.Email;
+import seedu.address.model.contact.LastContacted;
+import seedu.address.model.contact.Name;
+import seedu.address.model.contact.Phone;
+import seedu.address.model.tag.RankedTag;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -44,7 +47,7 @@ public class ParserUtil {
     public static Name parseName(String name) throws ParseException {
         requireNonNull(name);
         String trimmedName = name.trim();
-        if (!Name.isValidName(trimmedName)) {
+        if (trimmedName.isEmpty() || !Name.isValidName(trimmedName)) {
             throw new ParseException(Name.MESSAGE_CONSTRAINTS);
         }
         return new Name(trimmedName);
@@ -58,7 +61,7 @@ public class ParserUtil {
      */
     public static Phone parsePhone(String phone) throws ParseException {
         requireNonNull(phone);
-        String trimmedPhone = phone.trim();
+        String trimmedPhone = phone.replaceAll("\\s+", "");
         if (!Phone.isValidPhone(trimmedPhone)) {
             throw new ParseException(Phone.MESSAGE_CONSTRAINTS);
         }
@@ -73,7 +76,7 @@ public class ParserUtil {
      */
     public static Address parseAddress(String address) throws ParseException {
         requireNonNull(address);
-        String trimmedAddress = address.trim();
+        String trimmedAddress = address.trim().replaceAll("\\s+", " ");
         if (!Address.isValidAddress(trimmedAddress)) {
             throw new ParseException(Address.MESSAGE_CONSTRAINTS);
         }
@@ -96,6 +99,43 @@ public class ParserUtil {
     }
 
     /**
+     * Parses a {@code String lastContacted} into a {@code LastContacted}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code lastContacted} is invalid.
+     */
+    public static LastContacted parseLastContacted(String lastContacted) throws ParseException {
+        requireNonNull(lastContacted);
+        String trimmedLastContacted = lastContacted.trim();
+        if (!LastContacted.isValidLastContacted(trimmedLastContacted)) {
+            throw new ParseException(LastContacted.MESSAGE_CONSTRAINTS);
+        }
+        return new LastContacted(trimmedLastContacted);
+    }
+
+    /**
+     * Parses a {@code String tagName} and a {@code String tagValue} into a {@code RankedTag}.
+     * @param tagName The name of the tag.
+     * @param tagValue The value for the tag.
+     */
+    public static RankedTag parseRankedTag(String tagName, String tagValue) throws ParseException {
+        requireNonNull(tagName);
+        requireNonNull(tagValue);
+        String trimmedTagName = tagName.trim();
+        String trimmedTagValue = tagValue.trim();
+
+        if (!RankedTag.isValidTagName(trimmedTagName)) {
+            throw new ParseException(Tag.MESSAGE_CONSTRAINTS);
+        }
+
+        if (!RankedTag.isValidTagValue(trimmedTagValue)) {
+            throw new ParseException(RankedTag.MESSAGE_CONSTRAINTS);
+        }
+
+        return new RankedTag(trimmedTagName, trimmedTagValue);
+    }
+
+    /**
      * Parses a {@code String tag} into a {@code Tag}.
      * Leading and trailing whitespaces will be trimmed.
      *
@@ -104,9 +144,17 @@ public class ParserUtil {
     public static Tag parseTag(String tag) throws ParseException {
         requireNonNull(tag);
         String trimmedTag = tag.trim();
+
+        // Handle ranked tags
+        if (trimmedTag.contains(":")) {
+            String[] tagArgs = trimmedTag.split(":", 2);
+            return parseRankedTag(tagArgs[0], tagArgs[1]);
+        }
+
         if (!Tag.isValidTagName(trimmedTag)) {
             throw new ParseException(Tag.MESSAGE_CONSTRAINTS);
         }
+
         return new Tag(trimmedTag);
     }
 
@@ -117,6 +165,10 @@ public class ParserUtil {
         requireNonNull(tags);
         final Set<Tag> tagSet = new HashSet<>();
         for (String tagName : tags) {
+            Tag newTag = parseTag(tagName);
+            if (tagSet.stream().anyMatch(tag -> tag.name.equals(newTag.name))) {
+                throw new ParseException(Messages.MESSAGE_DUPLICATE_TAGS);
+            }
             tagSet.add(parseTag(tagName));
         }
         return tagSet;

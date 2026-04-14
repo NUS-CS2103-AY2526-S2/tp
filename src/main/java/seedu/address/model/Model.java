@@ -1,19 +1,19 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
-import seedu.address.model.person.Person;
+import seedu.address.commons.core.index.Index;
+import seedu.address.commons.core.theme.Theme;
+import seedu.address.model.contact.Contact;
 
 /**
  * The API of the Model component.
  */
 public interface Model {
-    /** {@code Predicate} that always evaluate to true */
-    Predicate<Person> PREDICATE_SHOW_ALL_PERSONS = unused -> true;
-
     /**
      * Replaces user prefs data with the data in {@code userPrefs}.
      */
@@ -35,6 +35,16 @@ public interface Model {
     void setGuiSettings(GuiSettings guiSettings);
 
     /**
+     * Returns the current user prefs' theme.
+     */
+    Theme getTheme();
+
+    /**
+     * Sets the current user prefs' theme.
+     */
+    void setTheme(Theme theme);
+
+    /**
      * Returns the user prefs' address book file path.
      */
     Path getAddressBookFilePath();
@@ -53,35 +63,95 @@ public interface Model {
     ReadOnlyAddressBook getAddressBook();
 
     /**
-     * Returns true if a person with the same identity as {@code person} exists in the address book.
+     * Returns true if a contact with a similar identity as {@code contact} exists in the address book.
      */
-    boolean hasPerson(Person person);
+    boolean hasSimilarContact(Contact contact);
 
     /**
-     * Deletes the given person.
-     * The person must exist in the address book.
+     * Returns true if a contact with the same identity as {@code contact} exists in the address book.
      */
-    void deletePerson(Person target);
+    boolean hasContact(Contact contact);
 
     /**
-     * Adds the given person.
-     * {@code person} must not already exist in the address book.
+     * Deletes the given contact.
+     * The contact must exist in the address book.
      */
-    void addPerson(Person person);
+    void deleteContact(Contact target);
 
     /**
-     * Replaces the given person {@code target} with {@code editedPerson}.
+     * Adds the given contact.
+     * {@code contact} must not already exist in the address book.
+     */
+    void addContact(Contact contact);
+
+    /**
+     * Replaces the given contact {@code target} with {@code editedContact}.
      * {@code target} must exist in the address book.
-     * The person identity of {@code editedPerson} must not be the same as another existing person in the address book.
+     * The contact identity of {@code editedContact} must not be the same as another existing contact in the address
+     * book.
      */
-    void setPerson(Person target, Person editedPerson);
-
-    /** Returns an unmodifiable view of the filtered person list */
-    ObservableList<Person> getFilteredPersonList();
+    void setContact(Contact target, Contact editedContact);
 
     /**
-     * Updates the filter of the filtered person list to filter by the given {@code predicate}.
+     * Returns the {@code Index} of the {@code contact} in the displayed contact list.
+     */
+    Index getIndexOf(Contact contact);
+
+    /**
+     * Returns true if the model has changes since last mark.
+     */
+    boolean isAddressBookDirty();
+
+    /**
+     * Marks the address book as clean (i.e., no changes since last mark).
+     */
+    void markAddressBookClean();
+
+    /** Returns an unmodifiable view of the displayed contact list */
+    ObservableList<Contact> getDisplayedContactList();
+
+    /**
+     * Resets the displayed contact list to show all contacts in the address book order.
+     */
+    void resetDisplayedContactList();
+
+    /**
+     * Updates the filter of the displayed contact list to filter by the given {@code predicate}.
      * @throws NullPointerException if {@code predicate} is null.
      */
-    void updateFilteredPersonList(Predicate<Person> predicate);
+    void filterDisplayedContactList(Predicate<Contact> predicate);
+
+    /**
+     * Updates the order of the displayed contact list to sort by the given {@code comparator}.
+     * @throws NullPointerException if {@code comparator} is null.
+     */
+    void sortDisplayedContactList(Comparator<Contact> comparator);
+
+    /**
+     * Returns a {@code Snapshot} of the current model for undo/redo features.
+     */
+    public Snapshot getSnapshot();
+
+    /**
+     * Returns true if there exists previous snapshots to undo towards.
+     */
+    public boolean canUndo();
+
+    /**
+     * Returns true if there exists snapshots to redo towards.
+     */
+    public boolean canRedo();
+
+    /**
+     * Saves a {@code Snapshot} internally for undo/redo features
+     * @param description Description of the snapshot.
+     */
+    public void saveSnapshot(String description);
+
+    /**
+     * Moves the model forward or backwards by the indicated number of steps.
+     * @param offset Number of snapshots to move the model by.
+     * @return Name of the snapshot model successfully moved to.
+     */
+    public String moveSnapshot(int offset) throws IndexOutOfBoundsException;
 }

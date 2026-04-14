@@ -2,47 +2,78 @@ package seedu.address.logic.commands;
 
 import static java.util.Objects.requireNonNull;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
-import seedu.address.model.person.Person;
+import seedu.address.model.contact.Contact;
+import seedu.address.model.contact.Note;
 
 /**
- * Deletes a person identified using it's displayed index from the address book.
+ * Deletes a contact identified using its displayed index from the address book.
  */
 public class DeleteCommand extends Command {
 
     public static final String COMMAND_WORD = "delete";
 
     public static final String MESSAGE_USAGE = COMMAND_WORD
-            + ": Deletes the person identified by the index number used in the displayed person list.\n"
+            + ": Deletes the contact identified by the index number used in the displayed contact list.\n"
             + "Parameters: INDEX (must be a positive integer)\n"
             + "Example: " + COMMAND_WORD + " 1";
 
-    public static final String MESSAGE_DELETE_PERSON_SUCCESS = "Deleted Person: %1$s";
+    public static final String MESSAGE_DELETE_CONTACT_SUCCESS = "Deleted Contact: %1$s";
 
-    private final Index targetIndex;
+    private final Index index;
 
-    public DeleteCommand(Index targetIndex) {
-        this.targetIndex = targetIndex;
+    /**
+     * @param index of the contact in the displayed contact list to delete
+     */
+    public DeleteCommand(Index index) {
+        requireNonNull(index);
+        this.index = index;
     }
 
     @Override
     public CommandResult execute(Model model) throws CommandException {
         requireNonNull(model);
-        List<Person> lastShownList = model.getFilteredPersonList();
+        List<Contact> lastShownList = model.getDisplayedContactList();
 
-        if (targetIndex.getZeroBased() >= lastShownList.size()) {
-            throw new CommandException(Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        if (index.getZeroBased() >= lastShownList.size()) {
+            throw new CommandException(Messages.getIndexOutOfRangeMessage(model.getDisplayedContactList().size()));
         }
 
-        Person personToDelete = lastShownList.get(targetIndex.getZeroBased());
-        model.deletePerson(personToDelete);
-        return new CommandResult(String.format(MESSAGE_DELETE_PERSON_SUCCESS, Messages.format(personToDelete)));
+        Contact contactToDelete = lastShownList.get(index.getZeroBased());
+        UUID deletedId = contactToDelete.getId();
+        String deletedName = contactToDelete.getName().fullName;
+
+        // Dereference notes in all other contacts that reference the deleted contact
+        for (Contact c : new ArrayList<>(model.getAddressBook().getContactList())) {
+            if (c.getId().equals(deletedId)) {
+                continue;
+            }
+            List<Note> updatedNotes = c.getNotes().stream()
+                    .map(n -> n.dereferenceContact(deletedId, deletedName))
+                    .collect(Collectors.toList());
+            if (!updatedNotes.equals(c.getNotes())) {
+                Contact updatedContact = new Contact(c.getId(), c.getName(),
+                        c.getPhone(), c.getEmail(), c.getAddress(),
+                        c.getLastContacted(), c.getLastUpdated(),
+                        updatedNotes, c.getTags());
+                model.setContact(c, updatedContact);
+            }
+        }
+
+        model.deleteContact(contactToDelete);
+
+        String feedback = String.format(MESSAGE_DELETE_CONTACT_SUCCESS, Messages.format(contactToDelete));
+        model.saveSnapshot(feedback);
+        return new CommandResult(feedback);
     }
 
     @Override
@@ -57,13 +88,13 @@ public class DeleteCommand extends Command {
         }
 
         DeleteCommand otherDeleteCommand = (DeleteCommand) other;
-        return targetIndex.equals(otherDeleteCommand.targetIndex);
+        return index.equals(otherDeleteCommand.index);
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
-                .add("targetIndex", targetIndex)
+                .add("index", index)
                 .toString();
     }
 }

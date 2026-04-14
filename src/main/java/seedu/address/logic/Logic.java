@@ -4,11 +4,12 @@ import java.nio.file.Path;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.commons.core.theme.Theme;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.ReadOnlyAddressBook;
-import seedu.address.model.person.Person;
+import seedu.address.model.contact.Contact;
 
 /**
  * API of the Logic component
@@ -30,8 +31,8 @@ public interface Logic {
      */
     ReadOnlyAddressBook getAddressBook();
 
-    /** Returns an unmodifiable view of the filtered list of persons */
-    ObservableList<Person> getFilteredPersonList();
+    /** Returns an unmodifiable view of the displayed list of contacts */
+    ObservableList<Contact> getDisplayedContactList();
 
     /**
      * Returns the user prefs' address book file path.
@@ -47,4 +48,19 @@ public interface Logic {
      * Set the user prefs' GUI settings.
      */
     void setGuiSettings(GuiSettings guiSettings);
+
+    /**
+     * Returns the current user prefs' theme.
+     */
+    Theme getTheme();
+
+    /**
+     * Returns true if there exists previous snapshots for the model to undo towards.
+     */
+    public boolean modelCanUndo();
+
+    /**
+     * Returns true if there exists snapshots for the model to redo towards.
+     */
+    public boolean modelCanRedo();
 }

@@ -1,0 +1,42 @@
+# Sorting contacts: `sort`
+
+Sorts the currently displayed contacts by the specified field(s).
+
+Format: `sort [n/asc | desc] [p/asc | desc] [e/asc | desc] [a/asc | desc] [lu/asc | desc] [lc/asc | desc] [t/TAG_NAME:asc | desc]…`
+
+* Sorts by the fields indicated by each prefix, in the order the prefixes are given.
+* `n/` — sort by name, `p/` — sort by phone, `e/` — sort by email, `a/` — sort by address, `lu/` — sort by last updated, `lc/` — sort by last contacted.
+* `t/TAG_NAME` — contacts with the ranked tag `TAG_NAME` are displayed at the top.
+* At least one sort criterion must be provided.
+* Sort criterions from separate `sort` commands can stack.
+* Older sort criterion given priority in sorting.
+
+Examples:
+* `sort n/asc` sorts all contacts alphabetically by name.
+* `sort lu/desc` sorts contacts by when they were last updated.
+* `sort n/asc t/vip:desc` sorts contacts alphabetically by name, with contacts tagged `vip` shown first. Contacts that are tagged `vip` will be sorted in decreasing `vip` rank.
+
+![sort lu/desc t/friends:asc n/asc]({{ baseUrl }}/images/sort.png)
+
+### Sort order by field
+
+
+| Field          | Prefix        | Ascending: `asc`                                                                                                                                                                                                                     | Descending: `desc`                                                                                                                                                                                 |
+|----------------|---------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
+| Name           | `n/`          | Sort contacts by name, in alphabetical order.                                                                                                                                                                                        | Sort contacts by name, in reverse alphabetical order.                                                                                                                                              |
+| Phone number   | `p/`          | Sort contacts by phone number, in alphabetical order. <box type="info" seamless>**Note: ** Rather than sorting by the number value, the phone number is sorted similarly to a word. I.e. "12" will be sorted to be before "2".</box> | Sort contacts by phone number, in reverse alphabetical order.                                                                                                                                      |
+| Email          | `e/`          | Sort contacts by email, in alphabetical order.                                                                                                                                                                                       | Sort contacts by email, in reverse alphabetical order.                                                                                                                                             |
+| Address        | `a/`          | Sort contacts by address, in alphabetical order.                                                                                                                                                                                     | Sort contacts by address, in reverse alphabetical order.                                                                                                                                           |
+| Last updated   | `lu/`         | Sort contacts by the least recently updated first.                                                                                                                                                                                   | Sort contacts by the most recently updated first.                                                                                                                                                  |
+| Last contacted | `lc/`         | Sort contacts by the least recently contacted first.                                                                                                                                                                                 | Sort contacts by the most recently contacted first.                                                                                                                                                |
+| Tag            | `t/TAG_NAME/` | Sort contacts by tag `TAG_NAME` first. <br> Contacts that have a numerical `TAG_NAME` rank will be sorted in decreasing `TAG_NAME` rank(highest rank first, followed by non-numerical ranks).                                        | Sort contacts by tag `TAG_NAME` first. <br> Contacts that have a numerical `TAG_NAME` rank will be sorted in increasing `TAG_NAME` rank(non-numerical ranks first, followed by lowest rank first). |
+
+### Resetting sort order
+
+To reset the current sort order, use the `sort` command without any additional keywords.
+
+<box type="info" seamless>
+
+**Note:** Changing or resetting the sort order has no impact on the current `find` filters. To reset both the applied filters and sort order at the same time, use the [`list` command]({{ baseUrl }}/user-guide/list-contacts.html) instead.
+
+</box>

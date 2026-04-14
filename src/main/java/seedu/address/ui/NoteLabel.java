@@ -1,0 +1,125 @@
+package seedu.address.ui;
+
+import static java.util.Objects.requireNonNull;
+
+import java.io.IOException;
+import java.util.UUID;
+import java.util.regex.Matcher;
+
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.fxml.FXMLLoader;
+import javafx.scene.control.Label;
+import javafx.scene.layout.HBox;
+import javafx.scene.text.Text;
+import javafx.scene.text.TextFlow;
+import seedu.address.model.contact.Contact;
+import seedu.address.model.contact.Note;
+
+/**
+ * A UI component that displays information of a {@code Note}.
+ * Contact references ({@code @{UUID}}) are rendered as bold, underlined contact names.
+ */
+public class NoteLabel extends HBox {
+
+    private static final String FXML = "/view/NoteLabel.fxml";
+
+    @FXML
+    private Label reminderHeader;
+    @FXML
+    private Label text;
+    @FXML
+    private Label reminderSeparator;
+    @FXML
+    private Label time;
+
+    /**
+     * Creates a {@code NoteLabel} with a set style and contact reference resolution.
+     */
+    public NoteLabel(Note note, String style, ObservableList<Contact> contacts) {
+        requireNonNull(note);
+        FXMLLoader loader = new FXMLLoader(getClass().getResource(FXML));
+
+        loader.setRoot(this);
+        loader.setController(this);
+
+        try {
+            loader.load();
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        }
+
+        if (note.hasContactReferences() && contacts != null) {
+            // Replace the plain label with a TextFlow containing styled contact names
+            int idx = getChildren().indexOf(text);
+            TextFlow textFlow = buildRichNoteText(note.value, style, contacts);
+            textFlow.getStyleClass().add(style);
+            getChildren().set(idx, textFlow);
+        } else {
+            text.setText(note.value);
+        }
+
+        if (note.timePoint.isPresent()) {
+            time.setText(note.timePoint.map(Object::toString).orElse(""));
+        } else {
+            UiUtil.hide(reminderHeader);
+            UiUtil.hide(reminderSeparator);
+            UiUtil.hide(time);
+        }
+
+        reminderHeader.getStyleClass().add(style);
+        text.getStyleClass().add(style);
+        reminderSeparator.getStyleClass().add(style);
+        time.getStyleClass().add(style);
+    }
+
+    /**
+     * Builds a {@code TextFlow} from note text, resolving {@code @{UUID}} references
+     * to bold/underlined contact names.
+     */
+    private TextFlow buildRichNoteText(String noteText, String style, ObservableList<Contact> contacts) {
+        TextFlow textFlow = new TextFlow();
+        Matcher matcher = Note.CONTACT_REF_PATTERN.matcher(noteText);
+        int lastEnd = 0;
+
+        while (matcher.find()) {
+            // Add plain text before this match
+            if (matcher.start() > lastEnd) {
+                Text plainText = new Text(noteText.substring(lastEnd, matcher.start()));
+                plainText.getStyleClass().add(style);
+                textFlow.getChildren().add(plainText);
+            }
+
+            // Resolve UUID to contact name
+            String uuidStr = matcher.group(1);
+            UUID refId = UUID.fromString(uuidStr);
+            String displayName = contacts.stream()
+                    .filter(c -> c.getId().equals(refId))
+                    .map(c -> c.getName().fullName)
+                    .findFirst()
+                    .orElse("@Unknown");
+
+            Text refText = new Text(displayName);
+            refText.getStyleClass().add("contact-reference");
+            textFlow.getChildren().add(refText);
+
+            lastEnd = matcher.end();
+        }
+
+        // Add remaining plain text
+        if (lastEnd < noteText.length()) {
+            Text plainText = new Text(noteText.substring(lastEnd));
+            plainText.setStyle(style);
+            textFlow.getChildren().add(plainText);
+        }
+
+        return textFlow;
+    }
+
+    /**
+     * Hides the "Reminder: " header of the {@code NoteLabel}.
+     */
+    public void hideHeader() {
+        UiUtil.hide(reminderHeader);
+    }
+}

@@ -3,45 +3,51 @@ package seedu.address.logic.commands;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static seedu.address.logic.Messages.MESSAGE_PERSONS_LISTED_OVERVIEW;
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandSuccess;
-import static seedu.address.testutil.TypicalPersons.CARL;
-import static seedu.address.testutil.TypicalPersons.ELLE;
-import static seedu.address.testutil.TypicalPersons.FIONA;
-import static seedu.address.testutil.TypicalPersons.getTypicalAddressBook;
+import static seedu.address.testutil.TypicalContacts.ALICE;
+import static seedu.address.testutil.TypicalContacts.BENSON;
+import static seedu.address.testutil.TypicalContacts.DANIEL;
+import static seedu.address.testutil.TypicalContacts.ELLE;
+import static seedu.address.testutil.TypicalContacts.getTypicalAddressBook;
+import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_CONTACT;
+import static seedu.address.testutil.TypicalIndexes.INDEX_SECOND_CONTACT;
 
 import java.util.Arrays;
-import java.util.Collections;
+import java.util.UUID;
+import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
 
+import seedu.address.commons.core.index.Index;
+import seedu.address.logic.Messages;
+import seedu.address.logic.commands.exceptions.CommandException;
+import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.UserPrefs;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.contact.Contact;
+import seedu.address.testutil.ContactBuilder;
 
 /**
- * Contains integration tests (interaction with the Model) for {@code FindCommand}.
+ * Contains integration tests (interaction with the Model) for {@code FindCommand} subclasses.
  */
 public class FindCommandTest {
     private Model model = new ModelManager(getTypicalAddressBook(), new UserPrefs());
     private Model expectedModel = new ModelManager(getTypicalAddressBook(), new UserPrefs());
 
     @Test
-    public void equals() {
-        NameContainsKeywordsPredicate firstPredicate =
-                new NameContainsKeywordsPredicate(Collections.singletonList("first"));
-        NameContainsKeywordsPredicate secondPredicate =
-                new NameContainsKeywordsPredicate(Collections.singletonList("second"));
+    public void equals_findFieldsCommand() {
+        Predicate<Contact> firstPredicate = (Contact contact) -> contact.contains("first");
+        Predicate<Contact> secondPredicate = (Contact contact) -> contact.contains("second");
 
-        FindCommand findFirstCommand = new FindCommand(firstPredicate);
-        FindCommand findSecondCommand = new FindCommand(secondPredicate);
+        FindFieldsCommand findFirstCommand = new FindFieldsCommand(firstPredicate);
+        FindFieldsCommand findSecondCommand = new FindFieldsCommand(secondPredicate);
 
         // same object -> returns true
         assertTrue(findFirstCommand.equals(findFirstCommand));
 
         // same values -> returns true
-        FindCommand findFirstCommandCopy = new FindCommand(firstPredicate);
+        FindFieldsCommand findFirstCommandCopy = new FindFieldsCommand(firstPredicate);
         assertTrue(findFirstCommand.equals(findFirstCommandCopy));
 
         // different types -> returns false
@@ -50,42 +56,163 @@ public class FindCommandTest {
         // null -> returns false
         assertFalse(findFirstCommand.equals(null));
 
-        // different person -> returns false
+        // different predicate -> returns false
         assertFalse(findFirstCommand.equals(findSecondCommand));
     }
 
     @Test
-    public void execute_zeroKeywords_noPersonFound() {
-        String expectedMessage = String.format(MESSAGE_PERSONS_LISTED_OVERVIEW, 0);
-        NameContainsKeywordsPredicate predicate = preparePredicate(" ");
-        FindCommand command = new FindCommand(predicate);
-        expectedModel.updateFilteredPersonList(predicate);
+    public void execute_singleContactFound() {
+        String expectedMessage = String.format("Found 1 contacts matching '%s'", "Elle");
+        Predicate<Contact> predicate = (Contact contact) -> contact.containsInName("Elle");
+        FindFieldsCommand command = new FindFieldsCommand(predicate, "Elle");
+        expectedModel.filterDisplayedContactList(predicate);
         assertCommandSuccess(command, model, expectedMessage, expectedModel);
-        assertEquals(Collections.emptyList(), model.getFilteredPersonList());
+        assertEquals(Arrays.asList(ELLE), model.getDisplayedContactList());
     }
 
     @Test
-    public void execute_multipleKeywords_multiplePersonsFound() {
-        String expectedMessage = String.format(MESSAGE_PERSONS_LISTED_OVERVIEW, 3);
-        NameContainsKeywordsPredicate predicate = preparePredicate("Kurz Elle Kunz");
-        FindCommand command = new FindCommand(predicate);
-        expectedModel.updateFilteredPersonList(predicate);
+    public void execute_multipleContactsFound() {
+        String expectedMessage = String.format("Found 4 contacts matching '%s'", "ne");
+        Predicate<Contact> predicate = (Contact contact) -> contact.contains("ne");
+        FindFieldsCommand command = new FindFieldsCommand(predicate, "ne");
+        expectedModel.filterDisplayedContactList(predicate);
         assertCommandSuccess(command, model, expectedMessage, expectedModel);
-        assertEquals(Arrays.asList(CARL, ELLE, FIONA), model.getFilteredPersonList());
+        assertEquals(Arrays.asList(DANIEL, ELLE, ALICE, BENSON), model.getDisplayedContactList());
     }
 
     @Test
-    public void toStringMethod() {
-        NameContainsKeywordsPredicate predicate = new NameContainsKeywordsPredicate(Arrays.asList("keyword"));
-        FindCommand findCommand = new FindCommand(predicate);
-        String expected = FindCommand.class.getCanonicalName() + "{predicate=" + predicate + "}";
-        assertEquals(expected, findCommand.toString());
+    public void execute_crossRefWithNoteReferences_success() throws CommandException {
+        // Create contacts where the first contact's note references the second contact's UUID
+        UUID secondId = UUID.randomUUID();
+        AddressBook ab = new AddressBook();
+        Contact first = new ContactBuilder().withName("Alice")
+                .withPhone("91234567").withEmail("alice@example.com")
+                .withNotes("meeting with @{" + secondId + "}").build();
+        Contact second = new ContactBuilder().withName("Bob").withId(secondId)
+                .withPhone("98765432").withEmail("bob@example.com").build();
+        Contact unrelated = new ContactBuilder().withName("Charlie")
+                .withPhone("81234567").withEmail("charlie@example.com").build();
+        ab.addContact(first);
+        ab.addContact(second);
+        ab.addContact(unrelated);
+        Model testModel = new ModelManager(ab, new UserPrefs());
+
+        FindAssociationsCommand command = new FindAssociationsCommand(INDEX_FIRST_CONTACT);
+        CommandResult result = command.execute(testModel);
+        assertTrue(result.getFeedbackToUser().contains("Cross-referencing"));
+        // Should show Alice (target) and Bob (referenced), but NOT Charlie (unrelated)
+        assertEquals(2, testModel.getDisplayedContactList().size());
     }
 
-    /**
-     * Parses {@code userInput} into a {@code NameContainsKeywordsPredicate}.
-     */
-    private NameContainsKeywordsPredicate preparePredicate(String userInput) {
-        return new NameContainsKeywordsPredicate(Arrays.asList(userInput.split("\\s+")));
+    @Test
+    public void execute_crossRefReverseLookup_success() throws CommandException {
+        // Bob's notes reference Alice, so find @2 (Bob) should also find Alice
+        UUID aliceId = UUID.randomUUID();
+        UUID bobId = UUID.randomUUID();
+        AddressBook ab = new AddressBook();
+        Contact alice = new ContactBuilder().withName("Alice").withId(aliceId)
+                .withPhone("91234567").withEmail("alice@example.com")
+                .withNotes("meeting with @{" + bobId + "}").build();
+        Contact bob = new ContactBuilder().withName("Bob").withId(bobId)
+                .withPhone("98765432").withEmail("bob@example.com").build();
+        ab.addContact(alice);
+        ab.addContact(bob);
+        Model testModel = new ModelManager(ab, new UserPrefs());
+
+        // find @2 (Bob) — Bob has no references in his notes, but Alice references Bob
+        FindAssociationsCommand command = new FindAssociationsCommand(INDEX_SECOND_CONTACT);
+        CommandResult result = command.execute(testModel);
+        assertTrue(result.getFeedbackToUser().contains("Cross-referencing"));
+        // Should show both Bob (target) and Alice (who references Bob)
+        assertEquals(2, testModel.getDisplayedContactList().size());
+    }
+
+    @Test
+    public void execute_crossRefReverseLookup_nonMatchingRef() throws CommandException {
+        // A references C, we search for B — A's notes contain a UUID that does not match B
+        UUID aliceId = UUID.randomUUID();
+        UUID bobId = UUID.randomUUID();
+        UUID charlieId = UUID.randomUUID();
+        AddressBook ab = new AddressBook();
+        Contact alice = new ContactBuilder().withName("Alice").withId(aliceId)
+                .withPhone("91234567").withEmail("alice@example.com")
+                .withNotes("meeting with @{" + charlieId + "}").build();
+        Contact bob = new ContactBuilder().withName("Bob").withId(bobId)
+                .withPhone("98765432").withEmail("bob@example.com").build();
+        Contact charlie = new ContactBuilder().withName("Charlie").withId(charlieId)
+                .withPhone("81234567").withEmail("charlie@example.com").build();
+        ab.addContact(alice);
+        ab.addContact(bob);
+        ab.addContact(charlie);
+        Model testModel = new ModelManager(ab, new UserPrefs());
+
+        // find @2 (Bob) — no one references Bob, Alice references Charlie only
+        FindAssociationsCommand command = new FindAssociationsCommand(INDEX_SECOND_CONTACT);
+        CommandResult result = command.execute(testModel);
+        assertTrue(result.getFeedbackToUser().contains("No contact references found in notes"));
+    }
+
+    @Test
+    public void execute_crossRefNoNoteReferences_returnsNoRefsMessage() throws CommandException {
+        AddressBook ab = new AddressBook();
+        Contact noRefContact = new ContactBuilder().withName("No Ref Person")
+                .withPhone("91234567").withEmail("noref@example.com").build();
+        ab.addContact(noRefContact);
+        Model testModel = new ModelManager(ab, new UserPrefs());
+
+        FindAssociationsCommand command = new FindAssociationsCommand(INDEX_FIRST_CONTACT);
+        CommandResult result = command.execute(testModel);
+        assertTrue(result.getFeedbackToUser().contains("No contact references found in notes"));
+    }
+
+    @Test
+    public void execute_crossRefInvalidIndex_throwsCommandException() {
+        Index outOfBoundIndex = Index.fromOneBased(model.getDisplayedContactList().size() + 1);
+        FindAssociationsCommand command = new FindAssociationsCommand(outOfBoundIndex);
+        try {
+            command.execute(model);
+            assertTrue(false, "Expected CommandException");
+        } catch (CommandException e) {
+            assertEquals(Messages.MESSAGE_INVALID_CONTACT_DISPLAYED_INDEX, e.getMessage());
+        }
+    }
+
+    @Test
+    public void execute_crossRefWithNotesButNoNoteRefs_returnsNoRefsMessage() throws CommandException {
+        // Contact has notes but no @{UUID} references
+        AddressBook ab = new AddressBook();
+        Contact contactWithPlainNotes = new ContactBuilder().withName("Plain Notes Person")
+                .withPhone("91234567").withEmail("plain@example.com")
+                .withNotes("just a regular note").build();
+        Contact otherContact = new ContactBuilder().withName("Other Person")
+                .withPhone("98765432").withEmail("other@example.com").build();
+        ab.addContact(contactWithPlainNotes);
+        ab.addContact(otherContact);
+        Model testModel = new ModelManager(ab, new UserPrefs());
+
+        FindAssociationsCommand command = new FindAssociationsCommand(INDEX_FIRST_CONTACT);
+        CommandResult result = command.execute(testModel);
+        assertTrue(result.getFeedbackToUser().contains("No contact references found in notes"));
+    }
+
+    @Test
+    public void equals_findAssociationsCommand() {
+        FindAssociationsCommand findFirst = new FindAssociationsCommand(INDEX_FIRST_CONTACT);
+        FindAssociationsCommand findSecond = new FindAssociationsCommand(INDEX_SECOND_CONTACT);
+
+        assertTrue(findFirst.equals(findFirst));
+        assertTrue(findFirst.equals(new FindAssociationsCommand(INDEX_FIRST_CONTACT)));
+        assertFalse(findFirst.equals(findSecond));
+        assertFalse(findFirst.equals(null));
+        assertFalse(findFirst.equals(1));
+    }
+
+    @Test
+    public void findCommand_isAbstract() {
+        // Both subclasses are instances of FindCommand
+        FindFieldsCommand fieldsCommand = new FindFieldsCommand(c -> true);
+        FindAssociationsCommand assocCommand = new FindAssociationsCommand(INDEX_FIRST_CONTACT);
+        assertTrue(fieldsCommand instanceof FindCommand);
+        assertTrue(assocCommand instanceof FindCommand);
     }
 }

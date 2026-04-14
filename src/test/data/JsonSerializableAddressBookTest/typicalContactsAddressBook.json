@@ -1,0 +1,78 @@
+{
+  "_comment": "AddressBook save file which contains the same Contact values as in TypicalContacts#getTypicalAddressBook()",
+  "contacts" : [ {
+    "name" : "Alice Pauline",
+    "phone" : "94351253",
+    "email" : "alice@example.com",
+    "address" : "123, Jurong West Ave 6, #08-111",
+    "lastUpdated": "2026-02-22T09:00",
+    "notes": [ ],
+    "tags" : [ {
+      "type" : "JsonAdaptedRankedTag",
+      "name" : "friends",
+      "rank" : "best"
+    } ]
+  }, {
+    "name" : "Benson Meier",
+    "phone" : "98765432",
+    "email" : "johnd@example.com",
+    "address" : "311, Clementi Ave 2, #02-25",
+    "lastUpdated": "2026-02-21T09:00",
+    "notes": [ "to meet on/2020 1 may 15:00" ],
+    "tags" : [ {
+      "type" : "JsonAdaptedTag",
+      "name" : "owesMoney"
+    }, {
+      "type" : "JsonAdaptedTag",
+      "name" : "friends"
+    } ]
+  }, {
+    "name" : "Carl Kurz",
+    "phone" : "95352563",
+    "email" : "heinz@example.com",
+    "address" : "wall street",
+    "lastContacted": "Feb 23, 2026",
+    "lastUpdated": "2026-02-23T09:00",
+    "notes": [ ],
+    "tags" : [ ]
+  }, {
+    "name" : "Daniel Meier",
+    "phone" : "87652533",
+    "email" : "cornelia@example.com",
+    "address" : "10th street",
+    "lastContacted": "Feb 21, 2026",
+    "lastUpdated": "2026-02-21T09:00",
+    "notes": [ ],
+    "tags" : [ {
+      "type" : "JsonAdaptedTag",
+      "name" : "friends"
+    } ]
+  }, {
+    "name" : "Elle Meyer",
+    "phone" : "94822224",
+    "email" : "werner@example.com",
+    "address" : "michegan ave",
+    "lastContacted": "a year ago",
+    "lastUpdated": "2025-02-22T09:00",
+    "notes": [ ],
+    "tags" : [ ]
+  }, {
+    "name" : "Fiona Kunz",
+    "phone" : "94824277",
+    "email" : "lydia@example.com",
+    "address" : "little tokyo",
+    "lastContacted": "13:00, Feb 22, 2026",
+    "lastUpdated": "2026-02-22T13:00",
+    "notes": [ ],
+    "tags" : [ ]
+  }, {
+    "name" : "George Best",
+    "phone" : "94824422",
+    "email" : "anna@example.com",
+    "address" : "4th street",
+    "lastContacted": "15:00, Feb 22, 2026",
+    "lastUpdated": "2026-02-22T15:00",
+    "notes": [ ],
+    "tags" : [ ]
+  } ]
+}
