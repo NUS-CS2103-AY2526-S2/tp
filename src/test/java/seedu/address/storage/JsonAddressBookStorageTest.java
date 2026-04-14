@@ -2,15 +2,18 @@ package seedu.address.storage;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static seedu.address.testutil.AddressBookBuilder.getTypicalAddressBook;
 import static seedu.address.testutil.Assert.assertThrows;
+import static seedu.address.testutil.TypicalItineraries.AUSTRALIA_TRIP;
+import static seedu.address.testutil.TypicalItineraries.FRANCE_TRIP;
 import static seedu.address.testutil.TypicalPersons.ALICE;
 import static seedu.address.testutil.TypicalPersons.HOON;
 import static seedu.address.testutil.TypicalPersons.IDA;
-import static seedu.address.testutil.TypicalPersons.getTypicalAddressBook;
 
 import java.io.IOException;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -18,6 +21,10 @@ import org.junit.jupiter.api.io.TempDir;
 import seedu.address.commons.exceptions.DataLoadingException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.itinerary.Itinerary;
+import seedu.address.model.person.Person;
+import seedu.address.testutil.ItineraryBuilder;
+import seedu.address.testutil.PersonBuilder;
 
 public class JsonAddressBookStorageTest {
     private static final Path TEST_DATA_FOLDER = Paths.get("src", "test", "data", "JsonAddressBookStorageTest");
@@ -30,7 +37,7 @@ public class JsonAddressBookStorageTest {
         assertThrows(NullPointerException.class, () -> readAddressBook(null));
     }
 
-    private java.util.Optional<ReadOnlyAddressBook> readAddressBook(String filePath) throws Exception {
+    private Optional<ReadOnlyAddressBook> readAddressBook(String filePath) throws Exception {
         return new JsonAddressBookStorage(Paths.get(filePath)).readAddressBook(addToTestDataPathIfNotNull(filePath));
     }
 
@@ -51,13 +58,34 @@ public class JsonAddressBookStorageTest {
     }
 
     @Test
-    public void readAddressBook_invalidPersonAddressBook_throwDataLoadingException() {
-        assertThrows(DataLoadingException.class, () -> readAddressBook("invalidPersonAddressBook.json"));
+    public void readAddressBook_invalidPersonAddressBook_emptyResult() throws Exception {
+        assertFalse(readAddressBook("invalidPersonAddressBook").isPresent());
     }
 
     @Test
-    public void readAddressBook_invalidAndValidPersonAddressBook_throwDataLoadingException() {
-        assertThrows(DataLoadingException.class, () -> readAddressBook("invalidAndValidPersonAddressBook.json"));
+    public void readAddressBook_invalidAndValidPersonAddressBook_hasOnlyValidPersons() throws Exception {
+        AddressBook expectedAddressBook = new AddressBook();
+        Person expectedPerson = new PersonBuilder().withName("Valid Person")
+                .withId("f09220ed-c91d-43ad-9648-2591d7fc4a8a").withPhone("(+65) 9482424").withEmail("hans@example.com")
+                .withAddress("4th street").build();
+
+        expectedAddressBook.addPerson(expectedPerson);
+        assertEquals(Optional.of(expectedAddressBook), readAddressBook("invalidAndValidPersonAddressBook.json"));
+    }
+
+    @Test
+    public void readAddressBook_invalidItineraryAddressBook_emptyResult() throws Exception {
+        assertFalse(readAddressBook("invalidItineraryAddressBook").isPresent());
+    }
+
+    @Test
+    public void readAddressBook_invalidAndValidItineraryAddressBook_hasOnlyValiditineraries() throws Exception {
+        AddressBook expectedAddressBook = new AddressBook();
+        Itinerary expectedItinerary = new ItineraryBuilder().withName("Island Time: Bali").withDestination("Bali")
+                .withDateRange("2026-03-10", "2026-03-15").build();
+
+        expectedAddressBook.addItinerary(expectedItinerary);
+        assertEquals(Optional.of(expectedAddressBook), readAddressBook("invalidAndValidItineraryAddressBook.json"));
     }
 
     @Test
@@ -74,6 +102,12 @@ public class JsonAddressBookStorageTest {
         // Modify data, overwrite exiting file, and read back
         original.addPerson(HOON);
         original.removePerson(ALICE);
+        jsonAddressBookStorage.saveAddressBook(original, filePath);
+        readBack = jsonAddressBookStorage.readAddressBook(filePath).get();
+        assertEquals(original, new AddressBook(readBack));
+
+        original.addItinerary(AUSTRALIA_TRIP);
+        original.removeItinerary(FRANCE_TRIP);
         jsonAddressBookStorage.saveAddressBook(original, filePath);
         readBack = jsonAddressBookStorage.readAddressBook(filePath).get();
         assertEquals(original, new AddressBook(readBack));

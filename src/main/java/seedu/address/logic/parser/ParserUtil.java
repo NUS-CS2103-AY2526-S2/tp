@@ -9,10 +9,14 @@ import java.util.Set;
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.itinerary.DateRange;
+import seedu.address.model.itinerary.Destination;
+import seedu.address.model.itinerary.ItineraryName;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Role;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -20,7 +24,9 @@ import seedu.address.model.tag.Tag;
  */
 public class ParserUtil {
 
-    public static final String MESSAGE_INVALID_INDEX = "Index is not a non-zero unsigned integer.";
+    public static final String MESSAGE_INVALID_INDEX = "Invalid index: Please ensure index is a"
+        + " positive, non-zero integer.";
+    public static final String MESSAGE_NOT_INTEGER = "Invalid index: Please ensure index is an integer.";
 
     /**
      * Parses {@code oneBasedIndex} into an {@code Index} and returns it. Leading and trailing whitespaces will be
@@ -29,11 +35,32 @@ public class ParserUtil {
      */
     public static Index parseIndex(String oneBasedIndex) throws ParseException {
         String trimmedIndex = oneBasedIndex.trim();
+
+        if (!StringUtil.isInteger(trimmedIndex)) {
+            throw new ParseException(MESSAGE_NOT_INTEGER);
+        }
+
         if (!StringUtil.isNonZeroUnsignedInteger(trimmedIndex)) {
             throw new ParseException(MESSAGE_INVALID_INDEX);
         }
         return Index.fromOneBased(Integer.parseInt(trimmedIndex));
     }
+
+    /**
+     * Parses a {@code String role} into a {@code Role}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code role} is invalid.
+     */
+    public static Role parseRole(String role) throws ParseException {
+        requireNonNull(role);
+        String trimmedRole = role.trim();
+        if (!Role.isValidRole(trimmedRole)) {
+            throw new ParseException(Role.MESSAGE_CONSTRAINTS);
+        }
+        return new Role(trimmedRole);
+    }
+
 
     /**
      * Parses a {@code String name} into a {@code Name}.
@@ -121,4 +148,66 @@ public class ParserUtil {
         }
         return tagSet;
     }
+
+    /**
+     * Parses {@code itineraryName} into a {@code ItineraryName}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code itineraryName} is invalid.
+     */
+    public static ItineraryName parseItineraryName(String itineraryName) throws ParseException {
+        requireNonNull(itineraryName);
+        String trimmedItineraryName = itineraryName.trim();
+        if (!ItineraryName.isValidName(trimmedItineraryName)) {
+            throw new ParseException(ItineraryName.MESSAGE_CONSTRAINTS);
+        }
+        return new ItineraryName(itineraryName.trim());
+    }
+
+    /**
+     * Parses {@code destName} into a {@code Destination}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code destName} is invalid.
+     */
+    public static Destination parseDestination(String destName) throws ParseException {
+        requireNonNull(destName);
+        String trimmedDestName = destName.trim();
+        if (!Destination.isValidDestination(trimmedDestName)) {
+            throw new ParseException(Destination.MESSAGE_CONSTRAINTS);
+        }
+        return new Destination(trimmedDestName);
+    }
+
+    /**
+     * Parses a {@code starDateStr} and {@code endDateStr} into an {@code DateRange}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given dates is invalid.
+     */
+    public static DateRange parseItineraryDates(String startDateStr, String endDateStr) throws ParseException {
+        requireNonNull(startDateStr);
+        requireNonNull(endDateStr);
+        String startDateStrTrimmed = startDateStr.trim();
+        String endDateStrTrimmed = endDateStr.trim();
+        try {
+            return new DateRange(startDateStrTrimmed, endDateStrTrimmed);
+        } catch (IllegalArgumentException e) {
+            throw new ParseException(e.getMessage());
+        }
+    }
+
+    /**
+     * Parses {@code Collection<String> indices} into a {@code Set<Indexes>}.
+     */
+    public static Set<Index> parseIndices(Collection<String> idIndices) throws ParseException {
+        requireNonNull(idIndices);
+        final Set<Index> indices = new HashSet<>();
+        for (String idx : idIndices) {
+            indices.add(parseIndex(idx));
+        }
+        return indices;
+    }
+
+
 }

@@ -3,6 +3,10 @@ package seedu.address.model.person;
 import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.AppUtil.checkArgument;
 
+import java.util.Arrays;
+import java.util.Locale;
+import java.util.stream.Collectors;
+
 /**
  * Represents a Person's name in the address book.
  * Guarantees: immutable; is valid as declared in {@link #isValidName(String)}
@@ -10,13 +14,14 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
 public class Name {
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Names should only contain alphanumeric characters and spaces, and it should not be blank";
+            "Invalid name: Please ensure the name starts with a letter or number "
+            + "and is not empty.";
 
     /*
-     * The first character of the address must not be a whitespace,
+     * The first character of the name must not be a whitespace,
      * otherwise " " (a blank string) becomes a valid input.
      */
-    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
+    public static final String VALIDATION_REGEX = "[\\p{L}\\p{N}].*";
 
     public final String fullName;
 
@@ -28,7 +33,7 @@ public class Name {
     public Name(String name) {
         requireNonNull(name);
         checkArgument(isValidName(name), MESSAGE_CONSTRAINTS);
-        fullName = name;
+        fullName = normalizeName(name);
     }
 
     /**
@@ -38,6 +43,23 @@ public class Name {
         return test.matches(VALIDATION_REGEX);
     }
 
+    /**
+     * Normalizes the input into title case with single spaces between name parts.
+     */
+    private static String normalizeName(String name) {
+        return Arrays.stream(name.trim().split("\\s+"))
+                .map(Name::toTitleCase)
+                .collect(Collectors.joining(" "));
+    }
+
+    private static String toTitleCase(String value) {
+        if (value.isEmpty()) {
+            return value;
+        }
+
+        return value.substring(0, 1).toUpperCase(Locale.ROOT)
+                + value.substring(1);
+    }
 
     @Override
     public String toString() {
@@ -56,12 +78,12 @@ public class Name {
         }
 
         Name otherName = (Name) other;
-        return fullName.equals(otherName.fullName);
+        return fullName.equalsIgnoreCase(otherName.fullName);
     }
 
     @Override
     public int hashCode() {
-        return fullName.hashCode();
+        return fullName.toLowerCase(Locale.ROOT).hashCode();
     }
 
 }

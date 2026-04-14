@@ -1,59 +1,48 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Shaine Annalisse Gan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/shainegan1407.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[homepage](https://shainegan1407.github.io/portfolio/)]
+[[github](https://github.com/shainegan1407)]
 
-* Role: Project Advisor
+* Role: Documentation
 
-### Jane Doe
+### Reyes Tan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/reyestyh.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/reyestyh)]
 
 * Role: Team Lead
-* Responsibilities: UI
+* Responsibilities: Integration
 
-### Johnny Doe
+### Jiaxiang Zhang
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/zhang-jiaxiang0923.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Data
-
-### Jean Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/Zhang-Jiaxiang0923)]
 
 * Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Responsibilities: Code quality
 
-### James Doe
+### Tristan Lim Yi Rong
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/tristanlimyr.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/tristanlimyr)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: Testing
