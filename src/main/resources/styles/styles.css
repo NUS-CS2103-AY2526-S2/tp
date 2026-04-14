@@ -1,0 +1,61 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 20px;
+}
+
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 10px;
+}
+
+th, td {
+    border: 1px solid #333;
+    padding: 8px;
+    text-align: left;
+}
+
+th {
+    background-color: #f2f2f2;
+}
+
+caption {
+    font-size: 1.5em;
+    font-weight: bold;
+    margin-bottom: 10px;
+}
+
+table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+
+th, td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    overflow-wrap: break-word;
+    word-break: break-word;
+}
+
+.status-pending {
+    color: #b32605;
+    font-weight: bold;
+}
+
+.status-packed {
+    color: #ffa716;
+    font-weight: bold;
+}
+
+.status-delivered {
+    color: #44b51d;
+    font-weight: bold;
+}
+
+th:nth-child(1), td:nth-child(1) { width: 5%; } /* Status */
+th:nth-child(2), td:nth-child(2) { width: 15%; } /* Name */
+th:nth-child(3), td:nth-child(3) { width: 10%; } /* Phone */
+th:nth-child(4), td:nth-child(4) { width: 15%; } /* Email */
+th:nth-child(5), td:nth-child(5) { width: 35%; } /* Address */
+th:nth-child(5), td:nth-child(5) { width: 20%; } /* Boxes */

@@ -11,30 +11,53 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.commons.name.Name;
+import seedu.address.model.commons.phone.Phone;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.DeliveryStatus;
 import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Phone;
+import seedu.address.model.person.ExpiryDate;
+import seedu.address.model.person.Remark;
 import seedu.address.model.tag.Tag;
+import seedu.address.testutil.DateTestUtil;
 
 public class ParserUtilTest {
     private static final String INVALID_NAME = "R@chel";
     private static final String INVALID_PHONE = "+651234";
     private static final String INVALID_ADDRESS = " ";
     private static final String INVALID_EMAIL = "example.com";
+    private static final String INVALID_ORDER_DESCRIPTION = "#special";
+    private static final String INVALID_EXPIRY_DATE = "31-12-2026";
+    private static final String INVALID_DELIVERY_STATUS = "maybe";
     private static final String INVALID_TAG = "#friend";
 
     private static final String VALID_NAME = "Rachel Walker";
     private static final String VALID_PHONE = "123456";
-    private static final String VALID_ADDRESS = "123 Main Street #0505";
+    private static final String VALID_ADDRESS = "123 Main Street #0505 123456";
     private static final String VALID_EMAIL = "rachel@example.com";
+    private static final String VALID_ORDER_DESCRIPTION = "2 iced lattes";
+    private static final String VALID_EXPIRY_DATE = "2026-06-30";
+    private static final String VALID_NUM_OF_MONTHS = "2";
+    private static final String VALID_DELIVERY_STATUS = "pending";
     private static final String VALID_TAG_1 = "friend";
     private static final String VALID_TAG_2 = "neighbour";
 
     private static final String WHITESPACE = " \t\r\n";
+
+    @BeforeEach
+    public void setUpClock() {
+        DateTestUtil.useFixedClock();
+    }
+
+    @AfterEach
+    public void resetClock() {
+        DateTestUtil.resetClock();
+    }
 
     @Test
     public void parseIndex_invalidInput_throwsParseException() {
@@ -44,7 +67,7 @@ public class ParserUtilTest {
     @Test
     public void parseIndex_outOfRangeInput_throwsParseException() {
         assertThrows(ParseException.class, MESSAGE_INVALID_INDEX, ()
-            -> ParserUtil.parseIndex(Long.toString(Integer.MAX_VALUE + 1)));
+                -> ParserUtil.parseIndex(Long.toString(Integer.MAX_VALUE + 1)));
     }
 
     @Test
@@ -149,8 +172,77 @@ public class ParserUtilTest {
     }
 
     @Test
+    public void parseRemark_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseRemark(null));
+    }
+
+    @Test
+    public void parseRemark_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseRemark(INVALID_ORDER_DESCRIPTION));
+    }
+
+    @Test
+    public void parseRemark_validValueWithoutWhitespace_returnsRemark() throws Exception {
+        Remark expectedRemark = new Remark(VALID_ORDER_DESCRIPTION);
+        assertEquals(expectedRemark, ParserUtil.parseRemark(VALID_ORDER_DESCRIPTION));
+    }
+
+    @Test
+    public void parseRemark_validValueWithWhitespace_returnsTrimmedRemark() throws Exception {
+        String remarkWithWhitespace = WHITESPACE + VALID_ORDER_DESCRIPTION + WHITESPACE;
+        Remark expectedRemark = new Remark(VALID_ORDER_DESCRIPTION);
+        assertEquals(expectedRemark, ParserUtil.parseRemark(remarkWithWhitespace));
+    }
+
+    @Test
+    public void parseExpiryDate_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseExpiryDate(null));
+    }
+
+    @Test
+    public void parseExpiryDate_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseExpiryDate(INVALID_EXPIRY_DATE));
+    }
+
+    @Test
+    public void parseExpiryDate_validValueWithoutWhitespace_returnsExpiryDate() throws Exception {
+        ExpiryDate expectedExpiryDate = new ExpiryDate(VALID_EXPIRY_DATE);
+        assertEquals(expectedExpiryDate, ParserUtil.parseExpiryDate(VALID_NUM_OF_MONTHS));
+    }
+
+    @Test
+    public void parseExpiryDate_validValueWithWhitespace_returnsTrimmedExpiryDate() throws Exception {
+        String numOfMonthsWithWhitespace = WHITESPACE + VALID_NUM_OF_MONTHS + WHITESPACE;
+        ExpiryDate expectedExpiryDate = new ExpiryDate(VALID_EXPIRY_DATE);
+        assertEquals(expectedExpiryDate, ParserUtil.parseExpiryDate(numOfMonthsWithWhitespace));
+    }
+
+    @Test
     public void parseTag_null_throwsNullPointerException() {
         assertThrows(NullPointerException.class, () -> ParserUtil.parseTag(null));
+    }
+
+    @Test
+    public void parseDeliveryStatus_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseDeliveryStatus(null));
+    }
+
+    @Test
+    public void parseDeliveryStatus_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseDeliveryStatus(INVALID_DELIVERY_STATUS));
+    }
+
+    @Test
+    public void parseDeliveryStatus_validValueWithoutWhitespace_returnsName() throws Exception {
+        DeliveryStatus expectedDeliveryStatus = DeliveryStatus.fromString(VALID_DELIVERY_STATUS);
+        assertEquals(expectedDeliveryStatus, ParserUtil.parseDeliveryStatus(VALID_DELIVERY_STATUS));
+    }
+
+    @Test
+    public void parseDeliveryStatus_validValueWithWhitespace_returnsTrimmedName() throws Exception {
+        String deliveryStatusWithWhitespace = WHITESPACE + VALID_DELIVERY_STATUS + WHITESPACE;
+        DeliveryStatus expectedDeliveryStatus = DeliveryStatus.fromString(VALID_DELIVERY_STATUS);
+        assertEquals(expectedDeliveryStatus, ParserUtil.parseDeliveryStatus(deliveryStatusWithWhitespace));
     }
 
     @Test

@@ -2,12 +2,17 @@ package seedu.address.testutil;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.TreeSet;
 
+import seedu.address.model.commons.name.Name;
+import seedu.address.model.commons.phone.Phone;
+import seedu.address.model.delivery.Driver;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Box;
+import seedu.address.model.person.DeliveryStatus;
 import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
-import seedu.address.model.person.Phone;
+import seedu.address.model.person.Remark;
 import seedu.address.model.tag.Tag;
 import seedu.address.model.util.SampleDataUtil;
 
@@ -19,13 +24,19 @@ public class PersonBuilder {
     public static final String DEFAULT_NAME = "Amy Bee";
     public static final String DEFAULT_PHONE = "85355255";
     public static final String DEFAULT_EMAIL = "amy@gmail.com";
-    public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
+    public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111, Singapore 123456";
+    public static final String DEFAULT_ORDER_DESCRIPTION = "1 cake";
+    public static final String DEFAULT_DELIVERY_STATUS = "pending";
 
     private Name name;
     private Phone phone;
     private Email email;
     private Address address;
+    private Remark remark;
+    private DeliveryStatus deliveryStatus;
     private Set<Tag> tags;
+    private Set<Box> boxes;
+    private Driver assignedDriver;
 
     /**
      * Creates a {@code PersonBuilder} with the default details.
@@ -35,7 +46,11 @@ public class PersonBuilder {
         phone = new Phone(DEFAULT_PHONE);
         email = new Email(DEFAULT_EMAIL);
         address = new Address(DEFAULT_ADDRESS);
+        remark = new Remark(DEFAULT_ORDER_DESCRIPTION);
+        deliveryStatus = DeliveryStatus.fromString(DEFAULT_DELIVERY_STATUS);
         tags = new HashSet<>();
+        boxes = SampleDataUtil.getBoxSet("box-1:2");
+        assignedDriver = null;
     }
 
     /**
@@ -46,7 +61,11 @@ public class PersonBuilder {
         phone = personToCopy.getPhone();
         email = personToCopy.getEmail();
         address = personToCopy.getAddress();
+        remark = personToCopy.getRemark();
+        deliveryStatus = personToCopy.getDeliveryStatus();
         tags = new HashSet<>(personToCopy.getTags());
+        boxes = new TreeSet<>(personToCopy.getBoxes());
+        assignedDriver = personToCopy.hasDriver() ? personToCopy.getAssignedDriver() : null;
     }
 
     /**
@@ -62,6 +81,14 @@ public class PersonBuilder {
      */
     public PersonBuilder withTags(String ... tags) {
         this.tags = SampleDataUtil.getTagSet(tags);
+        return this;
+    }
+
+    /**
+     * Parses the {@code boxes} into a {@code Set<Box>} and set it to the {@code Person} that we are building.
+     */
+    public PersonBuilder withBoxes(String ... boxes) {
+        this.boxes = SampleDataUtil.getBoxSet(boxes);
         return this;
     }
 
@@ -89,8 +116,39 @@ public class PersonBuilder {
         return this;
     }
 
+    /**
+     * Sets the {@code Remark} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withRemark(String remark) {
+        this.remark = new Remark(remark);
+        return this;
+    }
+
+    /**
+     * Sets the {@code DeliveryStatus} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withDeliveryStatus(String deliveryStatus) {
+        this.deliveryStatus = DeliveryStatus.fromString(deliveryStatus);
+        return this;
+    }
+
+    /**
+     * Sets the assigned {@code Driver} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withDriver(String name, String phone) {
+        this.assignedDriver = new Driver(new Name(name), new Phone(phone));
+        return this;
+    }
+
+    /**
+     * Returns a {@code Person} built from the current builder state.
+     */
     public Person build() {
-        return new Person(name, phone, email, address, tags);
+        if (assignedDriver != null) {
+            return new Person(name, phone, email, address, boxes, remark,
+                    deliveryStatus, tags, assignedDriver);
+        }
+        return new Person(name, phone, email, address, boxes, remark, deliveryStatus, tags);
     }
 
 }

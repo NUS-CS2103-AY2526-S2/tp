@@ -4,17 +4,22 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
 
 import seedu.address.commons.exceptions.IllegalValueException;
+import seedu.address.model.commons.name.Name;
+import seedu.address.model.commons.phone.Phone;
+import seedu.address.model.delivery.Driver;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Box;
+import seedu.address.model.person.DeliveryStatus;
 import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
-import seedu.address.model.person.Phone;
+import seedu.address.model.person.Remark;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -28,19 +33,35 @@ class JsonAdaptedPerson {
     private final String phone;
     private final String email;
     private final String address;
+    private final String remark;
+    private final String deliveryStatus;
+    private final JsonAdaptedDriver driver; // optional
+    private final List<JsonAdaptedBox> boxes;
     private final List<JsonAdaptedTag> tags = new ArrayList<>();
 
     /**
      * Constructs a {@code JsonAdaptedPerson} with the given person details.
      */
     @JsonCreator
-    public JsonAdaptedPerson(@JsonProperty("name") String name, @JsonProperty("phone") String phone,
-            @JsonProperty("email") String email, @JsonProperty("address") String address,
-            @JsonProperty("tags") List<JsonAdaptedTag> tags) {
+    public JsonAdaptedPerson(@JsonProperty("name") String name,
+            @JsonProperty("phone") String phone,
+            @JsonProperty("email") String email,
+            @JsonProperty("address") String address,
+            @JsonProperty("tags") List<JsonAdaptedTag> tags,
+            @JsonProperty("remark") String remark,
+            @JsonProperty("deliveryStatus") String deliveryStatus,
+            @JsonProperty("driver") JsonAdaptedDriver driver,
+            @JsonProperty("boxes") List<JsonAdaptedBox> boxes) {
+
+
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
+        this.remark = remark;
+        this.deliveryStatus = deliveryStatus;
+        this.driver = driver;
+        this.boxes = boxes;
         if (tags != null) {
             this.tags.addAll(tags);
         }
@@ -54,6 +75,12 @@ class JsonAdaptedPerson {
         phone = source.getPhone().value;
         email = source.getEmail().value;
         address = source.getAddress().value;
+        remark = source.getRemark().value;
+        deliveryStatus = source.getDeliveryStatus().toString();
+        driver = source.hasDriver() ? new JsonAdaptedDriver(source.getAssignedDriver()) : null;
+        boxes = source.getBoxes().stream()
+                .map(JsonAdaptedBox::new)
+                .collect(Collectors.toList());
         tags.addAll(source.getTags().stream()
                 .map(JsonAdaptedTag::new)
                 .collect(Collectors.toList()));
@@ -98,12 +125,54 @@ class JsonAdaptedPerson {
             throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Address.class.getSimpleName()));
         }
         if (!Address.isValidAddress(address)) {
-            throw new IllegalValueException(Address.MESSAGE_CONSTRAINTS);
+            throw new IllegalValueException(Address.getValidationMessage(address));
         }
         final Address modelAddress = new Address(address);
 
-        final Set<Tag> modelTags = new HashSet<>(personTags);
-        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelTags);
-    }
+        if (remark == null) {
+            throw new IllegalValueException(
+                    String.format(MISSING_FIELD_MESSAGE_FORMAT, Remark.class.getSimpleName()));
+        }
+        if (!remark.matches(Remark.VALIDATION_REGEX)) {
+            throw new IllegalValueException(Remark.MESSAGE_INVALID_CHARACTERS);
+        }
+        if (remark.length() > Remark.MAX_LENGTH) {
+            throw new IllegalValueException(Remark.MESSAGE_TOO_LONG);
+        }
+        final Remark modelRemark = new Remark(remark);
 
+        if (deliveryStatus == null) {
+            throw new IllegalValueException(
+                    String.format(MISSING_FIELD_MESSAGE_FORMAT, DeliveryStatus.class.getSimpleName()));
+        }
+        final DeliveryStatus modelDeliveryStatus;
+        try {
+            modelDeliveryStatus = DeliveryStatus.fromString(deliveryStatus);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalValueException(DeliveryStatus.MESSAGE_CONSTRAINTS);
+        }
+
+        final Driver modelDriver;
+        if (driver != null) {
+            modelDriver = driver.toModelType();
+        } else {
+            modelDriver = null;
+        }
+
+        if (boxes == null) {
+            throw new IllegalValueException(String.format(MISSING_FIELD_MESSAGE_FORMAT, Box.class.getSimpleName()));
+        }
+
+        final List<Box> personBoxes = new ArrayList<>();
+        for (JsonAdaptedBox box : boxes) {
+            personBoxes.add(box.toModelType());
+        }
+
+        final Set<Box> modelBoxes = new TreeSet<>(personBoxes);
+        final Set<Tag> modelTags = new HashSet<>(personTags);
+
+        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelBoxes,
+                modelRemark, modelDeliveryStatus, modelTags, modelDriver);
+    }
 }
+

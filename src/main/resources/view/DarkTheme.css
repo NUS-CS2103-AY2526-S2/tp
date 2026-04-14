@@ -29,6 +29,18 @@
     -fx-font-family: "Segoe UI Semibold";
 }
 
+.command-text-field {
+    -fx-font-size: 12pt;
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-padding: 6 8 6 8;
+}
+
+.command-assistance-text {
+    -fx-font-size: 12pt;
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-fill: rgba(255, 255, 255, 0.35);
+}
+
 .tab-pane {
     -fx-padding: 0 0 0 1;
 }
@@ -349,4 +361,102 @@
     -fx-border-radius: 2;
     -fx-background-radius: 2;
     -fx-font-size: 11;
+}
+
+#tags .label.tag {
+    -fx-background-color: #4aa3c0;
+}
+
+#tags .label.driver-tag {
+    -fx-background-color: #cc70af;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+
+#boxes {
+    -fx-hgap: 7;
+    -fx-vgap: 3;
+}
+
+#box-card {
+    -fx-text-fill: white;
+    -fx-background-color: #669676;
+    -fx-padding: 1 3 1 3;
+    -fx-border-radius: 2;
+    -fx-background-radius: 2;
+    -fx-font-size: 11;
+}
+
+#box-card.expired {
+    -fx-background-color: #e06666;
+}
+
+#box-card .label {
+    -fx-text-fill: white;
+    -fx-font-size: 11;
+}
+
+.list-cell .delivery-status-label {
+    -fx-background-color: #ff3707;
+    -fx-background-radius: 8;
+    -fx-border-color: #b32605;
+    -fx-border-width: 1;
+    -fx-border-radius: 8;
+    -fx-padding: 1 8 1 8;
+    -fx-font-size: 14px;
+    -fx-text-fill: white;
+}
+
+.list-cell .status-packed {
+    -fx-background-color: #ffa716;
+    -fx-border-color: #c47d0d;
+    -fx-text-fill: black;
+}
+
+.list-cell .status-delivered {
+    -fx-background-color: #63ff2c;
+    -fx-border-color: #44b51d;
+    -fx-text-fill: black;
+}
+
+.remark-title {
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 12px;
+    -fx-text-fill: black;
+}
+
+.remark-box {
+    -fx-border-color: #2b2b2b;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-background-color: #262626;
+    -fx-padding: 6 10 6 10;
+    -fx-min-width: 120;
+    -fx-min-height: 50;
+}
+
+.driver-card {
+    -fx-background-color: #3b873e;
+    -fx-text-fill: white;
+    -fx-padding: 2 6 2 6;
+    -fx-border-width: 1;
+    -fx-border-radius: 2;
+    -fx-background-radius: 2;
+}
+
+.details-title {
+    -fx-font-family: "Segoe UI Semibold";
+    -fx-font-size: 12px;
+    -fx-text-fill: black;
+}
+
+.details-box {
+    -fx-border-color: #1f1f1f;
+    -fx-border-width: 1;
+    -fx-border-radius: 4;
+    -fx-background-radius: 4;
+    -fx-background-color: transparent;
+    -fx-padding: 8;
+    -fx-min-width: 180;
 }
