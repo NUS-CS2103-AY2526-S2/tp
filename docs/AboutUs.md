@@ -1,59 +1,59 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Quek Syn Hui
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/synh.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](https://github.com/synh)]
 
 * Role: Developer
-* Responsibilities: Data
 
-### Jean Doe
+### Zhuo Xuan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/zx-2003.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/zx-2003)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Role: Team Member
 
-### James Doe
+### Linq Herng
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/linqwithq.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/LinqWithQ)]
+
+* Osu! player
+* Scuba diver
+* Role: IDK
+* Responsibilities: NOTHING
+
+### keiran0
+
+<img src="images/keiran0.png" width="200px">
+
+[[github](http://github.com/keiran0)]
+
+* Role: Student
+* Responsibilities: Pass cs2103t
+
+### Brendan Chong
+
+<img src="images/brendaan07.png" width="200px">
+
+[[github](http://github.com/brendaan07)]
 
 * Role: Developer
 * Responsibilities: UI
+
+
