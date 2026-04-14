@@ -1,0 +1,14 @@
+{
+  "persons": [ {
+    "name": "Alice Pauline",
+    "phone": "94351253",
+    "email": "alice@example.com",
+    "address": "123, Jurong West Ave 6, #08-111",
+    "tags": [ "friends" ]
+  }, {
+    "name": "Sarah Teo",
+    "phone": "91234567",
+    "email": "ALICE@EXAMPLE.COM",
+    "address": "31 Bukit Batok St 11"
+  } ]
+}

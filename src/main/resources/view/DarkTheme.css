@@ -81,6 +81,11 @@
     -fx-border-color: transparent transparent transparent #4d4d4d;
 }
 
+.split-pane:vertical .split-pane-divider {
+    -fx-background-color: derive(#1d1d1d, 40%);
+    -fx-border-color: #4d4d4d transparent transparent transparent;
+}
+
 .split-pane {
     -fx-border-radius: 1;
     -fx-border-width: 1;
@@ -148,7 +153,8 @@
 
 .result-display {
     -fx-background-color: transparent;
-    -fx-font-family: "Segoe UI Light";
+    /* Use a monospace font so stats ASCII graphs align correctly. */
+    -fx-font-family: "Consolas";
     -fx-font-size: 13pt;
     -fx-text-fill: white;
 }
@@ -310,6 +316,7 @@
 #cardPane {
     -fx-background-color: transparent;
     -fx-border-width: 0;
+    -fx-padding: 2 0 2 0;
 }
 
 #commandTypeLabel {
@@ -337,6 +344,10 @@
     -fx-background-radius: 0;
 }
 
+#resultDisplay .corner {
+    -fx-background-color: #383838;
+}
+
 #tags {
     -fx-hgap: 7;
     -fx-vgap: 3;
@@ -345,7 +356,7 @@
 #tags .label {
     -fx-text-fill: white;
     -fx-background-color: #3e7b91;
-    -fx-padding: 1 3 1 3;
+    -fx-padding: 2 6 2 6;
     -fx-border-radius: 2;
     -fx-background-radius: 2;
     -fx-font-size: 11;

@@ -1,6 +1,8 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.Map;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
@@ -45,6 +47,26 @@ public interface Model {
     void setAddressBookFilePath(Path addressBookFilePath);
 
     /**
+     * Returns the configured command aliases.
+     */
+    Map<String, String> getCommandAliases();
+
+    /**
+     * Returns true if the alias exists.
+     */
+    boolean hasCommandAlias(String shortName);
+
+    /**
+     * Creates or updates the alias mapping.
+     */
+    void setCommandAlias(String shortName, String template);
+
+    /**
+     * Removes the alias mapping.
+     */
+    void removeCommandAlias(String shortName);
+
+    /**
      * Replaces address book data with the data in {@code addressBook}.
      */
     void setAddressBook(ReadOnlyAddressBook addressBook);
@@ -64,6 +86,12 @@ public interface Model {
     void deletePerson(Person target);
 
     /**
+     * Restores the given person.
+     * The person must exist in the deleted persons list.
+     */
+    void restorePerson(Person target);
+
+    /**
      * Adds the given person.
      * {@code person} must not already exist in the address book.
      */
@@ -76,12 +104,45 @@ public interface Model {
      */
     void setPerson(Person target, Person editedPerson);
 
-    /** Returns an unmodifiable view of the filtered person list */
-    ObservableList<Person> getFilteredPersonList();
+    /**
+     * Deletes all persons in the address book.
+     */
+    void deleteAllPersons();
+
+    /** Returns an unmodifiable view of the filtered kept person list */
+    ObservableList<Person> getFilteredKeptPersonList();
+
+    /** Returns an unmodifiable view of the full kept person list. */
+    ObservableList<Person> getKeptPersonList();
+
+    /** Returns an unmodifiable view of the filtered deleted person list */
+    ObservableList<Person> getFilteredDeletedPersonList();
 
     /**
      * Updates the filter of the filtered person list to filter by the given {@code predicate}.
      * @throws NullPointerException if {@code predicate} is null.
      */
-    void updateFilteredPersonList(Predicate<Person> predicate);
+    void updateFilteredKeptPersonList(Predicate<Person> predicate);
+
+    /**
+     * Updates the filter of the filtered deleted person list to filter by the given {@code predicate}.
+     * @throws NullPointerException if {@code predicate} is null.
+     */
+    void updateFilteredDeletedPersonList(Predicate<Person> predicate);
+
+    /**
+     * Updates the sorting of the filtered person list using the given {@code comparator}.
+     * A {@code null} comparator removes sorting and restores the original order.
+     */
+    void updateSortedPersonList(Comparator<Person> comparator);
+
+    /**
+     * Returns the last successfully executed command text, or null if none.
+     */
+    String getLastCommandText();
+
+    /**
+     * Sets the last successfully executed command text.
+     */
+    void setLastCommandText(String commandText);
 }

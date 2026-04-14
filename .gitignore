@@ -8,6 +8,12 @@ src/main/resources/docs/
 /out/
 /*.iml
 
+# Claude Code
+/.claude/
+
+# VSCode files
+/.vscode/
+
 # Storage/log files
 /data/
 /config.json

@@ -5,6 +5,7 @@ import static seedu.address.logic.commands.ExitCommand.MESSAGE_EXIT_ACKNOWLEDGEM
 
 import org.junit.jupiter.api.Test;
 
+import seedu.address.logic.PersonListView;
 import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 
@@ -13,8 +14,18 @@ public class ExitCommandTest {
     private Model expectedModel = new ModelManager();
 
     @Test
-    public void execute_exit_success() {
-        CommandResult expectedCommandResult = new CommandResult(MESSAGE_EXIT_ACKNOWLEDGEMENT, false, true);
-        assertCommandSuccess(new ExitCommand(), model, expectedCommandResult, expectedModel);
+    public void execute_exitViewingKeptPersons_success() {
+        CommandResult expectedCommandResult = new CommandResult(
+                MESSAGE_EXIT_ACKNOWLEDGEMENT, PersonListView.KEPT_PERSONS, false, true);
+        assertCommandSuccess(new ExitCommand(), model, PersonListView.KEPT_PERSONS,
+                expectedCommandResult, expectedModel);
+    }
+
+    @Test
+    public void execute_exitViewingDeletedPersons_success() {
+        CommandResult expectedCommandResult = new CommandResult(
+                MESSAGE_EXIT_ACKNOWLEDGEMENT, PersonListView.DELETED_PERSONS, false, true);
+        assertCommandSuccess(new ExitCommand(), model, PersonListView.DELETED_PERSONS,
+                expectedCommandResult, expectedModel);
     }
 }

@@ -42,6 +42,11 @@ public class TypicalPersons {
     public static final Person GEORGE = new PersonBuilder().withName("George Best").withPhone("9482442")
             .withEmail("anna@example.com").withAddress("4th street").build();
 
+    public static final Person YVETTE = new PersonBuilder().withName("Yvette Young").withPhone("90902468")
+            .withEmail("yvette@example.com").withAddress("4th street").build();
+    public static final Person ZANE = new PersonBuilder().withName("Zane Meier").withPhone("97536767")
+            .withEmail("zanem@example.com").withAddress("green lane").build();
+
     // Manually added
     public static final Person HOON = new PersonBuilder().withName("Hoon Meier").withPhone("8482424")
             .withEmail("stefan@example.com").withAddress("little india").build();
@@ -55,7 +60,7 @@ public class TypicalPersons {
             .withEmail(VALID_EMAIL_BOB).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND, VALID_TAG_FRIEND)
             .build();
 
-    public static final String KEYWORD_MATCHING_MEIER = "Meier"; // A keyword that matches MEIER
+    public static final String SEARCH_TERM_MATCHING_MEIER = "Meier"; // A search term that matches MEIER
 
     private TypicalPersons() {} // prevents instantiation
 
@@ -67,10 +72,17 @@ public class TypicalPersons {
         for (Person person : getTypicalPersons()) {
             ab.addPerson(person);
         }
+        for (Person person : getTypicalDeletedPersons()) {
+            ab.addDeletedPerson(person);
+        }
         return ab;
     }
 
     public static List<Person> getTypicalPersons() {
         return new ArrayList<>(Arrays.asList(ALICE, BENSON, CARL, DANIEL, ELLE, FIONA, GEORGE));
+    }
+
+    public static List<Person> getTypicalDeletedPersons() {
+        return new ArrayList<>(Arrays.asList(YVETTE, ZANE));
     }
 }

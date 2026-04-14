@@ -1,9 +1,12 @@
 package seedu.address.ui;
 
+import static java.util.Objects.requireNonNull;
+
 import java.util.logging.Logger;
 
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
+import javafx.scene.control.Label;
 import javafx.scene.control.ListCell;
 import javafx.scene.control.ListView;
 import javafx.scene.layout.Region;
@@ -18,15 +21,35 @@ public class PersonListPanel extends UiPart<Region> {
     private final Logger logger = LogsCenter.getLogger(PersonListPanel.class);
 
     @FXML
+    private Label personListStatus;
+
+    @FXML
     private ListView<Person> personListView;
 
     /**
-     * Creates a {@code PersonListPanel} with the given {@code ObservableList}.
+     * Creates a {@code PersonListPanel} with the given status text and {@code ObservableList}.
      */
-    public PersonListPanel(ObservableList<Person> personList) {
+    public PersonListPanel(String status, ObservableList<Person> personList) {
         super(FXML);
-        personListView.setItems(personList);
+        requireNonNull(status);
+        requireNonNull(personList);
+
+        setPersonListStatus(status);
+
+        personListView.setPlaceholder(new Label("No contacts to display."));
+        setPersonList(personList);
         personListView.setCellFactory(listView -> new PersonListViewCell());
+    }
+
+    public void setPersonListStatus(String status) {
+        personListStatus.setText(status);
+    }
+
+    /**
+     * Rebinds this panel to display a different filtered list.
+     */
+    public void setPersonList(ObservableList<Person> personList) {
+        personListView.setItems(personList);
     }
 
     /**
@@ -45,5 +68,4 @@ public class PersonListPanel extends UiPart<Region> {
             }
         }
     }
-
 }

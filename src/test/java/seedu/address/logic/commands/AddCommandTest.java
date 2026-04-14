@@ -4,12 +4,15 @@ import static java.util.Objects.requireNonNull;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_PHONE_AMY;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
+import java.util.Map;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
@@ -17,6 +20,7 @@ import org.junit.jupiter.api.Test;
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.logic.Messages;
+import seedu.address.logic.PersonListView;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
@@ -25,6 +29,9 @@ import seedu.address.model.ReadOnlyUserPrefs;
 import seedu.address.model.person.Person;
 import seedu.address.testutil.PersonBuilder;
 
+/**
+ * Reused from Codex suggestions upon providing specifications
+ */
 public class AddCommandTest {
 
     @Test
@@ -37,11 +44,37 @@ public class AddCommandTest {
         ModelStubAcceptingPersonAdded modelStub = new ModelStubAcceptingPersonAdded();
         Person validPerson = new PersonBuilder().build();
 
-        CommandResult commandResult = new AddCommand(validPerson).execute(modelStub);
+        CommandResult commandResult = new AddCommand(validPerson).execute(modelStub, PersonListView.KEPT_PERSONS);
 
         assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPerson)),
                 commandResult.getFeedbackToUser());
         assertEquals(Arrays.asList(validPerson), modelStub.personsAdded);
+    }
+    @Test
+    public void execute_personWithRoleAndNotesAcceptedByModel_addSuccessful() throws Exception {
+        ModelStubAcceptingPersonAdded modelStub = new ModelStubAcceptingPersonAdded();
+        Person validPerson = new PersonBuilder()
+                .withName("John Tan")
+                .withPhone("91234567")
+                .withEmail("johntan@example.com")
+                .withAddress("123 Clementi Road")
+                .withRole("Coordinator")
+                .withNotes("Prefers morning shifts")
+                .build();
+
+        CommandResult commandResult = new AddCommand(validPerson).execute(modelStub, PersonListView.KEPT_PERSONS);
+
+        assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPerson)),
+                commandResult.getFeedbackToUser());
+        assertEquals(Arrays.asList(validPerson), modelStub.personsAdded);
+    }
+
+    private void assertThrowsExceptionForDuplicatePerson(AddCommand command, Model model) {
+        // Using a lambda as an argument on a new line
+        // CHECKSTYLE.OFF: SeparatorWrap
+        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON,
+                () -> command.execute(model, PersonListView.KEPT_PERSONS));
+        // CHECKSTYLE.ON: SeparatorWrap
     }
 
     @Test
@@ -50,7 +83,49 @@ public class AddCommandTest {
         AddCommand addCommand = new AddCommand(validPerson);
         ModelStub modelStub = new ModelStubWithPerson(validPerson);
 
-        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, () -> addCommand.execute(modelStub));
+        assertThrowsExceptionForDuplicatePerson(addCommand, modelStub);
+    }
+
+    @Test
+    public void execute_duplicatePersonByPhone_throwsCommandException() {
+        Person existingPerson = new PersonBuilder().build();
+        Person duplicateByPhone = new PersonBuilder(existingPerson)
+                .withName("Noah Lim")
+                .withEmail("noah.lim@example.com")
+                .build();
+        AddCommand addCommand = new AddCommand(duplicateByPhone);
+        ModelStub modelStub = new ModelStubWithPerson(existingPerson);
+
+        assertThrowsExceptionForDuplicatePerson(addCommand, modelStub);
+    }
+
+    @Test
+    public void execute_duplicatePersonByEmailIgnoringCase_throwsCommandException() {
+        Person existingPerson = new PersonBuilder().build();
+        Person duplicateByEmail = new PersonBuilder(existingPerson)
+                .withName("Sarah Teo")
+                .withPhone(VALID_PHONE_AMY)
+                .withEmail(existingPerson.getEmail().value.toUpperCase())
+                .build();
+        AddCommand addCommand = new AddCommand(duplicateByEmail);
+        ModelStub modelStub = new ModelStubWithPerson(existingPerson);
+
+        assertThrowsExceptionForDuplicatePerson(addCommand, modelStub);
+    }
+
+    @Test
+    public void execute_duplicatePersonByPhoneAndEmail_throwsCommandException() {
+        Person existingPerson = new PersonBuilder().build();
+        Person duplicateByPhoneAndEmail = new PersonBuilder(existingPerson)
+                .withName("Alicia Goh")
+                .withAddress("18 Toa Payoh Lor 7")
+                .withRole("Outreach Volunteer")
+                .withNotes("Can support weekend events")
+                .build();
+        AddCommand addCommand = new AddCommand(duplicateByPhoneAndEmail);
+        ModelStub modelStub = new ModelStubWithPerson(existingPerson);
+
+        assertThrowsExceptionForDuplicatePerson(addCommand, modelStub);
     }
 
     @Test
@@ -119,6 +194,26 @@ public class AddCommandTest {
         }
 
         @Override
+        public Map<String, String> getCommandAliases() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean hasCommandAlias(String shortName) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setCommandAlias(String shortName, String template) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void removeCommandAlias(String shortName) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
         public void addPerson(Person person) {
             throw new AssertionError("This method should not be called.");
         }
@@ -144,17 +239,57 @@ public class AddCommandTest {
         }
 
         @Override
+        public void restorePerson(Person target) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
         public void setPerson(Person target, Person editedPerson) {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
-        public ObservableList<Person> getFilteredPersonList() {
+        public void deleteAllPersons() {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
-        public void updateFilteredPersonList(Predicate<Person> predicate) {
+        public ObservableList<Person> getFilteredKeptPersonList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public ObservableList<Person> getKeptPersonList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public ObservableList<Person> getFilteredDeletedPersonList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateFilteredKeptPersonList(Predicate<Person> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateFilteredDeletedPersonList(Predicate<Person> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateSortedPersonList(Comparator<Person> comparator) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public String getLastCommandText() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setLastCommandText(String commandText) {
             throw new AssertionError("This method should not be called.");
         }
     }
