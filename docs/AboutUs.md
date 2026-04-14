@@ -1,59 +1,61 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Keith Cheng
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/keithcheng22.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[homepage](https://keithcheng.vercel.app/)]
+[[github](https://github.com/KeithCheng22)]
 
-* Role: Project Advisor
+<!-- [[portfolio](team/johndoe.md)] -->
 
-### Jane Doe
+- Role: Project Advisor
 
-<img src="images/johndoe.png" width="200px">
+### Nivanth Naricitty
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+<img src="images/nivanthn.png" width="200px">
 
-* Role: Team Lead
-* Responsibilities: UI
+[[github](http://github.com/nivanthn)]
 
-### Johnny Doe
+- Role: Team Member
+- Responsibilities: UI, Data
 
-<img src="images/johndoe.png" width="200px">
+### Kim Suhan
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+<img src="images/suhankim96.png" width="200px">
 
-* Role: Developer
-* Responsibilities: Data
+[[github](https://github.com/SuhanKim96)]
 
-### Jean Doe
+- Role: Developer
+- Responsibilities: Data
 
-<img src="images/johndoe.png" width="200px">
+### Keison Tan
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+<img src="images/ke1st.png" width="200px">
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+[[github](http://github.com/Ke1sT)]
+<!--[[portfolio](team/johndoe.md)]-->
 
-### James Doe
+- Role: Developer
+- Responsibilities: Dev Ops + Threading
 
-<img src="images/johndoe.png" width="200px">
+### Chan Jan Hoe
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+<img src="images/nusoffisher.png" width="200px">
 
-* Role: Developer
-* Responsibilities: UI
+[[github](http://github.com/NUSOffisher)]
+<!-- [[portfolio](team/johndoe.md)] -->
+
+- Role: Developer
+- Responsibilities: UI

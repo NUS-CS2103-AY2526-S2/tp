@@ -14,11 +14,14 @@ Class UserPrefs
 
 Class UniquePersonList
 Class Person
-Class Address
+Class Status
 Class Email
 Class Name
 Class Phone
-Class Tag
+Class Role
+Class Rating
+Class ReferralStatus
+Class Details
 
 Class I #FFFFFF
 }
@@ -40,15 +43,21 @@ UniquePersonList --> "~* all" Person
 Person *--> Name
 Person *--> Phone
 Person *--> Email
-Person *--> Address
-Person *--> "*" Tag
+Person *--> Status
+Person *--> Rating
+Person *--> ReferralStatus
+Person *--> Details
+Person *--> "*" Role
 
 Person -[hidden]up--> I
 UniquePersonList -[hidden]right-> I
 
 Name -[hidden]right-> Phone
-Phone -[hidden]right-> Address
-Address -[hidden]right-> Email
+Phone -[hidden]right-> Status
+Status -[hidden]right-> Email
+Email -[hidden]right-> Rating
+Rating -[hidden]right-> ReferralStatus
+ReferralStatus -[hidden]right-> Details
 
 ModelManager --> "~* filtered" Person
 @enduml

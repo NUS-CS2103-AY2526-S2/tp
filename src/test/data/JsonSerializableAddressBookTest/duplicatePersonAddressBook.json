@@ -3,12 +3,20 @@
     "name": "Alice Pauline",
     "phone": "94351253",
     "email": "alice@example.com",
-    "address": "123, Jurong West Ave 6, #08-111",
-    "tags": [ "friends" ]
+    "rating": "8.0",
+    "status": "123, Jurong West Ave 6, #08-111",
+    "roles": [ "friends" ],
+    "referralStatus": "REFERRED",
+    "detail" : "Met at career fair",
+    "createdAt" : "2026-03-31T12:34:10.221401300"
   }, {
     "name": "Alice Pauline",
     "phone": "94351253",
     "email": "pauline@example.com",
-    "address": "4th street"
+    "rating": "3.0",
+    "status": "4th street",
+    "referralStatus": "REFERRED",
+    "detail" : "Met at career fair",
+    "createdAt" : "2026-03-31T12:34:10.221401300"
   } ]
 }
