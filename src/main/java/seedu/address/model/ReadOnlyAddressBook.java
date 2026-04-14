@@ -1,17 +1,19 @@
 package seedu.address.model;
 
 import javafx.collections.ObservableList;
-import seedu.address.model.person.Person;
+import seedu.address.model.assessment.Assessment;
+import seedu.address.model.course.Course;
+import seedu.address.model.grade.Grade;
 
 /**
  * Unmodifiable view of an address book
  */
 public interface ReadOnlyAddressBook {
 
-    /**
-     * Returns an unmodifiable view of the persons list.
-     * This list will not contain any duplicate persons.
-     */
-    ObservableList<Person> getPersonList();
+    ObservableList<Assessment> getAssessmentList();
+
+    ObservableList<Grade> getGradeList();
+
+    ObservableList<Course> getCourseList();
 
 }

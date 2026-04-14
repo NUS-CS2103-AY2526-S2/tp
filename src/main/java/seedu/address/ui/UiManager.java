@@ -20,7 +20,7 @@ public class UiManager implements Ui {
     public static final String ALERT_DIALOG_PANE_FIELD_ID = "alertDialogPane";
 
     private static final Logger logger = LogsCenter.getLogger(UiManager.class);
-    private static final String ICON_APPLICATION = "/images/address_book_32.png";
+    private static final String ICON_APPLICATION = "/images/gradebookplus_logo.png";
 
     private Logic logic;
     private MainWindow mainWindow;
@@ -41,6 +41,7 @@ public class UiManager implements Ui {
 
         try {
             mainWindow = new MainWindow(primaryStage, logic);
+            mainWindow.centerWindowOnScreen();
             mainWindow.show(); //This should be called before creating other UI parts
             mainWindow.fillInnerParts();
 
@@ -72,6 +73,18 @@ public class UiManager implements Ui {
         alert.setContentText(contentText);
         alert.getDialogPane().setId(ALERT_DIALOG_PANE_FIELD_ID);
         alert.showAndWait();
+    }
+
+    /**
+     * Shows a warning alert dialog with {@code title} and error message,
+     * {@code contentText}.
+     * @param contentText
+     */
+    public void showStartupWarning(String contentText) {
+        showAlertDialogAndWait(AlertType.WARNING,
+                "Data File Problem",
+                "Could not load saved data",
+                contentText);
     }
 
     /**

@@ -5,8 +5,8 @@ skinparam ArrowFontStyle plain
 box Logic LOGIC_COLOR_T1
 participant ":LogicManager" as LogicManager LOGIC_COLOR
 participant ":AddressBookParser" as AddressBookParser LOGIC_COLOR
-participant ":DeleteCommandParser" as DeleteCommandParser LOGIC_COLOR
-participant "d:DeleteCommand" as DeleteCommand LOGIC_COLOR
+participant ":RemoveCourseCommandParser" as RemoveCourseCommandParser LOGIC_COLOR
+participant "cmd:RemoveCourseCommand" as RemoveCourseCommand LOGIC_COLOR
 participant "r:CommandResult" as CommandResult LOGIC_COLOR
 end box
 
@@ -14,57 +14,61 @@ box Model MODEL_COLOR_T1
 participant "m:Model" as Model MODEL_COLOR
 end box
 
-[-> LogicManager : execute("delete 1")
+[-> LogicManager : execute("removecourse c/CS2103T")
 activate LogicManager
 
-LogicManager -> AddressBookParser : parseCommand("delete 1")
+LogicManager -> AddressBookParser : parseCommand("removecourse c/CS2103T")
 activate AddressBookParser
 
-create DeleteCommandParser
-AddressBookParser -> DeleteCommandParser
-activate DeleteCommandParser
+create RemoveCourseCommandParser
+AddressBookParser -> RemoveCourseCommandParser
+activate RemoveCourseCommandParser
 
-DeleteCommandParser --> AddressBookParser
-deactivate DeleteCommandParser
+RemoveCourseCommandParser --> AddressBookParser
+deactivate RemoveCourseCommandParser
 
-AddressBookParser -> DeleteCommandParser : parse("1")
-activate DeleteCommandParser
+AddressBookParser -> RemoveCourseCommandParser : parse(" c/CS2103T")
+activate RemoveCourseCommandParser
 
-create DeleteCommand
-DeleteCommandParser -> DeleteCommand
-activate DeleteCommand
+create RemoveCourseCommand
+RemoveCourseCommandParser -> RemoveCourseCommand
+activate RemoveCourseCommand
 
-DeleteCommand --> DeleteCommandParser :
-deactivate DeleteCommand
+RemoveCourseCommand --> RemoveCourseCommandParser
+deactivate RemoveCourseCommand
 
-DeleteCommandParser --> AddressBookParser : d
-deactivate DeleteCommandParser
-'Hidden arrow to position the destroy marker below the end of the activation bar.
-DeleteCommandParser -[hidden]-> AddressBookParser
-destroy DeleteCommandParser
+RemoveCourseCommandParser --> AddressBookParser : cmd
+deactivate RemoveCourseCommandParser
 
-AddressBookParser --> LogicManager : d
+AddressBookParser --> LogicManager : cmd
 deactivate AddressBookParser
 
-LogicManager -> DeleteCommand : execute(m)
-activate DeleteCommand
+LogicManager -> RemoveCourseCommand : execute(m)
+activate RemoveCourseCommand
 
-DeleteCommand -> Model : deletePerson(1)
+RemoveCourseCommand -> Model : hasCourse("CS2103T")
 activate Model
-
-Model --> DeleteCommand
+Model --> RemoveCourseCommand : true
 deactivate Model
 
-create CommandResult
-DeleteCommand -> CommandResult
-activate CommandResult
+alt course does not exist
+    RemoveCourseCommand --> LogicManager : throws CommandException
+else valid course code(s)
+    RemoveCourseCommand -> Model : removeCourse(new Course("CS2103T"))
+    activate Model
+    Model --> RemoveCourseCommand
+    deactivate Model
 
-CommandResult --> DeleteCommand
-deactivate CommandResult
+    create CommandResult
+    RemoveCourseCommand -> CommandResult : CommandResult(successMessage)
+    activate CommandResult
+    CommandResult --> RemoveCourseCommand
+    deactivate CommandResult
 
-DeleteCommand --> LogicManager : r
-deactivate DeleteCommand
+    RemoveCourseCommand --> LogicManager : r
+end
 
-[<--LogicManager
+deactivate RemoveCourseCommand
+[<-- LogicManager
 deactivate LogicManager
 @enduml

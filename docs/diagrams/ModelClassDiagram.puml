@@ -4,51 +4,32 @@ skinparam arrowThickness 1.1
 skinparam arrowColor MODEL_COLOR
 skinparam classBackgroundColor MODEL_COLOR
 
-Package Model as ModelPackage <<Rectangle>>{
-Class "<<interface>>\nReadOnlyAddressBook" as ReadOnlyAddressBook
-Class "<<interface>>\nReadOnlyUserPrefs" as ReadOnlyUserPrefs
-Class "<<interface>>\nModel" as Model
-Class AddressBook
-Class ModelManager
-Class UserPrefs
+package Model as ModelPackage <<Rectangle>> {
+    class "<<interface>>\nReadOnlyAddressBook" as ReadOnlyAddressBook
+    class "<<interface>>\nReadOnlyUserPrefs" as ReadOnlyUserPrefs
+    class "<<interface>>\nModel" as Model
 
-Class UniquePersonList
-Class Person
-Class Address
-Class Email
-Class Name
-Class Phone
-Class Tag
-
-Class I #FFFFFF
+    class AddressBook
+    class ModelManager
+    class UserPrefs
+    enum DisplayMode
 }
 
-Class HiddenOutside #FFFFFF
-HiddenOutside ..> Model
-
 AddressBook .up.|> ReadOnlyAddressBook
-
-ModelManager .up.|> Model
-Model .right.> ReadOnlyUserPrefs
-Model .left.> ReadOnlyAddressBook
-ModelManager -left-> "1" AddressBook
-ModelManager -right-> "1" UserPrefs
 UserPrefs .up.|> ReadOnlyUserPrefs
+ModelManager .up.|> Model
 
-AddressBook *--> "1" UniquePersonList
-UniquePersonList --> "~* all" Person
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
-Person *--> "*" Tag
+Model .left.> ReadOnlyAddressBook
+Model .right.> ReadOnlyUserPrefs
 
-Person -[hidden]up--> I
-UniquePersonList -[hidden]right-> I
+ModelManager --> "1" AddressBook
+ModelManager --> "1" UserPrefs
+ModelManager --> "1" DisplayMode
 
-Name -[hidden]right-> Phone
-Phone -[hidden]right-> Address
-Address -[hidden]right-> Email
-
-ModelManager --> "~* filtered" Person
+note right of ModelManager
+Maintains filtered views used by the UI
+for courses, students, assessments, and grades.
+These filtered collections are omitted
+from the class diagram for simplicity.
+end note
 @enduml

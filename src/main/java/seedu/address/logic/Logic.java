@@ -1,14 +1,19 @@
 package seedu.address.logic;
 
 import java.nio.file.Path;
+import java.util.Optional;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.DisplayMode;
 import seedu.address.model.ReadOnlyAddressBook;
-import seedu.address.model.person.Person;
+import seedu.address.model.assessment.Assessment;
+import seedu.address.model.course.Course;
+import seedu.address.model.grade.Grade;
+import seedu.address.model.student.Student;
 
 /**
  * API of the Logic component
@@ -30,9 +35,6 @@ public interface Logic {
      */
     ReadOnlyAddressBook getAddressBook();
 
-    /** Returns an unmodifiable view of the filtered list of persons */
-    ObservableList<Person> getFilteredPersonList();
-
     /**
      * Returns the user prefs' address book file path.
      */
@@ -47,4 +49,22 @@ public interface Logic {
      * Set the user prefs' GUI settings.
      */
     void setGuiSettings(GuiSettings guiSettings);
+
+    // =========== Student GUI display state ====================================================
+
+    ObservableList<Student> getFilteredStudentList();
+
+    ObservableList<Course> getFilteredCourseList();
+
+    ObservableList<Course> getDetailedCourseList();
+
+    Optional<String> getCurrentCourseForDisplay();
+
+    // =========== Assessment / Grade GUI display state ========================================
+
+    ObservableList<Assessment> getFilteredAssessmentList();
+
+    ObservableList<Grade> getFilteredGradeList();
+
+    DisplayMode getDisplayMode();
 }

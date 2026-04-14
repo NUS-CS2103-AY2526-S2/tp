@@ -11,7 +11,9 @@ import com.fasterxml.jackson.annotation.JsonRootName;
 import seedu.address.commons.exceptions.IllegalValueException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.ReadOnlyAddressBook;
-import seedu.address.model.person.Person;
+import seedu.address.model.assessment.Assessment;
+import seedu.address.model.course.Course;
+import seedu.address.model.grade.Grade;
 
 /**
  * An Immutable AddressBook that is serializable to JSON format.
@@ -19,25 +21,46 @@ import seedu.address.model.person.Person;
 @JsonRootName(value = "addressbook")
 class JsonSerializableAddressBook {
 
-    public static final String MESSAGE_DUPLICATE_PERSON = "Persons list contains duplicate person(s).";
+    public static final String MESSAGE_DUPLICATE_ASSESSMENT = "Assessments list contains duplicate assessment(s).";
+    public static final String MESSAGE_DUPLICATE_GRADE = "Grades list contains duplicate grade(s).";
+    public static final String MESSAGE_DUPLICATE_COURSE = "Courses list contains duplicate course(s).";
 
-    private final List<JsonAdaptedPerson> persons = new ArrayList<>();
+    private final List<JsonAdaptedAssessment> assessments = new ArrayList<>();
+    private final List<JsonAdaptedGrade> grades = new ArrayList<>();
+    private final List<JsonAdaptedCourse> courses = new ArrayList<>();
 
     /**
-     * Constructs a {@code JsonSerializableAddressBook} with the given persons.
+     * Constructs a {@code JsonSerializableAddressBook} with the given data.
      */
     @JsonCreator
-    public JsonSerializableAddressBook(@JsonProperty("persons") List<JsonAdaptedPerson> persons) {
-        this.persons.addAll(persons);
+    public JsonSerializableAddressBook(
+            @JsonProperty("assessments") List<JsonAdaptedAssessment> assessments,
+            @JsonProperty("grades") List<JsonAdaptedGrade> grades,
+            @JsonProperty("courses") List<JsonAdaptedCourse> courses) {
+        if (assessments != null) {
+            this.assessments.addAll(assessments);
+        }
+        if (grades != null) {
+            this.grades.addAll(grades);
+        }
+        if (courses != null) {
+            this.courses.addAll(courses);
+        }
     }
 
     /**
      * Converts a given {@code ReadOnlyAddressBook} into this class for Jackson use.
-     *
-     * @param source future changes to this will not affect the created {@code JsonSerializableAddressBook}.
      */
     public JsonSerializableAddressBook(ReadOnlyAddressBook source) {
-        persons.addAll(source.getPersonList().stream().map(JsonAdaptedPerson::new).collect(Collectors.toList()));
+        assessments.addAll(source.getAssessmentList().stream()
+                .map(JsonAdaptedAssessment::new)
+                .collect(Collectors.toList()));
+        grades.addAll(source.getGradeList().stream()
+                .map(JsonAdaptedGrade::new)
+                .collect(Collectors.toList()));
+        courses.addAll(source.getCourseList().stream()
+                .map(JsonAdaptedCourse::new)
+                .collect(Collectors.toList()));
     }
 
     /**
@@ -47,13 +70,31 @@ class JsonSerializableAddressBook {
      */
     public AddressBook toModelType() throws IllegalValueException {
         AddressBook addressBook = new AddressBook();
-        for (JsonAdaptedPerson jsonAdaptedPerson : persons) {
-            Person person = jsonAdaptedPerson.toModelType();
-            if (addressBook.hasPerson(person)) {
-                throw new IllegalValueException(MESSAGE_DUPLICATE_PERSON);
+
+        for (JsonAdaptedAssessment jsonAdaptedAssessment : assessments) {
+            Assessment assessment = jsonAdaptedAssessment.toModelType();
+            if (addressBook.hasAssessment(assessment)) {
+                throw new IllegalValueException(MESSAGE_DUPLICATE_ASSESSMENT);
             }
-            addressBook.addPerson(person);
+            addressBook.addAssessment(assessment);
         }
+
+        for (JsonAdaptedGrade jsonAdaptedGrade : grades) {
+            Grade grade = jsonAdaptedGrade.toModelType();
+            if (addressBook.hasGrade(grade)) {
+                throw new IllegalValueException(MESSAGE_DUPLICATE_GRADE);
+            }
+            addressBook.addGrade(grade);
+        }
+
+        for (JsonAdaptedCourse jsonAdaptedCourse : courses) {
+            Course course = jsonAdaptedCourse.toModelType();
+            if (addressBook.hasCourse(course)) {
+                continue;
+            }
+            addressBook.addCourse(course);
+        }
+
         return addressBook;
     }
 

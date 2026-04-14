@@ -16,6 +16,7 @@ import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.DisplayMode;
 
 /**
  * The Main Window. Provides the basic application layout containing
@@ -27,13 +28,18 @@ public class MainWindow extends UiPart<Stage> {
 
     private final Logger logger = LogsCenter.getLogger(getClass());
 
-    private Stage primaryStage;
-    private Logic logic;
+    private final Stage primaryStage;
+    private final Logic logic;
 
     // Independent Ui parts residing in this Ui container
-    private PersonListPanel personListPanel;
+    private StudentListPanel studentListPanel;
+    private CourseListPanel courseListPanel;
+    private CourseDetailListPanel courseDetailListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private AssessmentListPanel assessmentListPanel;
+    private GradeListPanel gradeListPanel;
+    private OverviewPanel overviewPanel;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -55,19 +61,17 @@ public class MainWindow extends UiPart<Stage> {
      */
     public MainWindow(Stage primaryStage, Logic logic) {
         super(FXML, primaryStage);
-
-        // Set dependencies
         this.primaryStage = primaryStage;
         this.logic = logic;
 
-        // Configure the UI
         setWindowDefaultSize(logic.getGuiSettings());
-
         setAccelerators();
-
         helpWindow = new HelpWindow();
     }
 
+    /**
+     * Returns the primary stage.
+     */
     public Stage getPrimaryStage() {
         return primaryStage;
     }
@@ -78,6 +82,8 @@ public class MainWindow extends UiPart<Stage> {
 
     /**
      * Sets the accelerator of a MenuItem.
+     *
+     * @param menuItem the menu item
      * @param keyCombination the KeyCombination value of the accelerator
      */
     private void setAccelerator(MenuItem menuItem, KeyCombination keyCombination) {
@@ -92,7 +98,7 @@ public class MainWindow extends UiPart<Stage> {
          * consume function-key events. Because CommandBox contains a TextField, and
          * ResultDisplay contains a TextArea, thus some accelerators (e.g F1) will
          * not work when the focus is in them because the key event is consumed by
-         * the TextInputControl(s).
+         * the KeyCombination(s).
          *
          * For now, we add following event filter to capture such key events and open
          * help window purposely so to support accelerators even when focus is
@@ -110,8 +116,27 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
-        personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
+        studentListPanel = new StudentListPanel(logic.getFilteredStudentList());
+        courseListPanel = new CourseListPanel(
+                logic.getFilteredCourseList(),
+                logic.getAddressBook().getAssessmentList());
+        courseDetailListPanel = new CourseDetailListPanel(
+                logic.getDetailedCourseList(),
+                logic.getAddressBook().getAssessmentList());
+        assessmentListPanel = new AssessmentListPanel(logic.getFilteredAssessmentList());
+        gradeListPanel = new GradeListPanel(
+                logic.getFilteredGradeList(),
+                logic.getAddressBook().getAssessmentList(),
+                logic.getAddressBook().getCourseList());
+        overviewPanel = new OverviewPanel(logic);
+
+        personListPanelPlaceholder.getChildren().setAll(
+                studentListPanel.getRoot(),
+                courseListPanel.getRoot(),
+                courseDetailListPanel.getRoot(),
+                assessmentListPanel.getRoot(),
+                gradeListPanel.getRoot(),
+                overviewPanel.getRoot());
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
@@ -121,6 +146,50 @@ public class MainWindow extends UiPart<Stage> {
 
         CommandBox commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        updateListVisibility();
+    }
+
+    /**
+     * Updates which panel is visible based on the current display mode.
+     */
+    private void updateListVisibility() {
+        DisplayMode displayMode = logic.getDisplayMode();
+
+        boolean showStudents = displayMode == DisplayMode.STUDENTS;
+        boolean showCourses = displayMode == DisplayMode.COURSES;
+        boolean showCourseDetails = displayMode == DisplayMode.COURSE_DETAILS;
+        boolean showAssessments = displayMode == DisplayMode.ASSESSMENTS;
+        boolean showGrades = displayMode == DisplayMode.GRADES;
+        boolean showOverview = displayMode == DisplayMode.OVERVIEW;
+
+        studentListPanel.getRoot().setVisible(showStudents);
+        studentListPanel.getRoot().setManaged(showStudents);
+
+        courseListPanel.getRoot().setVisible(showCourses);
+        courseListPanel.getRoot().setManaged(showCourses);
+
+        courseDetailListPanel.getRoot().setVisible(showCourseDetails);
+        courseDetailListPanel.getRoot().setManaged(showCourseDetails);
+
+        assessmentListPanel.getRoot().setVisible(showAssessments);
+        assessmentListPanel.getRoot().setManaged(showAssessments);
+
+        gradeListPanel.getRoot().setVisible(showGrades);
+        gradeListPanel.getRoot().setManaged(showGrades);
+
+        overviewPanel.getRoot().setVisible(showOverview);
+        overviewPanel.getRoot().setManaged(showOverview);
+    }
+
+    /**
+     * Rebuilds the overview panel so it always shows the latest data.
+     */
+    private void refreshOverviewPanel() {
+        OverviewPanel newOverviewPanel = new OverviewPanel(logic);
+        int overviewIndex = personListPanelPlaceholder.getChildren().indexOf(overviewPanel.getRoot());
+        personListPanelPlaceholder.getChildren().set(overviewIndex, newOverviewPanel.getRoot());
+        overviewPanel = newOverviewPanel;
     }
 
     /**
@@ -147,6 +216,9 @@ public class MainWindow extends UiPart<Stage> {
         }
     }
 
+    /**
+     * Shows the primary stage.
+     */
     void show() {
         primaryStage.show();
     }
@@ -163,10 +235,6 @@ public class MainWindow extends UiPart<Stage> {
         primaryStage.hide();
     }
 
-    public PersonListPanel getPersonListPanel() {
-        return personListPanel;
-    }
-
     /**
      * Executes the command and returns the result.
      *
@@ -177,6 +245,9 @@ public class MainWindow extends UiPart<Stage> {
             CommandResult commandResult = logic.execute(commandText);
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
+
+            refreshOverviewPanel();
+            updateListVisibility();
 
             if (commandResult.isShowHelp()) {
                 handleHelp();
@@ -192,5 +263,12 @@ public class MainWindow extends UiPart<Stage> {
             resultDisplay.setFeedbackToUser(e.getMessage());
             throw e;
         }
+    }
+
+    /**
+     * Centers the window on the screen.
+     */
+    public void centerWindowOnScreen() {
+        primaryStage.centerOnScreen();
     }
 }
