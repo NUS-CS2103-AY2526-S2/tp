@@ -9,13 +9,16 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  */
 public class Address {
 
-    public static final String MESSAGE_CONSTRAINTS = "Addresses can take any values, and it should not be blank";
+    public static final String MESSAGE_CONSTRAINTS =
+            "Addresses should only contain alphanumeric characters, spaces, "
+            + "and the following special characters: #, _, comma, hyphen (-), period (.), apostrophe (')";
 
     /*
-     * The first character of the address must not be a whitespace,
-     * otherwise " " (a blank string) becomes a valid input.
+     * Address must start with an alphanumeric character or allowed special character (#, _, comma, hyphen, period,
+     * apostrophe). Subsequent characters may also include spaces.
+     * This prevents blank or whitespace-only inputs.
      */
-    public static final String VALIDATION_REGEX = "[^\\s].*";
+    public static final String VALIDATION_REGEX = "[a-zA-Z0-9#_,.\\-'][a-zA-Z0-9#_,.\\-' ]*";
 
     public final String value;
 
@@ -54,12 +57,12 @@ public class Address {
         }
 
         Address otherAddress = (Address) other;
-        return value.equals(otherAddress.value);
+        return value.equalsIgnoreCase(otherAddress.value);
     }
 
     @Override
     public int hashCode() {
-        return value.hashCode();
+        return value.toLowerCase().hashCode();
     }
 
 }

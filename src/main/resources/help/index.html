@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <title>NAB Offline User Guide</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/x-icon" href="./nab_app_logo.ico">
+    <link rel="stylesheet" href="index.css">
+</head>
+<body>
+<div class="container" id="top-of-guide">
+    <h1><b><i>NAB Offline User Guide</i></b></h1>
+    <p>NAB is a desktop app for <b>NUS students</b> to manage contacts across multiple modules, project groups, and CCAs,
+        <b>optimized for use</b> via a Command Line Interface (CLI) while still having the benefits of a <b>Graphical User Interface (GUI)</b>.
+        If you can type fast, NAB can help you organize and retrieve context-specific contacts and track events faster than traditional GUI apps.
+    </p>
+    <h4>What is covered in this offline guide?</h4>
+    <ol class="table-of-content">
+        <li><a href="#quick-utilities">Quick Utilities</a></li>
+        <li><a href="#feature-list-contact">Features: Contact Management</a></li>
+        <li><a href="#feature-list-event">Features: Event Management</a></li>
+        <li><a href="#data-and-storage">Features: Data and Storage</a></li>
+        <li><a href="#FAQ">FAQ</a></li>
+        <li><a href="#known-issue">Known Issues</a></li>
+        <li><a href="#command-summary">Command Summary</a></li>
+    </ol>
+
+    <!-- Quick Utility Section -->
+    <div>
+        <h1 id="quick-utilities">Quick Utilities</h1>
+        <h4>Table of Contents</h4>
+        <ol class="table-of-content">
+            <li><a href="#navigating-command-history">Navigating command history</a></li>
+            <li><a href="#copying-contact-information">Copying a contact's information</a></li>
+            <li><a href="#view-help">Viewing Help</a></li>
+            <li><a href="#exit">Exiting the Program</a></li>
+        </ol>
+        <div class="info-callout">
+            <div class="info-icon">i</div>
+            <div class="info-content">
+                <h4>Notes about the command format in Quick Utilities:</h4>
+                <ul>
+                    <li>Extraneous parameters for commands that do not take in parameters
+                        (such as <code>help</code>, <code>list</code>, <code>exit</code> and <code>clear</code>)
+                        will be ignored.
+                        <div class="command-box">
+                            <span class="code-comment"># This command will be interpreted as help<br></span>
+                            > help 123
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="feature-block">
+            <h2 class="feature-header" id="navigating-command-history">Navigating command history </h2>
+            <p>NAB keeps track of the commands you have entered, making it easier to reuse previous commands without typing them again.<br><br>
+                This feature allows you to use <b>arrow keys</b> while in the command box to navigate through previously entered commands for the current session.</p>
+            <ul class="table-of-content">
+                <li>Press ↑ to go back to older commands.</li>
+                <li>Press ↓ to go forward to more recent commands.</li>
+                <li>Pressing ↓ past the most recent history entry restores the text you were typing before you started navigating.</li>
+                <li>Command history is session-only and is not saved after you exit NAB.</li>
+            </ul>
+        </div>
+
+        <div class="feature-block">
+            <h2 class="feature-header" id="copying-contact-information">Copying a Contact's Information </h2>
+            <p> NAB allows you to copy a contact’s information, making it easier to reuse their details without typing them out manually.<br><br>
+                To copy a contact's details to your clipboard, <b>click on their contact card once to highlight it, then click it a second time to copy.</b>
+                This allows you to easily paste their information for use outside of NAB<br><br>
+                This feature allows you to copy the displayed information of a contact for use outside NAB.<br><br>
+                The copied text includes the following fields (optional fields that are not present are omitted):</p>
+            <ul class="table-of-content">
+                <li>Name</li>
+                <li>Phone number</li>
+                <li>Tags</li>
+                <li>Address</li>
+                <li>Email</li>
+            </ul>
+        </div>
+
+
+        <div class="feature-block">
+            <h2 class="feature-header" id="view-help">Viewing help: <code>help</code></h2>
+            <p>NAB provides quick access to both the online and offline versions of the User Guide,
+                allowing you to refer to it whenever you need guidance on NAB’s features and commands. <br><br>
+
+                This feature displays a message explaining how to access the online and offline help pages.</p>
+            <p>Format: <code>help</code></p>
+            <div class="command-box"> > help </div>
+        </div>
+
+        <div class="feature-block">
+            <h2 class="feature-header" id="exit">Exiting the program: <code>exit</code></h2>
+            <p>When it is time to say goodbye, NAB will not make it awkward. <br> <br>This feature closes the program and ends the current session.</p>
+            <p>Format: <code>exit</code></p>
+            <div class="command-box">
+                > exit
+            </div>
+        </div>
+    </div>
+
+    <!-- Features: Contact Management -->
+    <div>
+        <h1 id="feature-list-contact">Features: Contact Management</h1>
+        <h4>Table of Contents</h4>
+        <ol class="table-of-content">
+            <li><a href="#contact-parameter-constraint">Parameter constraints & format</a></li>
+            <li><a href="#user-disambiguation">User Disambiguation</a></li>
+            <li><a href="#adding-person">Adding a person</a></li>
+            <li><a href="#listing-person">Listing all persons</a></li>
+            <li><a href="#editing-person">Editing a person</a></li>
+            <li><a href="#finding-person">Finding persons by name</a></li>
+            <li><a href="#filtering-person">Filtering persons by context</a></li>
+            <li><a href="#pinning-person">Pinning a person</a></li>
+            <li><a href="#unpinning-person">Unpinning a person</a></li>
+            <li><a href="#tagging-person">Assigning tag(s) to person(s)</a></li>
+            <li><a href="#deleting-person">Deleting a person</a></li>
+            <li><a href="#clear">Clearing all entries</a></li>
+        </ol>
+        <div class="info-callout">
+            <div class="info-icon">i</div>
+            <div class="info-content">
+                <h4>Notes about the command format in Contact Management:</h4>
+                <ul>
+                    <li>Words in <code>UPPER_CASE</code> are the parameters to be supplied by the user.<br>
+                        e.g. in <code>add n/NAME</code>, <code>NAME</code> is a parameter which can be used as <code>add n/John Doe</code>.
+                    </li>
+
+                    <li>Items in square brackets are optional.<br>
+                        e.g. <code>n/NAME [t/TAG]</code> can be used as <code>n/John Doe t/friend</code> or as <code>n/John Doe</code>.
+                    </li>
+
+                    <li>Items with <code>...</code> after them can be used multiple times including zero times.<br>
+                        e.g. <code>[t/TAG]...</code> can be used as '<code> </code>'(i.e. 0 times), <code>t/friend</code>, <code>t/friend t/family</code>.
+                    </li>
+
+                    <li>Parameters can be in any order. (except <a href="#tagging-person">Assigning tag(s) to person(s)</a>)<br>
+                        e.g. if the command specifies <code>n/NAME p/PHONE_NUMBER</code>, <code>p/PHONE_NUMBER n/NAME</code> is also acceptable.
+                    </li>
+
+                    <li><code>NAME</code> and <code>TAG</code> are case-insensitive.
+                        <br>e.g. <code>t/Friends</code> and <code>t/friends</code> are treated as 1 unique tag.
+                        <br>Tags are stored and displayed in lowercase, so <code>t/Friends</code> will appear as <code>friends</code>.
+                        <br>e.g. <code>n/aLeX YeOH</code> will match <code>Alex Yeoh</code>
+                    </li>
+
+                    <li>Only full words will be matched.
+                        <br>e.g. <code>Han</code> will not match <code>Hans</code>.
+                    </li>
+                </ul>
+            </div>
+        </div>
+        <div class="feature-block">
+            <h2 class="feature-header" id="contact-parameter-constraint">Parameters constraints & format</h2>
+            <p>Before examining the individual commands for managing contacts, please refer to the formatting requirements
+                and constraints for each parameter. Unless stated otherwise, ensure all inputs adhere to the rules
+                stated in this section.</p>
+            <details class="parameter-requirements">
+                <summary>Parameters Requirements and Constraints</summary>
+                <div class="table-container">
+                    <table class="command-table">
+                        <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Format</th>
+                            <th>Example</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td><code>n/NAME</code></td>
+                            <td>
+                                <ul>
+                                    <li>May contain alphabetic characters, spaces, hyphens (<code>-</code>), and apostrophes (<code>'</code>).</li><br>
+                                    <li>Cannot be blank or start with a space.</li><br>
+                                    <li>Must not contain <code>/</code>.</li>
+                                </ul>
+                            </td>
+                            <td><code>n/Dylan O'Brien</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>p/PHONE_NUMBER</code></td>
+                            <td>
+                                <ul>
+                                    <li>Must contain strictly numbers.</li><br>
+                                    <li>Must be between 7 and 15 digits long.</li>
+                                </ul>
+                            </td>
+                            <td><code>p/98765432</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>e/EMAIL</code></td>
+                            <td>
+                                <ul>
+                                    <li>Must be of the standard format: <code>local-part@domain</code>.</li><br>
+                                    <li><b>Local-part</b>: Can only contain alphanumeric characters and the
+                                        special characters <code>+</code>, <code>_</code>, <code>.</code>,
+                                        and <code>-</code>. It cannot start or end with a special character.
+                                    </li><br>
+                                    <li><b>Domain</b>: Made up of domain labels separated by periods (.).
+                                        <ul>
+                                            <li>Must end with a domain label at least 2 characters long.</li>
+                                            <li>Each label must start and end with alphanumeric characters.</li>
+                                            <li>Labels can contain hyphens (<code>-</code>), but no other special characters.</li>
+                                        </ul>
+                                    </li>
+                                </ul>
+                            </td>
+                            <td><code>e/johnd@example.com</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>a/ADDRESS</code></td>
+                            <td>
+                                <ul>
+                                    <li>Can contain alphanumeric characters, spaces, and the following special
+                                        characters: <code>#</code>, <code>_</code>, <code>,</code> (comma),
+                                        <code>-</code> (hyphen), <code>.</code> (period), and <code>'</code> (apostrophe).
+                                    </li><br>
+                                    <li>Cannot be blank or consist only of spaces (must start with an alphanumeric or allowed special character).</li>
+                                </ul>
+                            </td>
+                            <td><code>a/John street, block 123, #01-01</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>t/TAG</code></td>
+                            <td>
+                                <ul>
+                                    <li>Can contain letters, digits, spaces, hyphens (<code>-</code>), and underscores (<code>_</code>).
+                                    </li><br>
+                                    <li>Must start with an alphanumeric character (a letter or digit).</li><br>
+                                    <li>Must be between 1 and 30 characters long.</li><br>
+                                    <li>Tags are stored and displayed in lowercase, even if uppercase letters are entered.</li>
+                                </ul>
+                            </td>
+                            <td><code>t/friend</code></td>
+                        </tr>
+                        <tr>
+                            <td><code>pfp/PHOTO_PATH</code></td>
+                            <td>
+                                <ul>
+                                    <li>File path must end with a valid image extension:
+                                        <code>.png</code>, <code>.jpg</code>, or <code>.jpeg</code> (case-insensitive).
+                                    </li><br>
+                                    <li>Can be absolute (e.g., <code>C:/Users/Alex/Pictures/me.jpg</code>)
+                                        or relative to the app folder (e.g., <code>images/me.png</code>).
+                                    </li><br>
+                                    <li>
+                                        The specified file must exist on your computer;
+                                        NAB will copy it into the <code>data/images/</code> directory
+                                    </li><br>
+                                    <li>
+                                        File path cannot be referencing any subfolder/files residing in NAB's
+                                        <code>data/images/</code> folder.
+                                    </li>
+                                </ul>
+                            </td>
+                            <td><code>pfp/images/me.png</code></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </details>
+        </div>
+
+        <div class="feature-block">
+            <h2 class="feature-header" id="user-disambiguation">User Disambiguation</h2>
+            <p>Commands in NAB identify a contact by name. If two or more contacts share the same name,
+                NAB cannot determine which one you meant, and will display the following error:<br><br>
+            </p>
+            <div class="error-callout">
+                <div class="error-header">
+                    <span class="error-icon">⚠</span>
+                    <strong>ERROR MESSAGE</strong>
+                </div>
+                <div class="error-content">
+                    <code class="error-code-line">Multiple matches identified! Please provide more arguments.</code>
+                    <p>This error means your command matched more than one contact. No changes have been made — retry the command with additional details to uniquely identify the contact you want.</p>
+                </div>
+            </div>
+            <details class="parameter-requirements">
+                <summary>Disambiguate with Optional Parameters</summary>
+                <div class="table-container">
+                    <p>Add one or more optional parameters <b>immediately after</b> <code>n/NAME</code> to narrow the match down to a single contact.</p>
+                    <table class="command-table">
+                        <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Prefix</th>
+                            <th>Example</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr>
+                            <td>Phone number</td>
+                            <td><code>p/</code></td>
+                            <td><code>p/91234567</code></td>
+                        </tr>
+                        <tr>
+                            <td>Email address</td>
+                            <td><code>e/</code></td>
+                            <td><code>e/Irene@example.com</code></td>
+                        </tr>
+                        <tr>
+                            <td>Home address</td>
+                            <td><code>a/</code></td>
+                            <td><code>a/Clementi Ave 6</code></td>
+                        </tr>
+                        <tr>
+                            <td>Tag</td>
+                            <td><code>t/</code></td>
+                            <td><code>	t/CS2103</code></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                    <p>Supply as many parameters as needed — NAB will only proceed once exactly one contact matches all the criteria you provide.</p>
+                    <div class="tip-callout">
+                        <div class="tip-header">
+                            <span class="tip-icon">💡</span>
+                            <strong>TIP</strong>
+                        </div>
+                        <div class="tip-content">
+                            <p>Use <code>find n/NAME</code> first to see all contacts that share a name. Their details will help you decide which parameter to add for disambiguation.</p>
+                        </div>
+                    </div>
+                </div>
+            </details>
+        </div>
+
+        <div class="feature-block">
+            <h2 class="feature-header" id="adding-person">Adding a person: <code>add</code></h2>
+            <p>Adds a person to the address book.</p>
+            <p>Format: <code>add n/NAME p/PHONE_NUMBER [e/EMAIL] [a/ADDRESS] [t/TAG]... [pfp/PHOTO_PATH]</code></p>
+            <ul>
+                <li>Can associate 0 or more tags during the add process.</li>
+            </ul>
+            <details class="important-callout">
+                <summary class="important-header">
+                    <div class="header-left">
+                        <span class="important-icon">⚠</span>
+                        <strong>Important</strong>
+                    </div>
+                    <div class="header-controls">
+                        <span class="control-btn toggle-arrow"></span>
+                    </div>
+                </summary>
+
+                <div class="important-wrapper">
+                    <div class="important-content">
+                        <ul>
+                            <li><code>add</code> command with <code>pfp/</code> succeeds only if the image file exists, is readable, and is a supported image format.</li>
+                            <li>Contact cannot be added if the added phone number is already registered in the address book.</li>
+                            <li>Refer to the <a href="#user-disambiguation">user disambiguation</a> section if you encounter the error: <code>Multiple matches identified!</code></li>
+                        </ul>
+                    </div>
+                </div>
+            </details>
+            <div class="command-box">
+                <span class="code-comment"># Adds a new contact named John Doe with a phone number, email, and address.<br></span>
+                > add n/John Doe p/98765432 e/johnd@example.com a/John street, block 123, #01-01<br><br>
+                <span class="code-comment"># Adds a new contact named Betsy Crower with a phone number, email, address, and two tags: friend and criminal.<br></span>
+                > add n/Betsy Crower t/friend e/betsycrowe@example.com a/Newgate Prison p/1234567 t/criminal<br><br>
+                <span class="code-comment"># Adds a new contact named Kim Chaewon with a phone number and a profile photo.<br></span>
+                > add n/Kim Chaewon p/67676969 pfp/C:\Users\User\Desktop\Photos\Le_sserafim.jpg<br><br>
+            </div>
+        </div>
+
+        <div class="feature-block">
+            <h2 class="feature-header" id="listing-person">Listing all persons: <code>list</code></h2>
+            <p>Shows a list of all persons in the address book.</p>
+            <p>Format: <code>list</code></p>
+            <div class="command-box">
+                > list
+            </div>
+        </div>
+
+        <div class="feature-block">
+            <h2 class="feature-header" id="editing-person">Editing a person: <code>edit</code></h2>
+            <p>Edits an existing person in the address book.</p>
+            <p>Format: <code>edit n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]... >> [n/NAME] [p/PHONE_NUMBER]
+                [e/EMAIL] [a/ADDRESS] [t/TAG]... [pfp/PHOTO_PATH]</code></p>
+            <ul>
+                <li>The segment <b>before</b> <code>>></code> identifies which contact to edit.</li>
+                <li>The segment <b>after</b> <code>>></code> specifies fields to be updated.</li>
+                <li>Updatable fields: <code>n/NAME</code>, <code>p/PHONE_NUMBER</code>, <code>e/EMAIL</code>,
+                    <code>a/ADDRESS</code>, <code>t/TAG</code>, <code>pfp/PHOTO_PATH</code></li>
+                <li><code>n/NAME</code> in the target segment is required.</li>
+                <li>Existing values will be updated to the input values.</li>
+                <li>To add tags, you can specify new tags by typing <code>t/TAG</code> in the updated field.</li>
+                <li>To delete a specific tag, type an existing tag in the updated field.</li>
+                <li>You can remove all the person’s tags by typing <code>t/</code> without specifying any tags after it.</li>
+            </ul>
+            <details class="important-callout">
+                <summary class="important-header">
+                    <div class="header-left">
+                        <span class="important-icon">⚠</span>
+                        <strong>Important: Disambiguating contacts with the same name</strong>
+                    </div>
+                    <div class="header-controls">
+                        <span class="control-btn toggle-arrow"></span>
+                    </div>
+                </summary>
+
+                <div class="important-wrapper">
+                    <div class="important-content">
+                        <ul>
+                            <li>
+                                If you encounter the error <code>Multiple matches identified! Please provide more arguments.</code>,
+                                add optional parameters immediately after n/NAME to narrow down the match — Phone number, Email, Address, or Tag.
+                            </li>
+                            <li>
+                                See <a href="#user-disambiguation">user disambiguation</a> for details.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </details>
+            <div class="command-box">
+                <span class="code-comment"># Edits John Doe's phone and email.<br></span>
+                > edit n/John Doe >> p/91234567 e/johndoe@example.com<br><br>
+                <span class="code-comment"># Uniquely identifies John Doe by phone, then updates name and tags.<br></span>
+                > edit n/John Doe p/98765432 >> n/Johnathan Doe t/teammate<br><br>
+                <span class="code-comment"># Clears all tags for Betsy Crower.<br></span>
+                > edit n/Betsy Crower >> t/<br><br>
+                <span class="code-comment"># Updates Alex Yeoh's profile picture.<br></span>
+                > edit n/Alex Yeoh >> pfp/C:/Users/Alex/Pictures/profile.jpg<br><br>
+            </div>
+        </div>
+
+        <div class="feature-block">
+            <h2 class="feature-header" id="finding-person">Finding persons by name: <code>find</code></h2>
+            <p>Finds persons who match the given contact information.</p>
+            <p>Format: <code>find n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]...</code></p>
+            <details class="important-callout">
+                <summary class="important-header">
+                    <div class="header-left">
+                        <span class="important-icon">⚠</span>
+                        <strong>Important: Disambiguating contacts with the same name</strong>
+                    </div>
+                    <div class="header-controls">
+                        <span class="control-btn toggle-arrow"></span>
+                    </div>
+                </summary>
+
+                <div class="important-wrapper">
+                    <div class="important-content">
+                        <ul>
+                            <li>
+                                If you encounter the error <code>Multiple matches identified! Please provide more arguments.</code>,
+                                add optional parameters immediately after n/NAME to narrow down the match — Phone number, Email, Address, or Tag.
+                            </li>
+                            <li>
+                                See <a href="#user-disambiguation">user disambiguation</a> for details.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </details>
+            <div class="command-box">
+                <span class="code-comment"># Returns contacts named John.<br></span>
+                > find n/John<br><br>
+                <span class="code-comment"># Returns contacts named John with tag cs2106.<br></span>
+                > find n/John t/cs2106
+            </div>
+        </div>
+
+        <div class="feature-block">
+            <h2 class="feature-header" id="filtering-person">Filtering persons by context: <code>filter</code></h2>
+            <p>Filters persons with the given tag(s).</p>
+            <p>Format: <code>filter t/TAG[, TAG]...</code></p>
+            <ul>
+                <li>Can associate 1 or more tags during the filter process.</li>
+            </ul>
+            <details class="important-callout">
+                <summary class="important-header">
+                    <div class="header-left">
+                        <span class="important-icon">⚠</span>
+                        <strong>Important: Disambiguating contacts with the same name</strong>
+                    </div>
+                    <div class="header-controls">
+                        <span class="control-btn toggle-arrow"></span>
+                    </div>
+                </summary>
+
+                <div class="important-wrapper">
+                    <div class="important-content">
+                        <ul>
+                            <li>
+                                If you encounter the error <code>Multiple matches identified! Please provide more arguments.</code>,
+                                add optional parameters immediately after n/NAME to narrow down the match — Phone number, Email, Address, or Tag.
+                            </li>
+                            <li>
+                                See <a href="#user-disambiguation">user disambiguation</a> for details.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </details>
+            <div class="command-box">
+                <span class="code-comment"># Finds all contacts that are tagged friends.<br></span>
+                > filter t/friends<br><br>
+                <span class="code-comment"># Finds all contacts that have any of these tags.<br></span>
+                > filter t/cs2103, cs2105, cs2109s
+            </div>
+        </div>
+
+        <div class="feature-block">
+            <h2 class="feature-header" id="pinning-person">Pinning a person: <code>pin</code></h2>
+            <p>Pins the person identified by their name.</p>
+            <p>Format: <code>pin n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]...</code></p>
+            <ul>
+                <li>Pinned persons are shown first when the <code>list</code> command is used.</li>
+            </ul>
+            <details class="important-callout">
+                <summary class="important-header">
+                    <div class="header-left">
+                        <span class="important-icon">⚠</span>
+                        <strong>Important: Disambiguating contacts with the same name</strong>
+                    </div>
+                    <div class="header-controls">
+                        <span class="control-btn toggle-arrow"></span>
+                    </div>
+                </summary>
+
+                <div class="important-wrapper">
+                    <div class="important-content">
+                        <ul>
+                            <li>
+                                If you encounter the error <code>Multiple matches identified! Please provide more arguments.</code>,
+                                add optional parameters immediately after n/NAME to narrow down the match — Phone number, Email, Address, or Tag.
+                            </li>
+                            <li>
+                                See <a href="#user-disambiguation">user disambiguation</a> for details.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </details>
+            <div class="command-box">
+                <span class="code-comment"># Pins John Doe when the name uniquely identifies the contact.<br></span>
+                > pin n/John Doe<br><br>
+                <span class="code-comment"># Pins the matching John Doe contact by name and phone number.<br></span>
+                > pin n/John Doe p/91234567
+            </div>
+        </div>
+
+        <div class="feature-block">
+            <h2 class="feature-header" id="unpinning-person">Unpinning a person: <code>unpin</code></h2>
+            <p>Unpins the person identified by their name.</p>
+            <p>Format: <code>unpin n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]...</code></p>
+            <details class="important-callout">
+                <summary class="important-header">
+                    <div class="header-left">
+                        <span class="important-icon">⚠</span>
+                        <strong>Important: Disambiguating contacts with the same name</strong>
+                    </div>
+                    <div class="header-controls">
+                        <span class="control-btn toggle-arrow"></span>
+                    </div>
+                </summary>
+
+                <div class="important-wrapper">
+                    <div class="important-content">
+                        <ul>
+                            <li>
+                                If you encounter the error <code>Multiple matches identified! Please provide more arguments.</code>,
+                                add optional parameters immediately after n/NAME to narrow down the match — Phone number, Email, Address, or Tag.
+                            </li>
+                            <li>
+                                See <a href="#user-disambiguation">user disambiguation</a> for details.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </details>
+            <div class="command-box">
+                <span class="code-comment"># Unpins John Doe when the name uniquely identifies the contact.<br></span>
+                > unpin n/John Doe<br><br>
+                <span class="code-comment"># Unpins the matching John Doe contact by name and phone number.<br></span>
+                > unpin n/John Doe p/91234567
+            </div>
+        </div>
+
+        <div class="feature-block">
+            <h2 class="feature-header" id="tagging-person">Assigning tag(s) to person(s): <code>tag</code></h2>
+            <p>Assigns one or more tags to one or more contacts in one command.</p>
+            <p>Format: <code>tag label/TAG_TO_ASSIGN [label/TAG_TO_ASSIGN]... n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]... [n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]...]...</code></p>
+            <ul>
+                <li>Start by listing the tag(s) using <code>label/...</code>; these tags are applied to <b>every</b>
+                    specified contact.
+                </li>
+                <li>After the tags, add one or more contact segments, each starting with <code>n/NAME</code>.</li>
+                <li>Optional fields placed immediately after a contact's <code>n/NAME</code>
+                    (such as <code>p/</code>, <code>e/</code>, <code>a/</code>, <code>t/</code>)
+                    apply only to that contact.
+                </li>
+                <li>
+                    Do not mix tag and contact segments. All <code>label/...</code>
+                    entries must come before the first <code>n/...</code>.
+                </li>
+                <li>If a tag does not exist yet, NAB creates it automatically.</li>
+                <li>If a person segment matches multiple contacts,
+                    NAB shows those matches and asks for a more specific command.
+                </li>
+                <li>Can associate 1 or more tags during the tagging process.</li>
+                <li>Can associate 1 or more persons during the tagging process.</li>
+            </ul>
+            <details class="important-callout">
+                <summary class="important-header">
+                    <div class="header-left">
+                        <span class="important-icon">⚠</span>
+                        <strong>Important: Disambiguating contacts with the same name</strong>
+                    </div>
+                    <div class="header-controls">
+                        <span class="control-btn toggle-arrow"></span>
+                    </div>
+                </summary>
+
+                <div class="important-wrapper">
+                    <div class="important-content">
+                        <ul>
+                            <li>
+                                If you encounter the error <code>Multiple matches identified! Please provide more arguments.</code>,
+                                add optional parameters immediately after n/NAME to narrow down the match — Phone number, Email, Address, or Tag.
+                            </li>
+                            <li>
+                                See <a href="#user-disambiguation">user disambiguation</a> for details.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </details>
+            <div class="command-box">
+                <span class="code-comment"># Assigns 1 tag (`CS2103`) to 1 user (`John Doe`).<br></span>
+                > tag label/CS2103 n/John Doe<br><br>
+                <span class="code-comment"># Assigns 3 tags (`CS2103`, `CS2030S`, `CS2040`) to 1 user (`John Doe`) using additional fields to disambiguate the user.<br></span>
+                > tag label/CS2103 label/CS2030S label/CS2040 n/John Doe e/johndoe@example.com<br><br>
+                <span class="code-comment"># Assigns 1 tag (`CS2103`) to 2 users (`John Doe` and `Betsy Crower`).<br></span>
+                > tag label/CS2103 n/John Doe n/Betsy Crower<br><br>
+                <span class="code-comment"># Assigns 2 tags (`CS2103`, `CS2030S`) to 2 users (`John Doe` and `Betsy Crower`) using additional fields to disambiguate both users.<br></span>
+                > tag label/CS2103 label/CS2030S n/John Doe p/91234567 n/Betsy Crower e/betsycrower@example.com<br><br>
+            </div>
+        </div>
+
+        <div class="feature-block">
+            <h2 class="feature-header" id="deleting-person">Deleting a person: <code>delete</code></h2>
+            <p>Deletes the specified person from the address book.</p>
+            <p>Format: <code>delete n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]...</code></p>
+
+            <details class="important-callout">
+                <summary class="important-header">
+                    <div class="header-left">
+                        <span class="important-icon">⚠</span>
+                        <strong>Important: Disambiguating contacts with the same name</strong>
+                    </div>
+                    <div class="header-controls">
+                        <span class="control-btn toggle-arrow"></span>
+                    </div>
+                </summary>
+
+                <div class="important-wrapper">
+                    <div class="important-content">
+                        <ul>
+                            <li>
+                                If you encounter the error <code>Multiple matches identified! Please provide more arguments.</code>,
+                                add optional parameters immediately after n/NAME to narrow down the match — Phone number, Email, Address, or Tag.
+                            </li>
+                            <li>
+                                See <a href="#user-disambiguation">user disambiguation</a> for details.
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </details>
+
+            <div class="command-box">
+                <span class="code-comment"># Deletes John Doe when the name uniquely identifies the contact.<br></span>
+                > delete n/John Doe<br><br>
+                <span class="code-comment"># Deletes the matching John Doe contact by name and phone number.<br></span>
+                > delete n/John Doe p/91234567
+            </div>
+        </div>
+
+        <div class="feature-block">
+            <h2 class="feature-header" id="clear">Clearing all entries: <code>clear</code></h2>
+            <p>Clears all entries from the address book.</p>
+            <p>Format: <code>clear</code></p>
+            <div class="command-box">
+                > clear
+            </div>
+        </div>
+
+</div>
+
+<!-- Features: Event Management -->
+<div>
+    <h1 id="feature-list-event">Features: Event Management</h1>
+    <h4>Table of Contents</h4>
+    <ol class="table-of-content">
+        <li><a href="#event-parameter-constraint">Parameters constraints & format</a></li>
+        <li><a href="#adding-event">Adding an event</a></li>
+        <li><a href="#viewing-event">Viewing an event</a></li>
+        <li><a href="#deleting-event">Deleting an event</a></li>
+    </ol>
+
+    <div class="feature-block">
+        <h2 class="feature-header" id="event-parameter-constraint">Parameters constraints & format</h2>
+        <p>Before examining individual event commands, refer to this section for event-related parameter rules.
+            For shared contact-identification parameters used in event commands (<code>n/</code>, <code>p/</code>, <code>e/</code>, <code>a/</code>, <code>t/</code>),
+            the same constraints in <a href="#contact-parameter-constraint">Contact Management: Parameters constraints & format</a> apply.</p><br><br>
+        <details class="parameter-requirements">
+            <summary>Parameters Requirements and Constraints</summary>
+            <div class="table-container">
+                <table class="command-table">
+                    <thead>
+                    <tr>
+                        <th>Parameter</th>
+                        <th>Format</th>
+                        <th>Example</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td><code>title/TITLE</code></td>
+                        <td>
+                            <ul>
+                                <li>Must be 1 to 50 characters.</li><br>
+                                <li>May contain letters, digits, spaces, periods (<code>.</code>), hyphens (<code>-</code>), colons (<code>:</code>), and parentheses (<code>(</code>, <code>)</code>).</li><br>
+                                <li>Must not contain <code>/</code>.</li><br>
+                                <li>No leading/trailing spaces and no consecutive spaces.</li>
+                            </ul>
+                        </td>
+                        <td><code>title/CS2103 Milestone 2 - Draft Submission</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>desc/DESCRIPTION</code></td>
+                        <td>
+                            <ul>
+                                <li>Must be 1 to 1000 characters.</li><br>
+                                <li>May contain letters, digits, spaces, periods (<code>.</code>), hyphens (<code>-</code>), colons (<code>:</code>), and parentheses (<code>(</code>, <code>)</code>).</li><br>
+                                <li>Must not contain <code>/</code>.</li><br>
+                                <li>No leading/trailing spaces and no consecutive spaces.</li>
+                            </ul>
+                        </td>
+                        <td><code>desc/Project Meeting (Online): bring printout.</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>start/START_DATE</code></td>
+                        <td>
+                            <ul>
+                                <li>Must follow YYYY-MM-DD HHmm in 24-hour format.</li>
+                            </ul>
+                        </td>
+                        <td><code>start/2026-03-25 0900</code></td>
+                    </tr>
+                    <tr>
+                        <td><code>end/END_DATE</code></td>
+                        <td>
+                            <ul>
+                                <li>Must follow YYYY-MM-DD HHmm in 24-hour format.</li><br>
+                                <li>Must be strictly after <code>START_DATE</code> provided.</li>
+                            </ul>
+                        </td>
+                        <td><code>end/2026-03-25 1000</code></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </details>
+    </div>
+
+    <div class="feature-block">
+        <h2 class="feature-header" id="adding-event">Adding an event: <code>event add</code></h2>
+        <p>Creates a new event for a specified person.</p>
+        <p>Format: <code>event add title/TITLE [desc/DESCRIPTION] start/START_DATE end/END_DATE n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]...</code></p>
+        <details class="important-callout">
+            <summary class="important-header">
+                <div class="header-left">
+                    <span class="important-icon">⚠</span>
+                    <strong>Important: Event uniqueness and time clashes</strong>
+                </div>
+                <div class="header-controls">
+                    <span class="control-btn toggle-arrow"></span>
+                </div>
+            </summary>
+            <div class="important-wrapper">
+                <div class="important-content">
+                    <ul>
+                        <li>NAB treats the event list as <strong>your schedule</strong> (user point of view).</li>
+                        <li>Time clashes are checked <strong>globally</strong> across the event list, not per contact.
+                            <ul>
+                                <li>Reason: from your point of view, one user cannot be in two places at the same time, so overlapping events are blocked.</li>
+                            </ul>
+                        </li>
+                        <li>Overlap means the 2 ranges share actual time in common. Back-to-back events are allowed (for example, one ends at <code>1000</code> and another starts at <code>1000</code>).</li>
+                        <li>If a clash is found, NAB shows: <code>This event clashes with an existing event in the calendar.</code></li>
+                    </ul>
+                </div>
+            </div>
+        </details>
+
+        <details class="important-callout">
+            <summary class="important-header">
+                <div class="header-left">
+                    <span class="important-icon">⚠</span>
+                    <strong>Important: Disambiguating contacts with the same name</strong>
+                </div>
+                <div class="header-controls">
+                    <span class="control-btn toggle-arrow"></span>
+                </div>
+            </summary>
+
+            <div class="important-wrapper">
+                <div class="important-content">
+                    <ul>
+                        <li>
+                            If you encounter the error <code>Multiple matches identified! Please provide more arguments.</code>,
+                            add optional parameters immediately after n/NAME to narrow down the match — Phone number, Email, Address, or Tag.
+                        </li>
+                        <li>
+                            See <a href="#user-disambiguation">user disambiguation</a> for details.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </details>
+
+        <div class="command-box">
+            <span class="code-comment"># Adds an event titled "CS2109S Meeting" to David Li.<br></span>
+            > event add title/CS2109S Meeting desc/Final discussion on problem set 1 start/2026-03-25 0900
+            end/2026-03-25 1000 n/David Li<br><br>
+            <span class="code-comment"># Adds an event to the David Li with phone number 99272758, disambiguating between multiple contacts with the same name.<br></span>
+            > event add title/CS2109S Meeting desc/Final discussion on problem set 1 start/2026-03-25 0900
+            end/2026-03-25 1000 n/David Li p/99272758
+        </div>
+    </div>
+
+    <div class="feature-block">
+        <h2 class="feature-header" id="viewing-event">Viewing an event: <code>event view</code></h2>
+        <p>Views all events for a specified person.</p>
+        <p>Format: <code>event view n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]...</code></p>
+        <details class="important-callout">
+            <summary class="important-header">
+                <div class="header-left">
+                    <span class="important-icon">⚠</span>
+                    <strong>Important: Disambiguating contacts with the same name</strong>
+                </div>
+                <div class="header-controls">
+                    <span class="control-btn toggle-arrow"></span>
+                </div>
+            </summary>
+
+            <div class="important-wrapper">
+                <div class="important-content">
+                    <ul>
+                        <li>
+                            If you encounter the error <code>Multiple matches identified! Please provide more arguments.</code>,
+                            add optional parameters immediately after n/NAME to narrow down the match — Phone number, Email, Address, or Tag.
+                        </li>
+                        <li>
+                            See <a href="#user-disambiguation">user disambiguation</a> for details.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </details>
+        <div class="command-box">
+            <span class="code-comment"># Views all events that Bernice Yu has.<br></span>
+            > event view n/Bernice Yu<br><br>
+            <span class="code-comment"># Views events for the Bernice Yu with the given email, disambiguating between multiple contacts with the same name.<br></span>
+            > event view n/Bernice Yu e/berniceyu@example.com
+        </div>
+    </div>
+
+    <div class="feature-block">
+        <h2 class="feature-header" id="deleting-event">Delete an event: <code>event delete</code></h2>
+        <p>Deletes an event for a specified person.</p>
+        <p>Format: <code>event delete start/START_DATE n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]...</code></p>
+        <details class="important-callout">
+            <summary class="important-header">
+                <div class="header-left">
+                    <span class="important-icon">⚠</span>
+                    <strong>Important: Disambiguating contacts with the same name</strong>
+                </div>
+                <div class="header-controls">
+                    <span class="control-btn toggle-arrow"></span>
+                </div>
+            </summary>
+
+            <div class="important-wrapper">
+                <div class="important-content">
+                    <ul>
+                        <li>
+                            If you encounter the error <code>Multiple matches identified! Please provide more arguments.</code>,
+                            add optional parameters immediately after n/NAME to narrow down the match — Phone number, Email, Address, or Tag.
+                        </li>
+                        <li>
+                            See <a href="#user-disambiguation">user disambiguation</a> for details.
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </details>
+        <div class="command-box">
+            <span class="code-comment"># Deletes the event only if David Li has an assigned event that starts at 2026-03-12 1100.<br></span>
+            > event delete start/2026-03-12 1100 n/David Li<br><br>
+            <span class="code-comment"># Deletes the event only if the David Li with phone number 99272758 has an assigned event that starts at 2026-03-12 1100, disambiguating between multiple contacts with the same name.<br></span>
+            > event delete start/2026-03-12 1100 n/David Li p/99272758
+        </div>
+    </div>
+</div>
+
+<!-- Features: Data and Storage -->
+<div>
+    <h1 id="data-and-storage">Data and Storage</h1>
+    <h4>Table of Contents</h4>
+    <ol class="table-of-content">
+        <li><a href="#export">Export contacts</a></li>
+        <li><a href="#import">Import contacts</a></li>
+        <li><a href="#saving-data-file">Saving the data file</a></li>
+        <li><a href="#editing-data-file">Editing the data file</a></li>
+    </ol>
+
+    <div class="feature-block">
+        <h2 class="feature-header" id="export">Exporting Contacts: <code>export</code></h2>
+        <p>Back up your NAB contacts in seconds so you can share, archive, or migrate your data anytime.<br><br>
+            This <code>export</code> feature allows you to write contacts from NAB into 2 CSV files. (<code>&lt;FILENAME&gt;_persons.csv</code> and <code>&lt;FILENAME&gt;_events.csv</code>).</p>
+        <p>Format: <code>export t/EXPORT_TYPE f/FILENAME</code></p>
+        <ul>
+            <li>Use <code>export t/current ...</code> after <code>find</code> or <code>filter</code> to quickly export a specific subset of contacts.</li>
+        </ul>
+        <details class="important-callout">
+            <summary class="important-header">
+                <div class="header-left">
+                    <span class="important-icon">⚠</span>
+                    <strong>Important</strong>
+                </div>
+                <div class="header-controls">
+                    <span class="control-btn toggle-arrow"></span>
+                </div>
+            </summary>
+
+            <div class="important-wrapper">
+                <div class="important-content">
+                    <ul>
+                        <li><code>EXPORT_TYPE</code> must be either:
+                            <ul>
+                                <li><code>all</code> (export every contact in NAB), or</li>
+                                <li><code>current</code> (export only the contacts currently shown in the contact list).</li>
+                            </ul>
+                        </li>
+                        <li>Enter <code>FILENAME</code> without specifying the <code>_persons.csv</code> or <code>_events.csv</code>. NAB will automatically append it for you.
+                            extension for you.
+                        </li>
+                        <li>The exported files are saved in the same directory that contains the current NAB data file.<br>
+                            If a file with the same name already exists, it will be overwritten.
+                        </li>
+                        <li> Order of parameters does not matter.</li>
+                    </ul>
+                </div>
+            </div>
+        </details>
+        <div class="command-box">
+            <span class="code-comment"># Exports all contact information in NAB to save_file_persons.csv and save_file_events.csv.<br></span>
+            > export t/all f/save_file<br><br>
+            <span class="code-comment"># Exports only the currently displayed contact information to save_file_persons.csv and save_file_events.csv.<br></span>
+            > export t/current f/save_file
+        </div>
+    </div>
+
+    <div class="feature-block">
+        <h2 class="feature-header" id="import">Importing Contacts: <code>import</code></h2>
+        <p>Bring your contact data into NAB quickly when switching devices or restoring from a backup.<br><br>
+            This <code>import</code> feature allows you to load contacts from 2 CSV files (<code>&lt;FILENAME&gt;_persons.csv</code> and <code>&lt;FILENAME&gt;_events.csv</code>) into NAB.</p>
+        <p>Format: <code>import t/IMPORT_TYPE f/FILENAME</code></p>
+        <ul>
+            <li>If you are unsure, run <code>import t/add ...</code> first to avoid accidental data loss. Use <code>import t/overwrite ...</code> only when you want a full replacement.</li>
+        </ul>
+        <details class="important-callout">
+            <summary class="important-header">
+                <div class="header-left">
+                    <span class="important-icon">⚠</span>
+                    <strong>Important</strong>
+                </div>
+                <div class="header-controls">
+                    <span class="control-btn toggle-arrow"></span>
+                </div>
+            </summary>
+
+            <div class="important-wrapper">
+                <div class="important-content">
+                    <ul>
+                        <li><code>IMPORT_TYPE</code> must be either:
+                            <ul>
+                                <li><code>add</code> (adds imported contacts to the current address book), or</li>
+                                <li><code>overwrite</code> (replaces the current address book with imported contacts).</li>
+                            </ul>
+                        </li>
+                        <li>Enter <code>FILENAME</code> without specifying the <code>_persons.csv</code> or <code>_events.csv</code>, as NAB automatically looks for the 2 CSV files belonging to the specified <code>FILENAME</code>
+                            extension for you.
+                        </li>
+                        <li>The CSV files must be placed in the same directory as the current NAB data file.</li>
+                        <li>Contacts in the CSV file that already exist in NAB are skipped to avoid duplicates.</li>
+                        <li>Rows with invalid or missing required fields are skipped.</li>
+                        <li>Order of parameters does not matter.</li>
+                    </ul>
+                </div>
+            </div>
+        </details>
+        <div class="command-box">
+            <span class="code-comment"># Imports contacts from save_file_persons.csv and event definitions from save_file_events.csv, replacing the existing data on the address book.<br></span>
+            > import t/overwrite f/save_file<br><br>
+            <span class="code-comment"># Imports contacts from save_file_persons.csv and event definitions from save_file_events.csv, adding them to the current address book.<br></span>
+            > import t/add f/save_file<br><br>
+        </div>
+    </div>
+
+    <div class="feature-block">
+        <h2 class="feature-header" id="saving-data-file">Saving the data: </h2>
+        <p>Focus on managing your contacts! NAB does the heavy lifting by saving your data automatically in the background.</p>
+        <div class="tip-callout">
+            <div class="tip-header">
+                <span class="tip-icon">💡</span>
+                <strong>TIP</strong>
+            </div>
+            <div class="tip-content">
+                <ul>
+                    <li>There is no manual save command in NAB.</li>
+                    <li> If a command succeeds, your latest data is already persistent in the data file.</li>
+                </ul>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="feature-block">
+        <h2 class="feature-header" id="editing-data-file">Editing the data file: </h2>
+        <p>AddressBook data is saved automatically as a JSON file <code>[JAR file location]/data/addressbook.json</code>.
+            Advanced users are welcome to update data directly by editing that data file.</p>
+        <div class="caution-callout">
+            <div class="caution-icon">i</div>
+            <div class="caution-content">
+                <h4><b>Caution</b></h4>
+                <ul>
+                    <li>If your changes to the data file make its format invalid, AddressBook will discard all data and
+                        start with an empty data file at the next run. Hence, it is recommended to take a backup of the file before editing it.
+                    </li><br>
+                    <li>If your changes to the data file make its data inconsistent, NAB will first attempt to repair it automatically.
+                        If the inconsistency cannot be resolved, NAB will clear the entire address book to maintain data integrity.
+                    </li><br>
+                    <li>
+                        Furthermore, certain edits can cause the AddressBook to behave in unexpected ways (e.g. if a value entered is outside the acceptable range).
+                        Therefore, edit the data file only if you are confident that you can update it correctly.
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div id="FAQ">
+        <h1>FAQ</h1>
+        <p><b>Q</b>: How do I transfer my data to another computer?</p>
+        <p><b>A</b>: Install the app in the other computer and overwrite the empty data file it creates
+            with the file that contains the data of your previous AddressBook home folder.</p>
+    </div>
+    <div id="known-issue">
+        <h1>Known Issues</h1>
+        <ol>
+            <li><p>
+                <b>When using multiple screens</b>, if you move the application to a secondary screen, and later switch to using only the primary screen, the GUI will open off-screen.
+                The remedy is to delete the <code>preferences.json</code> file created by the application before running the application again.
+            </p>
+            </li>
+            <li>
+                <p>
+                    <b>If you minimize the Help Window</b> and then run the <code>help</code> command (or use the <code>Help</code> menu, or the keyboard shortcut <code>F1</code>) again,
+                    the original Help Window will remain minimized, and no new Help Window will appear. The remedy is to manually restore the minimized Help Window.
+                </p>
+            </li>
+        </ol>
+    </div>
+</div>
+    <div id="command-summary">
+        <h1>Command Summary</h1>
+        <table class="command-table">
+            <thead>
+            <tr>
+                <th>Action</th>
+                <th>Format, Examples</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>Add</td>
+                <td>
+                    <code>add n/NAME p/PHONE_NUMBER [e/EMAIL] [a/ADDRESS] [t/TAG]... [pfp/PHOTO_PATH]</code><br>
+                    <span class="example-text">e.g., <code>add n/James Ho p/22224444 e/jamesho@example.com a/123, Clementi Rd, 1234665 t/friend t/colleague pfp/images/james.jpg</code></span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>Clear</td>
+                <td>
+                    <code>clear</code>
+                </td>
+            </tr>
+
+            <tr>
+                <td>Delete</td>
+                <td>
+                    <code>delete n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]...</code><br>
+                    <span class="example-text">e.g., <code>delete n/Alex Yeoh t/cs2103 t/cs2105</code></span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>Edit</td>
+                <td>
+                    <code>edit n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]... >> [n/NAME] [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]... [pfp/PHOTO_PATH]</code><br>
+                    <span class="example-text">e.g., <code>edit n/James Lee e/jameslee@example.com >> t/CS2100 pfp/images/james.jpg</code></span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>Event Add</td>
+                <td>
+                    <code>event add title/TITLE [desc/DESCRIPTION] start/START_DATE end/END_DATE n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]...</code><br>
+                    <span class="example-text">e.g., <code>event add title/CS2109S Meeting desc/Final discussion on problem set 1 start/2026-03-25 0900 end/2026-03-25 1000 n/David Li</code></span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>Event Delete</td>
+                <td>
+                    <code>event delete start/START_DATE n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]...</code><br>
+                    <span class="example-text">e.g., <code>event delete start/2026-03-12 1100 n/David Li</code></span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>Event View</td>
+                <td>
+                    <code>event view n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]...</code><br>
+                    <span class="example-text">e.g., <code>event view n/Bernice Yu</code></span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>Exit</td>
+                <td>
+                    <code>exit</code>
+                </td>
+            </tr>
+
+            <tr>
+                <td>Export</td>
+                <td>
+                    <code>export t/EXPORT_TYPE f/FILENAME</code><br>
+                    <span class="example-text">e.g., <code>export t/all f/save_file</code></span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>Filter</td>
+                <td>
+                    <code>filter t/TAG[, TAG]...</code><br>
+                    <span class="example-text">e.g., <code>filter t/friends</code></span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>Find</td>
+                <td>
+                    <code>find n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]...</code><br>
+                    <span class="example-text">e.g., <code>find n/James Jake p/67676969</code></span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>Help</td>
+                <td>
+                    <code>help</code>
+                </td>
+            </tr>
+
+            <tr>
+                <td>Import</td>
+                <td>
+                    <code>import t/IMPORT_TYPE f/FILENAME</code><br>
+                    <span class="example-text">e.g., <code>import t/overwrite f/save_file</code></span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>List</td>
+                <td>
+                    <code>list</code>
+                </td>
+            </tr>
+
+            <tr>
+                <td>Pin</td>
+                <td>
+                    <code>pin n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]...</code><br>
+                    <span class="example-text">e.g., <code>pin n/John Doe p/91234567</code></span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>Tag</td>
+                <td>
+                    <code>tag label/TAG_TO_ASSIGN [label/TAG_TO_ASSIGN]... n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]... [n/NAME ...]...</code><br>
+                    <span class="example-text">e.g., <code>tag label/CS2103 label/CS2030S n/Alice n/Joe t/Family</code></span>
+                </td>
+            </tr>
+
+            <tr>
+                <td>Unpin</td>
+                <td>
+                    <code>unpin n/NAME [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]...</code><br>
+                    <span class="example-text">e.g., <code>unpin n/John Doe p/91234567</code></span>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+<a href="#top-of-guide" class="floating-top-btn">↑ Back to Top</a>
+</body>
+</html>

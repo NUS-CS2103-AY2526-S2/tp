@@ -14,10 +14,23 @@ public class Messages {
 
     public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
     public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
-    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
-    public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
+    public static final String MESSAGE_ONE_PERSON_LISTED_OVERVIEW = "1 matching contact found!";
+    public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d matching contacts listed!";
+    public static final String MESSAGE_NO_PERSONS = "No matching contacts found!";
+    public static final String MESSAGE_EVENTS_LISTED_OVERVIEW = "%1$d events listed!";
+    public static final String MESSAGE_NO_EVENTS_FOR_PERSON = "No events found for %1$s.";
     public static final String MESSAGE_DUPLICATE_FIELDS =
-                "Multiple values specified for the following single-valued field(s): ";
+            "Multiple values specified for the following single-valued field(s): ";
+    public static final String MESSAGE_MULTIPLE_MATCH =
+            "Multiple matches identified! Please provide more arguments.";
+    public static final String MESSAGE_NO_MATCH =
+            "No matches identified!";
+    public static final String MESSAGE_SAVE_PHOTO_FAIL = "Error saving photo : ";
+    public static final String MESSAGE_DELETE_PHOTO_FAIL = "Error deleting photo : ";
+    public static final String MESSAGE_CLEAR_USER_IMAGE_FAIL = "Address book cleared, "
+            + "but some images could not be deleted: ";
+    public static final String MESSAGE_FAILED_OFFLINE_GUIDE = "Something went wrong with loading the offline guide: ";
+    public static final String MESSAGE_MISSING_INTERNAL_RESOURCE = "Missing internal application resource: ";
 
     /**
      * Returns an error message indicating the duplicate prefixes.
@@ -40,11 +53,13 @@ public class Messages {
                 .append("; Phone: ")
                 .append(person.getPhone())
                 .append("; Email: ")
-                .append(person.getEmail())
+                .append(person.getEmail().map(email -> email.toString()).orElse(""))
                 .append("; Address: ")
-                .append(person.getAddress())
+                .append(person.getAddress().map(address -> address.toString()).orElse(""))
                 .append("; Tags: ");
         person.getTags().forEach(builder::append);
+        builder.append("; Photo: ")
+                .append(person.getPhoto().map(photo -> photo.toString()).orElse(""));
         return builder.toString();
     }
 

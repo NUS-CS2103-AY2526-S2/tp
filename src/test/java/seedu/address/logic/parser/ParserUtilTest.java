@@ -2,22 +2,34 @@ package seedu.address.logic.parser;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
 import static seedu.address.logic.parser.ParserUtil.MESSAGE_INVALID_INDEX;
+import static seedu.address.logic.parser.ParserUtil.MESSAGE_INVALID_PERSONS_FORMAT;
+import static seedu.address.logic.parser.ParserUtil.MESSAGE_MISSING_NAME_PREFIX_IN_PERSONS;
+import static seedu.address.logic.parser.ParserUtil.MESSAGE_UNEXPECTED_PREAMBLE_IN_PERSONS;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
 
+import java.lang.reflect.InvocationTargetException;
+import java.lang.reflect.Method;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import seedu.address.logic.Messages;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
+import seedu.address.model.person.PersonInformation;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Photo;
 import seedu.address.model.tag.Tag;
 
 public class ParserUtilTest {
@@ -26,15 +38,22 @@ public class ParserUtilTest {
     private static final String INVALID_ADDRESS = " ";
     private static final String INVALID_EMAIL = "example.com";
     private static final String INVALID_TAG = "#friend";
+    private static final String INVALID_PHOTO = "virus.exe";
 
     private static final String VALID_NAME = "Rachel Walker";
-    private static final String VALID_PHONE = "123456";
+    private static final String VALID_PHONE = "1234567";
     private static final String VALID_ADDRESS = "123 Main Street #0505";
     private static final String VALID_EMAIL = "rachel@example.com";
     private static final String VALID_TAG_1 = "friend";
     private static final String VALID_TAG_2 = "neighbour";
+    private static final String VALID_PHOTO = "valid.jpg";
 
     private static final String WHITESPACE = " \t\r\n";
+
+    @Test
+    public void constructor_defaultConstructor_coverage() {
+        assertTrue(new ParserUtil() != null);
+    }
 
     @Test
     public void parseIndex_invalidInput_throwsParseException() {
@@ -193,4 +212,119 @@ public class ParserUtilTest {
 
         assertEquals(expectedTagSet, actualTagSet);
     }
+
+    @Test
+    public void parseTags_collectionWithDuplicateTags_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseTags(Arrays.asList(VALID_TAG_1, VALID_TAG_1)));
+    }
+
+    @Test
+    public void parsePhoto_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parsePhoto((String) null));
+    }
+
+    @Test
+    public void parsePhoto_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parsePhoto(INVALID_PHOTO));
+    }
+
+    @Test
+    public void parsePhoto_validValueWithoutWhitespace_returnsPhoto() throws Exception {
+        Photo expectedPhoto = new Photo(VALID_PHOTO);
+        assertEquals(expectedPhoto, ParserUtil.parsePhoto(VALID_PHOTO));
+    }
+
+    @Test
+    public void parsePhoto_validValueWithWhitespace_returnsTrimmedPhoto() throws Exception {
+        String photoWithWhitespace = WHITESPACE + VALID_PHOTO + WHITESPACE;
+        Photo expectedPhoto = new Photo(VALID_PHOTO);
+        assertEquals(expectedPhoto, ParserUtil.parsePhoto(photoWithWhitespace));
+    }
+
+    @Test
+    public void verifyNoReservedEditDelimiterInValues_noReservedToken_success() throws Exception {
+        ArgumentMultimap argumentMultimap = ArgumentTokenizer.tokenize(
+                " n/" + VALID_NAME + " p/1234567 e/rachel@example.com a/123 Main Street #0505 t/friend",
+            CliSyntax.PREFIX_NAME, CliSyntax.PREFIX_PHONE, CliSyntax.PREFIX_EMAIL,
+            CliSyntax.PREFIX_ADDRESS, CliSyntax.PREFIX_TAG);
+
+        ParserUtil.verifyNoReservedEditDelimiterInValues(argumentMultimap,
+            CliSyntax.PREFIX_NAME, CliSyntax.PREFIX_PHONE, CliSyntax.PREFIX_EMAIL,
+            CliSyntax.PREFIX_ADDRESS, CliSyntax.PREFIX_TAG);
+    }
+
+    @Test
+    public void verifyNoReservedEditDelimiterInValues_reservedTokenInValue_throwsParseException() {
+        ArgumentMultimap argumentMultimap = ArgumentTokenizer.tokenize(
+                " n/" + VALID_NAME + " >> p/1234567 e/rachel@example.com a/123 Main Street #0505 t/friend",
+            CliSyntax.PREFIX_NAME, CliSyntax.PREFIX_PHONE, CliSyntax.PREFIX_EMAIL,
+            CliSyntax.PREFIX_ADDRESS, CliSyntax.PREFIX_TAG);
+
+        assertThrows(ParseException.class, ParserUtil.MESSAGE_RESERVED_EDIT_SEGMENT_DELIMITER, () ->
+            ParserUtil.verifyNoReservedEditDelimiterInValues(argumentMultimap,
+                CliSyntax.PREFIX_NAME, CliSyntax.PREFIX_PHONE, CliSyntax.PREFIX_EMAIL,
+                CliSyntax.PREFIX_ADDRESS, CliSyntax.PREFIX_TAG));
+    }
+
+    @Test
+    public void parsePersons_validMultiplePersons_success() throws Exception {
+        String personsSection = " n/Alice n/Joe t/Family n/Bob p/81234567 e/bob@example.com a/NUS";
+        List<PersonInformation> actual = ParserUtil.parsePersons(personsSection);
+
+        List<PersonInformation> expected = List.of(
+                new PersonInformation(new Name("Alice"), null, null, null, null),
+                new PersonInformation(new Name("Joe"), null, null, null, Set.of(new Tag("Family"))),
+                new PersonInformation(new Name("Bob"), new Phone("81234567"),
+                        new Email("bob@example.com"), new Address("NUS"), null)
+        );
+        assertEquals(expected, actual);
+    }
+
+    @Test
+    public void parsePersons_noNamePrefix_failure() {
+        assertThrows(ParseException.class, MESSAGE_MISSING_NAME_PREFIX_IN_PERSONS, () ->
+                ParserUtil.parsePersons(" n"));
+    }
+
+    @Test
+    public void parsePersons_preambleBeforeFirstName_failure() {
+        assertThrows(ParseException.class, MESSAGE_UNEXPECTED_PREAMBLE_IN_PERSONS, () ->
+                ParserUtil.parsePersons(" preamble n/Alice"));
+    }
+
+    @Test
+    public void parsePersons_invalidPersonSegment_failure() {
+        assertThrows(ParseException.class, Phone.MESSAGE_CONSTRAINTS, () ->
+                ParserUtil.parsePersons(" n/Alice p/not-a-phone"));
+    }
+
+    @Test
+    public void parsePersons_duplicateSingleValuedField_failure() {
+        assertThrows(ParseException.class, Messages.getErrorMessageForDuplicatePrefixes(PREFIX_PHONE), () ->
+                ParserUtil.parsePersons(" n/Alice p/81234567 p/91234567"));
+    }
+
+    @Test
+    public void parseEachPerson_emptyPositions_failure() throws Exception {
+        Method parseEachPerson = ParserUtil.class.getDeclaredMethod("parseEachPerson", String.class, List.class);
+        parseEachPerson.setAccessible(true);
+
+        InvocationTargetException ex = Assertions.assertThrows(InvocationTargetException.class, () ->
+                parseEachPerson.invoke(null, " n/Alice", new ArrayList<Integer>()));
+        assertTrue(ex.getCause() instanceof ParseException);
+        assertEquals(MESSAGE_INVALID_PERSONS_FORMAT, ex.getCause().getMessage());
+    }
+
+    @Test
+    public void parseEachPerson_segmentWithoutNamePrefix_failure() throws Exception {
+        Method parseEachPerson = ParserUtil.class.getDeclaredMethod("parseEachPerson", String.class, List.class);
+        parseEachPerson.setAccessible(true);
+
+        List<Integer> invalidNamePositions = List.of(0);
+        InvocationTargetException ex = Assertions.assertThrows(InvocationTargetException.class, () ->
+                parseEachPerson.invoke(null, " abc", invalidNamePositions));
+        assertTrue(ex.getCause() instanceof ParseException);
+        assertEquals(MESSAGE_MISSING_NAME_PREFIX_IN_PERSONS, ex.getCause().getMessage());
+    }
+
 }

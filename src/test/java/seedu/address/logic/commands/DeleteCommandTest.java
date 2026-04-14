@@ -2,22 +2,34 @@ package seedu.address.logic.commands;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandFailure;
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandSuccess;
-import static seedu.address.logic.commands.CommandTestUtil.showPersonAtIndex;
 import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
 import static seedu.address.testutil.TypicalIndexes.INDEX_SECOND_PERSON;
 import static seedu.address.testutil.TypicalPersons.getTypicalAddressBook;
 
-import org.junit.jupiter.api.Test;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
 
-import seedu.address.commons.core.index.Index;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import seedu.address.commons.util.PhotoStorageUtil;
 import seedu.address.logic.Messages;
+import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.UserPrefs;
+import seedu.address.model.event.Event;
+import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.PersonInformation;
+import seedu.address.model.person.Phone;
+import seedu.address.model.util.SampleDataUtil;
+import seedu.address.testutil.PersonBuilder;
 
 /**
  * Contains integration tests (interaction with the Model) and unit tests for
@@ -28,67 +40,163 @@ public class DeleteCommandTest {
     private Model model = new ModelManager(getTypicalAddressBook(), new UserPrefs());
 
     @Test
-    public void execute_validIndexUnfilteredList_success() {
-        Person personToDelete = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
-        DeleteCommand deleteCommand = new DeleteCommand(INDEX_FIRST_PERSON);
+    public void execute_validName_success() {
+        Person personToDelete = model.findPersons(createNameOnlyInfo(new Name("Carl Kurz"))).get(0);
+        DeleteCommand deleteCommand = new DeleteCommand(createNameOnlyInfo(personToDelete.getName()));
 
         String expectedMessage = String.format(DeleteCommand.MESSAGE_DELETE_PERSON_SUCCESS,
                 Messages.format(personToDelete));
 
         ModelManager expectedModel = new ModelManager(model.getAddressBook(), new UserPrefs());
-        expectedModel.deletePerson(personToDelete);
+        Person expectedPersonToDelete = expectedModel.findPersons(createNameOnlyInfo(personToDelete.getName())).get(0);
+        expectedModel.deletePerson(expectedPersonToDelete);
+        expectedModel.showNoEvents();
 
         assertCommandSuccess(deleteCommand, model, expectedMessage, expectedModel);
     }
 
     @Test
-    public void execute_invalidIndexUnfilteredList_throwsCommandException() {
-        Index outOfBoundIndex = Index.fromOneBased(model.getFilteredPersonList().size() + 1);
-        DeleteCommand deleteCommand = new DeleteCommand(outOfBoundIndex);
+    public void execute_invalidName_throwsCommandException() {
+        Name invalidName = new Name("John Doe");
+        DeleteCommand deleteCommand = new DeleteCommand(createNameOnlyInfo(invalidName));
 
-        assertCommandFailure(deleteCommand, model, Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        assertCommandFailure(deleteCommand, model, Messages.MESSAGE_NO_MATCH);
     }
 
     @Test
-    public void execute_validIndexFilteredList_success() {
-        showPersonAtIndex(model, INDEX_FIRST_PERSON);
+    public void execute_multipleNameMatches_throwsCommandException() {
+        Person duplicatePerson = new PersonBuilder().withName("Alice Pauline").withPhone("12345678").build();
+        model.addPerson(duplicatePerson);
+        DeleteCommand deleteCommand = new DeleteCommand(createNameOnlyInfo(new Name("Alice Pauline")));
 
-        Person personToDelete = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
-        DeleteCommand deleteCommand = new DeleteCommand(INDEX_FIRST_PERSON);
+        CommandException thrown = assertThrows(CommandException.class, () -> {
+            deleteCommand.execute(model);
+        });
+
+        assertEquals(Messages.MESSAGE_MULTIPLE_MATCH, thrown.getMessage());
+    }
+
+    @Test
+    public void execute_multipleNameMatches_updatesFilteredListToMatchingPersons() {
+        Person duplicatePerson = new PersonBuilder().withName("Alice Pauline").withPhone("12345678").build();
+        model.addPerson(duplicatePerson);
+        DeleteCommand deleteCommand = new DeleteCommand(createNameOnlyInfo(new Name("Alice Pauline")));
+
+        assertThrows(CommandException.class, () -> deleteCommand.execute(model));
+        assertEquals(2, model.getFilteredPersonList().size());
+        assertTrue(model.getFilteredPersonList().stream()
+                .allMatch(person -> person.getName().equalsIgnoreCase(new Name("Alice Pauline"))));
+    }
+
+    @Test
+    public void execute_sameNameDifferentPhone_success() {
+        Person firstMatch = new PersonBuilder()
+                .withName("Alex Tan")
+                .withPhone("90001111")
+                .build();
+        Person secondMatch = new PersonBuilder()
+                .withName("Alex Tan")
+                .withPhone("90002222")
+                .build();
+        model.addPerson(firstMatch);
+        model.addPerson(secondMatch);
+
+        PersonInformation info = new PersonInformation(new Name("Alex Tan"), new Phone("90001111"), null, null, null);
+        DeleteCommand deleteCommand = new DeleteCommand(info);
 
         String expectedMessage = String.format(DeleteCommand.MESSAGE_DELETE_PERSON_SUCCESS,
-                Messages.format(personToDelete));
+                Messages.format(firstMatch));
 
-        Model expectedModel = new ModelManager(model.getAddressBook(), new UserPrefs());
-        expectedModel.deletePerson(personToDelete);
-        showNoPerson(expectedModel);
+        ModelManager expectedModel = new ModelManager(model.getAddressBook(), new UserPrefs());
+        Person expectedPersonToDelete = expectedModel.findPersons(info).get(0);
+        expectedModel.deletePerson(expectedPersonToDelete);
+        expectedModel.showNoEvents();
 
         assertCommandSuccess(deleteCommand, model, expectedMessage, expectedModel);
     }
 
     @Test
-    public void execute_invalidIndexFilteredList_throwsCommandException() {
-        showPersonAtIndex(model, INDEX_FIRST_PERSON);
+    public void execute_sameNameDifferentPhone_throwsCommandException() {
+        Person firstMatch = new PersonBuilder()
+                .withName("David Ng")
+                .withPhone("90001111")
+                .build();
+        Person secondMatch = new PersonBuilder()
+                .withName("David Ng")
+                .withPhone("90002222")
+                .build();
+        model.addPerson(firstMatch);
+        model.addPerson(secondMatch);
 
-        Index outOfBoundIndex = INDEX_SECOND_PERSON;
-        // ensures that outOfBoundIndex is still in bounds of address book list
-        assertTrue(outOfBoundIndex.getZeroBased() < model.getAddressBook().getPersonList().size());
+        // 0 result test:
+        PersonInformation info1 = new PersonInformation(new Name("David Ng"),
+                new Phone("98889999"), null, null, null);
+        DeleteCommand deleteCommand1 = new DeleteCommand(info1);
+        assertCommandFailure(deleteCommand1, model, Messages.MESSAGE_NO_MATCH);
 
-        DeleteCommand deleteCommand = new DeleteCommand(outOfBoundIndex);
+        // 2 result test:
+        PersonInformation info2 = new PersonInformation(new Name("David Ng"),
+                null, null, null, null);
+        DeleteCommand deleteCommand2 = new DeleteCommand(info2);
+        CommandException thrown = assertThrows(CommandException.class, () -> deleteCommand2.execute(model));
+        assertEquals(Messages.MESSAGE_MULTIPLE_MATCH, thrown.getMessage());
+        model.updateFilteredPersonList(Model.PREDICATE_SHOW_ALL_PERSONS);
 
-        assertCommandFailure(deleteCommand, model, Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        // 1 result test:
+        PersonInformation info3 = new PersonInformation(new Name("David Ng"), new Phone("90002222"),
+                null, null, null);
+        DeleteCommand deleteCommand3 = new DeleteCommand(info3);
+        String expectedMessage = String.format(DeleteCommand.MESSAGE_DELETE_PERSON_SUCCESS,
+                Messages.format(secondMatch));
+        ModelManager expectedModel = new ModelManager(model.getAddressBook(), new UserPrefs());
+        Person expectedPersonToDelete = expectedModel.findPersons(info3).get(0);
+        expectedModel.deletePerson(expectedPersonToDelete);
+        expectedModel.showNoEvents();
+        assertCommandSuccess(deleteCommand3, model, expectedMessage, expectedModel);
+    }
+
+    @Test
+    public void execute_validName_clearsFilteredEventList() throws Exception {
+        Person personToDelete = model.findPersons(createNameOnlyInfo(new Name("Alice Pauline"))).get(0);
+        model.showEventsForPerson(personToDelete);
+        assertFalse(model.getFilteredEventList().isEmpty());
+
+        DeleteCommand deleteCommand = new DeleteCommand(createNameOnlyInfo(personToDelete.getName()));
+        deleteCommand.execute(model);
+
+        assertTrue(model.getFilteredEventList().isEmpty());
+    }
+
+    @Test
+    public void execute_otherPersonDeleted_preservesDisplayedSharedEvents() throws Exception {
+        Model sharedEventModel = new ModelManager(SampleDataUtil.getSampleAddressBook(), new UserPrefs());
+        Person displayedPerson = sharedEventModel.findPersons(createNameOnlyInfo(new Name("Bernice Yu"))).get(0);
+        Person personToDelete = sharedEventModel.findPersons(createNameOnlyInfo(new Name("Alex Yeoh"))).get(0);
+
+        sharedEventModel.showEventsForPerson(displayedPerson);
+        List<Event> eventsBeforeDelete = List.copyOf(sharedEventModel.getFilteredEventList());
+        assertFalse(eventsBeforeDelete.isEmpty());
+
+        DeleteCommand deleteCommand = new DeleteCommand(createNameOnlyInfo(personToDelete.getName()));
+        deleteCommand.execute(sharedEventModel);
+
+        assertEquals(1, sharedEventModel.getFilteredPersonList().size());
+        assertTrue(sharedEventModel.getFilteredPersonList().get(0).isSamePerson(displayedPerson));
+        assertEquals(eventsBeforeDelete, List.copyOf(sharedEventModel.getFilteredEventList()));
     }
 
     @Test
     public void equals() {
-        DeleteCommand deleteFirstCommand = new DeleteCommand(INDEX_FIRST_PERSON);
-        DeleteCommand deleteSecondCommand = new DeleteCommand(INDEX_SECOND_PERSON);
+        Person personOne = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
+        Person personTwo = model.getFilteredPersonList().get(INDEX_SECOND_PERSON.getZeroBased());
+        DeleteCommand deleteFirstCommand = new DeleteCommand(createNameOnlyInfo(personOne.getName()));
+        DeleteCommand deleteSecondCommand = new DeleteCommand(createNameOnlyInfo(personTwo.getName()));
 
         // same object -> returns true
         assertTrue(deleteFirstCommand.equals(deleteFirstCommand));
 
         // same values -> returns true
-        DeleteCommand deleteFirstCommandCopy = new DeleteCommand(INDEX_FIRST_PERSON);
+        DeleteCommand deleteFirstCommandCopy = new DeleteCommand(createNameOnlyInfo(personOne.getName()));
         assertTrue(deleteFirstCommand.equals(deleteFirstCommandCopy));
 
         // different types -> returns false
@@ -103,10 +211,19 @@ public class DeleteCommandTest {
 
     @Test
     public void toStringMethod() {
-        Index targetIndex = Index.fromOneBased(1);
-        DeleteCommand deleteCommand = new DeleteCommand(targetIndex);
-        String expected = DeleteCommand.class.getCanonicalName() + "{targetIndex=" + targetIndex + "}";
+        Name targetName = new Name("Alice Pauline");
+        DeleteCommand deleteCommand = new DeleteCommand(createNameOnlyInfo(targetName));
+        String expected = DeleteCommand.class.getCanonicalName() + "{targetName=" + targetName + "}";
         assertEquals(expected, deleteCommand.toString());
+    }
+
+    @Test
+    public void constructor_nullTargetInfo_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> new DeleteCommand(null));
+    }
+
+    private static PersonInformation createNameOnlyInfo(Name name) {
+        return new PersonInformation(name, null, null, null, null);
     }
 
     /**
@@ -116,5 +233,69 @@ public class DeleteCommandTest {
         model.updateFilteredPersonList(p -> false);
 
         assertTrue(model.getFilteredPersonList().isEmpty());
+    }
+
+    @Test
+    public void execute_deletesPersonAndPhoto_success(@TempDir Path tempDir) throws Exception {
+        // Set up the temp directories for simulation
+        String tempDirPath = PhotoStorageUtil.formatPath(tempDir);
+
+        Path photoFile = tempDir.resolve("delete_me.jpg");
+        Files.createFile(photoFile);
+        String photoPath = PhotoStorageUtil.formatPath(photoFile);
+
+        Person personToDelete = new PersonBuilder().withName("John Doe").withPhoto(photoPath).build();
+        model.addPerson(personToDelete);
+
+        DeleteCommand deleteCommand = new DeleteCommand(createNameOnlyInfo(personToDelete.getName()), tempDirPath);
+        deleteCommand.execute(model);
+
+        assertFalse(model.hasPerson(personToDelete));
+        assertFalse(Files.exists(photoFile));
+
+    }
+
+    @Test
+    public void execute_deletesPersonAndPhoto_throwsCommandException(@TempDir Path tempDir) throws Exception {
+        // Set up the temp directories for simulation
+        String tempDirPath = PhotoStorageUtil.formatPath(tempDir);
+
+        // Create a structure where /to_be_deleted.jpg/dummy.txt
+        // Prevent to_be_deleted.jpg from getting deleted
+        Path dummyDir = tempDir.resolve("to_be_deleted.jpg");
+        Files.createDirectory(dummyDir);
+
+        Files.createFile(dummyDir.resolve("dummy.txt"));
+        String photoPath = PhotoStorageUtil.formatPath(dummyDir);
+
+        Person personToDelete = new PersonBuilder().withName("John Doe").withPhoto(photoPath).build();
+        model.addPerson(personToDelete);
+
+        DeleteCommand deleteCommand = new DeleteCommand(createNameOnlyInfo(personToDelete.getName()), tempDirPath);
+        assertThrows(CommandException.class, () -> deleteCommand.execute(model));
+    }
+
+    @Test
+    public void execute_sharedPhoto_deletesPersonButKeepsPhotoFile(@TempDir Path tempDir) throws Exception {
+        String tempDirPath = PhotoStorageUtil.formatPath(tempDir);
+
+
+        Path sharedPhotoFile = tempDir.resolve("shared.jpg");
+        Files.createFile(sharedPhotoFile);
+        String sharedPhotoPath = PhotoStorageUtil.formatPath(sharedPhotoFile);
+
+        Person firstPerson = new PersonBuilder().withName("Shared One").withPhone("81112222")
+                .withPhoto(sharedPhotoPath).build();
+        Person secondPerson = new PersonBuilder().withName("Shared Two").withPhone("83334444")
+                .withPhoto(sharedPhotoPath).build();
+        model.addPerson(firstPerson);
+        model.addPerson(secondPerson);
+
+        DeleteCommand deleteCommand = new DeleteCommand(createNameOnlyInfo(firstPerson.getName()), tempDirPath);
+        deleteCommand.execute(model);
+
+        assertFalse(model.hasPerson(firstPerson));
+        assertTrue(model.hasPerson(secondPerson));
+        assertTrue(Files.exists(sharedPhotoFile));
     }
 }
