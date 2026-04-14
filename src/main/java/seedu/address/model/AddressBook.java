@@ -3,19 +3,24 @@ package seedu.address.model;
 import static java.util.Objects.requireNonNull;
 
 import java.util.List;
+import java.util.Optional;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.util.ToStringBuilder;
-import seedu.address.model.person.Person;
-import seedu.address.model.person.UniquePersonList;
+import seedu.address.model.employee.Employee;
+import seedu.address.model.employee.Task;
+import seedu.address.model.employee.UniquePersonList;
+import seedu.address.storage.TaskList;
+
 
 /**
  * Wraps all data at the address-book level
- * Duplicates are not allowed (by .isSamePerson comparison)
+ * Duplicates are not allowed (by .isSameEmployee comparison)
  */
 public class AddressBook implements ReadOnlyAddressBook {
 
     private final UniquePersonList persons;
+
 
     /*
      * The 'unusual' code block below is a non-static initialization block, sometimes used to avoid duplication
@@ -26,9 +31,12 @@ public class AddressBook implements ReadOnlyAddressBook {
      */
     {
         persons = new UniquePersonList();
+
     }
 
-    public AddressBook() {}
+
+    public AddressBook() {
+    }
 
     /**
      * Creates an AddressBook using the Persons in the {@code toBeCopied}
@@ -44,7 +52,7 @@ public class AddressBook implements ReadOnlyAddressBook {
      * Replaces the contents of the person list with {@code persons}.
      * {@code persons} must not contain duplicate persons.
      */
-    public void setPersons(List<Person> persons) {
+    public void setPersons(List<Employee> persons) {
         this.persons.setPersons(persons);
     }
 
@@ -62,7 +70,7 @@ public class AddressBook implements ReadOnlyAddressBook {
     /**
      * Returns true if a person with the same identity as {@code person} exists in the address book.
      */
-    public boolean hasPerson(Person person) {
+    public boolean hasPerson(Employee person) {
         requireNonNull(person);
         return persons.contains(person);
     }
@@ -71,7 +79,7 @@ public class AddressBook implements ReadOnlyAddressBook {
      * Adds a person to the address book.
      * The person must not already exist in the address book.
      */
-    public void addPerson(Person p) {
+    public void addPerson(Employee p) {
         persons.add(p);
     }
 
@@ -80,7 +88,7 @@ public class AddressBook implements ReadOnlyAddressBook {
      * {@code target} must exist in the address book.
      * The person identity of {@code editedPerson} must not be the same as another existing person in the address book.
      */
-    public void setPerson(Person target, Person editedPerson) {
+    public void setPerson(Employee target, Employee editedPerson) {
         requireNonNull(editedPerson);
 
         persons.setPerson(target, editedPerson);
@@ -90,11 +98,74 @@ public class AddressBook implements ReadOnlyAddressBook {
      * Removes {@code key} from this {@code AddressBook}.
      * {@code key} must exist in the address book.
      */
-    public void removePerson(Person key) {
+    public void removePerson(Employee key) {
         persons.remove(key);
     }
 
-    //// util methods
+    /**
+     * Deletes the task with the specified task index from the overall task list
+     * and the assigned employee's task list.
+     *
+     * @param taskIndex the displayed task index
+     */
+    public void deleteTask(int taskIndex, TaskList tasks) {
+        Employee assignedPerson = tasks.getPersonAssignedToTask(taskIndex);
+        Task deletedTask = tasks.deleteTask(taskIndex);
+        persons.deleteTaskFromPerson(assignedPerson, deletedTask);
+    }
+
+    /**
+     * Clears all tasks belonging to the specified employee from both the overall task list
+     * and the employee's individual task list.
+     *
+     * @param employee the employee whose tasks should be cleared
+     * @param tasks the overall task list
+     * @return the number of tasks removed
+     */
+    public int clearTasksForPerson(Employee employee, TaskList tasks) {
+        requireNonNull(employee);
+        requireNonNull(tasks);
+
+        tasks.deleteTasksForEmployee(employee);
+        return persons.clearTasksForPerson(employee);
+    }
+
+
+
+
+
+    /**
+     * Adds a task to the task list.
+     */
+    public void addTask(Task task, Employee person, TaskList tasks) {
+        tasks.addTaskOverall(task, person);
+    }
+
+    public void showAllTask(TaskList tasks) {
+        tasks.showFullTaskList();
+    }
+
+    /**
+     * Replaces the task at {@code taskIndex} with {@code newTask} in both the overall
+     * task list and the owning employee's individual task list.
+     *
+     * @param taskIndex the task index of the task to edit.
+     * @param newTask   the new edited task.
+     * @param tasks     the overall task list to update.
+     */
+    public void setTask(int taskIndex, Task newTask, TaskList tasks) {
+        requireNonNull(newTask);
+        Optional<Task> oldTaskOpt = tasks.getTaskByIndex(taskIndex);
+        assert oldTaskOpt.isPresent() : "setTask called with non-existent taskIndex: " + taskIndex;
+        Task oldTask = oldTaskOpt.get();
+
+        Employee assignedPerson = tasks.replaceTask(taskIndex, newTask);
+        persons.replaceTaskForPerson(assignedPerson, oldTask, newTask);
+    }
+
+
+
+    /// / util methods
 
     @Override
     public String toString() {
@@ -104,7 +175,7 @@ public class AddressBook implements ReadOnlyAddressBook {
     }
 
     @Override
-    public ObservableList<Person> getPersonList() {
+    public ObservableList<Employee> getPersonList() {
         return persons.asUnmodifiableObservableList();
     }
 
@@ -126,5 +197,16 @@ public class AddressBook implements ReadOnlyAddressBook {
     @Override
     public int hashCode() {
         return persons.hashCode();
+    }
+
+    /**
+     * Adds a task to the specified person.
+     *
+     * @param target The person to add the task to.
+     * @param task   The task to be added.
+     */
+    public void addTaskToPerson(Employee target, Task task) {
+        requireNonNull(task);
+        persons.addTaskToPerson(target, task);
     }
 }

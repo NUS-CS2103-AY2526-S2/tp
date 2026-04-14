@@ -22,7 +22,8 @@ import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
-import seedu.address.model.person.Person;
+import seedu.address.model.employee.Employee;
+import seedu.address.model.employee.Task;
 import seedu.address.testutil.PersonBuilder;
 
 public class AddCommandTest {
@@ -35,7 +36,7 @@ public class AddCommandTest {
     @Test
     public void execute_personAcceptedByModel_addSuccessful() throws Exception {
         ModelStubAcceptingPersonAdded modelStub = new ModelStubAcceptingPersonAdded();
-        Person validPerson = new PersonBuilder().build();
+        Employee validPerson = new PersonBuilder().build();
 
         CommandResult commandResult = new AddCommand(validPerson).execute(modelStub);
 
@@ -46,17 +47,38 @@ public class AddCommandTest {
 
     @Test
     public void execute_duplicatePerson_throwsCommandException() {
-        Person validPerson = new PersonBuilder().build();
+        Employee validPerson = new PersonBuilder().build();
         AddCommand addCommand = new AddCommand(validPerson);
         ModelStub modelStub = new ModelStubWithPerson(validPerson);
 
-        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, () -> addCommand.execute(modelStub));
+        assertThrows(CommandException.class, Messages.MESSAGE_DUPLICATE_EMPLOYEE, () -> addCommand.execute(modelStub));
+    }
+
+    @Test
+    public void execute_duplicateEmployeeCaseInsensitive_throwsCommandException() {
+        Employee existingPerson = new PersonBuilder().withName("John Doe")
+                                                     .withPhone("12345678")
+                                                     .withEmail("john@email.com")
+                                                     .build();
+
+        Employee samePersonDifferentCase = new PersonBuilder().withName("john doe")
+                                                              .withPhone("12345678")
+                                                              .withEmail("john@email.com")
+                                                              .build();
+
+        ModelStubAcceptingPersonAdded modelStub = new ModelStubAcceptingPersonAdded();
+        modelStub.personsAdded.add(existingPerson);
+
+        AddCommand addCommand = new AddCommand(samePersonDifferentCase);
+
+        assertThrows(CommandException.class,
+                Messages.MESSAGE_DUPLICATE_EMPLOYEE, () -> addCommand.execute(modelStub));
     }
 
     @Test
     public void equals() {
-        Person alice = new PersonBuilder().withName("Alice").build();
-        Person bob = new PersonBuilder().withName("Bob").build();
+        Employee alice = new PersonBuilder().withName("Alice").build();
+        Employee bob = new PersonBuilder().withName("Bob").build();
         AddCommand addAliceCommand = new AddCommand(alice);
         AddCommand addBobCommand = new AddCommand(bob);
 
@@ -92,7 +114,6 @@ public class AddCommandTest {
         public void setUserPrefs(ReadOnlyUserPrefs userPrefs) {
             throw new AssertionError("This method should not be called.");
         }
-
         @Override
         public ReadOnlyUserPrefs getUserPrefs() {
             throw new AssertionError("This method should not be called.");
@@ -119,7 +140,7 @@ public class AddCommandTest {
         }
 
         @Override
-        public void addPerson(Person person) {
+        public void addPerson(Employee person) {
             throw new AssertionError("This method should not be called.");
         }
 
@@ -134,46 +155,118 @@ public class AddCommandTest {
         }
 
         @Override
-        public boolean hasPerson(Person person) {
+        public boolean hasPerson(Employee person) {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
-        public void deletePerson(Person target) {
+        public void deletePerson(Employee target) {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
-        public void setPerson(Person target, Person editedPerson) {
+        public void setPerson(Employee target, Employee editedPerson) {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
-        public ObservableList<Person> getFilteredPersonList() {
+        public Employee getEmployeeWithSamePhone(Employee employee) {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
-        public void updateFilteredPersonList(Predicate<Person> predicate) {
+        public Employee getEmployeeWithSameEmail(Employee employee) {
             throw new AssertionError("This method should not be called.");
         }
+
+        @Override
+        public ObservableList<Employee> getFilteredPersonList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateFilteredPersonList(Predicate<Employee> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addTaskToPerson(Employee person, Task task) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addTaskOverall(Task task, Employee person) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void showAllTasks() {
+            throw new AssertionError("This method should not be called.");
+
+        }
+
+        @Override
+        public java.util.Optional<Task> getTaskByIndex(int taskIndex) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setTask(int taskIndex, Task newTask) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public Task getTaskWithSameDescription(Task task, Employee person) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void clearTask() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean employeeOfTaskHasDuplicateTask(int taskIndex, String name, String desc) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void deleteTask(int taskIndex) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public int clearTasksForPerson(Employee employee) {
+            throw new AssertionError("This method should not be called.");
+        }
+
     }
 
     /**
      * A Model stub that contains a single person.
      */
     private class ModelStubWithPerson extends ModelStub {
-        private final Person person;
+        private final Employee person;
 
-        ModelStubWithPerson(Person person) {
+        ModelStubWithPerson(Employee person) {
             requireNonNull(person);
             this.person = person;
         }
 
         @Override
-        public boolean hasPerson(Person person) {
+        public boolean hasPerson(Employee person) {
             requireNonNull(person);
-            return this.person.isSamePerson(person);
+            return this.person.isSameEmployee(person);
+        }
+
+        @Override
+        public Employee getEmployeeWithSamePhone(Employee employee) {
+            return this.person.getPhone().equals(employee.getPhone()) ? this.person : null;
+        }
+
+        @Override
+        public Employee getEmployeeWithSameEmail(Employee employee) {
+            return this.person.getEmail().equals(employee.getEmail()) ? this.person : null;
         }
     }
 
@@ -181,16 +274,16 @@ public class AddCommandTest {
      * A Model stub that always accept the person being added.
      */
     private class ModelStubAcceptingPersonAdded extends ModelStub {
-        final ArrayList<Person> personsAdded = new ArrayList<>();
+        final ArrayList<Employee> personsAdded = new ArrayList<>();
 
         @Override
-        public boolean hasPerson(Person person) {
+        public boolean hasPerson(Employee person) {
             requireNonNull(person);
-            return personsAdded.stream().anyMatch(person::isSamePerson);
+            return personsAdded.stream().anyMatch(person::isSameEmployee);
         }
 
         @Override
-        public void addPerson(Person person) {
+        public void addPerson(Employee person) {
             requireNonNull(person);
             personsAdded.add(person);
         }
@@ -199,6 +292,53 @@ public class AddCommandTest {
         public ReadOnlyAddressBook getAddressBook() {
             return new AddressBook();
         }
+
+        @Override
+        public Employee getEmployeeWithSamePhone(Employee employee) {
+            return personsAdded.stream()
+                    .filter(e -> e.getPhone().equals(employee.getPhone()))
+                    .findFirst().orElse(null);
+        }
+
+        @Override
+        public Employee getEmployeeWithSameEmail(Employee employee) {
+            return personsAdded.stream()
+                    .filter(e -> e.getEmail().equals(employee.getEmail()))
+                    .findFirst().orElse(null);
+        }
     }
+
+    @Test
+    public void execute_duplicatePhone_throwsCommandException() {
+        Employee validPerson = new PersonBuilder().build();
+        Employee personWithSamePhone = new PersonBuilder()
+                .withName("Different Name")
+                .withEmail("different@email.com")
+                .build();
+        ModelStubAcceptingPersonAdded modelStub = new ModelStubAcceptingPersonAdded();
+        modelStub.personsAdded.add(validPerson);
+
+        AddCommand addCommand = new AddCommand(personWithSamePhone);
+        assertThrows(CommandException.class,
+                String.format(Messages.MESSAGE_DUPLICATE_PHONE,
+                              Messages.format(validPerson)), () -> addCommand.execute(modelStub));
+    }
+
+    @Test
+    public void execute_duplicateEmail_throwsCommandException() {
+        Employee validPerson = new PersonBuilder().build();
+        Employee personWithSameEmail = new PersonBuilder()
+                .withName("Different Name")
+                .withPhone("99999999")
+                .build();
+        ModelStubAcceptingPersonAdded modelStub = new ModelStubAcceptingPersonAdded();
+        modelStub.personsAdded.add(validPerson);
+
+        AddCommand addCommand = new AddCommand(personWithSameEmail);
+        assertThrows(CommandException.class,
+                String.format(Messages.MESSAGE_DUPLICATE_EMAIL,
+                              Messages.format(validPerson)), () -> addCommand.execute(modelStub));
+    }
+
 
 }

@@ -1,59 +1,61 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Shanice Lai
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/print-shanice.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
+
+[[github](https://github.com/print-shanice)]
+
+
+* Role: Scheduling and tracking
+* Responsibilities: In charge of defining, assigning, and tracking project tasks.
+
+### Jai
+
+<img src="images/jaiwalker01.png" width="250px">
+
+[[github](http://github.com/jaiwalker01)]
 [[portfolio](team/johndoe.md)]
 
-* Role: Project Advisor
+* Role: Code Quality Sheriff
+* Responsibilities: Code Quality
 
-### Jane Doe
+### Lingjing Teng
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/teng0819.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/teng0819)]
 
-* Role: Team Lead
-* Responsibilities: UI
+* Role: Integration
+* Responsibilities: In charge of versioning of the code, maintaining the code repository, integrating various parts of the software to create a whole.
 
-### Johnny Doe
+### Lin Muxi
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/mxxxx23.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/mxxxx23)]
 
-* Role: Developer
-* Responsibilities: Data
 
-### Jean Doe
+* Role: Documentation
+* Responsibilities: Responsible for the quality of various project documents.
 
-<img src="images/johndoe.png" width="200px">
+### Anirudh
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+<img src="images/anir2212.png" width="500px">
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+[[github](http://github.com/anir2212)]
 
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: UI
+* Role: Integration
+* Responsibilities: In charge of versioning the code, maintaining the code repository, integrating various parts of the software to create a whole.

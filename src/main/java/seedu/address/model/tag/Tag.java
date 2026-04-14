@@ -9,8 +9,10 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  */
 public class Tag {
 
-    public static final String MESSAGE_CONSTRAINTS = "Tags names should be alphanumeric";
-    public static final String VALIDATION_REGEX = "\\p{Alnum}+";
+    public static final int MAX_TAG_LENGTH = 50;
+    public static final String VALIDATION_REGEX = "\\p{Alnum}{1," + MAX_TAG_LENGTH + "}";
+    public static final String MESSAGE_CONSTRAINTS =
+            "Tag names should be alphanumeric and between 1 and " + MAX_TAG_LENGTH + " characters long";
 
     public final String tagName;
 
@@ -23,6 +25,10 @@ public class Tag {
         requireNonNull(tagName);
         checkArgument(isValidTagName(tagName), MESSAGE_CONSTRAINTS);
         this.tagName = tagName;
+    }
+
+    public String getTagName() {
+        return tagName;
     }
 
     /**
