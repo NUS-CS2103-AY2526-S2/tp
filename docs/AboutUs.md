@@ -1,59 +1,59 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 ## Project team
 
-### John Doe
+### Achmad Firdaus Assabil
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/mrmarshall12.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/mrmarshall12)]
+[[portfolio](team/mrmarshall12.md)]
 
-* Role: Project Advisor
+* Role: Developer
+* Responsibilities: Integration
 
-### Jane Doe
+### Benedict Aurelius Tjia
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/benedtj.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/BenedTj)]
+[[portfolio](team/benedtj.md)]
 
-* Role: Team Lead
-* Responsibilities: UI
+* Role: Developer
+* Responsibilities: Testing
 
-### Johnny Doe
+### Chen Beitian
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/chen-beitian.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/Chen-Beitian)] [[portfolio](team/chen-beitian.md)]
 
 * Role: Developer
 * Responsibilities: Data
 
-### Jean Doe
+### Chin Ling Xing, Lance
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/denselance-alt.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/denselance-alt)]
+[[portfolio](team/denselance-alt.md)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: Ensure timely submission of deliverables and code quality
+
+### Elijah Ng Ding Jie
+
+<img src="images/elijah-ng.png" width="200px">
+
+[[github](https://github.com/elijah-ng)]
+[[portfolio](team/elijah-ng.md)]
+
+* Role: Developer
+* Responsibilities: Document project tasks and meeting notes. Ensure project deliverables are done on time and in the right format.  

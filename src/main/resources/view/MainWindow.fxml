@@ -12,9 +12,9 @@
 <?import javafx.scene.layout.VBox?>
 
 <fx:root type="javafx.stage.Stage" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
-         title="Address App" minWidth="450" minHeight="600" onCloseRequest="#handleExit">
+         title="ServeMate" minWidth="850" minHeight="600" onCloseRequest="#handleExit">
   <icons>
-    <Image url="@/images/address_book_32.png" />
+    <Image url="@/images/servemate.png" />
   </icons>
   <scene>
     <Scene>
@@ -46,12 +46,21 @@
           </padding>
         </StackPane>
 
-        <VBox fx:id="personList" styleClass="pane-with-border" minWidth="340" prefWidth="340" VBox.vgrow="ALWAYS">
-          <padding>
-            <Insets top="10" right="10" bottom="10" left="10" />
-          </padding>
-          <StackPane fx:id="personListPanelPlaceholder" VBox.vgrow="ALWAYS"/>
-        </VBox>
+        <!-- Solution using SplitPane below inspired by Claude AI and
+        https://github.com/AY2526S2-CS2103T-W14-1/tp/blob/master/src/main/resources/view/MainWindow.fxml
+        -->
+        <SplitPane VBox.vgrow="ALWAYS" dividerPositions="0.75" >
+          <!-- Left Panel: Customer Contact List -->
+          <VBox styleClass="pane-with-border" prefWidth="880" minWidth="360" >
+            <padding>
+              <Insets top="10" right="10" bottom="10" left="10" />
+            </padding>
+            <StackPane fx:id="personListPanelPlaceholder" VBox.vgrow="ALWAYS"/>
+          </VBox>
+
+          <!-- Right Panel: Today's Deliveries Panel -->
+          <StackPane fx:id="todayDeliveryPanelPlaceholder" styleClass="pane-with-border" minWidth="440" />
+        </SplitPane>
 
         <StackPane fx:id="statusbarPlaceholder" VBox.vgrow="NEVER" />
       </VBox>

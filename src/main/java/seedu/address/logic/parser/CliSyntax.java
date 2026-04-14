@@ -5,11 +5,20 @@ package seedu.address.logic.parser;
  */
 public class CliSyntax {
 
-    /* Prefix definitions */
+    /* Prefix definitions for Person objects */
     public static final Prefix PREFIX_NAME = new Prefix("n/");
     public static final Prefix PREFIX_PHONE = new Prefix("p/");
     public static final Prefix PREFIX_EMAIL = new Prefix("e/");
     public static final Prefix PREFIX_ADDRESS = new Prefix("a/");
     public static final Prefix PREFIX_TAG = new Prefix("t/");
 
+    /* Prefix definitions for Delivery objects */
+    public static final Prefix PREFIX_START_DATE = new Prefix("st/");
+    public static final Prefix PREFIX_END_DATE = new Prefix("ed/");
+    public static final Prefix PREFIX_TIME = new Prefix("tm/");
+    public static final Prefix PREFIX_DAYS = new Prefix("d/");
+
+    /* Prefix definitions for Delivery filters */
+    public static final Prefix PREFIX_FIND_DATE = new Prefix("dt/");
+    public static final Prefix PREFIX_BEFORE_DATE = new Prefix("bf/");
 }

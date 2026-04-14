@@ -1,0 +1,95 @@
+@startuml
+!include style.puml
+skinparam ArrowFontStyle plain
+
+box Logic LOGIC_COLOR_T1
+participant ":LogicManager" as LogicManager LOGIC_COLOR
+participant ":AddressBookParser" as AddressBookParser LOGIC_COLOR
+participant ":UnscheduleCommandParser" as UnscheduleCommandParser LOGIC_COLOR
+participant "u:UnscheduleCommand" as UnscheduleCommand LOGIC_COLOR
+participant "r:CommandResult" as CommandResult LOGIC_COLOR
+end box
+
+box Model MODEL_COLOR_T1
+participant "target:Person" as TargetPerson MODEL_COLOR
+participant "updated:Person" as UpdatedPerson MODEL_COLOR
+participant "m:Model" as Model MODEL_COLOR
+end box
+
+[-> LogicManager : execute("unschedule 2")
+activate LogicManager
+
+LogicManager -> AddressBookParser : parseCommand("unschedule 2")
+activate AddressBookParser
+
+create UnscheduleCommandParser
+AddressBookParser -> UnscheduleCommandParser
+activate UnscheduleCommandParser
+
+UnscheduleCommandParser --> AddressBookParser
+deactivate UnscheduleCommandParser
+
+AddressBookParser -> UnscheduleCommandParser : parse("2")
+activate UnscheduleCommandParser
+
+create UnscheduleCommand
+UnscheduleCommandParser -> UnscheduleCommand
+activate UnscheduleCommand
+
+UnscheduleCommand --> UnscheduleCommandParser
+deactivate UnscheduleCommand
+
+UnscheduleCommandParser --> AddressBookParser : u
+deactivate UnscheduleCommandParser
+'Hidden arrow to position the destroy marker below the end of the activation bar.
+UnscheduleCommandParser -[hidden]-> AddressBookParser
+destroy UnscheduleCommandParser
+
+AddressBookParser --> LogicManager : u
+deactivate AddressBookParser
+
+LogicManager -> UnscheduleCommand : execute(m)
+
+activate UnscheduleCommand
+UnscheduleCommand -> TargetPerson : withoutDelivery()
+activate TargetPerson
+
+create UpdatedPerson
+TargetPerson -> UpdatedPerson
+activate UpdatedPerson
+
+UpdatedPerson --> TargetPerson
+deactivate UpdatedPerson
+
+TargetPerson --> UnscheduleCommand : updated
+deactivate TargetPerson
+
+UnscheduleCommand -> Model : setPerson(target, updated)
+activate Model
+
+'Removed return value for readability
+Model -[hidden]-> UnscheduleCommand
+deactivate Model
+
+UnscheduleCommand -> Model : updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS)
+activate Model
+
+'Removed return value for readability
+Model -[hidden]-> UnscheduleCommand
+deactivate Model
+
+create CommandResult
+UnscheduleCommand -> CommandResult
+activate CommandResult
+
+CommandResult --> UnscheduleCommand
+deactivate CommandResult
+
+UnscheduleCommand --> LogicManager : r
+deactivate UnscheduleCommand
+
+[<--LogicManager
+deactivate LogicManager
+destroy UnscheduleCommand
+destroy TargetPerson
+@enduml
