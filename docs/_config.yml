@@ -1,4 +1,4 @@
-title: "AB-3"
+title: "DoctorWho"
 theme: minima
 
 header_pages:
@@ -7,8 +7,10 @@ header_pages:
   - AboutUs.md
 
 markdown: kramdown
+kramdown:
+  toc_levels: 1..6
 
-repository: "se-edu/addressbook-level3"
+repository: "AY2526S2-CS2103T-F10-1/tp"
 github_icon: "images/github-icon.png"
 
 plugins:

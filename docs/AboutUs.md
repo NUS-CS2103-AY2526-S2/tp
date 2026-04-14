@@ -5,55 +5,54 @@ title: About Us
 
 We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
-
 ## Project team
 
-### John Doe
+### Cavan Chong
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/vandalord.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/vandalord)]
+[[portfolio](team/vandalord.md)]
 
 * Role: Team Lead
-* Responsibilities: UI
+* Responsibilities: Keep the team focused on the final product.
 
-### Johnny Doe
+### Sebastien Leib
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/alieron.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](https://github.com/alieron)]
+[[portfolio](team/alieron.md)]
 
-* Role: Developer
-* Responsibilities: Data
+* Role: Integration + QA Lead
+* Responsibilities: Triage bugs, maintain code coverage, and ensure no severe vulnerabilities get through.
 
-### Jean Doe
+### Khoo Jing Xi
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/verudex.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/verudex)]
+[[portfolio](team/verudex.md)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Role: Scheduling and tracking Lead
+* Responsibilities: Defining, assigning, and tracking project tasks,
 
-### James Doe
+### Kenneth Ong
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/kenokk3003.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/KenOKK3003)]
+[[portfolio](team/kenokk3003.md)]
 
-* Role: Developer
-* Responsibilities: UI
+* Role: Code Quality Lead
+* Responsibilities: Ensure code quality is met at all iterations.
+
+### Sara Khan
+
+<img src="images/s6r6k.png" width="200px">
+
+[[github](http://github.com/s6r6k)]
+[[portfolio](team/s6r6k.md)]
+
+* Role: Documentation Lead
+* Responsibilities: Maintain quality in the documentation and ensure adherence to submission requirements.

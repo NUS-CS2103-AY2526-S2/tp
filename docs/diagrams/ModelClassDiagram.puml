@@ -3,6 +3,7 @@
 skinparam arrowThickness 1.1
 skinparam arrowColor MODEL_COLOR
 skinparam classBackgroundColor MODEL_COLOR
+scale 1.5
 
 Package Model as ModelPackage <<Rectangle>>{
 Class "<<interface>>\nReadOnlyAddressBook" as ReadOnlyAddressBook
@@ -12,13 +13,19 @@ Class AddressBook
 Class ModelManager
 Class UserPrefs
 
-Class UniquePersonList
-Class Person
+Class UniquePatientList
+Class Patient
 Class Address
 Class Email
 Class Name
+Class Nric
 Class Phone
-Class Tag
+Class Sex
+Class DateOfBirth
+Class Appointment
+Class "{abstract}\nTag" as Tag
+Class Allergy
+Class Condition
 
 Class I #FFFFFF
 }
@@ -35,20 +42,31 @@ ModelManager -left-> "1" AddressBook
 ModelManager -right-> "1" UserPrefs
 UserPrefs .up.|> ReadOnlyUserPrefs
 
-AddressBook *--> "1" UniquePersonList
-UniquePersonList --> "~* all" Person
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
-Person *--> "*" Tag
+AddressBook *--> "1" UniquePatientList
+UniquePatientList --> "~* all" Patient
+Patient *--> "1" Name
+Patient *--> "1" Nric
+Patient *--> "1" Phone
+Patient *--> "1" Sex
+Patient *--> "1" DateOfBirth
+Patient *--> "1" Email
+Patient *--> "1" Address
+Patient *--> "0..1" Appointment
+Patient *--> "*" Tag
 
-Person -[hidden]up--> I
-UniquePersonList -[hidden]right-> I
+Allergy -up-|> Tag
+Condition -up-|> Tag
+
+Patient -[hidden]up--> I
+UniquePatientList -[hidden]right-> I
 
 Name -[hidden]right-> Phone
-Phone -[hidden]right-> Address
+Phone -[hidden]right-> Nric
+Nric -[hidden]right-> Sex
+Sex -[hidden]right-> DateOfBirth
+DateOfBirth -[hidden]right-> Address
 Address -[hidden]right-> Email
+Email -[hidden]right-> Appointment
 
-ModelManager --> "~* filtered" Person
+ModelManager --> "~* filtered" Patient
 @enduml

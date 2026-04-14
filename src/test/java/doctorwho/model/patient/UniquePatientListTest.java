@@ -1,0 +1,177 @@
+package doctorwho.model.patient;
+
+import static doctorwho.logic.commands.CommandTestUtil.VALID_ADDRESS_BOB;
+import static doctorwho.logic.commands.CommandTestUtil.VALID_ALLERGY_IBUPROFEN;
+import static doctorwho.testutil.Assert.assertThrows;
+import static doctorwho.testutil.TypicalPatients.ALICE;
+import static doctorwho.testutil.TypicalPatients.BOB;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
+
+import org.junit.jupiter.api.Test;
+
+import doctorwho.model.patient.exceptions.DuplicatePatientException;
+import doctorwho.model.patient.exceptions.PatientNotFoundException;
+import doctorwho.testutil.PatientBuilder;
+
+public class UniquePatientListTest {
+
+    private final UniquePatientList uniquePatientList = new UniquePatientList();
+
+    @Test
+    public void contains_nullPerson_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> uniquePatientList.contains(null));
+    }
+
+    @Test
+    public void contains_personNotInList_returnsFalse() {
+        assertFalse(uniquePatientList.contains(ALICE));
+    }
+
+    @Test
+    public void contains_personInList_returnsTrue() {
+        uniquePatientList.add(ALICE);
+        assertTrue(uniquePatientList.contains(ALICE));
+    }
+
+    @Test
+    public void contains_personWithSameIdentityFieldsInList_returnsTrue() {
+        uniquePatientList.add(ALICE);
+        Patient editedAlice = new PatientBuilder(ALICE).withAddress(VALID_ADDRESS_BOB)
+                .withAllergies(VALID_ALLERGY_IBUPROFEN)
+                .build();
+        assertTrue(uniquePatientList.contains(editedAlice));
+    }
+
+    @Test
+    public void add_nullPerson_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> uniquePatientList.add(null));
+    }
+
+    @Test
+    public void add_duplicatePerson_throwsDuplicatePatientException() {
+        uniquePatientList.add(ALICE);
+        assertThrows(DuplicatePatientException.class, () -> uniquePatientList.add(ALICE));
+    }
+
+    @Test
+    public void setPatient_nullTargetPerson_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> uniquePatientList.setPatient(null, ALICE));
+    }
+
+    @Test
+    public void setPatient_nullEditedPerson_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> uniquePatientList.setPatient(ALICE, null));
+    }
+
+    @Test
+    public void setPatient_targetPersonNotInList_throwsPatientNotFoundException() {
+        assertThrows(PatientNotFoundException.class, () -> uniquePatientList.setPatient(ALICE, ALICE));
+    }
+
+    @Test
+    public void setPatient_editedPersonIsSamePerson_success() {
+        uniquePatientList.add(ALICE);
+        uniquePatientList.setPatient(ALICE, ALICE);
+        UniquePatientList expectedUniquePatientList = new UniquePatientList();
+        expectedUniquePatientList.add(ALICE);
+        assertEquals(expectedUniquePatientList, uniquePatientList);
+    }
+
+    @Test
+    public void setPatient_editedPersonHasSameIdentity_success() {
+        uniquePatientList.add(ALICE);
+        Patient editedAlice = new PatientBuilder(ALICE).withAddress(VALID_ADDRESS_BOB)
+                .withAllergies(VALID_ALLERGY_IBUPROFEN)
+                .build();
+        uniquePatientList.setPatient(ALICE, editedAlice);
+        UniquePatientList expectedUniquePatientList = new UniquePatientList();
+        expectedUniquePatientList.add(editedAlice);
+        assertEquals(expectedUniquePatientList, uniquePatientList);
+    }
+
+    @Test
+    public void setPatient_editedPersonHasDifferentIdentity_success() {
+        uniquePatientList.add(ALICE);
+        uniquePatientList.setPatient(ALICE, BOB);
+        UniquePatientList expectedUniquePatientList = new UniquePatientList();
+        expectedUniquePatientList.add(BOB);
+        assertEquals(expectedUniquePatientList, uniquePatientList);
+    }
+
+    @Test
+    public void setPatient_editedPersonHasNonUniqueIdentity_throwsDuplicatePatientException() {
+        uniquePatientList.add(ALICE);
+        uniquePatientList.add(BOB);
+        assertThrows(DuplicatePatientException.class, () -> uniquePatientList.setPatient(ALICE, BOB));
+    }
+
+    @Test
+    public void remove_nullPerson_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> uniquePatientList.remove(null));
+    }
+
+    @Test
+    public void remove_personDoesNotExist_throwsPatientNotFoundException() {
+        assertThrows(PatientNotFoundException.class, () -> uniquePatientList.remove(ALICE));
+    }
+
+    @Test
+    public void remove_existingPerson_removesPerson() {
+        uniquePatientList.add(ALICE);
+        uniquePatientList.remove(ALICE);
+        UniquePatientList expectedUniquePatientList = new UniquePatientList();
+        assertEquals(expectedUniquePatientList, uniquePatientList);
+    }
+
+    @Test
+    public void setPatients_nullUniquePatientList_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> uniquePatientList.setPatients((UniquePatientList) null));
+    }
+
+    @Test
+    public void setPatients_uniquePatientList_success() {
+        uniquePatientList.add(ALICE);
+        UniquePatientList expectedUniquePatientList = new UniquePatientList();
+        expectedUniquePatientList.add(BOB);
+        uniquePatientList.setPatients(expectedUniquePatientList);
+        assertEquals(expectedUniquePatientList, uniquePatientList);
+    }
+
+    @Test
+    public void setPatients_nullList_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> uniquePatientList.setPatients((List<Patient>) null));
+    }
+
+    @Test
+    public void setPatients_list_replacesOwnListWithProvidedList() {
+        uniquePatientList.add(ALICE);
+        List<Patient> patientList = Collections.singletonList(BOB);
+        uniquePatientList.setPatients(patientList);
+        UniquePatientList expectedUniquePatientList = new UniquePatientList();
+        expectedUniquePatientList.add(BOB);
+        assertEquals(expectedUniquePatientList, uniquePatientList);
+    }
+
+    @Test
+    public void setPatients_listWithDuplicatePersons_throwsDuplicatePatientException() {
+        List<Patient> listWithDuplicatePatients = Arrays.asList(ALICE, ALICE);
+        assertThrows(DuplicatePatientException.class, () -> uniquePatientList.setPatients(listWithDuplicatePatients));
+    }
+
+    @Test
+    public void asUnmodifiableObservableList_modifyList_throwsUnsupportedOperationException() {
+        assertThrows(UnsupportedOperationException.class, ()
+                -> uniquePatientList.asUnmodifiableObservableList().remove(0));
+    }
+
+    @Test
+    public void toStringMethod() {
+        assertEquals(uniquePatientList.asUnmodifiableObservableList().toString(), uniquePatientList.toString());
+    }
+}

@@ -2,6 +2,7 @@
 layout: page
 title: Developer Guide
 ---
+
 * Table of Contents
 {:toc}
 
@@ -9,7 +10,12 @@ title: Developer Guide
 
 ## **Acknowledgements**
 
-* {list here sources of all reused/adapted ideas, code, documentation, and third-party libraries -- include links to the original source as well}
+* AddressBook-Level3 (AB3): The original source code for this application was adapted from the [AddressBook-Level3](https://github.com/se-edu/addressbook-level3) project created by the SE-EDU initiative.
+* NRIC Checksum: Documentation for NRIC checksum. [Link](https://userapps.support.sap.com/sap/support/knowledge/en/2572734)
+* JavaFX: Used for the Graphical User Interface (GUI). [Link](https://openjfx.io/)
+* JUnit5: Used for the unit testing framework. [Link](https://junit.org/junit5/)
+* PlantUML: Used to generate the diagrams in this documentation. [Link](https://plantuml.com/)
+* Icons: PNG Icons from [ICONPACKS](https://www.iconpacks.net/)
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -21,11 +27,6 @@ Refer to the guide [_Setting up and getting started_](SettingUp.md).
 
 ## **Design**
 
-<div markdown="span" class="alert alert-primary">
-
-:bulb: **Tip:** The `.puml` files used to create diagrams are in this document `docs/diagrams` folder. Refer to the [_PlantUML Tutorial_ at se-edu/guides](https://se-education.org/guides/tutorials/plantUml.html) to learn how to create and edit diagrams.
-</div>
-
 ### Architecture
 
 <img src="images/ArchitectureDiagram.png" width="280" />
@@ -36,7 +37,9 @@ Given below is a quick overview of main components and how they interact with ea
 
 **Main components of the architecture**
 
-**`Main`** (consisting of classes [`Main`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/Main.java) and [`MainApp`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/MainApp.java)) is in charge of the app launch and shut down.
+**`Main`** (consisting of classes [`Main`](https://github.com/AY2526S2-CS2103T-F10-1/tp/tree/master/src/main/java/doctorwho/Main.java) and [`MainApp`](https://github.com/AY2526S2-CS2103T-F10-1/tp/tree/master/src/main/java/doctorwho/MainApp.java)) is in
+charge of the app launch and shut down.
+
 * At app launch, it initializes the other components in the correct sequence, and connects them up with each other.
 * At shut down, it shuts down the other components and invokes cleanup methods where necessary.
 
@@ -51,16 +54,21 @@ The bulk of the app's work is done by the following four components:
 
 **How the architecture components interact with each other**
 
-The *Sequence Diagram* below shows how the components interact with each other for the scenario where the user issues the command `delete 1`.
+The *Sequence Diagram* below shows how the components interact with each other for the scenario where the user issues
+the command `delete 1`.
 
 <img src="images/ArchitectureSequenceDiagram.png" width="574" />
 
 Each of the four main components (also shown in the diagram above),
 
 * defines its *API* in an `interface` with the same name as the Component.
-* implements its functionality using a concrete `{Component Name}Manager` class (which follows the corresponding API `interface` mentioned in the previous point.
+* implements its functionality using a concrete `{Component Name}Manager` class which follows the corresponding API
+  `interface` mentioned in the previous point.
 
-For example, the `Logic` component defines its API in the `Logic.java` interface and implements its functionality using the `LogicManager.java` class which follows the `Logic` interface. Other components interact with a given component through its interface rather than the concrete class (reason: to prevent outside component's being coupled to the implementation of a component), as illustrated in the (partial) class diagram below.
+For example, the `Logic` component defines its API in the `Logic.java` interface and implements its functionality using
+the `LogicManager.java` class which follows the `Logic` interface. Other components interact with a given component
+through its interface rather than the concrete class (reason: to prevent outside component's being coupled to the
+implementation of a component), as illustrated in the (partial) class diagram below.
 
 <img src="images/ComponentManagers.png" width="300" />
 
@@ -68,30 +76,33 @@ The sections below give more details of each component.
 
 ### UI component
 
-The **API** of this component is specified in [`Ui.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/Ui.java)
+The **API** of this component is specified in [`Ui.java`](https://github.com/AY2526S2-CS2103T-F10-1/tp/tree/master/src/main/java/doctorwho/ui/Ui.java)
 
 ![Structure of the UI Component](images/UiClassDiagram.png)
 
-The UI consists of a `MainWindow` that is made up of parts e.g.`CommandBox`, `ResultDisplay`, `PersonListPanel`, `StatusBarFooter` etc. All these, including the `MainWindow`, inherit from the abstract `UiPart` class which captures the commonalities between classes that represent parts of the visible GUI.
+The UI consists of a `MainWindow` that is made up of parts _e.g.,_ `CommandBox`, `ResultDisplay`, `PatientListPanel`,
+`StatusBarFooter` etc. All these, including the `MainWindow`, inherit from the abstract `UiPart` class which captures
+the commonalities between classes that represent parts of the visible GUI.
 
-The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/resources/view/MainWindow.fxml)
+The `UI` component uses the JavaFX UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/AY2526S2-CS2103T-F10-1/tp/tree/master/src/main/java/doctorwho/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/AY2526S2-CS2103T-F10-1/tp/tree/master/src/main/resources/view/MainWindow.fxml)
 
 The `UI` component,
 
 * executes user commands using the `Logic` component.
 * listens for changes to `Model` data so that the UI can be updated with the modified data.
 * keeps a reference to the `Logic` component, because the `UI` relies on the `Logic` to execute commands.
-* depends on some classes in the `Model` component, as it displays `Person` object residing in the `Model`.
+* depends on some classes in the `Model` component, as it displays `Patient` object residing in the `Model`.
 
 ### Logic component
 
-**API** : [`Logic.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/logic/Logic.java)
+**API** : [`Logic.java`](https://github.com/AY2526S2-CS2103T-F10-1/tp/tree/master/src/main/java/doctorwho/logic/Logic.java)
 
 Here's a (partial) class diagram of the `Logic` component:
 
 <img src="images/LogicClassDiagram.png" width="550"/>
 
-The sequence diagram below illustrates the interactions within the `Logic` component, taking `execute("delete 1")` API call as an example.
+The sequence diagram below illustrates the interactions within the `Logic` component, taking `execute("delete 1")` API
+call as an example.
 
 ![Interactions Inside the Logic Component for the `delete 1` Command](images/DeleteSequenceDiagram.png)
 
@@ -100,54 +111,70 @@ The sequence diagram below illustrates the interactions within the `Logic` compo
 
 How the `Logic` component works:
 
-1. When `Logic` is called upon to execute a command, it is passed to an `AddressBookParser` object which in turn creates a parser that matches the command (e.g., `DeleteCommandParser`) and uses it to parse the command.
-1. This results in a `Command` object (more precisely, an object of one of its subclasses e.g., `DeleteCommand`) which is executed by the `LogicManager`.
-1. The command can communicate with the `Model` when it is executed (e.g. to delete a person).<br>
-   Note that although this is shown as a single step in the diagram above (for simplicity), in the code it can take several interactions (between the command object and the `Model`) to achieve.
-1. The result of the command execution is encapsulated as a `CommandResult` object which is returned back from `Logic`.
+1. When `Logic` is called upon to execute a command, it is passed to an `AddressBookParser` object which in turn creates
+   a parser that matches the command (_e.g.,_ `DeleteCommandParser`) and uses it to parse the command.
+2. This results in a `Command` object (more precisely, an object of one of its subclasses _e.g.,_ `DeleteCommand`) which
+   is executed by the `LogicManager`.
+3. The command can communicate with the `Model` when it is executed (_e.g.,_ to delete a patient).<br>
+   Note that although this is shown as a single step in the diagram above (for simplicity), in the code it can take
+   several interactions (between the command object and the `Model`) to achieve.
+4. The result of the command execution is encapsulated as a `CommandResult` object which is returned back from `Logic`.
 
 Here are the other classes in `Logic` (omitted from the class diagram above) that are used for parsing a user command:
 
 <img src="images/ParserClasses.png" width="600"/>
 
 How the parsing works:
-* When called upon to parse a user command, the `AddressBookParser` class creates an `XYZCommandParser` (`XYZ` is a placeholder for the specific command name e.g., `AddCommandParser`) which uses the other classes shown above to parse the user command and create a `XYZCommand` object (e.g., `AddCommand`) which the `AddressBookParser` returns back as a `Command` object.
-* All `XYZCommandParser` classes (e.g., `AddCommandParser`, `DeleteCommandParser`, ...) inherit from the `Parser` interface so that they can be treated similarly where possible e.g, during testing.
+
+* When called upon to parse a user command, the `AddressBookParser` class creates an `XYZCommandParser` (`XYZ` is a
+  placeholder for the specific command name _e.g.,_ `AddCommandParser`) which uses the other classes shown above to parse
+  the user command and create a `XYZCommand` object (_e.g.,_ `AddCommand`) which the `AddressBookParser` returns back as a
+  `Command` object.
+* All `XYZCommandParser` classes (_e.g.,_ `AddCommandParser`, `DeleteCommandParser`, ...) inherit from the `Parser`
+  interface so that they can be treated similarly where possible _e.g.,_ during testing.
 
 ### Model component
-**API** : [`Model.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/model/Model.java)
 
-<img src="images/ModelClassDiagram.png" width="450" />
+**API** : [`Model.java`](https://github.com/AY2526S2-CS2103T-F10-1/tp/tree/master/src/main/java/doctorwho/model/Model.java)
+
+<img src="images/ModelClassDiagram.png" width="800" />
 
 
 The `Model` component,
 
-* stores the address book data i.e., all `Person` objects (which are contained in a `UniquePersonList` object).
-* stores the currently 'selected' `Person` objects (e.g., results of a search query) as a separate _filtered_ list which is exposed to outsiders as an unmodifiable `ObservableList<Person>` that can be 'observed' e.g. the UI can be bound to this list so that the UI automatically updates when the data in the list change.
-* stores a `UserPref` object that represents the user’s preferences. This is exposed to the outside as a `ReadOnlyUserPref` objects.
-* does not depend on any of the other three components (as the `Model` represents data entities of the domain, they should make sense on their own without depending on other components)
+* stores the address book data _i.e.,_ all `Patient` objects (which are contained in a `UniquePatientList` object).
+* stores the currently 'selected' `Patient` objects (_e.g.,_ results of a search query) as a separate _filtered_ list
+  which is exposed to outsiders as an unmodifiable `ObservableList<Patient>` that can be 'observed' _e.g.,_ the UI can be
+  bound to this list so that the UI automatically updates when the data in the list change.
+* stores a `UserPrefs` object that represents the user’s preferences. This is exposed to the outside as a
+  `ReadOnlyUserPrefs` object.
+* does not depend on any of the other three components (as the `Model` represents data entities of the domain, they
+  should make sense on their own without depending on other components)
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** An alternative (arguably, a more OOP) model is given below. It has a `Tag` list in the `AddressBook`, which `Person` references. This allows `AddressBook` to only require one `Tag` object per unique tag, instead of each `Person` needing their own `Tag` objects.<br>
+<div markdown="span" class="alert alert-info">:information_source: **Note:** An alternative (arguably, a more OOP) model is given below. It has a `Tag` list in the `AddressBook`, which `Patient` references. This allows `AddressBook` to only require one `Tag` object per unique tag, instead of each `Patient` needing their own `Tag` objects.<br>
 
-<img src="images/BetterModelClassDiagram.png" width="450" />
+<img src="images/BetterModelClassDiagram.png" width="700" />
 
 </div>
 
-
 ### Storage component
 
-**API** : [`Storage.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/storage/Storage.java)
+**API** : [`Storage.java`](https://github.com/AY2526S2-CS2103T-F10-1/tp/tree/master/src/main/java/doctorwho/storage/Storage.java)
 
 <img src="images/StorageClassDiagram.png" width="550" />
 
 The `Storage` component,
-* can save both address book data and user preference data in JSON format, and read them back into corresponding objects.
-* inherits from both `AddressBookStorage` and `UserPrefStorage`, which means it can be treated as either one (if only the functionality of only one is needed).
-* depends on some classes in the `Model` component (because the `Storage` component's job is to save/retrieve objects that belong to the `Model`)
+
+* can save both address book data and user preference data in JSON format, and read them back into corresponding
+  objects.
+* inherits from both `AddressBookStorage` and `UserPrefStorage`, which means it can be treated as either one (if only
+  the functionality of only one is needed).
+* depends on some classes in the `Model` component (because the `Storage` component's job is to save/retrieve objects
+  that belong to the `Model`)
 
 ### Common classes
 
-Classes used by multiple components are in the `seedu.address.commons` package.
+Classes used by multiple components are in the `doctorwho.commons` package.
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -155,94 +182,123 @@ Classes used by multiple components are in the `seedu.address.commons` package.
 
 This section describes some noteworthy details on how certain features are implemented.
 
-### \[Proposed\] Undo/redo feature
+### NRIC validation feature
+
+#### Context
+
+NRIC/FIN is a core patient identifier and must be validated strictly. The app validates NRIC in two layers:
+
+1. **Structure check**: first letter + seven digits + checksum letter.
+2. **Checksum check**: Singapore NRIC/FIN modulus-11 checksum, including prefix-specific letter tables.
+
+This prevents malformed or checksum-invalid NRIC values from entering the model.
+
+#### Where validation happens
+
+Validation is centralized in `Nric` (model), instead of being duplicated in parser/storage:
+
+* `AddCommandParser` and `EditCommandParser` parse the `ic/` value and construct `Nric`.
+* `JsonAdaptedPatient` also constructs `Nric` during JSON deserialization.
+* `Nric#isValidNric(String)` is therefore the single source of truth for all input paths.
+
+This design guarantees consistent behavior for CLI input, test fixtures, and persisted data loading.
+
+#### Checksum algorithm
+
+For an NRIC/FIN value with prefix `P`, digits `d1..d7`, and suffix letter `L`:
+
+1. Compute weighted sum using weights `[2, 7, 6, 5, 4, 3, 2]`.
+2. Add prefix offset:
+    * `+4` for `T` and `G`
+    * `+3` for `M`
+    * `+0` for `S` and `F`
+3. Compute `remainder = sum mod 11`.
+4. Compute `checkDigit = 11 - (remainder + 1)`.
+5. Map `checkDigit` to letter table based on prefix group:
+    * `S/T -> ABCDEFGHIZJ`
+    * `F/G -> KLMNPQRTUWX`
+    * `M   -> KLJNPQRTUWX`
+
+NRIC is valid only if the computed suffix letter equals the provided letter `L`.
+
+#### Design considerations
+
+**Aspect: location of checksum logic**
+
+***Alternative 1 (chosen):** keep checksum logic in `Nric`.
+    * Pros: one validation implementation across parser, model, and storage.
+    * Cons: parser tests must use checksum-valid NRIC fixtures.
+
+***Alternative 2:** validate in parser only.
+    * Pros: simpler parser flow.
+    * Cons: invalid values could still enter through storage or future non-parser paths.
+
+#### Tests
+
+NRIC behavior is covered by:
+
+* `NricTest`: constructor guardrails, normalization, format checks, checksum-valid and checksum-invalid cases.
+* `AddCommandParserTest`: invalid NRIC parsing failures.
+* `JsonAdaptedPatientTest`: invalid NRIC in JSON rejected during conversion.
+
+In addition, shared test fixtures (_e.g.,_ `TypicalPatients`, `PatientBuilder`) use checksum-valid NRIC values to avoid
+false failures.
+
+**Additional checksum-valid NRIC test values (You may copy and use these):**
+
+```text
+T0314597I
+T0314598G
+
+S1234567D
+S1490542A
+
+F9340704X
+F8164046R
+
+G3866432N
+G7296071N
+
+M8635947W
+M3594121L
+```
+
+### \[Proposed\] Automated Appointment Reminders
+
+The proposed appointment reminder feature will alert the user of any upcoming appointments within the next 24 hours
+upon launching the application or while it is running.
 
 #### Proposed Implementation
 
-The proposed undo/redo mechanism is facilitated by `VersionedAddressBook`. It extends `AddressBook` with an undo/redo history, stored internally as an `addressBookStateList` and `currentStatePointer`. Additionally, it implements the following operations:
+* A `ReminderManager` class will be added to the `Logic` component.
+* `ReminderManager` will periodically query the `Model` for patients with an `Appointment` whose start time falls within
+  a specific threshold (_e.g.,_ next 24 hours).
+* The `UI` will be updated to include a `ReminderPanel` that observes the `ReminderManager` and displays upcoming
+  appointments in a dedicated side panel or via visual indicators next to patient names.
 
-* `VersionedAddressBook#commit()` — Saves the current address book state in its history.
-* `VersionedAddressBook#undo()` — Restores the previous address book state from its history.
-* `VersionedAddressBook#redo()` — Restores a previously undone address book state from its history.
+#### Design considerations
 
-These operations are exposed in the `Model` interface as `Model#commitAddressBook()`, `Model#undoAddressBook()` and `Model#redoAddressBook()` respectively.
+**Aspect: trigger mechanism for reminder refresh**
 
-Given below is an example usage scenario and how the undo/redo mechanism behaves at each step.
+***Alternative 1 (chosen):** hybrid trigger (`Model` change events + periodic refresh).
+    * Pros: reminders stay up to date after command execution and remain accurate as time passes.
+    * Pros: avoids heavy continuous polling while app is idle.
+    * Cons: requires careful scheduling/lifecycle management to avoid duplicate refreshes.
 
-Step 1. The user launches the application for the first time. The `VersionedAddressBook` will be initialized with the initial address book state, and the `currentStatePointer` pointing to that single address book state.
+***Alternative 2:** fixed-interval polling only.
+    * Pros: simpler implementation model.
+    * Cons: can introduce stale reminders between poll intervals or unnecessary background work.
 
-![UndoRedoState0](images/UndoRedoState0.png)
+**Aspect: reminder presentation strategy**
 
-Step 2. The user executes `delete 5` command to delete the 5th person in the address book. The `delete` command calls `Model#commitAddressBook()`, causing the modified state of the address book after the `delete 5` command executes to be saved in the `addressBookStateList`, and the `currentStatePointer` is shifted to the newly inserted address book state.
+***Alternative 1 (chosen):** non-blocking reminder panel with optional visual markers.
+    * Pros: supports continuous workflow without forcing modal interactions.
+    * Pros: allows users to review reminders alongside patient data.
+    * Cons: reminders may be less noticeable if users ignore side panels.
 
-![UndoRedoState1](images/UndoRedoState1.png)
-
-Step 3. The user executes `add n/David …​` to add a new person. The `add` command also calls `Model#commitAddressBook()`, causing another modified address book state to be saved into the `addressBookStateList`.
-
-![UndoRedoState2](images/UndoRedoState2.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If a command fails its execution, it will not call `Model#commitAddressBook()`, so the address book state will not be saved into the `addressBookStateList`.
-
-</div>
-
-Step 4. The user now decides that adding the person was a mistake, and decides to undo that action by executing the `undo` command. The `undo` command will call `Model#undoAddressBook()`, which will shift the `currentStatePointer` once to the left, pointing it to the previous address book state, and restores the address book to that state.
-
-![UndoRedoState3](images/UndoRedoState3.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index 0, pointing to the initial AddressBook state, then there are no previous AddressBook states to restore. The `undo` command uses `Model#canUndoAddressBook()` to check if this is the case. If so, it will return an error to the user rather
-than attempting to perform the undo.
-
-</div>
-
-The following sequence diagram shows how an undo operation goes through the `Logic` component:
-
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Logic.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `UndoCommand` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline reaches the end of diagram.
-
-</div>
-
-Similarly, how an undo operation goes through the `Model` component is shown below:
-
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Model.png)
-
-The `redo` command does the opposite — it calls `Model#redoAddressBook()`, which shifts the `currentStatePointer` once to the right, pointing to the previously undone state, and restores the address book to that state.
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index `addressBookStateList.size() - 1`, pointing to the latest address book state, then there are no undone AddressBook states to restore. The `redo` command uses `Model#canRedoAddressBook()` to check if this is the case. If so, it will return an error to the user rather than attempting to perform the redo.
-
-</div>
-
-Step 5. The user then decides to execute the command `list`. Commands that do not modify the address book, such as `list`, will usually not call `Model#commitAddressBook()`, `Model#undoAddressBook()` or `Model#redoAddressBook()`. Thus, the `addressBookStateList` remains unchanged.
-
-![UndoRedoState4](images/UndoRedoState4.png)
-
-Step 6. The user executes `clear`, which calls `Model#commitAddressBook()`. Since the `currentStatePointer` is not pointing at the end of the `addressBookStateList`, all address book states after the `currentStatePointer` will be purged. Reason: It no longer makes sense to redo the `add n/David …​` command. This is the behavior that most modern desktop applications follow.
-
-![UndoRedoState5](images/UndoRedoState5.png)
-
-The following activity diagram summarizes what happens when a user executes a new command:
-
-<img src="images/CommitActivityDiagram.png" width="250" />
-
-#### Design considerations:
-
-**Aspect: How undo & redo executes:**
-
-* **Alternative 1 (current choice):** Saves the entire address book.
-  * Pros: Easy to implement.
-  * Cons: May have performance issues in terms of memory usage.
-
-* **Alternative 2:** Individual command knows how to undo/redo by
-  itself.
-  * Pros: Will use less memory (e.g. for `delete`, just save the person being deleted).
-  * Cons: We must ensure that the implementation of each individual command are correct.
-
-_{more aspects and alternatives to be added}_
-
-### \[Proposed\] Data archiving
-
-_{Explain here how the data archiving feature will be implemented}_
-
+***Alternative 2:** modal pop-up alerts.
+    * Pros: high visibility for urgent reminders.
+    * Cons: interrupts command flow and can be intrusive when multiple reminders are due.
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -262,71 +318,352 @@ _{Explain here how the data archiving feature will be implemented}_
 
 **Target user profile**:
 
-* has a need to manage a significant number of contacts
+* has a need to manage a significant number of patient contacts and appointments
 * prefer desktop apps over other types
 * can type fast
 * prefers typing to mouse interactions
 * is reasonably comfortable using CLI apps
+* may vary in technological confidence but prefers efficient keyboard-driven interaction
 
-**Value proposition**: manage contacts faster than a typical mouse/GUI driven app
-
+**Value proposition**: manage patient details like chronic conditions, severe allergies, and appointment scheduling
+faster than a typical mouse/GUI driven app
 
 ### User stories
 
-Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unlikely to have) - `*`
+Priorities: High (must have) - `***`, Medium (nice to have) - `**`, Low (unlikely to have) - `*`
 
-| Priority | As a …​                                    | I want to …​                     | So that I can…​                                                        |
-| -------- | ------------------------------------------ | ------------------------------ | ---------------------------------------------------------------------- |
-| `* * *`  | new user                                   | see usage instructions         | refer to instructions when I forget how to use the App                 |
-| `* * *`  | user                                       | add a new person               |                                                                        |
-| `* * *`  | user                                       | delete a person                | remove entries that I no longer need                                   |
-| `* * *`  | user                                       | find a person by name          | locate details of persons without having to go through the entire list |
-| `* *`    | user                                       | hide private contact details   | minimize chance of someone else seeing them by accident                |
-| `*`      | user with many persons in the address book | sort persons by name           | locate a person easily                                                 |
-
-*{More to be added}*
+| Priority | As an ...                   | I want to ...                                          | So that I can ...                                                 |
+|:---------|:----------------------------|:-------------------------------------------------------|:------------------------------------------------------------------|
+| `***`    | Admin Staff                 | add a new patient record                               | keep track of new patients                                        |
+| `***`    | Admin Staff                 | delete a patient record                                | keep my database clean of inactive patients                       |
+| `***`    | Admin Staff                 | list all patients                                      | see all the doctor's patients at a glance                         |
+| `***`    | Admin Staff                 | find a patient by name                                 | quickly locate a specific patient's record                        |
+| `***`    | Admin Staff                 | add an appointment to a patient                        | track the doctor's daily schedule                                 |
+| `***`    | Admin Staff                 | delete a patient's appointment                         | remove outdated or cancelled appointments                         |
+| `***`    | Admin Staff                 | list all appointments                                  | view the doctor's full schedule at a glance                       |
+| `**`     | less tech-savvy Admin Staff | have the program working immediately after opening     | avoid having to install or configure anything                     |
+| `**`     | clumsy Admin Staff          | edit an existing patient's record                      | keep my database updated to the newest information                |
+| `**`     | Admin Staff                 | filter appointments by a specific date                 | see the doctor's schedule for that day                            |
+| `**`     | Admin Staff                 | add a patient's drug allergies and medical conditions  | help the doctor provide informed care                             |
+| `**`     | less tech-savvy Admin Staff | have a data file automatically created on first launch | start using the system without manual setup                       |
+| `**`     | Admin Staff                 | clear all patient records                              | start fresh with a clean database                                 |
+| `**`     | Admin Staff                 | be alerted if I book two appointments at the same time | avoid double-booking the doctor                                   |
+| `**`     | forgetful Admin Staff       | search for a patient by a partial or misspelled name   | find records quickly even if I do not remember the exact spelling |
+| `*`      | meticulous Admin Staff      | add notes to an appointment                            | help the doctor remember important details for the visit          |
+| `*`      | Admin Staff                 | be told when a search returns no results               | know the system is working correctly                              |
+| `*`      | forgetful Admin Staff       | input command arguments in any order                   | avoid memorising rigid syntax                                     |
 
 ### Use cases
 
-(For all use cases below, the **System** is the `AddressBook` and the **Actor** is the `user`, unless specified otherwise)
+The use cases operate with the following implicit preconditions, in addition to any ones stated explicitly:
+* Staff has launched the DoctorWho application.
+* Staff is at the DoctorWho command prompt.
 
-**Use case: Delete a person**
+(For all use cases below, the **System** is `DoctorWho` and the **Actor** is the `Staff`, unless specified otherwise)
 
-**MSS**
+**Use Case 01: Add a Patient**
 
-1.  User requests to list persons
-2.  AddressBook shows a list of persons
-3.  User requests to delete a specific person in the list
-4.  AddressBook deletes the person
+**MSS:**
+1. Staff requests to add a new patient with the required details.
+2. DoctorWho adds the patient to the system.
+3. DoctorWho shows a success message with the added patient's details.
 
-    Use case ends.
+   Use case ends.
 
-**Extensions**
+**Extensions:**
 
-* 2a. The list is empty.
+* 1a. Missing mandatory fields (name, NRIC, sex, date of birth, phone, email, or address).
+    * 1a1. DoctorWho shows an error message.
 
-  Use case ends.
+      Use case ends.
 
-* 3a. The given index is invalid.
+* 1b. Invalid field values.
+    * 1b1. DoctorWho shows an error message.
 
-    * 3a1. AddressBook shows an error message.
+      Use case ends.
 
-      Use case resumes at step 2.
+* 1c. Added patient is a duplicate of an existing patient.
+    * 1c1. DoctorWho shows an error message.
 
-*{More to be added}*
+      Use case ends.
+
+**Postconditions:**
+* New patient appears at the bottom of the patient list.
+
+**Use Case 02: Delete a Patient**
+
+**Preconditions:**
+* At least one patient exists in the list.
+
+**MSS:**
+1. Staff requests to delete a specific patient using the index.
+2. DoctorWho removes the patient from the system.
+3. DoctorWho shows a success message.
+
+   Use case ends.
+
+**Extensions:**
+
+* 1a. Invalid, missing or out of bounds index.
+    * 1a1. DoctorWho shows an error message.
+
+      Use case ends.
+
+**Postconditions:**
+* Patient is removed from the system.
+
+**Use Case 03: List Patients**
+
+**MSS:**
+1. Staff requests to list all patients.
+2. DoctorWho displays all patients in the list panel.
+3. DoctorWho shows a success message.
+
+   Use case ends.
+
+**Extensions:**
+
+* 2a. No patients in the system.
+    * 2a1. DoctorWho shows an empty list and a success message indicating that there are no patients.
+
+      Use case ends.
+
+**Postconditions:**
+* All patients are displayed in the list panel.
+
+**Use Case 04: Edit a Patient's Information**
+
+**Preconditions:**
+* At least one patient exists in the list.
+
+**MSS:**
+1. Staff requests to edit a specific patient's information using the index.
+2. DoctorWho updates the patient's information.
+3. DoctorWho shows a success message with the updated details.
+
+   Use case ends.
+
+**Extensions:**
+
+* 1a. Invalid, missing or out of bounds index.
+    * 1a1. DoctorWho shows an error message.
+
+      Use case ends.
+
+* 1b. No fields provided to edit.
+    * 1b1. DoctorWho shows an error message.
+
+      Use case ends.
+
+* 1c. Invalid field values.
+    * 1c1. DoctorWho shows an error message.
+
+      Use case ends.
+
+* 1d. Edited details result in a duplicate patient.
+    * 1d1. DoctorWho shows an error message.
+
+      Use case ends.
+
+* 1e. Edited details are same as original patient.
+    * 1e1. DoctorWho shows an error message.
+
+      Use case ends.
+
+* 1f. Staff provides allergies or conditions field with no value.
+    * 1f1. DoctorWho clears all existing conditions or allergies respectively.
+
+      Use case resumes from step 3.
+
+**Postconditions:**
+* Patient's information is updated in the system.
+
+**Use Case 05: Schedule an appointment for an existing patient**
+
+**Preconditions:**
+* At least one patient exists in the list.
+
+**MSS:**
+1. Staff requests to add an appointment for a specific patient using the index.
+2. DoctorWho adds the appointment to the patient's record.
+3. DoctorWho shows a success message with the appointment details.
+
+   Use case ends.
+
+**Extensions:**
+
+* 1a. Invalid, missing or out of bounds index.
+    * 1a1. DoctorWho shows an error message.
+
+      Use case ends.
+
+* 1b. Missing mandatory fields (datetime or duration).
+    * 1b1. DoctorWho shows an error message.
+
+      Use case ends.
+
+* 1c. Invalid field values (_e.g.,_ invalid datetime format or duration out of range).
+    * 1c1. DoctorWho shows an error message.
+
+      Use case ends.
+
+* 1d. New appointment overlaps with an existing appointment of another patient.
+    * 1d1. DoctorWho shows an error message.
+
+      Use case ends.
+
+* 1e. New appointment is identical to the current appointment of the selected patient (_i.e.,_ start time, duration, and note are identical).
+    * 1e1. DoctorWho shows an error message.
+
+      Use case ends.
+
+**Postconditions:**
+* Appointment is added and visible in the patient detail panel.
+
+**Use Case 06: Delete Appointment**
+
+**Preconditions:**
+* At least one patient exists in the list.
+
+**MSS:**
+1. Staff requests to delete the appointment of a specific patient using the index.
+2. DoctorWho removes the appointment from the patient's record.
+3. DoctorWho shows a success message.
+
+   Use case ends.
+
+**Extensions:**
+
+* 1a. Invalid, missing or out of bounds index.
+    * 1a1. DoctorWho shows an error message.
+
+      Use case ends.
+
+* 1b. Patient has no existing appointment.
+    * 1b1. DoctorWho shows an error message.
+
+      Use case ends.
+
+**Postconditions:**
+* Appointment is removed from the patient's record.
+
+**Use Case 07: List Appointments**
+
+**MSS:**
+
+1. Staff requests to list appointments.
+2. DoctorWho displays all appointments.
+3. DoctorWho presents the appointments in ascending start date-time order.
+
+   Use case ends.
+
+**Extensions:**
+
+* 1a. Staff requests to list appointments for a specific date.
+    * 1a1. DoctorWho displays only appointments on the specified date.
+    * 1a2. DoctorWho presents the results in ascending start date-time order.
+
+      Use case ends.
+
+* 1b. Staff enters an invalid date value.
+    * 1b1. DoctorWho shows an error message.
+
+      Use case ends.
+
+* 1c. Staff enters an invalid date format.
+    * 1c1. DoctorWho shows an error message.
+
+      Use case ends.
+
+* 2a. There are no appointments to display.
+    * 2a1. DoctorWho shows an empty result list and a success message with 0 patients with appointments listed.
+
+      Use case ends.
+
+**Postconditions:**
+* The currently displayed list is updated to show appointment-based results.
+* If a date is provided, only appointments on that date are shown.
+
+**Use Case 08: Find Patients**
+
+**MSS:**
+1. Staff requests to find patients by specifying a name keyword.
+2. DoctorWho displays all patients whose names contain the input keyword.
+3. DoctorWho shows a success message with the number of patients found.
+
+   Use case ends.
+
+**Extensions:**
+
+* 1a. No patients found matching the keyword.
+    * 1a1. DoctorWho shows a success message with 0 patients listed.
+
+      Use case ends.
+
+* 1b. Missing keyword.
+    * 1b1. DoctorWho shows an error message.
+
+      Use case ends.
+
+**Postconditions:**
+* Patient list panel displays only patients matching the input name.
+
+**Use Case 09: Clear All Patients**
+
+**MSS:**
+1. Staff requests to clear all patient records.
+2. DoctorWho removes all patients and their appointments from the system.
+3. DoctorWho shows a success message.
+
+   Use case ends.
+
+**Postconditions:**
+* Patient list is empty.
+
+**Use Case 10: View Help**
+
+**MSS:**
+1. Staff requests to view help.
+2. DoctorWho opens a help window with a link to the User Guide.
+
+   Use case ends.
+
+**Postconditions:**
+* Help window is displayed to the staff.
+
+**Use Case 11: Exit Application**
+
+**MSS:**
+1. Staff requests to exit the application.
+2. DoctorWho closes the application.
+
+   Use case ends.
+
+**Postconditions:**
+* Application is closed.
 
 ### Non-Functional Requirements
 
-1.  Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
-2.  Should be able to hold up to 1000 persons without a noticeable sluggishness in performance for typical usage.
-3.  A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
-
-*{More to be added}*
+1. Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
+2. Should be able to hold up to 1000 patient records without a noticeable sluggishness in performance for typical usage.
+3. A user with a typing speed of at least 50 WPM should be able to complete any mandatory CRUD task (_e.g.,_ adding a
+   patient) faster than an equivalent GUI.
+4. Data must be saved locally in a human-readable JSON format to allow for manual inspection or external backup without
+   using the app.
+5. The system should handle corrupted data files gracefully by notifying the user via a log message, ensuring continued operation without crashing, the corrupted file should not be overridden immediately to give the user a chance to rectify the issue.
+6. The system shall support full operation of all core application features in an offline environment without dependency 
+   on external servers or internet connectivity. Non-core features (_e.g.,_ external help resources or documentation
+   links) may require internet access.
 
 ### Glossary
 
-* **Mainstream OS**: Windows, Linux, Unix, MacOS
-* **Private contact detail**: A contact detail that is not meant to be shared with others
+* **Mainstream OS**: Windows, Linux, Unix, macOS. (Relevant to *Setting up*)
+* **Medical Tag**: A general term encompassing both **Medical Conditions** (_e.g.,_ Diabetes) and **Drug Allergies** (_e.g.,_
+  Penicillin). (Relevant to *Model Component*)
+* **Overlap**: A situation where a new appointment's time interval (start time + duration) intersects with an existing
+  appointment's interval. (Relevant to *Use Cases*)
+* **Orphan Schedule**: An appointment record that remains in the system after the associated patient has been deleted.
+  DoctorWho prevents this via automated purging. (Relevant to *NFR Section*)
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -342,41 +679,215 @@ testers are expected to do more *exploratory* testing.
 ### Launch and shutdown
 
 1. Initial launch
+    1. Download the jar file and copy into an empty folder
+    2. Open a terminal, navigate to the folder and run `java -jar doctorwho.jar`
 
-   1. Download the jar file and copy into an empty folder
+       Expected: Shows the GUI with a set of sample patients. The window size may not be optimum.
 
-   1. Double-click the jar file Expected: Shows the GUI with a set of sample contacts. The window size may not be optimum.
+2. Saving window preferences
+    1. Resize the window to an optimum size. Move the window to a different location. Close the window.
+    2. Re-launch the app using `java -jar doctorwho.jar`
 
-1. Saving window preferences
-
-   1. Resize the window to an optimum size. Move the window to a different location. Close the window.
-
-   1. Re-launch the app by double-clicking the jar file.<br>
        Expected: The most recent window size and location is retained.
 
-1. _{ more test cases …​ }_
+### Adding a patient
 
-### Deleting a person
+1. Adding a valid patient
+    1. Test case: `add n/John Doe ic/T0300000H x/M dob/01-01-2003 p/98765432 e/johnd@example.com a/123 Clementi Ave`
 
-1. Deleting a person while all persons are being shown
+       Expected: Patient added at the bottom of the list. Success message shown with patient name.
 
-   1. Prerequisites: List all persons using the `list` command. Multiple persons in the list.
+2. Adding a patient with missing mandatory fields
+    1. Test case: `add n/John Doe p/98765432`
 
-   1. Test case: `delete 1`<br>
-      Expected: First contact is deleted from the list. Details of the deleted contact shown in the status message. Timestamp in the status bar is updated.
+       Expected: No patient added. Error message shown with correct command format.
 
-   1. Test case: `delete 0`<br>
-      Expected: No person is deleted. Error details shown in the status message. Status bar remains the same.
+3. Adding a duplicate patient
+    1. Prerequisites: Patient `John Doe` with NRIC `T0300000H` already exists (added in test case 1).
+    2. Test case: `add n/John Doe ic/T0300000H x/M dob/01-01-2003 p/98765432 e/johnd@example.com a/123 Clementi Ave`
 
-   1. Other incorrect delete commands to try: `delete`, `delete x`, `...` (where x is larger than the list size)<br>
-      Expected: Similar to previous.
+       Expected: No patient added. Error message indicating duplicate patient.
 
-1. _{ more test cases …​ }_
+### Deleting a patient
+
+1. Deleting a patient while all patients are being shown
+    1. Prerequisites: List all patients using the `list` command. Multiple patients in the list.
+    2. Test case: `delete 1`
+
+       Expected: First patient is deleted from the list. Success message shown with patient name.
+
+    3. Test case: `delete 0`
+
+       Expected: No patient deleted. Error message shown.
+
+    4. Other incorrect delete commands to try: `delete`, `delete x` (where x is larger than the list size)
+
+       Expected: Similar to previous.
+
+### Editing a patient
+
+1. Editing a patient's phone number
+    1. Prerequisites: At least one patient in the list.
+    2. Test case: `edit 1 p/91234567`
+
+       Expected: First patient's phone number updated. Success message shown.
+
+2. Editing multiple fields of a patient (NRIC, phone, allergies, and medical condition)
+    1. Prerequisites: At least one patient in the list.
+    2. Test case: `edit 1 ic/T1234567J p/98557988 al/ mc/High BP`
+
+   Expected: First patient's NRIC and phone are updated, existing allergies are cleared, and the medical condition "High BP" is added. Success message shown.
+
+3. Editing a patient's date of birth
+    1. Prerequisites: At least one patient in the list.
+    2. Test case: `edit 1 dob/15-06-1995`
+
+       Expected: First patient's date of birth updated. Success message shown.
+
+4. Clearing all allergies
+    1. Test case: `edit 1 al/`
+
+       Expected: All allergies removed from first patient. Success message shown.
+
+5. Editing with no fields provided
+    1. Test case: `edit 1`
+
+       Expected: No changes made. Error message shown.
+
+### Adding an appointment
+
+1. Adding a valid appointment
+    1. Prerequisites: At least one patient in the list.
+    2. Test case: `apt 1 d/01-04-2026 09:00 dur/60 note/Follow-up`
+
+       Expected: Appointment added to first patient. Success message shown.
+
+2. Adding an appointment with invalid date format
+    1. Test case: `apt 1 d/2026-04-01 09:00 dur/60`
+
+       Expected: No appointment added. Error message showing correct date format.
+
+3. Adding an appointment with invalid duration
+    1. Test case: `apt 1 d/01-04-2026 09:00 dur/0`
+
+       Expected: No appointment added. Error message shown.
+
+### Deleting an appointment
+
+1. Deleting an existing appointment
+    1. Prerequisites: Patient at index 1 has an existing appointment.
+    2. Test case: `dapt 1`
+
+       Expected: Appointment removed. Success message shown.
+
+2. Deleting appointment from patient with no appointment
+    1. Prerequisites: Patient at index 1 has no appointment.
+    2. Test case: `dapt 1`
+
+       Expected: No changes made. Error message shown.
+
+### Listing appointments
+
+1. Listing all appointments
+    1. Test case: `lsapt`
+
+       Expected: All appointments listed in ascending date-time order. Success message shows number of appointments.
+
+2. Listing appointments by date
+    1. Test case: `lsapt d/01-04-2026`
+
+       Expected: Only appointments on 1 April 2026 shown.
+
+3. Invalid date format
+    1. Test case: `lsapt d/2026-04-01`
+
+       Expected: Error message showing correct date format.
+
+### Clearing all patients
+
+1. Test case: `clear`
+
+   Expected: All patients and appointments removed. Success message shown.
 
 ### Saving data
 
-1. Dealing with missing/corrupted data files
+1. Dealing with missing data file
+    1. Close the app.
+    2. Navigate to `[JAR file location]/data/` and delete `doctorwho.json`.
+    3. Re-launch the app.
 
-   1. _{explain how to simulate a missing/corrupted file, and the expected behavior}_
+       Expected: App starts with sample patient data. A new `doctorwho.json` is created.
 
-1. _{ more test cases …​ }_
+2. Dealing with corrupted data file
+    1. Close the app.
+    2. Open `[JAR file location]/data/doctorwho.json` in a text editor.
+    3. Delete a random line in the middle of the file and save.
+    4. Re-launch the app.
+
+       Expected: App starts with an empty patient list. Log message notifies the user that there was an issue loading the file. Corrupted data file is replaced with a new `doctorwho.json` only if the user makes changes to the empty patient list.
+   
+## **Appendix: Planned Enhancements**
+
+Team size: 5
+
+1. **Include support for slashes (/) in patient name.** Currently, we ask the user to remove slashes (_e.g.,_ `s/o`
+   becomes `so`) when entering the patient's name. However, this means that the stored patient name may not match their
+   exact government name. We plan to implement apostrophe string enclosing to allow such special characters to be
+   included in the name without conflicting with the special characters used for the argument prefixes.
+2. **Include cross-checks between a patient's date of birth and NRIC.** Currently, we do not check that the patient's
+   birth year matches their NRIC due to complexities and edge cases. Additionally, patients born before 1968 would not
+   have their birth year as the first two digits of their NRIC, making this impossible in certain cases. We plan to
+   implement a best-effort check that will flag possible mismatches.
+3. **Include confirmation for the `clear` command** to protect the user from unintentionally clearing all their data. We
+   plan to make it so that the user has to enter two consecutive clear commands before the data is actually cleared.
+4. **Tracking of a patient's appointment history.** Currently, we allow the addition of appointments on past dates but
+   only support one active appointment per patient. This is due to how small clinics operate whereby the follow-up
+   appointment is made only once the user completes their current appointment. We plan to let multiple appointments be
+   linked to a patient that way past appointments can be traced back to the patient. This will also allow a user
+   transitioning from another system to DoctorWho to preserve their patients' appointment histories.
+5. **Allow the user to manage patients across several doctors.** Currently, the overlap check does not account for
+   different doctors, and trying to add another appointment at the same time will cause an overlap even if it might be
+   for another doctor at the clinic. We will implement this by adding a `Doctor` field to the `Appointment` class, which
+   will then grant the user greater flexibility to track appointments by doctor and have concurrent appointments with
+   different doctors.
+6. **Enhance the `find` command to support more precise string matching.** Currently, the `find` command performs
+   OR-based matching against space separated keywords (_e.g.,_ `find James Lee` finds `James Lee`, `James Tan` and
+   `Max Lee`). We intend to allow users to enclose search keywords in apostrophes to get a more precise match, such that
+   `find "James Lee"` only finds `James Lee`.
+7. **Enhance the `find` command to search for NRIC.** Currently, it performs matching across the name field only. Since
+   it is possible for multiple patients to have the same or very similar names, we intend to make `find` more precise by
+   allowing the user to search for patients by their full NRIC, which is unique to each patient.
+8. **Make email an optional field.** Currently, email is a mandatory field. Since not all patients have an email, this
+   forces users to enter placeholder values like `test@example.com` for patients without an email. We plan to make the
+   email parameter optional when using the add command, so that
+   `add n/John Doe ic/T0300000H x/M dob/01-01-2003 p/98765432 a/123 Clementi Ave`  (without `e/`)   is accepted.
+9. **Enhance the find command to support AND-based keyword matching.** Currently, the `find` command performs OR-based
+   matching, meaning `find James Lee` returns any patient whose name contains either `James` or `Lee`. This can return
+   too many unrelated results when the user intends to search for a specific patient. We plan to add toggleable
+   AND-based matching, modifying the `find` command to be `find [PRED] KEYWORD [MORE_KEYWORDS]…​`, where `PRED` is
+   either `OR` or `AND` and the command defaults to OR-based matching if `PRED` is absent. This way `find AND James Lee`
+   only returns patients whose name contains both `James` and `Lee`.
+
+## **Appendix: Effort**
+
+**Difficulty level**: DoctorWho is significantly more complex than AB3. While AB3 manages a single entity type (Person),
+DoctorWho manages two entity types (Patient and Appointment) with relationships between them, requiring changes across
+all architectural layers.
+
+**Challenges faced**:
+
+- Implementing the `Appointment` entity required changes across Logic, Model, Storage, and UI layers simultaneously
+- Refactoring the generic `Tag` class into two specialised subclasses (`Allergy` and `Condition`) with separate
+  validation rules, character limits, and regex patterns required careful design to maintain extensibility
+- Implementing overlap detection across all patients' appointments required non-trivial logic in the Model layer
+- Updating the UI to include a dedicated `PatientDetailPanel` alongside the existing list panel required significant
+  JavaFX work
+
+**Effort**: Approximately equivalent to 1.5x the effort of AB3, given the addition of a second entity type and the tag
+hierarchy refactor.
+
+**Achievements**:
+
+- Successfully delivered all 7 MVP features on time
+- Introduced a clean tag hierarchy (`Tag` → `Allergy`/`Condition`) that is easily extensible for future tag types
+- Improved UI with a split-panel layout showing patient details alongside the patient list
