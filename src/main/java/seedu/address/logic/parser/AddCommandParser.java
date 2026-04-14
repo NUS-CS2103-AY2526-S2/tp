@@ -1,28 +1,29 @@
 package seedu.address.logic.parser;
 
-import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_HEALTH;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_LOCATION;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TRAIT;
 
-import java.util.Set;
+import java.util.List;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Person;
-import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.cat.Cat;
+import seedu.address.model.cat.CatImage;
+import seedu.address.model.cat.Health;
+import seedu.address.model.cat.Location;
+import seedu.address.model.cat.Name;
+import seedu.address.model.cat.Trait;
 
 /**
  * Parses input arguments and creates a new AddCommand object
  */
 public class AddCommandParser implements Parser<AddCommand> {
+    private static final Pattern UPDATE_PREFIX_PATTERN = Pattern.compile("(?i)(^|\\s)([ntlh])/");
 
     /**
      * Parses the given {@code String} of arguments in the context of the AddCommand
@@ -30,24 +31,60 @@ public class AddCommandParser implements Parser<AddCommand> {
      * @throws ParseException if the user input does not conform the expected format
      */
     public AddCommand parse(String args) throws ParseException {
-        ArgumentMultimap argMultimap =
-                ArgumentTokenizer.tokenize(args, PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS, PREFIX_TAG);
+        String normalizedArgs = normalizeUpdatePrefixes(args);
 
-        if (!arePrefixesPresent(argMultimap, PREFIX_NAME, PREFIX_ADDRESS, PREFIX_PHONE, PREFIX_EMAIL)
-                || !argMultimap.getPreamble().isEmpty()) {
-            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, AddCommand.MESSAGE_USAGE));
+        ArgumentMultimap argMultimap =
+                ArgumentTokenizer.tokenize(normalizedArgs, PREFIX_NAME, PREFIX_TRAIT, PREFIX_LOCATION, PREFIX_HEALTH);
+
+        // Check required fields are present first (before preamble check)
+        if (!arePrefixesPresent(argMultimap, PREFIX_NAME, PREFIX_LOCATION)) {
+            throw new ParseException(AddCommand.MESSAGE_MISSING_ATTRIBUTES);
         }
 
-        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_PHONE, PREFIX_EMAIL, PREFIX_ADDRESS);
+        // Trait must be present
+        if (!arePrefixesPresent(argMultimap, PREFIX_TRAIT)) {
+            throw new ParseException("Your Add command is incomplete. Please enter again.");
+        }
+
+        // Reject non-empty preamble (all required prefixes are present but extra text before them)
+        if (!argMultimap.getPreamble().isEmpty()) {
+            throw new ParseException(AddCommand.MESSAGE_INVALID_PARAMETERS);
+        }
+
+        // Enforce single name and single location (no duplicate prefixes)
+        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_NAME, PREFIX_LOCATION);
+
+        // Duplicate health detection: health is optional, restrict to one
+        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_HEALTH);
+
         Name name = ParserUtil.parseName(argMultimap.getValue(PREFIX_NAME).get());
-        Phone phone = ParserUtil.parsePhone(argMultimap.getValue(PREFIX_PHONE).get());
-        Email email = ParserUtil.parseEmail(argMultimap.getValue(PREFIX_EMAIL).get());
-        Address address = ParserUtil.parseAddress(argMultimap.getValue(PREFIX_ADDRESS).get());
-        Set<Tag> tagList = ParserUtil.parseTags(argMultimap.getAllValues(PREFIX_TAG));
+        Location location = ParserUtil.parseLocation(argMultimap.getValue(PREFIX_LOCATION).get());
+        List<Trait> traits = ParserUtil.parseTraits(argMultimap.getAllValues(PREFIX_TRAIT));
 
-        Person person = new Person(name, phone, email, address, tagList);
+        // Health is optional; defaults to "Unknown"
+        Health health;
+        if (argMultimap.getValue(PREFIX_HEALTH).isPresent()) {
+            health = new Health(argMultimap.getValue(PREFIX_HEALTH).get().trim());
+        } else {
+            health = new Health(Health.DEFAULT_VALUE);
+        }
 
-        return new AddCommand(person);
+        Cat cat = new Cat(name, traits, location, health, new CatImage(CatImage.DEFAULT_VALUE));
+        return new AddCommand(cat);
+    }
+
+    /**
+     * Normalizes update field prefixes to lowercase so n/t/l/h are case-insensitive.
+     */
+    private String normalizeUpdatePrefixes(String args) {
+        Matcher matcher = UPDATE_PREFIX_PATTERN.matcher(args);
+        StringBuffer normalized = new StringBuffer();
+        while (matcher.find()) {
+            matcher.appendReplacement(normalized, Matcher.quoteReplacement(
+                    matcher.group(1) + matcher.group(2).toLowerCase() + "/"));
+        }
+        matcher.appendTail(normalized);
+        return normalized.toString();
     }
 
     /**

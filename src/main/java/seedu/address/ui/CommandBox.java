@@ -3,6 +3,8 @@ package seedu.address.ui;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.TextField;
+import javafx.scene.input.KeyCode;
+import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.Region;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
@@ -33,6 +35,8 @@ public class CommandBox extends UiPart<Region> {
 
     /**
      * Handles the Enter button pressed event.
+     * Executes the entered command text and clears the input field on success or failure.
+     * If the command is cancelled (e.g. via a confirmation dialog), the input text is preserved.
      */
     @FXML
     private void handleCommandEntered() {
@@ -42,10 +46,13 @@ public class CommandBox extends UiPart<Region> {
         }
 
         try {
-            commandExecutor.execute(commandText);
-            commandTextField.setText("");
+            CommandResult result = commandExecutor.execute(commandText);
+            if (!result.isCancelled()) {
+                commandTextField.setText("");
+            }
         } catch (CommandException | ParseException e) {
             setStyleToIndicateCommandFailure();
+            commandTextField.setText("");
         }
     }
 
@@ -70,6 +77,22 @@ public class CommandBox extends UiPart<Region> {
     }
 
     /**
+     * Registers handlers so that pressing UP/DOWN in the command field navigates the cat list.
+     * This keeps focus in the command box while still allowing list navigation.
+     */
+    public void setListNavigationHandler(Runnable navigateUp, Runnable navigateDown) {
+        commandTextField.addEventFilter(KeyEvent.KEY_PRESSED, event -> {
+            if (event.getCode() == KeyCode.UP) {
+                navigateUp.run();
+                event.consume();
+            } else if (event.getCode() == KeyCode.DOWN) {
+                navigateDown.run();
+                event.consume();
+            }
+        });
+    }
+
+    /**
      * Represents a function that can execute commands.
      */
     @FunctionalInterface
@@ -77,6 +100,10 @@ public class CommandBox extends UiPart<Region> {
         /**
          * Executes the command and returns the result.
          *
+         * @param commandText the raw command text entered by the user
+         * @return the result of the command execution
+         * @throws CommandException if an error occurs during command execution
+         * @throws ParseException if the command text cannot be parsed
          * @see seedu.address.logic.Logic#execute(String)
          */
         CommandResult execute(String commandText) throws CommandException, ParseException;

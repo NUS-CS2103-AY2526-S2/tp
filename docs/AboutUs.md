@@ -2,58 +2,55 @@
 layout: page
 title: About Us
 ---
-
 We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Song Haofeng
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/haofeng125.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/Haofeng125)]
 
-* Role: Project Advisor
+* Role: Developer
+* Responsibility: UI
 
-### Jane Doe
+### Lang Jiaqi
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/lang-jiaqi.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/lang-jiaqi?tab=repositories)]
 
-* Role: Team Lead
-* Responsibilities: UI
+* Role: Developer
+* Resiponsibility: Storage
 
-### Johnny Doe
+### Chen Hongshan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/chenhongshan333.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[homepage](https://chenhongshan333.github.io/)]
+[[github](https://github.com/ChenHongshan333)]
 
 * Role: Developer
 * Responsibilities: Data
 
-### Jean Doe
+### Liu Lexi
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/lexiakatiff.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[homepage](https://lexi-archive.vercel.app/)]
+[[github](http://github.com/LexiAKAtiff)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: Data, Ui
+
+### Chirla Sai
+
+<img src="images/chirlasai.png" width="200px">
+
+[[github](https://github.com/chirlasai)]
+
+* Role: Developer
+* Responsibilities: Deliverables and Deadlines Manager

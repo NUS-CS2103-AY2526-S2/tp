@@ -1,14 +1,16 @@
 package seedu.address.logic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static seedu.address.logic.Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+import static seedu.address.logic.Messages.MESSAGE_INVALID_CAT_DISPLAYED_INDEX;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
-import static seedu.address.logic.commands.CommandTestUtil.ADDRESS_DESC_AMY;
-import static seedu.address.logic.commands.CommandTestUtil.EMAIL_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.HEALTH_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.LOCATION_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_AMY;
-import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.TRAIT_DESC_ORANGE;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalPersons.AMY;
+import static seedu.address.testutil.TypicalCats.AMY;
 
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
@@ -20,6 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.commands.CommandResult;
+import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.ListCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
@@ -27,11 +30,11 @@ import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.UserPrefs;
-import seedu.address.model.person.Person;
+import seedu.address.model.cat.Cat;
 import seedu.address.storage.JsonAddressBookStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
 import seedu.address.storage.StorageManager;
-import seedu.address.testutil.PersonBuilder;
+import seedu.address.testutil.CatBuilder;
 
 public class LogicManagerTest {
     private static final IOException DUMMY_IO_EXCEPTION = new IOException("dummy IO exception");
@@ -61,7 +64,7 @@ public class LogicManagerTest {
     @Test
     public void execute_commandExecutionError_throwsCommandException() {
         String deleteCommand = "delete 9";
-        assertCommandException(deleteCommand, MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        assertCommandException(deleteCommand, MESSAGE_INVALID_CAT_DISPLAYED_INDEX);
     }
 
     @Test
@@ -83,8 +86,72 @@ public class LogicManagerTest {
     }
 
     @Test
-    public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
-        assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredPersonList().remove(0));
+    public void getFilteredCatList_modifyList_throwsUnsupportedOperationException() {
+        assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredCatList().remove(0));
+    }
+
+    // ==================== Undo state preservation tests ====================
+
+    @Test
+    public void executeCommand_listAfterAdd_undoStatePreserved() throws Exception {
+        logic.execute(AddCommand.COMMAND_WORD + NAME_DESC_AMY + TRAIT_DESC_ORANGE
+                + LOCATION_DESC_AMY + HEALTH_DESC_AMY);
+        logic.execute(ListCommand.COMMAND_WORD);
+
+        assertTrue(logic.canUndo());
+    }
+
+    @Test
+    public void executeCommand_findAfterAdd_undoStatePreserved() throws Exception {
+        logic.execute(AddCommand.COMMAND_WORD + NAME_DESC_AMY + TRAIT_DESC_ORANGE
+                + LOCATION_DESC_AMY + HEALTH_DESC_AMY);
+        logic.execute(FindCommand.COMMAND_WORD + " n/Amy");
+
+        assertTrue(logic.canUndo());
+    }
+
+    @Test
+    public void executeCommand_clearAfterAdd_undoStateCleared() throws Exception {
+        logic.execute(AddCommand.COMMAND_WORD + NAME_DESC_AMY + TRAIT_DESC_ORANGE
+                + LOCATION_DESC_AMY + HEALTH_DESC_AMY);
+        logic.execute("clear");
+
+        assertFalse(logic.canUndo());
+    }
+
+    // ==================== Undo command description tests ====================
+
+    @Test
+    public void getLastUndoableCommandDescription_noCommandExecuted_isEmpty() {
+        assertTrue(logic.getLastUndoableCommandDescription().isEmpty());
+    }
+
+    @Test
+    public void getLastUndoableCommandDescription_afterAdd_returnsFullCommandText() throws Exception {
+        String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + TRAIT_DESC_ORANGE
+                + LOCATION_DESC_AMY + HEALTH_DESC_AMY;
+        logic.execute(addCommand);
+
+        assertEquals(addCommand.trim(), logic.getLastUndoableCommandDescription().orElse(""));
+    }
+
+    @Test
+    public void getLastUndoableCommandDescription_afterAddThenList_persistsAcrossReadOnly() throws Exception {
+        String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + TRAIT_DESC_ORANGE
+                + LOCATION_DESC_AMY + HEALTH_DESC_AMY;
+        logic.execute(addCommand);
+        logic.execute(ListCommand.COMMAND_WORD);
+
+        assertEquals(addCommand.trim(), logic.getLastUndoableCommandDescription().orElse(""));
+    }
+
+    @Test
+    public void getLastUndoableCommandDescription_afterClear_isEmpty() throws Exception {
+        logic.execute(AddCommand.COMMAND_WORD + NAME_DESC_AMY + TRAIT_DESC_ORANGE
+                + LOCATION_DESC_AMY + HEALTH_DESC_AMY);
+        logic.execute("clear");
+
+        assertTrue(logic.getLastUndoableCommandDescription().isEmpty());
     }
 
     /**
@@ -165,11 +232,11 @@ public class LogicManagerTest {
         logic = new LogicManager(model, storage);
 
         // Triggers the saveAddressBook method by executing an add command
-        String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
-                + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
-        Person expectedPerson = new PersonBuilder(AMY).withTags().build();
+        String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + TRAIT_DESC_ORANGE + LOCATION_DESC_AMY
+                + HEALTH_DESC_AMY;
+        Cat expectedCat = new CatBuilder(AMY).build();
         ModelManager expectedModel = new ModelManager();
-        expectedModel.addPerson(expectedPerson);
+        expectedModel.addCat(expectedCat);
         assertCommandFailure(addCommand, CommandException.class, expectedMessage, expectedModel);
     }
 }

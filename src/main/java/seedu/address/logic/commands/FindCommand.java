@@ -5,33 +5,42 @@ import static java.util.Objects.requireNonNull;
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
 import seedu.address.model.Model;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.cat.CatContainsKeywordsPredicate;
 
 /**
- * Finds and lists all persons in address book whose name contains any of the argument keywords.
- * Keyword matching is case insensitive.
+ * Finds and lists all cats in the cat notebook matching the provided search criteria.
+ * Searches can be performed by name, location, trait, or health status.
+ * Keyword matching is case-insensitive and uses substring matching.
  */
 public class FindCommand extends Command {
 
     public static final String COMMAND_WORD = "find";
 
-    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Finds all persons whose names contain any of "
-            + "the specified keywords (case-insensitive) and displays them as a list with index numbers.\n"
-            + "Parameters: KEYWORD [MORE_KEYWORDS]...\n"
-            + "Example: " + COMMAND_WORD + " alice bob charlie";
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Finds cats based on specific criteria.\n"
+            + "Parameters: n/NAME l/LOCATION t/TRAIT h/HEALTH_STATUS...\n"
+            + "Example: " + COMMAND_WORD + " n/Mochi l/UTown t/calico";
 
-    private final NameContainsKeywordsPredicate predicate;
+    public static final String MESSAGE_SUCCESS = "These are all the cats that I found for you: ";
+    public static final String MESSAGE_NO_MATCH =
+            "There is no such profile in my records! Is there a typo?";
 
-    public FindCommand(NameContainsKeywordsPredicate predicate) {
+    private final CatContainsKeywordsPredicate predicate;
+
+    public FindCommand(CatContainsKeywordsPredicate predicate) {
         this.predicate = predicate;
     }
 
     @Override
     public CommandResult execute(Model model) {
         requireNonNull(model);
-        model.updateFilteredPersonList(predicate);
+        model.updateFilteredCatList(predicate);
+
+        if (model.getFilteredCatList().isEmpty()) {
+            return new CommandResult(MESSAGE_NO_MATCH);
+        }
+
         return new CommandResult(
-                String.format(Messages.MESSAGE_PERSONS_LISTED_OVERVIEW, model.getFilteredPersonList().size()));
+                String.format(Messages.MESSAGE_CATS_LISTED_OVERVIEW, model.getFilteredCatList().size()));
     }
 
     @Override
@@ -40,7 +49,6 @@ public class FindCommand extends Command {
             return true;
         }
 
-        // instanceof handles nulls
         if (!(other instanceof FindCommand)) {
             return false;
         }
@@ -55,4 +63,5 @@ public class FindCommand extends Command {
                 .add("predicate", predicate)
                 .toString();
     }
+
 }

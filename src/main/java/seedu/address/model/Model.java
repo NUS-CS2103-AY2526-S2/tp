@@ -5,14 +5,14 @@ import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
-import seedu.address.model.person.Person;
+import seedu.address.model.cat.Cat;
 
 /**
  * The API of the Model component.
  */
 public interface Model {
     /** {@code Predicate} that always evaluate to true */
-    Predicate<Person> PREDICATE_SHOW_ALL_PERSONS = unused -> true;
+    Predicate<Cat> PREDICATE_SHOW_ALL_CATS = unused -> true;
 
     /**
      * Replaces user prefs data with the data in {@code userPrefs}.
@@ -53,35 +53,75 @@ public interface Model {
     ReadOnlyAddressBook getAddressBook();
 
     /**
-     * Returns true if a person with the same identity as {@code person} exists in the address book.
+     * Returns true if a cat with the same identity as {@code cat} exists in the address book.
      */
-    boolean hasPerson(Person person);
+    boolean hasCat(Cat cat);
 
     /**
-     * Deletes the given person.
-     * The person must exist in the address book.
+     * Deletes the given cat.
+     * The cat must exist in the address book.
      */
-    void deletePerson(Person target);
+    void deleteCat(Cat target);
 
     /**
-     * Adds the given person.
-     * {@code person} must not already exist in the address book.
+     * Adds the given cat.
+     * {@code cat} must not already exist in the address book.
      */
-    void addPerson(Person person);
+    void addCat(Cat cat);
 
     /**
-     * Replaces the given person {@code target} with {@code editedPerson}.
+     * Replaces the given cat {@code target} with {@code editedCat}.
      * {@code target} must exist in the address book.
-     * The person identity of {@code editedPerson} must not be the same as another existing person in the address book.
+     * The cat identity of {@code editedCat} must not be the same as another existing cat in the address book.
      */
-    void setPerson(Person target, Person editedPerson);
+    void setCat(Cat target, Cat editedCat);
 
-    /** Returns an unmodifiable view of the filtered person list */
-    ObservableList<Person> getFilteredPersonList();
+    /** Returns an unmodifiable view of the filtered cat list */
+    ObservableList<Cat> getFilteredCatList();
 
     /**
-     * Updates the filter of the filtered person list to filter by the given {@code predicate}.
+     * Updates the filter of the filtered cat list to filter by the given {@code predicate}.
      * @throws NullPointerException if {@code predicate} is null.
      */
-    void updateFilteredPersonList(Predicate<Person> predicate);
+    void updateFilteredCatList(Predicate<Cat> predicate);
+
+    /**
+     * Returns the predicate currently applied to the filtered cat list, or {@code null}
+     * if no predicate is set (i.e. all cats are shown).
+     */
+    Predicate<? super Cat> getCatListPredicate();
+
+    /**
+     * Saves a snapshot of the current address book state so it can be restored by {@link #undoLastChange()}.
+     * Should be called before executing any command that modifies data (add, delete, update, attach).
+     */
+    void saveUndoState();
+
+    /**
+     * Clears the saved undo snapshot. Should be called after executing a destructive non-reversible
+     * command (e.g. clear), so that a subsequent {@code undo} will have no effect.
+     * Read-only commands leave the undo state untouched.
+     */
+    void clearUndoState();
+
+    /**
+     * Returns true if there is a saved state that can be restored by {@link #undoLastChange()}.
+     */
+    boolean canUndo();
+
+    /**
+     * Restores the address book to the state saved by the most recent {@link #saveUndoState()} call,
+     * then clears the saved state so that consecutive undos have no effect.
+     */
+    void undoLastChange();
+
+    /**
+     * Returns the current undo snapshot, or {@code null} if none exists.
+     */
+    ReadOnlyAddressBook getUndoSnapshot();
+
+    /**
+     * Restores the undo snapshot to the given state.
+     */
+    void setUndoSnapshot(ReadOnlyAddressBook snapshot, boolean hasState);
 }
