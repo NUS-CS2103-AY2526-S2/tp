@@ -9,51 +9,46 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Yong ee
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/yongtheskill.png" alt="Yong ee profile photo" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[GitHub](https://github.com/yongtheskill)]
 
-* Role: Project Advisor
+- Role: Developer
 
-### Jane Doe
+### Ashwin Govind
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/ashw1ng.png" alt="Ashwin Govind profile photo" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[GitHub](https://github.com/ashw1ng)]
 
-* Role: Team Lead
-* Responsibilities: UI
+- Role: Developer
+- Responsibilities: UI
 
-### Johnny Doe
+### Tan Hong Xu
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/yonktheskill.png" alt="Tan Hong Xu profile photo" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[GitHub](https://github.com/yonktheskill)] [[portfolio](team/tanhongxu.md)]
 
-* Role: Developer
-* Responsibilities: Data
+- Role: Developer
+- Responsibilities: Data
 
-### Jean Doe
+### Ng Shu Kai Alden
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/aldenngsk.png" alt="Ng Shu Kai Alden profile photo" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[GitHub](https://github.com/aldenngsk)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+- Role: Developer
+- Responsibilities: Dev Ops + Threading
 
-### James Doe
+### Ng Xiang En Evan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/evananann.png" alt="Ng Xiang En Evan profile photo" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[GitHub](https://github.com/evananann)]
 
-* Role: Developer
-* Responsibilities: UI
+- Role: Developer
+- Responsibilities: UI

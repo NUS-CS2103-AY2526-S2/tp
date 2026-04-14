@@ -39,7 +39,7 @@ public class AddCommandTest {
 
         CommandResult commandResult = new AddCommand(validPerson).execute(modelStub);
 
-        assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPerson)),
+        assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPerson), 1),
                 commandResult.getFeedbackToUser());
         assertEquals(Arrays.asList(validPerson), modelStub.personsAdded);
     }
@@ -157,6 +157,21 @@ public class AddCommandTest {
         public void updateFilteredPersonList(Predicate<Person> predicate) {
             throw new AssertionError("This method should not be called.");
         }
+
+        @Override
+        public void sortPersons() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public Predicate<Person> getViewPredicate() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setViewPredicate(Predicate<Person> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
     }
 
     /**
@@ -182,6 +197,7 @@ public class AddCommandTest {
      */
     private class ModelStubAcceptingPersonAdded extends ModelStub {
         final ArrayList<Person> personsAdded = new ArrayList<>();
+        private Predicate<Person> viewPredicate = Model.PREDICATE_SHOW_ACTIVE_PERSONS;
 
         @Override
         public boolean hasPerson(Person person) {
@@ -197,7 +213,24 @@ public class AddCommandTest {
 
         @Override
         public ReadOnlyAddressBook getAddressBook() {
-            return new AddressBook();
+            AddressBook ab = new AddressBook();
+            personsAdded.forEach(ab::addPerson);
+            return ab;
+        }
+
+        @Override
+        public void setViewPredicate(Predicate<Person> predicate) {
+            viewPredicate = predicate;
+        }
+
+        @Override
+        public Predicate<Person> getViewPredicate() {
+            return viewPredicate;
+        }
+
+        @Override
+        public void updateFilteredPersonList(Predicate<Person> predicate) {
+            // no-op for stub
         }
     }
 

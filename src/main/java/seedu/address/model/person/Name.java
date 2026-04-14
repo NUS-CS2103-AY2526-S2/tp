@@ -10,13 +10,18 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
 public class Name {
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Names should only contain alphanumeric characters and spaces, and it should not be blank";
+            "Names should only contain letters, digits, spaces, hyphens, apostrophes, and periods,"
+                    + " must start with a letter or digit, and punctuation cannot appear consecutively."
+                    + " Periods may appear at the end of a token, such as in Jr.";
 
     /*
-     * The first character of the address must not be a whitespace,
-     * otherwise " " (a blank string) becomes a valid input.
+     * Names must start with a letter or digit (\p{L} or \p{N}).
+     * The regex then permits internal hyphens, apostrophes, and dots, while preventing
+     * consecutive punctuation. Periods may appear at the end of a token.
+     * Trailing spaces are permitted here because ParserUtil.parseName trims inputs before validation.
      */
-    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
+    public static final String VALIDATION_REGEX = "[\\p{L}\\p{N}]+(?:[\\-'][\\p{L}\\p{N}]+|\\.[\\p{L}\\p{N}]+)*\\.?"
+            + "(?: [\\p{L}\\p{N}]+(?:[\\-'][\\p{L}\\p{N}]+|\\.[\\p{L}\\p{N}]+)*\\.?)* *";
 
     public final String fullName;
 

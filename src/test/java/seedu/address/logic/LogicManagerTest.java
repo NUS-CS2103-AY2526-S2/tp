@@ -7,7 +7,12 @@ import static seedu.address.logic.commands.CommandTestUtil.ADDRESS_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.EMAIL_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_ADDRESS_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_EMAIL_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_NAME_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_PHONE_AMY;
 import static seedu.address.testutil.Assert.assertThrows;
+import static seedu.address.testutil.TypicalPersons.ALICE;
 import static seedu.address.testutil.TypicalPersons.AMY;
 
 import java.io.IOException;
@@ -18,8 +23,11 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import seedu.address.commons.core.GuiSettings;
 import seedu.address.logic.commands.AddCommand;
+import seedu.address.logic.commands.AliasCommand;
 import seedu.address.logic.commands.CommandResult;
+import seedu.address.logic.commands.DeleteCommand;
 import seedu.address.logic.commands.ListCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
@@ -29,8 +37,10 @@ import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.UserPrefs;
 import seedu.address.model.person.Person;
 import seedu.address.storage.JsonAddressBookStorage;
+import seedu.address.storage.JsonAliasStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
 import seedu.address.storage.StorageManager;
+import seedu.address.testutil.AddressBookBuilder;
 import seedu.address.testutil.PersonBuilder;
 
 public class LogicManagerTest {
@@ -45,10 +55,12 @@ public class LogicManagerTest {
 
     @BeforeEach
     public void setUp() {
+        AliasCommand.getAliasRegistry().clear();
         JsonAddressBookStorage addressBookStorage =
                 new JsonAddressBookStorage(temporaryFolder.resolve("addressBook.json"));
         JsonUserPrefsStorage userPrefsStorage = new JsonUserPrefsStorage(temporaryFolder.resolve("userPrefs.json"));
-        StorageManager storage = new StorageManager(addressBookStorage, userPrefsStorage);
+        JsonAliasStorage aliasStorage = new JsonAliasStorage(temporaryFolder.resolve("aliases.json"));
+        StorageManager storage = new StorageManager(addressBookStorage, userPrefsStorage, aliasStorage);
         logic = new LogicManager(model, storage);
     }
 
@@ -71,6 +83,104 @@ public class LogicManagerTest {
     }
 
     @Test
+    public void execute_mixedCaseBuiltInCommand_success() throws Exception {
+        assertCommandSuccess("LiSt", ListCommand.MESSAGE_SUCCESS, model);
+    }
+
+    @Test
+    public void execute_aliasThenUseAlias_success() throws Exception {
+        CommandResult addAliasResult = logic.execute("ALIAS ADD LS LIST");
+        assertEquals("Alias 'ls' added for command 'list'.", addAliasResult.getFeedbackToUser());
+
+        CommandResult result = logic.execute("lS");
+        assertEquals(ListCommand.MESSAGE_SUCCESS, result.getFeedbackToUser());
+    }
+
+    @Test
+    public void execute_addWhileViewingArchived_switchesToActiveView() throws Exception {
+        AddressBookBuilder addressBookBuilder = new AddressBookBuilder().withPerson(ALICE.withArchived(true));
+        model = new ModelManager(addressBookBuilder.build(), new UserPrefs());
+
+        JsonAddressBookStorage addressBookStorage =
+                new JsonAddressBookStorage(temporaryFolder.resolve("archivedViewAddressBook.json"));
+        JsonUserPrefsStorage userPrefsStorage =
+                new JsonUserPrefsStorage(temporaryFolder.resolve("archivedViewUserPrefs.json"));
+        JsonAliasStorage aliasStorage = new JsonAliasStorage(temporaryFolder.resolve("archivedViewAliases.json"));
+        logic = new LogicManager(model, new StorageManager(addressBookStorage, userPrefsStorage, aliasStorage));
+
+        logic.execute(ListCommand.ARCHIVED_COMMAND_WORD);
+
+        Person expectedAddedPerson = new PersonBuilder(AMY).withTags().build();
+        String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
+                + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
+        CommandResult result = logic.execute(addCommand);
+
+        assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(expectedAddedPerson), 2),
+                result.getFeedbackToUser());
+        // After adding, view should switch to active contacts so the new contact is visible
+        assertEquals(1, logic.getFilteredPersonList().size());
+        assertEquals(expectedAddedPerson, logic.getFilteredPersonList().get(0));
+    }
+
+    @Test
+    public void execute_aliasStorageThrowsIoException_throwsCommandException() {
+        Path prefPath = temporaryFolder.resolve("AliasExceptionAddressBook.json");
+        JsonAddressBookStorage addressBookStorage = new JsonAddressBookStorage(prefPath);
+        JsonUserPrefsStorage userPrefsStorage =
+                new JsonUserPrefsStorage(temporaryFolder.resolve("AliasExceptionUserPrefs.json"));
+
+        // Inject aliasStorage that throws on saveAliases
+        JsonAliasStorage aliasStorage = new JsonAliasStorage(
+                temporaryFolder.resolve("AliasException.json")) {
+            @Override
+            public void saveAliases(java.util.Map<String, String> aliases) throws IOException {
+                throw DUMMY_IO_EXCEPTION;
+            }
+        };
+        StorageManager storage = new StorageManager(addressBookStorage, userPrefsStorage, aliasStorage);
+        logic = new LogicManager(model, storage);
+
+        String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
+                + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
+        ModelManager expectedModel = new ModelManager();
+        assertCommandFailure(addCommand, CommandException.class,
+                String.format(LogicManager.FILE_OPS_ERROR_FORMAT, DUMMY_IO_EXCEPTION.getMessage()),
+                expectedModel);
+    }
+
+    @Test
+    public void execute_deleteWhenSaveFails_rollsBackInMemoryState() {
+        Person person = new PersonBuilder()
+                .withName(VALID_NAME_AMY)
+                .withPhone(VALID_PHONE_AMY)
+                .withEmail(VALID_EMAIL_AMY)
+                .withAddress(VALID_ADDRESS_AMY)
+                .build();
+        model = new ModelManager(new AddressBookBuilder().withPerson(person).build(), new UserPrefs());
+
+        Path prefPath = temporaryFolder.resolve("DeleteSaveFailureAddressBook.json");
+        JsonAddressBookStorage addressBookStorage = new JsonAddressBookStorage(prefPath) {
+            @Override
+            public void saveAddressBook(ReadOnlyAddressBook addressBook, Path filePath)
+                    throws IOException {
+                throw DUMMY_AD_EXCEPTION;
+            }
+        };
+
+        JsonUserPrefsStorage userPrefsStorage =
+                new JsonUserPrefsStorage(temporaryFolder.resolve("DeleteSaveFailureUserPrefs.json"));
+        JsonAliasStorage aliasStorage = new JsonAliasStorage(temporaryFolder.resolve("DeleteSaveFailureAliases.json"));
+        logic = new LogicManager(model, new StorageManager(addressBookStorage, userPrefsStorage, aliasStorage));
+
+        Model expectedModel = new ModelManager(new AddressBookBuilder().withPerson(person).build(), new UserPrefs());
+        assertCommandFailure(DeleteCommand.COMMAND_WORD + " 1", CommandException.class,
+                String.format(LogicManager.FILE_OPS_PERMISSION_ERROR_FORMAT, model.getAddressBookFilePath()),
+                expectedModel);
+        assertEquals(1, logic.getFilteredPersonList().size());
+        assertEquals(person, logic.getFilteredPersonList().get(0));
+    }
+
+    @Test
     public void execute_storageThrowsIoException_throwsCommandException() {
         assertCommandFailureForExceptionFromStorage(DUMMY_IO_EXCEPTION, String.format(
                 LogicManager.FILE_OPS_ERROR_FORMAT, DUMMY_IO_EXCEPTION.getMessage()));
@@ -79,12 +189,34 @@ public class LogicManagerTest {
     @Test
     public void execute_storageThrowsAdException_throwsCommandException() {
         assertCommandFailureForExceptionFromStorage(DUMMY_AD_EXCEPTION, String.format(
-                LogicManager.FILE_OPS_PERMISSION_ERROR_FORMAT, DUMMY_AD_EXCEPTION.getMessage()));
+                LogicManager.FILE_OPS_PERMISSION_ERROR_FORMAT, model.getAddressBookFilePath()));
     }
 
     @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredPersonList().remove(0));
+    }
+
+    @Test
+    public void getAddressBook_returnsModelAddressBook() {
+        assertEquals(model.getAddressBook(), logic.getAddressBook());
+    }
+
+    @Test
+    public void getAddressBookFilePath_returnsModelPath() {
+        assertEquals(model.getAddressBookFilePath(), logic.getAddressBookFilePath());
+    }
+
+    @Test
+    public void getGuiSettings_returnsModelGuiSettings() {
+        assertEquals(model.getGuiSettings(), logic.getGuiSettings());
+    }
+
+    @Test
+    public void setGuiSettings_updatesModel() {
+        GuiSettings newSettings = new GuiSettings(800, 600, 10, 20);
+        logic.setGuiSettings(newSettings);
+        assertEquals(newSettings, model.getGuiSettings());
     }
 
     /**
@@ -160,16 +292,15 @@ public class LogicManagerTest {
 
         JsonUserPrefsStorage userPrefsStorage =
                 new JsonUserPrefsStorage(temporaryFolder.resolve("ExceptionUserPrefs.json"));
-        StorageManager storage = new StorageManager(addressBookStorage, userPrefsStorage);
+        JsonAliasStorage aliasStorage = new JsonAliasStorage(temporaryFolder.resolve("ExceptionAliases.json"));
+        StorageManager storage = new StorageManager(addressBookStorage, userPrefsStorage, aliasStorage);
 
         logic = new LogicManager(model, storage);
 
         // Triggers the saveAddressBook method by executing an add command
         String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
                 + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
-        Person expectedPerson = new PersonBuilder(AMY).withTags().build();
         ModelManager expectedModel = new ModelManager();
-        expectedModel.addPerson(expectedPerson);
         assertCommandFailure(addCommand, CommandException.class, expectedMessage, expectedModel);
     }
 }

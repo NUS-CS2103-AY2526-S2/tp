@@ -20,12 +20,12 @@ public class AddCommand extends Command {
 
     public static final String COMMAND_WORD = "add";
 
-    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Adds a person to the address book. "
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Adds a contact to the address book. "
             + "Parameters: "
             + PREFIX_NAME + "NAME "
             + PREFIX_PHONE + "PHONE "
             + PREFIX_EMAIL + "EMAIL "
-            + PREFIX_ADDRESS + "ADDRESS "
+            + "[" + PREFIX_ADDRESS + "ADDRESS] "
             + "[" + PREFIX_TAG + "TAG]...\n"
             + "Example: " + COMMAND_WORD + " "
             + PREFIX_NAME + "John Doe "
@@ -35,8 +35,8 @@ public class AddCommand extends Command {
             + PREFIX_TAG + "friends "
             + PREFIX_TAG + "owesMoney";
 
-    public static final String MESSAGE_SUCCESS = "New person added: %1$s";
-    public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book";
+    public static final String MESSAGE_SUCCESS = "New contact added: %1$s (%2$d contacts total)";
+    public static final String MESSAGE_DUPLICATE_PERSON = "This contact already exists in the address book";
 
     private final Person toAdd;
 
@@ -48,6 +48,13 @@ public class AddCommand extends Command {
         toAdd = person;
     }
 
+    /**
+     * Adds the target person into the model.
+     *
+     * @param model model that stores the address book data
+     * @return result message containing the added contact and total count
+     * @throws CommandException if the person already exists in the address book
+     */
     @Override
     public CommandResult execute(Model model) throws CommandException {
         requireNonNull(model);
@@ -57,9 +64,18 @@ public class AddCommand extends Command {
         }
 
         model.addPerson(toAdd);
-        return new CommandResult(String.format(MESSAGE_SUCCESS, Messages.format(toAdd)));
+        model.setViewPredicate(Model.PREDICATE_SHOW_ACTIVE_PERSONS);
+        model.updateFilteredPersonList(model.getViewPredicate());
+        int totalContacts = model.getAddressBook().getPersonList().size();
+        return new CommandResult(String.format(MESSAGE_SUCCESS, Messages.format(toAdd), totalContacts));
     }
 
+    /**
+     * Returns whether this command and another command add the same person.
+     *
+     * @param other object to compare against
+     * @return true if both commands add an equivalent person
+     */
     @Override
     public boolean equals(Object other) {
         if (other == this) {
@@ -75,6 +91,11 @@ public class AddCommand extends Command {
         return toAdd.equals(otherAddCommand.toAdd);
     }
 
+    /**
+     * Returns a string representation of this command for debugging.
+     *
+     * @return string representation containing the person to add
+     */
     @Override
     public String toString() {
         return new ToStringBuilder(this)

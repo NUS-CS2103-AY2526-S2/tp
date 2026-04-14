@@ -23,17 +23,47 @@ public class Person {
 
     // Data fields
     private final Address address;
+    private final Remark remark;
+    private final boolean isArchived;
+    private final boolean isStarred;
     private final Set<Tag> tags = new HashSet<>();
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, Address address, Remark remark, Set<Tag> tags) {
+        this(name, phone, email, address, remark, false, tags, false);
+    }
+
+    /**
+     * Every field must be present and not null.
+     */
+    public Person(Name name, Phone phone, Email email, Address address, Remark remark,
+                  boolean isArchived, Set<Tag> tags) {
+        this(name, phone, email, address, remark, isArchived, tags, false);
+    }
+
+    /**
+     * Every field must be present and not null except address, which can be null.
+     */
+    public Person(Name name, Phone phone, Email email, Address address, Remark remark,
+                  Set<Tag> tags, boolean isStarred) {
+        this(name, phone, email, address, remark, false, tags, isStarred);
+    }
+
+    /**
+     * Every field must be present and not null except address, which can be null.
+     */
+    public Person(Name name, Phone phone, Email email, Address address, Remark remark,
+                  boolean isArchived, Set<Tag> tags, boolean isStarred) {
+        requireAllNonNull(name, phone, email, remark, tags);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
+        this.remark = remark;
+        this.isArchived = isArchived;
+        this.isStarred = isStarred;
         this.tags.addAll(tags);
     }
 
@@ -51,6 +81,78 @@ public class Person {
 
     public Address getAddress() {
         return address;
+    }
+
+    public boolean hasAddress() {
+        return address != null;
+    }
+
+    public Remark getRemark() {
+        return remark;
+    }
+
+    public boolean isArchived() {
+        return isArchived;
+    }
+
+    public boolean isStarred() {
+        return isStarred;
+    }
+
+    /**
+     * Returns a copy of this person with the given archived state.
+     */
+    public Person withArchived(boolean archived) {
+        return new Person(name, phone, email, address, remark, archived, tags, isStarred);
+    }
+
+    /**
+     * Returns a copy of this person with the given starred state.
+     */
+    public Person withStarred(boolean starred) {
+        return new Person(name, phone, email, address, remark, isArchived, tags, starred);
+    }
+
+    /**
+     * Returns a copy of this person with the given remark.
+     */
+    public Person withRemark(Remark newRemark) {
+        return new Person(name, phone, email, address, newRemark, isArchived, tags, isStarred);
+    }
+
+    /**
+     * Returns a copy of this person with the given name.
+     */
+    public Person withName(Name newName) {
+        return new Person(newName, phone, email, address, remark, isArchived, tags, isStarred);
+    }
+
+    /**
+     * Returns a copy of this person with the given phone.
+     */
+    public Person withPhone(Phone newPhone) {
+        return new Person(name, newPhone, email, address, remark, isArchived, tags, isStarred);
+    }
+
+    /**
+     * Returns a copy of this person with the given email.
+     */
+    public Person withEmail(Email newEmail) {
+        return new Person(name, phone, newEmail, address, remark, isArchived, tags, isStarred);
+    }
+
+    /**
+     * Returns a copy of this person with the given address.
+     */
+    public Person withAddress(Address newAddress) {
+        return new Person(name, phone, email, newAddress, remark, isArchived, tags, isStarred);
+    }
+
+    /**
+     * Returns a copy of this person with the given tags.
+     */
+    public Person withTags(Set<Tag> newTags) {
+        return new Person(name, phone, email, address, remark, isArchived, newTags, isStarred);
     }
 
     /**
@@ -71,7 +173,7 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && otherPerson.getName().fullName.equalsIgnoreCase(getName().fullName);
     }
 
     /**
@@ -93,14 +195,17 @@ public class Person {
         return name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
+            && Objects.equals(address, otherPerson.address)
+                && remark.equals(otherPerson.remark)
+                && isArchived == otherPerson.isArchived
+            && isStarred == otherPerson.isStarred
                 && tags.equals(otherPerson.tags);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, address, remark, isArchived, isStarred, tags);
     }
 
     @Override
@@ -110,6 +215,9 @@ public class Person {
                 .add("phone", phone)
                 .add("email", email)
                 .add("address", address)
+                .add("remark", remark)
+                .add("isArchived", isArchived)
+                .add("isStarred", isStarred)
                 .add("tags", tags)
                 .toString();
     }
