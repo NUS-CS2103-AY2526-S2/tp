@@ -15,7 +15,7 @@ import seedu.address.commons.core.LogsCenter;
  */
 public class HelpWindow extends UiPart<Stage> {
 
-    public static final String USERGUIDE_URL = "https://se-education.org/addressbook-level3/UserGuide.html";
+    public static final String USERGUIDE_URL = "https://ay2526s2-cs2103t-t16-2.github.io/tp/UserGuide.html";
     public static final String HELP_MESSAGE = "Refer to the user guide: " + USERGUIDE_URL;
 
     private static final Logger logger = LogsCenter.getLogger(HelpWindow.class);
@@ -65,6 +65,7 @@ public class HelpWindow extends UiPart<Stage> {
     public void show() {
         logger.fine("Showing help page about the application.");
         getRoot().show();
+        getRoot().toFront();
         getRoot().centerOnScreen();
     }
 
@@ -87,6 +88,27 @@ public class HelpWindow extends UiPart<Stage> {
      */
     public void focus() {
         getRoot().requestFocus();
+        getRoot().toFront();
+    }
+
+    /**
+     * Returns true if the help window is currently iconified/minimised.
+     */
+    public boolean isIconified() {
+        return getRoot().isIconified();
+    }
+
+    /**
+     * Restores the help window from a minimized state.
+     */
+    public void restore() {
+        Stage root = getRoot();
+        if (root.isIconified()) {
+            root.setIconified(false);
+        }
+        root.show();
+        root.toFront();
+        root.requestFocus();
     }
 
     /**

@@ -27,6 +27,7 @@ import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
 import seedu.address.model.tag.Tag;
+import seedu.address.model.transaction.Transaction;
 
 /**
  * Edits the details of an existing person in the address book.
@@ -51,6 +52,7 @@ public class EditCommand extends Command {
     public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited Person: %1$s";
     public static final String MESSAGE_NOT_EDITED = "At least one field to edit must be provided.";
     public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book.";
+    public static final String MESSAGE_EDIT_ME_NAME = "The name of the 'me' contact cannot be edited.";
 
     private final Index index;
     private final EditPersonDescriptor editPersonDescriptor;
@@ -76,7 +78,23 @@ public class EditCommand extends Command {
             throw new CommandException(Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
         }
 
-        Person personToEdit = lastShownList.get(index.getZeroBased());
+        Person personToEdit = lastShownList.get(index.getZeroBased()); // move this up
+
+        if (personToEdit.getName().equals(new Name("Me")) && editPersonDescriptor.getName().isPresent()) {
+            throw new CommandException(MESSAGE_EDIT_ME_NAME);
+        }
+
+        // Validate name uniqueness BEFORE createEditedPerson mutates any transactions
+        if (editPersonDescriptor.getName().isPresent()) {
+            Name incomingName = editPersonDescriptor.getName().get();
+            boolean nameAlreadyTaken = model.getAddressBook().getPersonList().stream()
+                    .filter(p -> !p.isSamePerson(personToEdit))
+                    .anyMatch(p -> p.getName().equals(incomingName));
+            if (nameAlreadyTaken) {
+                throw new CommandException(MESSAGE_DUPLICATE_PERSON);
+            }
+        }
+
         Person editedPerson = createEditedPerson(personToEdit, editPersonDescriptor);
 
         if (!personToEdit.isSamePerson(editedPerson) && model.hasPerson(editedPerson)) {
@@ -101,7 +119,21 @@ public class EditCommand extends Command {
         Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
         Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        // Create the new person first with the existing transactions carried over
+        Person editedPerson = new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags,
+                personToEdit.getTransactions());
+
+        // Update every transaction that references the old person to point to the new person instead
+        for (Transaction transaction : editedPerson.getTransactions()) {
+            if (transaction.getDebtor().isSamePerson(personToEdit)) {
+                transaction.setDebtor(editedPerson);
+            }
+            if (transaction.getCreditor().isSamePerson(personToEdit)) {
+                transaction.setCreditor(editedPerson);
+            }
+        }
+
+        return editedPerson;
     }
 
     @Override
@@ -142,8 +174,7 @@ public class EditCommand extends Command {
         public EditPersonDescriptor() {}
 
         /**
-         * Copy constructor.
-         * A defensive copy of {@code tags} is used internally.
+         * @param toCopy another EditPersonDescriptor to be copied over
          */
         public EditPersonDescriptor(EditPersonDescriptor toCopy) {
             setName(toCopy.name);
@@ -153,9 +184,6 @@ public class EditCommand extends Command {
             setTags(toCopy.tags);
         }
 
-        /**
-         * Returns true if at least one field is edited.
-         */
         public boolean isAnyFieldEdited() {
             return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
         }

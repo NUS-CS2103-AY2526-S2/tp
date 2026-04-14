@@ -36,7 +36,7 @@ import seedu.address.ui.UiManager;
  */
 public class MainApp extends Application {
 
-    public static final Version VERSION = new Version(0, 2, 2, true);
+    public static final Version VERSION = new Version(1, 3, 0, true);
 
     private static final Logger logger = LogsCenter.getLogger(MainApp.class);
 
@@ -90,7 +90,17 @@ public class MainApp extends Application {
             initialData = new AddressBook();
         }
 
-        return new ModelManager(initialData, userPrefs);
+        // Ensure "me" contact is always first
+        AddressBook addressBook = new AddressBook(initialData);
+        // Use the same identity semantics as the model to avoid inserting a duplicate "Me" contact.
+        boolean hasMeContact = addressBook.hasPerson(SampleDataUtil.getMeContact());
+
+        if (!hasMeContact) {
+            addressBook.addPersonAtFront(SampleDataUtil.getMeContact());
+            logger.info("No 'Me' contact found. Adding default 'Me' contact at front of address book.");
+        }
+
+        return new ModelManager(addressBook, userPrefs);
     }
 
     private void initLogging(Config config) {

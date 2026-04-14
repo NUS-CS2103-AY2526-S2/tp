@@ -6,15 +6,18 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.model.tag.Tag;
+import seedu.address.model.transaction.Transaction;
 
 /**
  * Represents a Person in the address book.
  * Guarantees: details are present and not null, field values are validated, immutable.
  */
 public class Person {
+    private static final Pattern MULTIPLE_WHITESPACE = Pattern.compile("\\s+");
 
     // Identity fields
     private final Name name;
@@ -24,9 +27,10 @@ public class Person {
     // Data fields
     private final Address address;
     private final Set<Tag> tags = new HashSet<>();
+    private final Set<Transaction> transactions = new HashSet<>();
 
     /**
-     * Every field must be present and not null.
+     * Constructs a {@code Person} without any transactions.
      */
     public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
         requireAllNonNull(name, phone, email, address, tags);
@@ -35,6 +39,36 @@ public class Person {
         this.email = email;
         this.address = address;
         this.tags.addAll(tags);
+    }
+
+    /**
+     * Constructs a {@code Person} with an initial set of transactions.
+     */
+    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags, Set<Transaction> transactions) {
+        requireAllNonNull(name, phone, email, address, tags, transactions);
+        this.name = name;
+        this.phone = phone;
+        this.email = email;
+        this.address = address;
+        this.tags.addAll(tags);
+        this.transactions.addAll(transactions);
+    }
+
+    /**
+     * Appends a transaction to this person's transaction set.
+     */
+    public void appendTransaction(Transaction transaction) {
+        requireAllNonNull(transaction);
+        transactions.add(transaction);
+    }
+
+    /**
+     * Removes a transaction from this person's transaction set.
+     * Does nothing if the transaction is not present.
+     */
+    public void deleteTransaction(Transaction transaction) {
+        requireAllNonNull(transaction);
+        transactions.remove(transaction);
     }
 
     public Name getName() {
@@ -53,42 +87,55 @@ public class Person {
         return address;
     }
 
-    /**
-     * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
-     * if modification is attempted.
-     */
     public Set<Tag> getTags() {
         return Collections.unmodifiableSet(tags);
     }
 
+    public Set<Transaction> getTransactions() {
+        return Collections.unmodifiableSet(transactions);
+    }
+
     /**
-     * Returns true if both persons have the same name.
-     * This defines a weaker notion of equality between two persons.
+     * Returns true if {@code otherPerson} represents the same real-world individual,
+     * defined as having the same name (case-insensitive, whitespace-normalised) or same
+     * phone, email, and address.
+     *
+     * <p>This is a weaker notion of equality than {@link #equals(Object)}, which also
+     * requires tags to match.
      */
     public boolean isSamePerson(Person otherPerson) {
         if (otherPerson == this) {
             return true;
         }
+        if (otherPerson == null) {
+            return false;
+        }
+        String thisNameNormalised = normaliseName(getName().toString());
+        String otherNameNormalised = normaliseName(otherPerson.getName().toString());
+        return thisNameNormalised.equalsIgnoreCase(otherNameNormalised)
+                || (phone.equals(otherPerson.phone)
+                && email.equals(otherPerson.email)
+                && address.equals(otherPerson.address));
+    }
 
-        return otherPerson != null
-                && otherPerson.getName().equals(getName());
+    private String normaliseName(String name) {
+        String trimmed = name.trim();
+        return MULTIPLE_WHITESPACE.matcher(trimmed).replaceAll(" ");
     }
 
     /**
-     * Returns true if both persons have the same identity and data fields.
-     * This defines a stronger notion of equality between two persons.
+     * Equality is based on identity fields only (name, phone, email, address, tags).
+     * Transactions are excluded to prevent circular hashCode/equals calls between
+     * Person and Transaction.
      */
     @Override
     public boolean equals(Object other) {
         if (other == this) {
             return true;
         }
-
-        // instanceof handles nulls
         if (!(other instanceof Person)) {
             return false;
         }
-
         Person otherPerson = (Person) other;
         return name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
@@ -97,9 +144,12 @@ public class Person {
                 && tags.equals(otherPerson.tags);
     }
 
+    /**
+     * Transactions are excluded from hashCode to prevent infinite recursion with
+     * Transaction.hashCode(), which references Person.hashCode() via debtor/creditor.
+     */
     @Override
     public int hashCode() {
-        // use this method for custom fields hashing instead of implementing your own
         return Objects.hash(name, phone, email, address, tags);
     }
 
@@ -111,7 +161,7 @@ public class Person {
                 .add("email", email)
                 .add("address", address)
                 .add("tags", tags)
+                .add("transactions", transactions)
                 .toString();
     }
-
 }

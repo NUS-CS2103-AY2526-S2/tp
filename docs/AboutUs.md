@@ -9,51 +9,49 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Muhammad Ismail
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/sirfirelordpanda.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
+[[github](https://github.com/sirfirelordpanda)]
 [[portfolio](team/johndoe.md)]
 
-* Role: Project Advisor
+* Role: Slacker
 
-### Jane Doe
+### Muhammad Nazeef Bin Abdul Jalil
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/nazeeeef007.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/nazeeeef007)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Team Lead
 * Responsibilities: UI
 
-### Johnny Doe
+### Riaz Haq
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/riazhaq.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/riazhaq)]
 
-* Role: Developer
+* Role: Unemployed
 * Responsibilities: Data
 
-### Jean Doe
+### Govin
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/govin8.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/govin8)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Responsibilities: Dev Ops
 
-### James Doe
+### Alagu Rakesh
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/rakesh4574.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/rakesh4574)]
 
 * Role: Developer
 * Responsibilities: UI

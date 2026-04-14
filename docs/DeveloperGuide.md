@@ -76,12 +76,14 @@ The UI consists of a `MainWindow` that is made up of parts e.g.`CommandBox`, `Re
 
 The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/resources/view/MainWindow.fxml)
 
+Compared with the base AB3 layout, IOU's `MainWindow` uses a split view: the left side shows the person list and the right side shows a dedicated `TransactionListPanel` for the currently selected person. Selecting a person in `PersonListPanel` triggers `TransactionListPanel` to re-render that person's transactions. Commands that mutate only transactions can also request an explicit panel refresh through `CommandResult` so the transaction table stays in sync even when the selection itself does not change.
+
 The `UI` component,
 
 * executes user commands using the `Logic` component.
 * listens for changes to `Model` data so that the UI can be updated with the modified data.
 * keeps a reference to the `Logic` component, because the `UI` relies on the `Logic` to execute commands.
-* depends on some classes in the `Model` component, as it displays `Person` object residing in the `Model`.
+* depends on some classes in the `Model` component, as it displays `Person` objects and their associated `Transaction` objects.
 
 ### Logic component
 
@@ -123,9 +125,13 @@ How the parsing works:
 The `Model` component,
 
 * stores the address book data i.e., all `Person` objects (which are contained in a `UniquePersonList` object).
+* stores each person's transactions inside the `Person` object as a `Set<Transaction>`.
+* treats a transaction as a shared domain object referenced by both the debtor and the creditor, so UI and commands view the same record from either person's perspective.
 * stores the currently 'selected' `Person` objects (e.g., results of a search query) as a separate _filtered_ list which is exposed to outsiders as an unmodifiable `ObservableList<Person>` that can be 'observed' e.g. the UI can be bound to this list so that the UI automatically updates when the data in the list change.
 * stores a `UserPref` object that represents the user’s preferences. This is exposed to the outside as a `ReadOnlyUserPref` objects.
 * does not depend on any of the other three components (as the `Model` represents data entities of the domain, they should make sense on their own without depending on other components)
+
+To avoid recursive equality and hash-code issues between `Person` and `Transaction`, `Person.equals()` and `Person.hashCode()` intentionally exclude transactions. This allows transactions to safely keep references to `Person` objects while still being stored in sets and rebound after edits or deserialisation.
 
 <div markdown="span" class="alert alert-info">:information_source: **Note:** An alternative (arguably, a more OOP) model is given below. It has a `Tag` list in the `AddressBook`, which `Person` references. This allows `AddressBook` to only require one `Tag` object per unique tag, instead of each `Person` needing their own `Tag` objects.<br>
 
@@ -142,6 +148,8 @@ The `Model` component,
 
 The `Storage` component,
 * can save both address book data and user preference data in JSON format, and read them back into corresponding objects.
+* persists persons and transactions into separate files: the main address book file stores persons, while a sibling file with `_transactions` appended before the extension stores transactions.
+* loads persons first, then loads transactions and rebinds each transaction's debtor and creditor to the live `Person` instances already present in the in-memory model.
 * inherits from both `AddressBookStorage` and `UserPrefStorage`, which means it can be treated as either one (if only the functionality of only one is needed).
 * depends on some classes in the `Model` component (because the `Storage` component's job is to save/retrieve objects that belong to the `Model`)
 
@@ -154,6 +162,61 @@ Classes used by multiple components are in the `seedu.address.commons` package.
 ## **Implementation**
 
 This section describes some noteworthy details on how certain features are implemented.
+
+### Transaction management
+
+IOU extends AB3 with a transaction subsystem built around three ideas.
+
+1. `AddTransactionCommandParser` parses two person indexes plus a `TransactionDescriptor`, then `AddTransactionCommand` resolves the live debtor and creditor from the filtered person list.
+1. The same `Transaction` object is appended to both involved persons. This keeps the debtor and creditor views consistent and allows commands such as `settle` and transaction-scoped `delete` to update one shared record.
+1. The transaction panel and transaction-targeting commands use the same displayed order: transactions are sorted by current amount in descending order before being assigned a one-based transaction index.
+
+When a person is edited, `EditCommand` creates a replacement `Person` object and rewires every transaction that previously referenced the old person to reference the new one instead. This preserves transaction history while still allowing person details such as name, phone, or tags to change.
+
+At startup, IOU also ensures there is always a `Me` contact at the front of the address book if one does not already exist.
+
+### Find command (multi-criteria filtering)
+
+The `find` command supports filtering by multiple attributes simultaneously. `FindCommandParser` recognises the prefixes `n/`, `d/`, `min/`, `max/`, and `t/` and builds a composite `Predicate<Person>` that ANDs all supplied sub-predicates together.
+
+* **Name filter (`n/`)** — performs case-insensitive partial matching against the full name string.
+* **Description filter (`d/`)** — checks whether any of the person's transactions contains the keyword (case-insensitive, partial match).
+* **Amount filters (`min/`, `max/`)** — check whether any transaction's current amount satisfies the bound. Both can be supplied together to define a range; `FindCommandParser` validates that `min` ≤ `max` before constructing the command.
+* **Tag filter (`t/`)** — performs case-insensitive partial matching against tag names.
+
+At least one prefix must be supplied; supplying none causes `FindCommandParser` to throw a `ParseException`. After filtering, the displayed list indices update to reflect only the matched persons, and all subsequent index-based commands operate on those filtered indices.
+
+### Settle feature
+
+`SettleCommand` targets a single transaction identified by a person index and a transaction index. The transaction index corresponds to the descending-amount ordering used in the transaction panel.
+
+On execution:
+1. The command retrieves the `Person` at the given person index from the filtered list.
+2. It obtains the sorted transaction list for that person and selects the transaction at the given transaction index.
+3. If the transaction is already settled, a `CommandException` is thrown with the message `"This transaction has already been settled."`.
+4. Otherwise, the shared `Transaction` object's status is set to `Settled` and its outstanding amount is zeroed. Because the same object is referenced by both the debtor and creditor, both sides reflect the change immediately.
+5. The success message includes the original amount, description, and both parties so the user has a clear record of what was settled.
+
+Settled transactions remain in history and are visible in the transaction panel. They cannot be unsettled.
+
+### Simplify and SettleUp features
+
+Both commands accept three or more person indexes and operate over the in-group transactions (transactions where both the debtor and the creditor are in the selected set).
+
+`SimplifyCommand` computes a minimal set of net transfers using a greedy creditor-debtor matching algorithm:
+1. Net balances are computed for each person by summing all unsettled in-group transaction amounts (positive for amounts owed to them, negative for amounts they owe).
+2. Persons with positive net balances are placed in a max-heap (creditors); persons with negative net balances are placed in a min-heap (debtors).
+3. At each step the largest creditor and largest debtor are matched; a transfer equal to the smaller of the two absolute values is recorded, and the remaining balance is pushed back into the appropriate heap.
+4. The resulting transfer list is displayed in the result panel. No transactions are modified.
+
+`SettleUpCommand` uses the same in-group transaction set but marks every unsettled transaction directly as settled, rather than computing a simplified plan. The result message reports how many transactions were settled and their combined total.
+
+### Delete (person and transaction)
+
+`DeleteCommand` handles two modes distinguished by the presence of the `t/` prefix:
+
+* **Person deletion** — removes the `Person` at the given index from `UniquePersonList` and also removes all `Transaction` objects that reference that person from every other person's transaction set. This prevents dangling references. The protected `Me` contact (index 1) cannot be deleted; attempting to do so throws a `CommandException`.
+* **Transaction deletion** — resolves the shared `Transaction` object via the person-index and transaction-index pair, then removes it from both the debtor's and creditor's transaction sets in a single operation.
 
 ### \[Proposed\] Undo/redo feature
 
@@ -237,12 +300,6 @@ The following activity diagram summarizes what happens when a user executes a ne
   * Pros: Will use less memory (e.g. for `delete`, just save the person being deleted).
   * Cons: We must ensure that the implementation of each individual command are correct.
 
-_{more aspects and alternatives to be added}_
-
-### \[Proposed\] Data archiving
-
-_{Explain here how the data archiving feature will be implemented}_
-
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -262,71 +319,261 @@ _{Explain here how the data archiving feature will be implemented}_
 
 **Target user profile**:
 
-* has a need to manage a significant number of contacts
-* prefer desktop apps over other types
-* can type fast
-* prefers typing to mouse interactions
-* is reasonably comfortable using CLI apps
+* has a need to manage a significant number of small to medium financial interactions (debts and loans) with various contacts
+* prefer using a dedicated desktop application over mobile apps or spreadsheets for financial logging
+* can type quickly and prefers keyboard shortcuts/commands over navigating nested menus with a mouse
+* prefer keeping financial data stored locally rather than on a cloud-based service
+* is reasonably comfortable using CLI applications and appreciates the precision of text-based input
 
-**Value proposition**: manage contacts faster than a typical mouse/GUI driven app
+**Value proposition**: streamline debt and loan management by allowing users to record, track, and settle transactions significantly faster than traditional GUI-driven apps or manual ledger entries
 
 
 ### User stories
 
 Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unlikely to have) - `*`
 
-| Priority | As a …​                                    | I want to …​                     | So that I can…​                                                        |
-| -------- | ------------------------------------------ | ------------------------------ | ---------------------------------------------------------------------- |
-| `* * *`  | new user                                   | see usage instructions         | refer to instructions when I forget how to use the App                 |
-| `* * *`  | user                                       | add a new person               |                                                                        |
-| `* * *`  | user                                       | delete a person                | remove entries that I no longer need                                   |
-| `* * *`  | user                                       | find a person by name          | locate details of persons without having to go through the entire list |
-| `* *`    | user                                       | hide private contact details   | minimize chance of someone else seeing them by accident                |
-| `*`      | user with many persons in the address book | sort persons by name           | locate a person easily                                                 |
+| Priority | As a …​                 | I want to …​                                        | So that I can…​                                                        |
+|----------|-------------------------|-----------------------------------------------------|------------------------------------------------------------------------|
+| `* * *`  | new user                | see usage instructions                              | refer to instructions when I forget how to use the App                 |
+| `* * *`  | user                    | add a new person                                    | track debts with specific people                                       |
+| `* * *`  | user                    | delete a person                                     | remove entries that I no longer need                                   |
+| `* * *`  | user                    | record money I owe someone                          | remember my debts                                                      |
+| `* * *`  | user                    | record money someone owes me                        | keep track of loans I gave                                             |
+| `* * *`  | user                    | list outstanding balances                           | quickly see who owes what                                              |
+| `* * *`  | user                    | settle a transaction                                | mark debts as paid                                                     |
+| `* * *`  | user                    | delete an incorrect entry                           | remove mistakes                                                        |
+| `* * *`  | user                    | find a person by name                               | locate details of persons without having to go through the entire list |
+| `* *`    | user                    | add descriptions to transactions                    | remember why the transaction happened                                  |
+| `* *`    | user                    | view transaction history with a person              | track past financial interactions                                       |
+| `* *`    | user                    | filter persons by transaction description or amount | locate specific transactions quickly                                   |
+| `* *`    | user                    | hide private contact details                        | minimize chance of someone else seeing them by accident                |
+| `* *`    | user                    | simplify debts among a group                        | see a minimal set of transfers needed to settle up                     |
+| `* *`    | user                    | settle all transactions in a group at once          | close out shared expenses in one action                                |
+| `*`      | user with many contacts | sort persons by name                                | locate a person easily to see their debts and loans                    |
+| `*`      | careful user            | undo recent changes                                 | recover from mistakes                                                  |
 
-*{More to be added}*
+
+
 
 ### Use cases
 
-(For all use cases below, the **System** is the `AddressBook` and the **Actor** is the `user`, unless specified otherwise)
+(For all use cases below, the **System** is the `IOU` and the **Actor** is the `user`, unless specified otherwise)
 
-**Use case: Delete a person**
+**Use case: Add a person**
 
 **MSS**
 
-1.  User requests to list persons
-2.  AddressBook shows a list of persons
-3.  User requests to delete a specific person in the list
-4.  AddressBook deletes the person
+1.  User requests to add a person
+2.  IOU adds the person
 
     Use case ends.
 
 **Extensions**
 
-* 2a. The list is empty.
+* 2a. The given person details are invalid, or adding the person would result in an incorrect state (e.g. a duplicate person).
+
+    * 2a1. IOU shows an error message and does not add the person.
+
+      Examples of such invalid inputs/requests include:
+      * Fields that violate input constraints (e.g. invalid phone number/email).
+      * Adding a duplicate person (e.g. a person with the same identity already exists in IOU). In this case, IOU shows
+        `This person already exists in IOU.`.
+
+      Use case ends.
+
+
+**Use case: Delete a person**
+
+**MSS**
+
+1.  User requests to delete a specific person in the displayed list
+2.  IOU deletes the person and removes all transactions involving that person from all other persons' panels
+
+    Use case ends.
+
+**Extensions**
+
+* 1a. The list is empty.
 
   Use case ends.
 
-* 3a. The given index is invalid.
+* 1b. The given index is invalid.
 
-    * 3a1. AddressBook shows an error message.
+    * 1b1. IOU shows an error message.
 
-      Use case resumes at step 2.
+      Use case resumes at step 1.
 
-*{More to be added}*
+* 1c. The given index refers to the protected `Me` contact.
+
+    * 1c1. IOU shows an error message indicating the Me contact cannot be deleted.
+
+      Use case resumes at step 1.
+
+
+**Use Case: Record a debt**
+
+**MSS**
+
+1.  User requests to record a debt using the person index, amount, and description.
+2.  IOU records the debt under the selected person with the given amount and description.
+3.  IOU updates the outstanding balance.
+
+    Use case ends.
+
+**Extensions**
+
+* 1a. Invalid person index (debtor or creditor).
+
+    * 1a1. IOU displays an error message.
+
+      Use case resumes at step 1.
+
+* 1b. Debtor and creditor indexes are the same.
+
+    * 1b1. IOU displays an error message indicating a person cannot transact with themselves.
+
+      Use case ends.
+
+* 1c. Invalid amount format (e.g. negative, zero, or too many decimals).
+
+    * 1c1. IOU displays validation error message.
+
+      Use case ends.
+
+
+**Use Case: Settle a transaction**
+
+**MSS**
+
+1. User selects a person to view their transaction panel.
+2. IOU displays the person's transactions sorted by amount (largest first).
+3. User requests to settle a specific transaction by person index and transaction index.
+4. IOU records the transaction's current outstanding amount before settling.
+5. IOU marks the transaction as settled and sets its outstanding balance to $0.00.
+6. IOU displays a success message showing the original amount that was settled, the description, and the parties involved.
+7. IOU recalculates the person's active debt balance.
+8. IOU updates the UI.
+
+Use case ends.
+
+**Extensions**
+
+* 3a. Transaction index is invalid.
+
+    * 3a1. IOU displays an error message.
+
+      Use case resumes at step 3.
+
+* 3b. Transaction is already settled.
+
+    * 3b1. IOU informs the user the transaction is already settled.
+
+  Use case ends.
+
+
+**Use Case: Find persons by multiple criteria**
+
+**MSS**
+
+1. User issues a `find` command with one or more filter prefixes (`n/`, `d/`, `min/`, `max/`, `t/`).
+2. IOU filters the person list to those matching all supplied criteria.
+3. IOU displays the filtered list.
+
+   Use case ends.
+
+**Extensions**
+
+* 1a. No filter prefixes are supplied.
+
+    * 1a1. IOU shows an error message requiring at least one filter.
+
+      Use case ends.
+
+* 1b. `min/` value is greater than `max/` value.
+
+    * 1b1. IOU shows an error message indicating min cannot exceed max.
+
+      Use case ends.
+
+* 1c. Amount value for `min/` or `max/` is not a positive number.
+
+    * 1c1. IOU shows a validation error message.
+
+    Use case ends.
+
+
+**Use Case: Simplify group debts**
+
+**MSS**
+
+1. User issues a `simplify` command with three or more person indexes.
+2. IOU computes net balances for all selected persons based on their unsettled in-group transactions.
+3. IOU produces a minimal set of transfers using a greedy matching algorithm.
+4. IOU displays the transfer plan in the result panel without modifying any transactions.
+
+   Use case ends.
+
+**Extensions**
+
+* 1a. Fewer than three indexes are provided.
+
+    * 1a1. IOU shows an error message.
+
+      Use case ends.
+
+* 1b. A duplicate or invalid index is provided.
+
+    * 1b1. IOU shows an error message.
+
+      Use case ends.
+
+
+**Use Case: Settle up a group**
+
+**MSS**
+
+1. User issues a `settleup` command with three or more person indexes.
+2. IOU identifies all unsettled transactions where both parties are within the selected group.
+3. IOU marks each such transaction as settled.
+4. IOU displays the number of transactions settled and the combined total amount.
+
+   Use case ends.
+
+**Extensions**
+
+* 1a. Fewer than three indexes are provided.
+
+    * 1a1. IOU shows an error message.
+
+      Use case ends.
+
+
 
 ### Non-Functional Requirements
 
 1.  Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
 2.  Should be able to hold up to 1000 persons without a noticeable sluggishness in performance for typical usage.
 3.  A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
+4.  Typical commands should execute within 1 second under normal conditions.
+5.  The application should automatically save data after each modifying command to prevent data loss.
+6.  The system should store data in a human-readable JSON format.
+7.  The application should provide clear error messages when invalid commands are entered.
 
-*{More to be added}*
+
 
 ### Glossary
 
 * **Mainstream OS**: Windows, Linux, Unix, MacOS
 * **Private contact detail**: A contact detail that is not meant to be shared with others
+* **Debt**: Money that the user owes another person.
+* **Loan**: Money that another person owes the user.
+* **Transaction**: A record representing either a debt or a loan between the user and another person.
+* **Outstanding Balance**: The total amount currently owed or receivable that has not yet been settled.
+* **Settled Transaction**: A transaction that has been marked as paid. Its outstanding balance is $0.00 but the record is preserved in history.
+* **Person Index**: The numerical position of a person in the current displayed list.
+* **Transaction Index**: The position of a transaction within a person's transaction panel, ordered by current amount descending.
+* **Me contact**: A protected built-in contact representing the app user. Always present at index 1 and cannot be deleted.
+* **In-group transaction**: A transaction where both the debtor and the creditor are among a set of selected persons (relevant to `simplify` and `settleup`).
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -354,29 +601,116 @@ testers are expected to do more *exploratory* testing.
    1. Re-launch the app by double-clicking the jar file.<br>
        Expected: The most recent window size and location is retained.
 
-1. _{ more test cases …​ }_
-
 ### Deleting a person
 
 1. Deleting a person while all persons are being shown
 
    1. Prerequisites: List all persons using the `list` command. Multiple persons in the list.
 
-   1. Test case: `delete 1`<br>
-      Expected: First contact is deleted from the list. Details of the deleted contact shown in the status message. Timestamp in the status bar is updated.
+   1. Test case: `delete 2`<br>
+      Expected: Second contact is deleted from the list. Details of the deleted contact shown in the status message. Timestamp in the status bar is updated.
 
    1. Test case: `delete 0`<br>
       Expected: No person is deleted. Error details shown in the status message. Status bar remains the same.
 
-   1. Other incorrect delete commands to try: `delete`, `delete x`, `...` (where x is larger than the list size)<br>
+   1. Other incorrect delete commands to try: `delete`, `delete 1`, `delete x`, `...` (where x is larger than the list size)<br>
       Expected: Similar to previous.
 
-1. _{ more test cases …​ }_
+### Adding a Transaction
+
+1. Adding a transaction while all persons are being shown
+
+    1. Prerequisites: List all persons using the `list` command. Multiple persons (at least 2) in the list.
+
+    1. Test case: `addtxn 1 2 a/50 d/dinner`<br>
+       Expected: A transaction is added from person 1 to person 2 for an amount of 50 with description "dinner". Details of the added transaction shown in the status message.
+
+    1. Test case: `addtxn 1 2 a/50`<br>
+       Expected: No transaction is added. Error details shown in the status message indicating that the description cannot be empty. Status bar remains the same.
+
+    1. Test case: `addtxn 0 2 a/50`<br>
+       Expected: No transaction is added. Error details shown in the status message indicating invalid index. Status bar remains the same.
+
+    1. Test case: `addtxn 1 1 a/50`<br>
+       Expected: No transaction is added. Error details shown in the status message indicating debtor and creditor cannot be the same person. Status bar remains the same.
+
+    1. Test case: `addtxn 1 2 a/-50`<br>
+       Expected: No transaction is added. Error details shown in the status message indicating amount must be a positive value. Status bar remains the same.
+   
+    1. Other incorrect `addtxn` commands to try: `addtxn`, `addtxn 1 2`, `addtxn 1 2 a/50`, `addtxn x 2 a/50 i/5` (where x is larger than the list size)<br>
+       Expected: Similar to previous. Error details shown in the status message. Status bar remains the same.
+
+    1. Other incorrect `addtxn` commands to try: `addtxn`, `addtxn 1 2`, `addtxn x 2 a/50` (where x is larger than the list size)<br>
+       Expected: Error details shown in the status message. Status bar remains the same.
+
+### Settling a Transaction
+
+1. Settling an unsettled transaction
+
+    1. Prerequisites: List all persons using the `list` command. Select a person who has at least one unsettled transaction.
+
+    1. Test case: `settle 2 t/1`<br>
+       Expected: The first transaction (by descending amount) for person 2 is marked as settled. Outstanding balance updates to $0.00 for that transaction. Success message shows original amount, description, and parties. Both debtor and creditor panels reflect the settled status.
+
+    1. Test case: `settle 2 t/1` (repeated on the same now-settled transaction)<br>
+       Expected: Error message indicating the transaction is already settled. No change to data.
+
+    1. Test case: `settle 2 t/0`<br>
+       Expected: Error message indicating invalid transaction index.
+
+### Finding persons
+
+1. Finding by single filter
+
+    1. Test case: `find n/alex`<br>
+       Expected: Persons whose names contain "alex" (case-insensitive) are listed.
+
+    1. Test case: `find d/dinner`<br>
+       Expected: Persons who have at least one transaction with "dinner" in the description are listed.
+
+    1. Test case: `find min/100`<br>
+       Expected: Persons who have at least one transaction of $100 or more are listed.
+
+    1. Test case: `find`<br>
+       Expected: Error message requiring at least one filter. List unchanged.
+
+1. Finding by multiple filters
+
+    1. Test case: `find t/friend min/50`<br>
+       Expected: Only persons tagged "friend" (partial match) AND having at least one transaction ≥ $50 are listed.
+
+    1. Test case: `find min/100 max/50`<br>
+       Expected: Error message indicating min cannot be greater than max. List unchanged.
+
+
+
+### Simplify and SettleUp
+
+1. Simplifying group debts
+
+    1. Prerequisites: At least 3 persons with unsettled transactions between them.
+
+    1. Test case: `simplify 1 2 3`<br>
+       Expected: A minimal transfer plan is shown in the result display. No transactions are modified.
+
+    1. Test case: `simplify 1 2`<br>
+       Expected: Error message requiring at least 3 indexes.
+
+1. Settling up a group
+
+    1. Prerequisites: At least 3 persons with unsettled in-group transactions.
+
+    1. Test case: `settleup 1 2 3`<br>
+       Expected: All unsettled transactions where both parties are among persons 1, 2, and 3 are marked settled. Result message shows count and total amount settled.
+
 
 ### Saving data
 
-1. Dealing with missing/corrupted data files
+1. **Missing data files**
+   1. Delete `data/addressbook.json` and `data/addressbook_transactions.json`, then start the app.
+   2. Expected: The app recreates the data files from sample data and inserts the default `Me` contact.
 
-   1. _{explain how to simulate a missing/corrupted file, and the expected behavior}_
+1. **Corrupted data files**
+   1. Corrupt either JSON file by introducing invalid JSON syntax, then start the app.
+   2. Expected: The app logs a data loading warning and starts with an empty address book rather than partially loading corrupted data.
 
-1. _{ more test cases …​ }_
