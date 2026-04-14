@@ -9,51 +9,43 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Ong Jun Yi
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/ojunyi.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](https://github.com/ojunyi/)]
+[[portfolio](team/ojunyi.md)]
 
 * Role: Developer
-* Responsibilities: Data
 
-### Jean Doe
+### Jin Liangdong
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/jyc300564.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/jyc300564)]
 
 * Role: Developer
-* Responsibilities: Dev Ops + Threading
 
-### James Doe
+### Teh Ming Wei
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/tehmiw.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/tehmiw)]
 
 * Role: Developer
-* Responsibilities: UI
+
+### Gao Ze
+
+<img src="images/gaoze24.png" width="200px">
+
+[[github](https://github.com/gaoze24)]
+
+* Role: Developer
+
+### Zhang Qixiang
+
+<img src="images/zhangqixiang123.png" width="200px">
+
+[[github](https://github.com/ZhangQixiang123)]
+
+* Role: Developer

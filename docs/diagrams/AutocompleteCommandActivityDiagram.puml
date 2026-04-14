@@ -1,0 +1,39 @@
+@startuml
+!include style.puml
+
+title Get suggestions for command
+
+start
+
+if () then ([add command])
+    if () then ([type flags selected])
+        if () then ([type a "/" prefix token])
+            :Suggest matching unused\nprefixes for the flag type;
+        else ([else])
+            :Returns empty list;
+        endif
+    else ([else])
+        :Suggest type flags\n(-student / -tutorial);
+    endif
+else ([else])
+    if () then ([delete or list command])
+        :Suggest type flags;
+    else ([else])
+        if () then ([find command])
+            :Suggest find flags;
+        else ([else])
+            if () then ([edit command])
+                if () then ([type a "/" prefix token])
+                    :Suggest matching unused\nedit prefixes;
+                else ([else])
+                    :Returns empty list;
+                endif
+            else ([else])
+                :Returns empty list;
+            endif
+        endif
+    endif
+endif
+
+stop
+@enduml
