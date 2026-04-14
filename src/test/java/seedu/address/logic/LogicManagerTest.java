@@ -1,14 +1,16 @@
 package seedu.address.logic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static seedu.address.logic.Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
 import static seedu.address.logic.commands.CommandTestUtil.ADDRESS_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.EMAIL_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.MEMBERSHIP_EXPIRY_DATE_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_AMY;
 import static seedu.address.testutil.Assert.assertThrows;
+import static seedu.address.testutil.TestUtil.getDateNDaysRelativeToToday;
 import static seedu.address.testutil.TypicalPersons.AMY;
+import static seedu.address.testutil.TypicalPersons.getTypicalAddressBook;
 
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
@@ -18,11 +20,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import seedu.address.commons.core.GuiSettings;
 import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.ListCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.ReadOnlyAddressBook;
@@ -30,6 +34,7 @@ import seedu.address.model.UserPrefs;
 import seedu.address.model.person.Person;
 import seedu.address.storage.JsonAddressBookStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
+import seedu.address.storage.Storage;
 import seedu.address.storage.StorageManager;
 import seedu.address.testutil.PersonBuilder;
 
@@ -60,14 +65,15 @@ public class LogicManagerTest {
 
     @Test
     public void execute_commandExecutionError_throwsCommandException() {
-        String deleteCommand = "delete 9";
-        assertCommandException(deleteCommand, MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        String deleteCommand = "delete id/9999";
+        assertCommandException(deleteCommand, String.format(Messages.MESSAGE_PERSON_NOT_FOUND, "9999"));
     }
+
 
     @Test
     public void execute_validCommand_success() throws Exception {
         String listCommand = ListCommand.COMMAND_WORD;
-        assertCommandSuccess(listCommand, ListCommand.MESSAGE_SUCCESS, model);
+        assertCommandSuccess(listCommand, ListCommand.MESSAGE_NO_PERSONS, model);
     }
 
     @Test
@@ -85,6 +91,31 @@ public class LogicManagerTest {
     @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredPersonList().remove(0));
+    }
+
+    @Test
+    public void getAddressBook_returnsAddressBook() {
+        ReadOnlyAddressBook addressBook = logic.getAddressBook();
+        assertEquals(model.getAddressBook(), addressBook);
+    }
+
+    @Test
+    public void getAddressBookFilePath_returnsAddressBookFilePath() {
+        Path addressBookFilePath = logic.getAddressBookFilePath();
+        assertEquals(model.getAddressBookFilePath(), addressBookFilePath);
+    }
+
+    @Test
+    public void getGuiSettings_returnsGuiSettings() {
+        GuiSettings guiSettings = logic.getGuiSettings();
+        assertEquals(model.getGuiSettings(), guiSettings);
+    }
+
+    @Test
+    public void setGuiSettings_setsGuiSettings() {
+        GuiSettings guiSettings = new GuiSettings(500, 600, 1, 2);
+        logic.setGuiSettings(guiSettings);
+        assertEquals(guiSettings, model.getGuiSettings());
     }
 
     /**
@@ -166,10 +197,62 @@ public class LogicManagerTest {
 
         // Triggers the saveAddressBook method by executing an add command
         String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
-                + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
-        Person expectedPerson = new PersonBuilder(AMY).withTags().build();
+                + EMAIL_DESC_AMY + ADDRESS_DESC_AMY + MEMBERSHIP_EXPIRY_DATE_DESC_AMY;
+        Person expectedPerson = new PersonBuilder(AMY).withMembershipExpiryDate(
+                getDateNDaysRelativeToToday(285)).build();
         ModelManager expectedModel = new ModelManager();
-        expectedModel.addPerson(expectedPerson);
+        // Sync the membership ID counter - AddCommand will call getNextMembershipId()
+        int nextId = expectedModel.getNextMembershipId();
+        Person personWithId = new PersonBuilder(expectedPerson).withMembershipId(nextId).build();
+        expectedModel.addPerson(personWithId);
         assertCommandFailure(addCommand, CommandException.class, expectedMessage, expectedModel);
+    }
+
+    @Test
+    public void confirmClear_nonEmptyAddressBook_success() throws Exception {
+        Model model = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        Storage storage = new StorageManager(
+                new JsonAddressBookStorage(temporaryFolder.resolve("addressBook.json")),
+                new JsonUserPrefsStorage(temporaryFolder.resolve("ExceptionUserPrefs.json"))
+        );
+        LogicManager logicManager = new LogicManager(model, storage);
+
+        CommandResult result = logicManager.confirmClear();
+
+        CommandResult expectedResult = new CommandResult(
+                "All data has been deleted successfully",
+                false,
+                false,
+                false,
+                true,
+                "All data has been deleted successfully"
+        );
+
+        assertEquals(expectedResult, result);
+        assertEquals(new AddressBook(), model.getAddressBook());
+    }
+
+    @Test
+    public void confirmClear_emptyAddressBook_success() throws Exception {
+        Model model = new ModelManager();
+        Storage storage = new StorageManager(
+                new JsonAddressBookStorage(temporaryFolder.resolve("addressBook.json")),
+                new JsonUserPrefsStorage(temporaryFolder.resolve("ExceptionUserPrefs.json"))
+        );
+        LogicManager logicManager = new LogicManager(model, storage);
+
+        CommandResult result = logicManager.confirmClear();
+
+        CommandResult expectedResult = new CommandResult(
+                "All data has been deleted successfully",
+                false,
+                false,
+                false,
+                true,
+                "All data has been deleted successfully"
+        );
+
+        assertEquals(expectedResult, result);
+        assertEquals(new AddressBook(), model.getAddressBook());
     }
 }

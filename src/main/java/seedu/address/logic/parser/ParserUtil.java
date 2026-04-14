@@ -2,18 +2,17 @@ package seedu.address.logic.parser;
 
 import static java.util.Objects.requireNonNull;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Set;
+import java.time.format.DateTimeParseException;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.MembershipExpiryDate;
+import seedu.address.model.person.MembershipId;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
 
 /**
  * Contains utility methods used for parsing strings in the various *Parser classes.
@@ -43,7 +42,7 @@ public class ParserUtil {
      */
     public static Name parseName(String name) throws ParseException {
         requireNonNull(name);
-        String trimmedName = name.trim();
+        String trimmedName = name.trim().replaceAll("\\s+", " ");
         if (!Name.isValidName(trimmedName)) {
             throw new ParseException(Name.MESSAGE_CONSTRAINTS);
         }
@@ -96,29 +95,71 @@ public class ParserUtil {
     }
 
     /**
-     * Parses a {@code String tag} into a {@code Tag}.
+     * Parses a {@code String expiryDate} into a {@code MembershipExpiryDate}.
      * Leading and trailing whitespaces will be trimmed.
      *
-     * @throws ParseException if the given {@code tag} is invalid.
+     * @throws ParseException if the given {@code expiryDate} is invalid.
      */
-    public static Tag parseTag(String tag) throws ParseException {
-        requireNonNull(tag);
-        String trimmedTag = tag.trim();
-        if (!Tag.isValidTagName(trimmedTag)) {
-            throw new ParseException(Tag.MESSAGE_CONSTRAINTS);
+    public static MembershipExpiryDate parseMembershipExpiryDate(String expiryDate) throws ParseException {
+        requireNonNull(expiryDate);
+        String trimmedExpiryDate = expiryDate.trim();
+
+        // Check for non-existent dates
+        try {
+            MembershipExpiryDate.DATE_FORMATTER.parse(trimmedExpiryDate);
+        } catch (DateTimeParseException e) {
+            // Check if it's a valid format but non-existent date (like April 31)
+            // with DateTimeFormatter in STRICT mode
+            if (trimmedExpiryDate.matches("\\d{4}-\\d{2}-\\d{2}")) {
+                throw new ParseException(MembershipExpiryDate.MESSAGE_CONSTRAINTS);
+            }
         }
-        return new Tag(trimmedTag);
+
+        if (!MembershipExpiryDate.isValidExpiryDate(trimmedExpiryDate)) {
+            throw new ParseException(MembershipExpiryDate.MESSAGE_CONSTRAINTS);
+        }
+        return new MembershipExpiryDate(trimmedExpiryDate);
     }
 
     /**
-     * Parses {@code Collection<String> tags} into a {@code Set<Tag>}.
+     * Parses a {@code String expiryDate} for find command usage unlike {@link #parseMembershipExpiryDate(String)}.
+     * @throws ParseException if the given {@code expiryDate} has an invalid date format or value.
      */
-    public static Set<Tag> parseTags(Collection<String> tags) throws ParseException {
-        requireNonNull(tags);
-        final Set<Tag> tagSet = new HashSet<>();
-        for (String tagName : tags) {
-            tagSet.add(parseTag(tagName));
+    public static void parseMembershipExpiryDateForFind(String expiryDate) throws ParseException {
+        requireNonNull(expiryDate);
+        String trimmedExpiryDate = expiryDate.trim();
+
+        try {
+            MembershipExpiryDate.DATE_FORMATTER.parse(trimmedExpiryDate);
+        } catch (DateTimeParseException e) {
+            throw new ParseException(MembershipExpiryDate.MESSAGE_FIND_CONSTRAINTS);
         }
-        return tagSet;
     }
+
+    /**
+     * Parses a {@code String membershipId} into a {@code MembershipId}.
+     * Leading and trailing whitespaces will be trimmed.
+     * <p>
+     * Rejects invalid id numeric forms (e.g. "+1000", "0001000").
+     *
+     * @throws ParseException if the given {@code membershipId} is invalid.
+     */
+    public static MembershipId parseMembershipId(String membershipId) throws ParseException {
+        requireNonNull(membershipId);
+        String trimmedMembershipId = membershipId.trim();
+        int membershipIdValue;
+        try {
+            membershipIdValue = Integer.parseInt(trimmedMembershipId);
+        } catch (NumberFormatException e) {
+            throw new ParseException(MembershipId.MESSAGE_CONSTRAINTS);
+        }
+
+        if (!trimmedMembershipId.equals(Integer.toString(membershipIdValue))
+                || !MembershipId.isValidMembershipId(membershipIdValue)) {
+            throw new ParseException(MembershipId.MESSAGE_CONSTRAINTS);
+        }
+
+        return new MembershipId(membershipIdValue);
+    }
+
 }

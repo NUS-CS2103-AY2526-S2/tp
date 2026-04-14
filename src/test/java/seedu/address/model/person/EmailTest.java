@@ -8,6 +8,16 @@ import org.junit.jupiter.api.Test;
 
 public class EmailTest {
 
+    private static final String LOCAL_PART_64 = "a".repeat(64);
+    private static final String LOCAL_PART_65 = "a".repeat(65);
+
+    private static final String DOMAIN_LABEL_63 = "b".repeat(63);
+    private static final String DOMAIN_LABEL_64 = "b".repeat(64);
+
+    private static final String EMAIL_MAX_LENGTH = LOCAL_PART_64 + "@" + DOMAIN_LABEL_63 + ".com";
+
+    private static final String EMAIL_TOO_LONG = LOCAL_PART_64 + "@" + DOMAIN_LABEL_64 + ".com";
+
     @Test
     public void constructor_null_throwsNullPointerException() {
         assertThrows(NullPointerException.class, () -> new Email(null));
@@ -51,27 +61,45 @@ public class EmailTest {
         assertFalse(Email.isValidEmail("peterjack@-example.com")); // domain name starts with a hyphen
         assertFalse(Email.isValidEmail("peterjack@example.com-")); // domain name ends with a hyphen
         assertFalse(Email.isValidEmail("peterjack@example.c")); // top level domain has less than two chars
+        assertFalse(Email.isValidEmail("123@145")); // numeric-only top level domain
+        assertFalse(Email.isValidEmail("peterjack@[192.168.1.1]")); // IP-literal domain
+        assertFalse(Email.isValidEmail("a@bc")); // no period in domain (missing proper TLD)
+        assertFalse(Email.isValidEmail("test@localhost")); // no period in domain (missing proper TLD)
 
         // valid email
         assertTrue(Email.isValidEmail("PeterJack_1190@example.com")); // underscore in local part
         assertTrue(Email.isValidEmail("PeterJack.1190@example.com")); // period in local part
         assertTrue(Email.isValidEmail("PeterJack+1190@example.com")); // '+' symbol in local part
         assertTrue(Email.isValidEmail("PeterJack-1190@example.com")); // hyphen in local part
-        assertTrue(Email.isValidEmail("a@bc")); // minimal
-        assertTrue(Email.isValidEmail("test@localhost")); // alphabets only
-        assertTrue(Email.isValidEmail("123@145")); // numeric local part and domain name
+        assertTrue(Email.isValidEmail("a@example.com")); // minimal with proper TLD
         assertTrue(Email.isValidEmail("a1+be.d@example1.com")); // mixture of alphanumeric and special characters
         assertTrue(Email.isValidEmail("peter_jack@very-very-very-long-example.com")); // long domain name
         assertTrue(Email.isValidEmail("if.you.dream.it_you.can.do.it@example.com")); // long local part
         assertTrue(Email.isValidEmail("e1234567@u.nus.edu")); // more than one period in domain
+
+        // Whole email length limits
+        assertTrue(Email.isValidEmail(EMAIL_MAX_LENGTH));
+        assertFalse(Email.isValidEmail(EMAIL_TOO_LONG));
+
+        // Local part length limits
+        assertTrue(Email.isValidEmail(LOCAL_PART_64 + "@example.com"));
+        assertFalse(Email.isValidEmail(LOCAL_PART_65 + "@example.com"));
+
+        // Domain label length limits
+        assertTrue(Email.isValidEmail("test@" + DOMAIN_LABEL_63 + ".com"));
+        assertFalse(Email.isValidEmail("test@" + DOMAIN_LABEL_64 + ".com"));
     }
 
     @Test
     public void equals() {
-        Email email = new Email("valid@email");
+        Email email = new Email("valid@email.com");
 
         // same values -> returns true
-        assertTrue(email.equals(new Email("valid@email")));
+        assertTrue(email.equals(new Email("valid@email.com")));
+
+        // case-sensitive (raw equality) -> returns false
+        assertFalse(email.equals(new Email("Valid@Email.Com")));
+        assertFalse(email.equals(new Email("VALID@EMAIL.COM")));
 
         // same object -> returns true
         assertTrue(email.equals(email));
@@ -83,6 +111,39 @@ public class EmailTest {
         assertFalse(email.equals(5.0f));
 
         // different values -> returns false
-        assertFalse(email.equals(new Email("other.valid@email")));
+        assertFalse(email.equals(new Email("other.valid@email.com")));
+    }
+
+    @Test
+    public void hashCode_sameValue_returnsSameHashCode() {
+        Email email1 = new Email("valid@email.com");
+        Email email2 = new Email("valid@email.com");
+
+        assertTrue(email1.equals(email2));
+        assertTrue(email1.hashCode() == email2.hashCode());
+    }
+
+    @Test
+    public void isSameNormalizedEmail_caseInsensitive_returnsTrue() {
+        Email email = new Email("valid@email.com");
+
+        // case-insensitive normalized comparison -> returns true
+        assertTrue(email.isSameNormalizedEmail(new Email("Valid@Email.Com")));
+        assertTrue(email.isSameNormalizedEmail(new Email("VALID@EMAIL.COM")));
+    }
+
+    @Test
+    public void hashCode_sameObject_returnsSameHashCode() {
+        Email email = new Email("valid@email.com");
+
+        assertTrue(email.hashCode() == email.hashCode());
+    }
+
+    @Test
+    public void hashCode_differentValues_returnsDifferentHashCode() {
+        Email email1 = new Email("valid@email.com");
+        Email email2 = new Email("other@email.com");
+
+        assertFalse(email1.hashCode() == email2.hashCode());
     }
 }

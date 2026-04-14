@@ -9,19 +9,18 @@ import static seedu.address.testutil.TypicalPersons.ALICE;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
-import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
+import seedu.address.model.person.MembershipId;
 import seedu.address.model.person.Person;
 import seedu.address.testutil.PersonBuilder;
 
@@ -39,9 +38,15 @@ public class AddCommandTest {
 
         CommandResult commandResult = new AddCommand(validPerson).execute(modelStub);
 
-        assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPerson)),
-                commandResult.getFeedbackToUser());
-        assertEquals(Arrays.asList(validPerson), modelStub.personsAdded);
+        // Check that a person was added
+        assertEquals(1, modelStub.personsAdded.size());
+        Person addedPerson = modelStub.personsAdded.get(0);
+        assertEquals(validPerson.getName(), addedPerson.getName());
+        assertEquals(validPerson.getPhone(), addedPerson.getPhone());
+        assertEquals(validPerson.getEmail(), addedPerson.getEmail());
+        assertEquals(validPerson.getAddress(), addedPerson.getAddress());
+        // Verify membership ID was correctly generated
+        assertEquals(MembershipId.MIN_ID, addedPerson.getMembershipId().value);
     }
 
     @Test
@@ -51,6 +56,15 @@ public class AddCommandTest {
         ModelStub modelStub = new ModelStubWithPerson(validPerson);
 
         assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, () -> addCommand.execute(modelStub));
+    }
+
+    @Test
+    public void execute_addressBookFull_throwsCommandException() {
+        Person validPerson = new PersonBuilder().build();
+        AddCommand addCommand = new AddCommand(validPerson);
+        ModelStub modelStub = new ModelStubAddressBookFull();
+
+        assertThrows(CommandException.class, AddCommand.MESSAGE_ADDRESS_BOOK_FULL, () -> addCommand.execute(modelStub));
     }
 
     @Test
@@ -149,12 +163,27 @@ public class AddCommandTest {
         }
 
         @Override
+        public void sortFilteredPersonList(java.util.Comparator<seedu.address.model.person.Person> comparator) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
         public ObservableList<Person> getFilteredPersonList() {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
         public void updateFilteredPersonList(Predicate<Person> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public int getNextMembershipId() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean canGenerateMembershipId() {
             throw new AssertionError("This method should not be called.");
         }
     }
@@ -178,10 +207,31 @@ public class AddCommandTest {
     }
 
     /**
+     * A Model stub that simulates an address book that is full (cannot generate more membership IDs).
+     */
+    private class ModelStubAddressBookFull extends ModelStub {
+        @Override
+        public boolean hasPerson(Person person) {
+            return false;
+        }
+
+        @Override
+        public int getNextMembershipId() {
+            throw new AssertionError("This method should not be called when address book is full.");
+        }
+
+        @Override
+        public boolean canGenerateMembershipId() {
+            return false;
+        }
+    }
+
+    /**
      * A Model stub that always accept the person being added.
      */
     private class ModelStubAcceptingPersonAdded extends ModelStub {
         final ArrayList<Person> personsAdded = new ArrayList<>();
+        private int nextMembershipId = MembershipId.MIN_ID;
 
         @Override
         public boolean hasPerson(Person person) {
@@ -198,6 +248,16 @@ public class AddCommandTest {
         @Override
         public ReadOnlyAddressBook getAddressBook() {
             return new AddressBook();
+        }
+
+        @Override
+        public int getNextMembershipId() {
+            return nextMembershipId++;
+        }
+
+        @Override
+        public boolean canGenerateMembershipId() {
+            return nextMembershipId <= MembershipId.MAX_ID;
         }
     }
 

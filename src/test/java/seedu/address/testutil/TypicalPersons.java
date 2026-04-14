@@ -8,14 +8,14 @@ import static seedu.address.logic.commands.CommandTestUtil.VALID_NAME_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_NAME_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_PHONE_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_PHONE_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_FRIEND;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
+import static seedu.address.testutil.TestUtil.getDateNDaysRelativeToToday;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
 import seedu.address.model.AddressBook;
+import seedu.address.model.person.MembershipId;
 import seedu.address.model.person.Person;
 
 /**
@@ -24,36 +24,55 @@ import seedu.address.model.person.Person;
 public class TypicalPersons {
 
     public static final Person ALICE = new PersonBuilder().withName("Alice Pauline")
-            .withAddress("123, Jurong West Ave 6, #08-111").withEmail("alice@example.com")
-            .withPhone("94351253")
-            .withTags("friends").build();
+        .withAddress("123, Jurong West Ave 6, #08-111 123456").withEmail("alice@example.com")
+        .withPhone("94351253")
+        .withMembershipId(MembershipId.MIN_ID)
+        .withMembershipExpiryDate("2099-12-31").build();
     public static final Person BENSON = new PersonBuilder().withName("Benson Meier")
-            .withAddress("311, Clementi Ave 2, #02-25")
-            .withEmail("johnd@example.com").withPhone("98765432")
-            .withTags("owesMoney", "friends").build();
+        .withAddress("311, Clementi Ave 2, #02-25 123456")
+        .withEmail("johnd@example.com").withPhone("98765432")
+        .withMembershipId(MembershipId.MIN_ID + 1)
+        .withMembershipExpiryDate("2099-11-30").build();
     public static final Person CARL = new PersonBuilder().withName("Carl Kurz").withPhone("95352563")
-            .withEmail("heinz@example.com").withAddress("wall street").build();
+        .withEmail("heinz@example.com").withAddress("wall street 123456")
+        .withMembershipId(MembershipId.MIN_ID + 2)
+        .withMembershipExpiryDate("2099-10-31").build();
     public static final Person DANIEL = new PersonBuilder().withName("Daniel Meier").withPhone("87652533")
-            .withEmail("cornelia@example.com").withAddress("10th street").withTags("friends").build();
-    public static final Person ELLE = new PersonBuilder().withName("Elle Meyer").withPhone("9482224")
-            .withEmail("werner@example.com").withAddress("michegan ave").build();
-    public static final Person FIONA = new PersonBuilder().withName("Fiona Kunz").withPhone("9482427")
-            .withEmail("lydia@example.com").withAddress("little tokyo").build();
-    public static final Person GEORGE = new PersonBuilder().withName("George Best").withPhone("9482442")
-            .withEmail("anna@example.com").withAddress("4th street").build();
+        .withEmail("cornelia@example.com").withAddress("10th street 123456")
+        .withMembershipId(MembershipId.MIN_ID + 3)
+        .withMembershipExpiryDate("2099-09-30").build();
+    public static final Person ELLE = new PersonBuilder().withName("Elle Meyer").withPhone("94822240")
+        .withEmail("werner@example.com").withAddress("michegan ave 123456")
+        .withMembershipId(MembershipId.MIN_ID + 4)
+        .withMembershipExpiryDate("2099-08-31").build();
+    public static final Person FIONA = new PersonBuilder().withName("Fiona Kunz").withPhone("94824270")
+        .withEmail("lydia@example.com").withAddress("little tokyo 123456")
+        .withMembershipId(MembershipId.MIN_ID + 5)
+        .withMembershipExpiryDate("2099-07-31").build();
+    public static final Person GEORGE = new PersonBuilder().withName("George Best").withPhone("94824420")
+        .withEmail("anna@example.com").withAddress("4th street 123456")
+        .withMembershipId(MembershipId.MIN_ID + 6)
+        .withMembershipExpiryDate("2099-06-30").build();
 
     // Manually added
-    public static final Person HOON = new PersonBuilder().withName("Hoon Meier").withPhone("8482424")
-            .withEmail("stefan@example.com").withAddress("little india").build();
-    public static final Person IDA = new PersonBuilder().withName("Ida Mueller").withPhone("8482131")
-            .withEmail("hans@example.com").withAddress("chicago ave").build();
+    public static final Person HOON = new PersonBuilder().withName("Hoon Meier").withPhone("84824240")
+        .withEmail("stefan@example.com").withAddress("little india 123456")
+        .withMembershipId(MembershipId.MIN_ID + 7)
+        .withMembershipExpiryDate(getDateNDaysRelativeToToday(68)).build();
+    public static final Person IDA = new PersonBuilder().withName("Ida Mueller").withPhone("84821310")
+        .withEmail("hans@example.com").withAddress("chicago ave 123456")
+        .withMembershipId(MembershipId.MIN_ID + 8)
+        .withMembershipExpiryDate(getDateNDaysRelativeToToday(67)).build();
 
     // Manually added - Person's details found in {@code CommandTestUtil}
     public static final Person AMY = new PersonBuilder().withName(VALID_NAME_AMY).withPhone(VALID_PHONE_AMY)
-            .withEmail(VALID_EMAIL_AMY).withAddress(VALID_ADDRESS_AMY).withTags(VALID_TAG_FRIEND).build();
+        .withEmail(VALID_EMAIL_AMY).withAddress(VALID_ADDRESS_AMY)
+        .withMembershipId(MembershipId.MIN_ID + 9)
+        .withMembershipExpiryDate(getDateNDaysRelativeToToday(66)).build();
     public static final Person BOB = new PersonBuilder().withName(VALID_NAME_BOB).withPhone(VALID_PHONE_BOB)
-            .withEmail(VALID_EMAIL_BOB).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND, VALID_TAG_FRIEND)
-            .build();
+        .withEmail(VALID_EMAIL_BOB).withAddress(VALID_ADDRESS_BOB)
+        .withMembershipId(MembershipId.MIN_ID + 10)
+        .withMembershipExpiryDate(getDateNDaysRelativeToToday(65)).build();
 
     public static final String KEYWORD_MATCHING_MEIER = "Meier"; // A keyword that matches MEIER
 

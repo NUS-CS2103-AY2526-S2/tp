@@ -1,34 +1,70 @@
 ---
-layout: page
-title: Developer Guide
+  layout: default.md
+  title: "Developer Guide"
+  pageNav: 3
 ---
-* Table of Contents
-{:toc}
 
+# GymContactsPro Developer Guide 📖
+
+---
+
+## **Table of Contents**
+- [Acknowledgements](#acknowledgements)
+- [Setting up, getting started](#setting-up-getting-started)
+- [Design](#design)
+    - [Architecture](#architecture)
+    - [UI component](#ui-component)
+    - [Logic component](#logic-component)
+    - [Model component](#model-component)
+    - [Storage component](#storage-component)
+    - [Common classes](#common-classes)
+- [Implementation](#implementation)
+    - [[Proposed] Undo/redo feature](#proposed-undo-redo-feature)
+- [Documentation, logging, testing, configuration, dev-ops](#documentation-logging-testing-configuration-dev-ops)
+- [Appendix: Requirements](#appendix-requirements)
+    - [Product scope](#product-scope)
+    - [User stories](#user-stories)
+    - [Use cases](#use-cases)
+    - [Non-Functional Requirements](#non-functional-requirements)
+    - [Glossary](#glossary)
+- [Appendix: Planned Enhancements](#appendix-planned-enhancements)
+- [Appendix: Instructions for manual testing](#appendix-instructions-for-manual-testing)
+    - [Launch and shutdown](#launch-and-shutdown)
+    - [Adding a member](#adding-a-member)
+    - [Listing members](#listing-members)
+    - [Deleting member(s)](#deleting-member-s)
+    - [Editing a member](#editing-a-member)
+    - [Finding member(s)](#finding-member-s)
+    - [Sorting members](#sorting-members)
+    - [Renewing membership](#renewing-membership)
+    - [Clearing all members](#clearing-all-members)
+    - [Viewing help](#viewing-help)
+    - [Exiting the program](#exiting-the-program)
+    - [Saving data](#saving-data)
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Acknowledgements**
 
-* {list here sources of all reused/adapted ideas, code, documentation, and third-party libraries -- include links to the original source as well}
+* Libraries used: [JavaFX](https://openjfx.io/), [Jackson](https://github.com/FasterXML/jackson), [JUnit5](https://github.com/junit-team/junit5)
 
+* **AI Assistance:** We used AI tools (like ChatGPT / Gemini / GitHub Copilot) during the development of this project.
+    * **Who used it:** [e.g., All team members]
+    * **Extent of use:** We used AI widely as an interactive tutor and pair-programming assistant to help troubleshoot logic bugs (e.g., the `EditCommand` duplicate bug and `Comparator` tie-breaking), write regex constraints, and format Markdown for our User and Developer Guides. All AI-assisted logic was manually reviewed, tested, and integrated by the team.
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Setting up, getting started**
 
 Refer to the guide [_Setting up and getting started_](SettingUp.md).
 
+<div style="page-break-after: always;"></div>
+
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Design**
 
-<div markdown="span" class="alert alert-primary">
-
-:bulb: **Tip:** The `.puml` files used to create diagrams are in this document `docs/diagrams` folder. Refer to the [_PlantUML Tutorial_ at se-edu/guides](https://se-education.org/guides/tutorials/plantUml.html) to learn how to create and edit diagrams.
-</div>
-
 ### Architecture
 
-<img src="images/ArchitectureDiagram.png" width="280" />
+<puml src="diagrams/ArchitectureDiagram.puml" width="280" />
 
 The ***Architecture Diagram*** given above explains the high-level design of the App.
 
@@ -36,7 +72,7 @@ Given below is a quick overview of main components and how they interact with ea
 
 **Main components of the architecture**
 
-**`Main`** (consisting of classes [`Main`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/Main.java) and [`MainApp`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/MainApp.java)) is in charge of the app launch and shut down.
+**`Main`** (consisting of classes [`Main`](https://github.com/AY2526S2-CS2103T-W08-4/tp/blob/master/src/main/java/seedu/address/Main.java) and [`MainApp`](https://github.com/AY2526S2-CS2103T-W08-4/tp/blob/master/src/main/java/seedu/address/MainApp.java)) is in charge of the app launch and shut down.
 * At app launch, it initializes the other components in the correct sequence, and connects them up with each other.
 * At shut down, it shuts down the other components and invokes cleanup methods where necessary.
 
@@ -51,9 +87,9 @@ The bulk of the app's work is done by the following four components:
 
 **How the architecture components interact with each other**
 
-The *Sequence Diagram* below shows how the components interact with each other for the scenario where the user issues the command `delete 1`.
+The *Sequence Diagram* below shows how the components interact with each other for the scenario where the user issues the command `add n/Max Lim p/98563856 a/Blk 221 Sunshine Street, #09-597 e/maxlim@gmail.com m/2027-01-01`.
 
-<img src="images/ArchitectureSequenceDiagram.png" width="574" />
+<puml src="diagrams/ArchitectureSequenceDiagram.puml" width="574" />
 
 Each of the four main components (also shown in the diagram above),
 
@@ -62,19 +98,19 @@ Each of the four main components (also shown in the diagram above),
 
 For example, the `Logic` component defines its API in the `Logic.java` interface and implements its functionality using the `LogicManager.java` class which follows the `Logic` interface. Other components interact with a given component through its interface rather than the concrete class (reason: to prevent outside component's being coupled to the implementation of a component), as illustrated in the (partial) class diagram below.
 
-<img src="images/ComponentManagers.png" width="300" />
+<puml src="diagrams/ComponentManagers.puml" width="300" />
 
 The sections below give more details of each component.
 
 ### UI component
 
-The **API** of this component is specified in [`Ui.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/Ui.java)
+The **API** of this component is specified in [`Ui.java`](https://github.com/AY2526S2-CS2103T-W08-4/tp/tree/master/src/main/java/seedu/address/ui)
 
-![Structure of the UI Component](images/UiClassDiagram.png)
+<puml src="diagrams/UiClassDiagram.puml" alt="Structure of the UI Component"/>
 
 The UI consists of a `MainWindow` that is made up of parts e.g.`CommandBox`, `ResultDisplay`, `PersonListPanel`, `StatusBarFooter` etc. All these, including the `MainWindow`, inherit from the abstract `UiPart` class which captures the commonalities between classes that represent parts of the visible GUI.
 
-The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/resources/view/MainWindow.fxml)
+The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/AY2526S2-CS2103T-W08-4/tp/blob/master/src/main/java/seedu/address/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/AY2526S2-CS2103T-W08-4/tp/blob/master/src/main/resources/view/MainWindow.fxml)
 
 The `UI` component,
 
@@ -85,18 +121,20 @@ The `UI` component,
 
 ### Logic component
 
-**API** : [`Logic.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/logic/Logic.java)
+**API** : [`Logic.java`](https://github.com/AY2526S2-CS2103T-W08-4/tp/blob/master/src/main/java/seedu/address/logic/Logic.java)
 
 Here's a (partial) class diagram of the `Logic` component:
 
-<img src="images/LogicClassDiagram.png" width="550"/>
+<puml src="diagrams/LogicClassDiagram.puml" width="550"/>
 
-The sequence diagram below illustrates the interactions within the `Logic` component, taking `execute("delete 1")` API call as an example.
+The sequence diagram below illustrates the interactions within the `Logic` component, taking `execute("delete id/1000 1001")` API call as an example.
 
-![Interactions Inside the Logic Component for the `delete 1` Command](images/DeleteSequenceDiagram.png)
+<puml src="diagrams/DeleteSequenceDiagram.puml" alt="Interactions Inside the Logic Component for the `delete id/1000 1001` Command" />
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `DeleteCommandParser` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline continues till the end of diagram.
-</div>
+<box type="info" seamless>
+
+**Note:** The lifeline for `DeleteCommandParser` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline continues till the end of diagram.
+</box>
 
 How the `Logic` component works:
 
@@ -108,16 +146,16 @@ How the `Logic` component works:
 
 Here are the other classes in `Logic` (omitted from the class diagram above) that are used for parsing a user command:
 
-<img src="images/ParserClasses.png" width="600"/>
+<puml src="diagrams/ParserClasses.puml" width="600"/>
 
 How the parsing works:
 * When called upon to parse a user command, the `AddressBookParser` class creates an `XYZCommandParser` (`XYZ` is a placeholder for the specific command name e.g., `AddCommandParser`) which uses the other classes shown above to parse the user command and create a `XYZCommand` object (e.g., `AddCommand`) which the `AddressBookParser` returns back as a `Command` object.
 * All `XYZCommandParser` classes (e.g., `AddCommandParser`, `DeleteCommandParser`, ...) inherit from the `Parser` interface so that they can be treated similarly where possible e.g, during testing.
 
 ### Model component
-**API** : [`Model.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/model/Model.java)
+**API** : [`Model.java`](https://github.com/AY2526S2-CS2103T-W08-4/tp/blob/master/src/main/java/seedu/address/model/Model.java)
 
-<img src="images/ModelClassDiagram.png" width="450" />
+<puml src="diagrams/ModelClassDiagram.puml" width="450" />
 
 
 The `Model` component,
@@ -127,18 +165,20 @@ The `Model` component,
 * stores a `UserPref` object that represents the user’s preferences. This is exposed to the outside as a `ReadOnlyUserPref` objects.
 * does not depend on any of the other three components (as the `Model` represents data entities of the domain, they should make sense on their own without depending on other components)
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** An alternative (arguably, a more OOP) model is given below. It has a `Tag` list in the `AddressBook`, which `Person` references. This allows `AddressBook` to only require one `Tag` object per unique tag, instead of each `Person` needing their own `Tag` objects.<br>
+<box type="info" seamless>
 
-<img src="images/BetterModelClassDiagram.png" width="450" />
+**Note:** An alternative (arguably, a more OOP) model is given below. It has a `Tag` list in the `AddressBook`, which `Person` references. This allows `AddressBook` to only require one `Tag` object per unique tag, instead of each `Person` needing their own `Tag` objects.<br>
 
-</div>
+<puml src="diagrams/BetterModelClassDiagram.puml" width="450" />
+
+</box>
 
 
 ### Storage component
 
-**API** : [`Storage.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/storage/Storage.java)
+**API** : [`Storage.java`](https://github.com/AY2526S2-CS2103T-W08-4/tp/blob/master/src/main/java/seedu/address/storage/Storage.java)
 
-<img src="images/StorageClassDiagram.png" width="550" />
+<puml src="diagrams/StorageClassDiagram.puml" width="550" />
 
 The `Storage` component,
 * can save both address book data and user preference data in JSON format, and read them back into corresponding objects.
@@ -149,13 +189,15 @@ The `Storage` component,
 
 Classes used by multiple components are in the `seedu.address.commons` package.
 
+<div style="page-break-after: always;"></div>
+
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Implementation**
 
 This section describes some noteworthy details on how certain features are implemented.
 
-### \[Proposed\] Undo/redo feature
+### \[Upcoming\] Undo/redo feature
 
 #### Proposed Implementation
 
@@ -171,58 +213,67 @@ Given below is an example usage scenario and how the undo/redo mechanism behaves
 
 Step 1. The user launches the application for the first time. The `VersionedAddressBook` will be initialized with the initial address book state, and the `currentStatePointer` pointing to that single address book state.
 
-![UndoRedoState0](images/UndoRedoState0.png)
+<puml src="diagrams/UndoRedoState0.puml" alt="UndoRedoState0" />
 
-Step 2. The user executes `delete 5` command to delete the 5th person in the address book. The `delete` command calls `Model#commitAddressBook()`, causing the modified state of the address book after the `delete 5` command executes to be saved in the `addressBookStateList`, and the `currentStatePointer` is shifted to the newly inserted address book state.
+Step 2. The user executes `delete id/1000` command to delete the member with membership ID of 1000 in the address book. The `delete` command calls `Model#commitAddressBook()`, causing the modified state of the address book after the `delete id/1000` command executes to be saved in the `addressBookStateList`, and the `currentStatePointer` is shifted to the newly inserted address book state.
 
-![UndoRedoState1](images/UndoRedoState1.png)
+<puml src="diagrams/UndoRedoState1.puml" alt="UndoRedoState1" />
 
 Step 3. The user executes `add n/David …​` to add a new person. The `add` command also calls `Model#commitAddressBook()`, causing another modified address book state to be saved into the `addressBookStateList`.
 
-![UndoRedoState2](images/UndoRedoState2.png)
+<puml src="diagrams/UndoRedoState2.puml" alt="UndoRedoState2" />
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If a command fails its execution, it will not call `Model#commitAddressBook()`, so the address book state will not be saved into the `addressBookStateList`.
+<box type="info" seamless>
 
-</div>
+**Note:** If a command fails its execution, it will not call `Model#commitAddressBook()`, so the address book state will not be saved into the `addressBookStateList`.
+
+</box>
 
 Step 4. The user now decides that adding the person was a mistake, and decides to undo that action by executing the `undo` command. The `undo` command will call `Model#undoAddressBook()`, which will shift the `currentStatePointer` once to the left, pointing it to the previous address book state, and restores the address book to that state.
 
-![UndoRedoState3](images/UndoRedoState3.png)
+<puml src="diagrams/UndoRedoState3.puml" alt="UndoRedoState3" />
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index 0, pointing to the initial AddressBook state, then there are no previous AddressBook states to restore. The `undo` command uses `Model#canUndoAddressBook()` to check if this is the case. If so, it will return an error to the user rather
+
+<box type="info" seamless>
+
+**Note:** If the `currentStatePointer` is at index 0, pointing to the initial AddressBook state, then there are no previous AddressBook states to restore. The `undo` command uses `Model#canUndoAddressBook()` to check if this is the case. If so, it will return an error to the user rather
 than attempting to perform the undo.
 
-</div>
+</box>
 
 The following sequence diagram shows how an undo operation goes through the `Logic` component:
 
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Logic.png)
+<puml src="diagrams/UndoSequenceDiagram-Logic.puml" alt="UndoSequenceDiagram-Logic" />
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `UndoCommand` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline reaches the end of diagram.
+<box type="info" seamless>
 
-</div>
+**Note:** The lifeline for `UndoCommand` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline reaches the end of diagram.
+
+</box>
 
 Similarly, how an undo operation goes through the `Model` component is shown below:
 
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Model.png)
+<puml src="diagrams/UndoSequenceDiagram-Model.puml" alt="UndoSequenceDiagram-Model" />
 
 The `redo` command does the opposite — it calls `Model#redoAddressBook()`, which shifts the `currentStatePointer` once to the right, pointing to the previously undone state, and restores the address book to that state.
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index `addressBookStateList.size() - 1`, pointing to the latest address book state, then there are no undone AddressBook states to restore. The `redo` command uses `Model#canRedoAddressBook()` to check if this is the case. If so, it will return an error to the user rather than attempting to perform the redo.
+<box type="info" seamless>
 
-</div>
+**Note:** If the `currentStatePointer` is at index `addressBookStateList.size() - 1`, pointing to the latest address book state, then there are no undone AddressBook states to restore. The `redo` command uses `Model#canRedoAddressBook()` to check if this is the case. If so, it will return an error to the user rather than attempting to perform the redo.
+
+</box>
 
 Step 5. The user then decides to execute the command `list`. Commands that do not modify the address book, such as `list`, will usually not call `Model#commitAddressBook()`, `Model#undoAddressBook()` or `Model#redoAddressBook()`. Thus, the `addressBookStateList` remains unchanged.
 
-![UndoRedoState4](images/UndoRedoState4.png)
+<puml src="diagrams/UndoRedoState4.puml" alt="UndoRedoState4" />
 
 Step 6. The user executes `clear`, which calls `Model#commitAddressBook()`. Since the `currentStatePointer` is not pointing at the end of the `addressBookStateList`, all address book states after the `currentStatePointer` will be purged. Reason: It no longer makes sense to redo the `add n/David …​` command. This is the behavior that most modern desktop applications follow.
 
-![UndoRedoState5](images/UndoRedoState5.png)
+<puml src="diagrams/UndoRedoState5.puml" alt="UndoRedoState5" />
 
 The following activity diagram summarizes what happens when a user executes a new command:
 
-<img src="images/CommitActivityDiagram.png" width="250" />
+<puml src="diagrams/CommitActivityDiagram.puml" width="250" />
 
 #### Design considerations:
 
@@ -237,13 +288,6 @@ The following activity diagram summarizes what happens when a user executes a ne
   * Pros: Will use less memory (e.g. for `delete`, just save the person being deleted).
   * Cons: We must ensure that the implementation of each individual command are correct.
 
-_{more aspects and alternatives to be added}_
-
-### \[Proposed\] Data archiving
-
-_{Explain here how the data archiving feature will be implemented}_
-
-
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Documentation, logging, testing, configuration, dev-ops**
@@ -254,6 +298,8 @@ _{Explain here how the data archiving feature will be implemented}_
 * [Configuration guide](Configuration.md)
 * [DevOps guide](DevOps.md)
 
+<div style="page-break-after: always;"></div>
+
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Appendix: Requirements**
@@ -262,71 +308,351 @@ _{Explain here how the data archiving feature will be implemented}_
 
 **Target user profile**:
 
-* has a need to manage a significant number of contacts
-* prefer desktop apps over other types
-* can type fast
-* prefers typing to mouse interactions
-* is reasonably comfortable using CLI apps
+Gym managers who perform frequent repetitive administrative tasks to manage a significant number of member records.
+They work on a computer, can type reasonably fast, prefer typing to mouse interactions and, are comfortable using command line interface (CLI) apps.
 
-**Value proposition**: manage contacts faster than a typical mouse/GUI driven app
+**Value proposition**:
 
+Manage gym member records more quickly and accurately than a spreadsheet-based or typical mouse-driven application, thereby boosting work efficiency, particularly for repetitive administrative tasks.
 
 ### User stories
 
 Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unlikely to have) - `*`
 
-| Priority | As a …​                                    | I want to …​                     | So that I can…​                                                        |
-| -------- | ------------------------------------------ | ------------------------------ | ---------------------------------------------------------------------- |
-| `* * *`  | new user                                   | see usage instructions         | refer to instructions when I forget how to use the App                 |
-| `* * *`  | user                                       | add a new person               |                                                                        |
-| `* * *`  | user                                       | delete a person                | remove entries that I no longer need                                   |
-| `* * *`  | user                                       | find a person by name          | locate details of persons without having to go through the entire list |
-| `* *`    | user                                       | hide private contact details   | minimize chance of someone else seeing them by accident                |
-| `*`      | user with many persons in the address book | sort persons by name           | locate a person easily                                                 |
+| Priority | As a …​     | I want to …​                                                  | So that I can…​                                                             |
+|----------|-------------|---------------------------------------------------------------|-----------------------------------------------------------------------------|
+| `* * *`  | Gym manager | I want to add new members                                     | So that I can keep a record of new members                                  |
+| `* * *`  | Gym manager | I want to view the list of members                            | So that I understand who is currently registered to the gym                 |
+| `* * *`  | Gym manager | I want to delete multiple members at once                     | So that I can remove multiple records efficiently without repeated commands |
+| `* * `   | Gym manager | I want to know how to interact with the app                   | So that I can begin to use the app                                          |
+| `* *`    | Gym manager | I want to search for a member                                 | So that I can retrieve their information                                    |
+| `* *`    | Gym manager | I want to edit member's personal information                  | So that my records can stay updated with the latest information             |
+| `* *`    | Gym manager | I want to know which member's membership is close to expiring | So that I can contact members to remind them of their membership validity   |
+| `*`      | Gym manager | I want to renew gym member's membership expiry date           | So that they can continue using the gym                                     |
+| `*`      | Gym manager | I want to sort member's membership expriy date                | So that I can know which members have expired or soon to expire memberships |
 
-*{More to be added}*
 
 ### Use cases
 
-(For all use cases below, the **System** is the `AddressBook` and the **Actor** is the `user`, unless specified otherwise)
+(For all use cases below, the **System** is the `GymContactsPro` and the **Actor** is the `GymManager`, unless specified otherwise)
 
-**Use case: Delete a person**
+
+**Use case : UC01 : Add a gym member**
 
 **MSS**
 
-1.  User requests to list persons
-2.  AddressBook shows a list of persons
-3.  User requests to delete a specific person in the list
-4.  AddressBook deletes the person
+1. Gym Manager requests to add a new member by providing the member's details
+2. GymContactsPro adds the new member
+3. GymContactsPro displays a success message
 
-    Use case ends.
+    Use case ends
 
 **Extensions**
 
-* 2a. The list is empty.
+* 1a. The command format was invalid
+  * 1a1. GymContactsPro shows an error message
 
-  Use case ends.
+  Use case ends
 
-* 3a. The given index is invalid.
+* 1b. The member to be added is identical to an existing member in the system
+  * 1b1. GymContactsPro shows an error message
 
-    * 3a1. AddressBook shows an error message.
+  Use case ends
 
-      Use case resumes at step 2.
+<br>
 
-*{More to be added}*
+**Use case : UC02 : List all gym members**
+
+**MSS**
+
+1. Gym Manager requests to view the list of all registered members
+2. GymContactsPro displays the complete list of members
+
+    Use case ends
+
+**Extensions**
+
+* 1a. The command format was invalid
+    * 1a1. GymContactsPro shows an error message
+
+    Use case ends
+
+* 1b. There are no members in the system
+    * 1b1. GymContactsPro shows an error message
+
+    Use case ends
+
+<br>
+
+**Use case : UC03 : Delete gym member(s)**
+
+**MSS**
+
+1. Gym Manager requests to delete member(s) by providing their membership ID(s)
+2. GymContactsPro deletes the member(s)
+3. GymContactsPro displays a success message
+
+    Use case ends
+
+**Extensions**
+
+* 1a. The command format was invalid
+  * 1a1. GymContactsPro shows an error message
+
+  Use case ends
+
+* 1b. No member with given membership ID exists in the system.
+  * 1b1. GymContactsPro shows an error message
+
+  Use case ends
+
+* 1c. Multiple membership IDs are provided, but only a few exist in the system
+  * 1c1. GymContactsPro shows an error message
+
+  Use case ends
+
+* 1d. Multiple identical membership IDs are provided
+  * 1d1. GymContactsPro shows an error message
+
+  Use case ends
+
+<br>
+
+**Use case : UC04 : View list of executable commands**
+
+**MSS**
+
+1. Gym Manager requests to view the list of executable commands
+2. GymContactsPro displays the list of available executable commands and their formats
+3. GymContactsPro displays a success message
+
+    Use case ends
+
+**Extensions**
+
+* 1a. The command format was invalid
+  * 1a1. GymContactsPro shows an error message
+
+  Use case ends
+
+<br>
+
+**Use case : UC05 : Find gym member(s)**
+
+**MSS**
+
+1. Gym Manager requests to find member(s) by specifying the search field and the search term
+2. GymContactsPro displays a list of member(s) matching the specified criteria
+3. GymContactsPro displays a success message
+
+    Use case ends
+
+**Extensions**
+
+* 1a. Command format is invalid
+  * 1a1. GymContactsPro shows an error message
+
+  Use case ends
+
+* 1b. There are no members matching the provided criteria
+    * 1b1. GymContactsPro shows an error message
+
+    Use case ends
+
+* 1c. Only some members match the provided criteria
+    * 1c1. GymContactsPro only shows a list of members matching the provided criteria
+
+    Use case ends
+
+<br>
+
+**Use case : UC06 : Edit details of an existing member**
+
+**MSS**
+
+1. Gym Manager requests to edit a member by providing their membership ID and fields to edit
+2. GymContactsPro updates the member's details
+3. GymContactsPro displays a success message
+
+   Use case ends
+
+**Extensions**
+
+* 1a. The command format is invalid
+  * 1a1. GymContactsPro shows an error message
+
+  Use case ends
+
+* 1b. The new details create a duplicate member
+  * 1b1. GymContactsPro shows a error message
+
+  Use case ends
+
+* 1c. Some or all the fields provided are identical to the existing member's details
+  * 1c1. GymContactsPro accepts the edit and tells the user which fields were updated
+
+  Use case ends
+
+<br>
+
+**Use case : UC07 : Renew a member's membership validity**
+
+**MSS**
+
+1. Gym Manager requests to renew the validity of a member by providing the membership ID and days to renew
+2. GymContactsPro updates the member's membership validity
+3. GymContactsPro displays a success message
+
+    Use case ends
+
+**Extensions**
+
+* 1a. The command format was invalid
+  * 1a1. GymContactsPro shows an error message
+
+  Use case ends
+
+* 2a. No member with the given membership ID exists in the system
+  * 2a1. GymContactsPro shows an error message
+
+  Use case ends
+
+<br>
+
+**Use case: UC08 : Sort gym members**
+
+**MSS**
+
+1. Gym Manager requests to sort members by provided field and order
+2. GymContactsPro displays the list of members sorted in the requested criteria
+3. GymContactsPro displays a success message
+
+    Use case ends
+
+**Extensions**
+
+* 1a. The command format was invalid
+  * 1a1. GymContactsPro shows an error message
+
+  Use case ends
+
+* 2a. There are no members available to sort
+    * 2a1. GymContactsPro shows an error message
+    
+    Use case ends
+
+* 3a. Sorting results in no change in the member list
+    * 3a1. GymContactsPro shows an error message
+
+  Use case ends
+
 
 ### Non-Functional Requirements
 
-1.  Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
-2.  Should be able to hold up to 1000 persons without a noticeable sluggishness in performance for typical usage.
-3.  A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
-
-*{More to be added}*
+1. The product should be optimized for gym managers who are comfortable typing commands, such that frequent operations can be completed entirely via keyboard without requiring mouse interaction.
+2. A new user with basic CLI familiarity should be able to learn the core commands by referring to the user guide.
+3. Should work on any mainstream OS such as Windows and macOS as long as it has Java 17 or above installed.
+4. The product should respond to any valid command within 2 seconds when managing up to 1000 member records.
+5. Should be able to hold up to 1000 persons without a noticeable lag in performance for typical usage.
+6. A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
+7. The application’s persistent data should be stored in a human-readable format such as JSON, so that data can be backed up, inspected, or migrated if needed.
+8. The product should be fully usable without an Internet connection after installation
+9. The application should be installable and usable by a single manager without requiring a database server, external hosting, or Internet access.
+10. Invalid commands or inputs should not cause the application to crash. The system should display an informative error message and continue running.
+11. The product is intended for single-user desktop use and is not required to support concurrent editing by multiple staff members.
+12. The app should be designed such that users can accomplish all tasks through the executable commands, without needing to access or modify data files manually.
+13. The app should be designed to protect users from accidentally deleting all data with clear warning messages since users are not expected to deal with data files directly.
+14. To prioritize intuitive design and comprehensive messaging in the app. Users should easily understand operations and troubleshoot errors without needing to access logs.
 
 ### Glossary
 
-* **Mainstream OS**: Windows, Linux, Unix, MacOS
-* **Private contact detail**: A contact detail that is not meant to be shared with others
+**AB3 (AddressBook Level-3)**  
+The baseline codebase from which GymContactsPro is developed. Refers to the SE-EDU AddressBook-Level3 project.
+
+**AddressBook**  
+The internal data structure that stores all member records in GymContactsPro.
+
+**Command**  
+A text instruction entered by the Gym Manager to perform an operation in GymContactsPro.
+
+**Command Format**  
+The required structure for entering a valid command in GymContactsPro.
+
+**Command Line Interface (CLI)**  
+A text-based interface that allows the Gym Manager to interact with GymContactsPro by typing commands instead of using graphical buttons.
+
+**Duplicate Member**  
+A situation where a member being added or edited has the same identifying fields (phone number or email) as an existing member.
+
+**Error Message**  
+A system-generated message displayed when the requested operation cannot be completed.
+
+**Gym Manager**  
+The primary user of GymContactsPro who manages gym member records and memberships.
+
+**GymContactsPro**  
+A command-line based gym member management application designed to help gym managers efficiently manage member records and memberships.
+
+**JavaFX**  
+A Java GUI framework used to render the visual interface of GymContactsPro, displaying member records in a structured layout.
+
+**JSON (JavaScript Object Notation)**  
+A human-readable file format used by GymContactsPro to store member data persistently.
+
+**Mainstream Operating Systems**  
+Widely used operating systems such as Windows, macOS, and Linux that GymContactsPro is designed to run on.
+
+**Member**  
+An individual registered in GymContactsPro with personal and membership information.
+
+**Member Record**  
+A stored set of information about a gym member, including personal details and membership information.
+
+**Membership Expiry Date**  
+The date on which a member's membership becomes invalid.
+
+**Membership ID**  
+A unique identifier assigned to each gym member.
+
+**Membership Validity**  
+The period during which a member's gym membership is considered active.
+
+**Offline Usage**  
+The ability to use GymContactsPro without an Internet connection after installation.
+
+**Persistent Storage**  
+The method used by GymContactsPro to store member data so that it remains available after the application is closed and reopened.
+
+**Prefix**  
+A short identifier used before a value in a command to indicate the type of data being entered (for example, `n/`, `p/`, `e/`).
+
+**Sample Data**  
+A set of pre‑loaded member records provided with GymContactsPro for demonstration and testing purposes.
+
+**Search Field**  
+A specific field (such as name, phone number, or email) used to locate members in the system.
+
+**Sorting**  
+The process of arranging members in a specific order.
+
+**Staff**  
+Personnel working at the gym reception who manage member registrations, check-ins, and membership records using GymContactsPro.
+
+**Success Message**  
+A confirmation message shown after a command has been executed successfully.
+
+<div style="page-break-after: always;"></div>
+
+--------------------------------------------------------------------------------------------------------------------
+
+## **Appendix: Planned Enhancements**
+
+Team Size: 5
+
+1. **Smart Duplicate Detection via Identity Hashing:** To better handle real-world edge cases (such as family members sharing a single contact number or email address), we plan to transition from strict uniqueness blocking to a "Smart Duplicate" warning system. The application will generate a composite hash of a person's core identity fields (Name, Phone, Email) when evaluating new entries. If an `add` command results in a hash collision with an existing member, the system will pause execution and prompt the user for explicit confirmation (e.g., `"This contact info is already in use. Are you sure you want to add them as a separate member? (Y/N)"`). Because the system automatically generates unique Membership IDs that can never be reused, the application can safely store these duplicate-identity members while keeping their underlying database records perfectly distinct.
+2. **Membership ID Limit Change:** We plan to remove the current hard cap on membership IDs (currently at 9999). Membership IDs will continue to be unique and auto-generated, and never reuse old IDs from deleted members. This change will make the system more robust against extreme add-delete usage patterns that could otherwise exhaust the available IDs over time.
+
+<div style="page-break-after: always;"></div>
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -334,10 +660,12 @@ Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unli
 
 Given below are instructions to test the app manually.
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** These instructions only provide a starting point for testers to work on;
+<box type="info" seamless>
+
+**Note:** These instructions only provide a starting point for testers to work on;
 testers are expected to do more *exploratory* testing.
 
-</div>
+</box>
 
 ### Launch and shutdown
 
@@ -345,7 +673,8 @@ testers are expected to do more *exploratory* testing.
 
    1. Download the jar file and copy into an empty folder
 
-   1. Double-click the jar file Expected: Shows the GUI with a set of sample contacts. The window size may not be optimum.
+   1. Double-click the jar file
+   Expected: Shows the GUI with a set of sample contacts. The window size may not be optimum.
 
 1. Saving window preferences
 
@@ -354,29 +683,358 @@ testers are expected to do more *exploratory* testing.
    1. Re-launch the app by double-clicking the jar file.<br>
        Expected: The most recent window size and location is retained.
 
-1. _{ more test cases …​ }_
+1. 1. Shutdown via command
 
-### Deleting a person
+    1. Test case: `exit`<br>
+   Expected: The application window closes immediately and gracefully without any error dialogues.
 
-1. Deleting a person while all persons are being shown
+<br>
 
-   1. Prerequisites: List all persons using the `list` command. Multiple persons in the list.
+### Adding a member
 
-   1. Test case: `delete 1`<br>
-      Expected: First contact is deleted from the list. Details of the deleted contact shown in the status message. Timestamp in the status bar is updated.
+1. Adding a member
 
-   1. Test case: `delete 0`<br>
-      Expected: No person is deleted. Error details shown in the status message. Status bar remains the same.
+    1. Prerequisites: Ensure there is no existing member with the exact phone number or email address.
 
-   1. Other incorrect delete commands to try: `delete`, `delete x`, `...` (where x is larger than the list size)<br>
-      Expected: Similar to previous.
+    1. Test case: `ad`<br>
+       Expected: An `Unknown command` error message shown
 
-1. _{ more test cases …​ }_
+    1. Test case: `add`<br>
+       Expected: An `Invalid command format` error message shown
+
+    1. Test case: `add n/John Doe p/98765432`<br>
+       Expected: An `Invalid command format` error message shown (due to missing mandatory fields like email, address, and expiry date)
+
+    1. Test case: `add n/ p/98765432 e/johndoe@example.com a/Blk 123 138671 m/2099-12-31`<br>
+       Expected: A name validation error message shown (Name should not be blank)
+
+    1. Test case: `add n/John Doe p/12345678 e/johndoe@example.com a/Blk 123 138671 m/2099-12-31`<br>
+       Expected: A phone number validation error message shown (Phone must start with 8 or 9)
+
+    1. Test case: `add n/John Doe p/98765432 e/johndoe@example.com a/Blk 123 m/2099-12-31`<br>
+       Expected: An address validation error message shown (Address must end with a valid 6-digit postal code)
+
+    1. Test case: `add n/John Doe p/98765432 e/johndoe@example.com a/Blk 123 138671 m/2000-01-01`<br>
+       Expected: An expiry date validation error message shown (Date cannot be before the current date)
+
+    1. Test case: `add n/John Doe n/Jane Doe p/98765432 e/johndoe@example.com a/Blk 123 138671 m/2099-12-31`<br>
+       Expected: A `Multiple values specified for the following single-valued field(s): n/` error message shown
+
+    1. Test case: `add n/John Doe p/98765432 e/johndoe@example.com a/Blk 123, #01-01 138671 m/2099-12-31`<br>
+       Expected: A new member named `John Doe` is added to the list, together with a `New person added: ...` success message shown
+
+    1. Test case: `add n/John Doe p/98765432 e/johndoe@example.com a/Blk 123, #01-01 138671 m/2099-12-31` (run the exact same command again)<br>
+       Expected: A `This person already exists in the address book` error message shown
+<br>
+
+### Listing members
+
+1. List all members in the address book after opening the application
+
+    1. Prerequisites: Members include those in the sample address book
+
+    1. Test case: `lis`<br>
+       Expected: No change in displayed list, together with a `Unknown command` error message shown
+
+    1. Test case: `list`<br>
+       Expected: No change in displayed list, together with a `Listed all members` success message shown
+
+    1. Test case: `list list` <br>
+       Expected: No change in displayed list, together with a `Listed all members` success message shown
+
+1. List all members in the address book after `find n/alex`
+
+    1. Prerequisites: Members include those in the sample address book
+
+    1. Test case: `list` <br>
+       Expected: Displayed list changes to show all members, together with a `Listed all members` success message shown
+
+<br>
+
+### Deleting member(s)
+
+1. Deleting a single member while all members are being shown
+
+   1. Prerequisites: At least one member is in the address book.
+
+   1. Test case: `delete id/1000`<br>
+      Expected: `Deleted member(s):` followed by `Alex Yeoh; Phone: 87438807; Email: alexyeoh@example.com; Address: Blk 30 Geylang Street 29, #06-40, 388066; Membership ID: 1000; Membership Expiry Date: 2027-01-15`
+
+   1. Test case: `delete id/0999`<br>
+      Expected: No member is deleted. `Membership ID must be a 4-digit integer from 1000 to 9999` is shown in the status message.
+
+   1. Test case: `delete id/+1000`<br>
+      Expected: No member is deleted. `Membership ID must be a 4-digit integer from 1000 to 9999` is shown in the status message.
+
+   1. Test case: `delete id/999`<br>
+      Expected: No member is deleted. `Membership ID must be a 4-digit integer from 1000 to 9999` is shown in the status message.
+
+   1. Test case: `delete id/10000`<br>
+      Expected: No member is deleted. `Membership ID must be a 4-digit integer from 1000 to 9999` is shown in the status message.
+
+   1. Test case: `delete id/9999` (where 9999 does not exist)<br>
+      Expected: No member is deleted. `No person with Membership ID 9999 found` is shown in the status message.
+
+   1. Other incorrect delete commands to try: `delete`, `delete 1000`, `delete id/abc`, `delete id/`<br>
+      Expected: `Invalid command format!` followed by the command usage message is shown in the status message.
+
+1. Deleting multiple members in one command
+
+   1. Prerequisites: At least 2 members in the address book with IDs 1000, 1001 and 1002.
+
+   1. Test case: `delete id/1000 1001`<br>
+      Expected: `Deleted member(s):` followed by details of members 1000 and 1001, listed in ascending membership ID order, each on a new line.
+
+   1. Test case: `delete id/1000 1000` (duplicate ID)<br>
+      Expected: No member is deleted. `Duplicate Membership ID detected: 1000` is shown in the status message.
+
+   1. Test case: `delete id/1000 9999` (where 9999 does not exist)<br>
+      Expected: No member is deleted. `No person with Membership ID 9999 found` is shown in the status message. Member 1000 is also not deleted.
+
+   1. Test case: `delete id/1002 1000 1001` (IDs provided out of order)<br>
+      Expected: `Deleted member(s):` followed by details of members 1000, 1001 and 1002 in ascending membership ID order, each on a new line.      
+<br>
+
+### Editing a member
+
+1. Editing a member 
+
+    1. Prerequisites: Ensure there is a member with `MEMBERSHIP_ID` of `1000`.
+
+    1. Test case: `edi`<br>
+       Expected: An `Unknown command` error message shown
+
+    1. Test case: `edit`<br>
+       Expected: An `Invalid command format` error message shown
+
+    1. Test case: `edit 1000`<br>
+       Expected: An `At least one field to edit must be provided.` error message shown
+
+    1. Test case: `edit 1000 p/`<br>
+       Expected: A phone number validation error message shown
+
+    1. Test case: `edit 1000 p/91234567 p/98765432`<br>
+       Expected: A `Multiple values specified for the following single-valued field(s): p/` error message shown
+
+    1. Test case: `edit 1000 p/91234567 e/johndoe@example.com`<br>
+       Expected: Member with `MEMBERSHIP_ID` `1000` is updated, together with an `Edited member: ...` success message shown
+
+    1. Test case: `edit 1000 p/91234567 e/johndoe@example.com` (run the same command again)<br>
+       Expected: A `No changes made — the provided fields are identical` message shown
+
+    1. Test case: `edit 9999 n/Test User` (use a valid but non-existent membership ID)<br>
+       Expected: A `No member with Membership ID 9999 found` error message shown
+
+<br>
+
+### Finding member(s)
+
+1. Finding member(s) while members are either visible in the displayed list or not visible in the displayed list
+
+   1. Prerequisites: Members involved are those in the sample address book
+
+   1. Test case: `fin`<br>
+      Expected: No change in displayed list, together with a `Unknown command` error message shown
+
+   1. Test case: `find`<br>
+      Expected: No change in displayed list, together with a `Invalid command format` error message shown
+
+   1. Test case: `find n/`<br>
+      Expected: No change in displayed list, together with a `Name keywords for find must be non-empty...` error message shown
+   
+   1. Test case: `find n/ale`<br>
+      Expected: Displayed list is empty, together with a `0 member(s) found` message shown
+
+   1. Test case: `find find n/alex`<br>
+      Expected: No change in displayed list, together with a `Invalid command format` error message shown
+   
+   1. Test case: `find n/alex`<br>
+      Expected: Members whose names contain `alex` in any capitalization are displayed in a list, together with a `1 member(s) found` success message shown
+
+   1. Test case: `find n/alex alex`<br>
+      Expected: Members whose names contain `alex` in any capitalization are displayed in a list, together with a `1 member(s) found` success message shown
+   
+   1. Test case: `find n/alex n/yu`<br>
+      Expected: No change in displayed list, together with a `Multiple values specified for the following single-valued field(s): n/` error message shown
+
+   1. Test case: `find n/alex yu`<br>
+      Expected: Members whose names contain `alex` or `yu` in any capitalization are shown in a list, together with a `2 member(s) found` success message shown
+
+   1. Test case: `FIND N/ALEX YU`<br>
+      Expected: Members whose names contain `alex` or `yu` in any capitalization are shown in a list, together with a `2 member(s) found` success message shown
+   
+   1. Test case: `find n/alex p/87438807`<br>
+      Expected: No change in displayed list, together with a `Invalid command format` error message shown
+
+1. Finding member(s) after members are already found after `find n/alex`
+
+   1. Prerequisites: Members involved are those in the sample address book
+
+   1. Test case: `find n/alex`<br>
+      Expected: No change in displayed list, together with a `No change in displayed list` message shown
+
+<br>
+
+### Sorting members
+
+1. Sorting members while all members are listed. Eg. after the `list` command
+
+    1. Prerequisites: Members used are those in the sample address book
+
+    1. Test case: `sor`<br>
+       Expected: No change in displayed list, together with a `Unknown command` error message shown
+
+    1. Test case: `sort`<br>
+       Expected: No change in displayed list, together with a `Invalid command format` error message shown
+
+    1. Test case: `sort n/`<br>
+       Expected: No change in displayed list, together with a `Order is either 'asc' (ascending) or 'desc' (descending)...` error message shown
+
+    1. Test case: `sort n/as`<br>
+       Expected: No change in displayed list, together with a `Order is either 'asc' (ascending) or 'desc' (descending)...` error message shown
+
+    1. Test case: `sort sort n/asc`<br>
+       Expected: No change in displayed list, together with a `Invalid command format` error message shown
+
+    1. Test case: `sort n/asc`<br>
+       Expected: Members are sorted by names alphabetically in ascending order, together with a `Sorted by n/ in asc order` success message shown
+
+    1. Test case: `sort n/asc asc`<br>
+       Expected: No change in displayed list, together with a `Order is either 'asc' (ascending) or 'desc' (descending)...` error message shown
+
+    1. Test case: `sort n/asc n/desc`<br>
+       Expected: No change in displayed list, together with a `Multiple values specified for the following single-valued field(s): n/` error message shown
+
+    1. Test case: `sort n/desc`<br>
+       Expected: Members are sorted by names alphabetically in descending order, together with a `Sorted by n/ in desc order` success message shown
+
+    1. Test case: `sort n/desc p/asc`<br>
+       Expected: No change in displayed list, together with a `Invalid command format` error message shown
+
+    1. Test case: `sort none` <br>
+       Expected: Members return to their default order, together with a `Restored to original order` success message shown
+
+1. Sorting members while all members are already sorted in ascending order after `sort n/asc`
+
+    1. Prerequisites: Members used are those in the sample address book
+
+    1. Test case: `sort n/ASC` <br>
+       Expected: No change in displayed list, together with a `No change in displayed list` error message shown
+
+<br>
+
+### Renewing membership
+
+1. Renewing a member's membership 
+
+    1. Prerequisites: Ensure there is a member with `MEMBERSHIP_ID` of `1000`.
+
+    1. Test case: `rene`<br>
+       Expected: An `Unknown command` error message shown
+
+    1. Test case: `renew`<br>
+       Expected: An `Invalid command format` error message shown
+
+    1. Test case: `renew id/1000`<br>
+       Expected: An `Invalid command format` error message shown
+
+    1. Test case: `renew d/7`<br>
+       Expected: An `Invalid command format` error message shown
+
+    1. Test case: `renew id/1000 d/0`<br>
+       Expected: A `Days to add must be an integer from 1 to 730 (2 years)` error message shown
+
+    1. Test case: `renew id/1000 d/731`<br>
+       Expected: A `Days to add must be an integer from 1 to 730 (2 years)` error message shown
+
+    1. Test case: `renew id/1000 id/1001 d/7`<br>
+       Expected: A `Multiple values specified for the following single-valued field(s): id/` error message shown
+
+    1. Test case: `renew id/1000 d/7`<br>
+       Expected: Member with `MEMBERSHIP_ID` `1000` has expiry date extended, together with a success message showing old and new expiry dates
+
+    1. Test case: `renew id/9999 d/7` (use a valid but non-existent membership ID)<br>
+       Expected: A `No member with Membership ID 9999 found` error message shown
+
+<br>
+
+### Clearing all members
+
+1. Clearing all contacts when the members is not empty
+
+   1. Prerequisites: members contains the sample contacts
+
+   2. Test case: `clea`<br>
+      Expected: No change in displayed list, together with a `Unknown command` message shown
+   4. Test case: `clear`<br>
+      Expected: A warning window pops ups, no members are deleted yet, and `Opened warning window` message is shown
+   5. Test case: `clear`, then press `N`<br>
+      Expected: Warning window shows `Deletion has been cancelled.` and closes after 2 seconds. No change in displayed list, together with a `Clear command cancelled`. message shown
+   6. Test case: `clear`, then press `Y`<br>
+      Expected: Warning window shows `All the data has been deleted successfully.` and closes after 2 seconds. All members are removed from the displayed list, together with a `All the data has been deleted successfully.` success message shown
+   7. Test case: `clear`, then click `No`<br>
+      Expected: Warning window shows `Deletion has been cancelled.` and closes after 2 seconds. No change in displayed list, together with a `Clear command cancelled`. message shown
+   8. Test case: `clear`, then click `Yes`<br>
+      Expected: Warning window shows `All the data has been deleted successfully.` and closes after 2 seconds. All members are removed from the displayed list, together with a `All the data has been deleted successfully.` success message shown
+   9. Test case: `clear`, then close the warning window<br>
+      Expected: Warning window closes. No change in displayed list, together with a `Closed warning window` message shown
+
+2. Clearing all members when the address book is already empty
+   1. Prerequisites: member is empty
+   2. Test case: `clear`<br>
+      Expected: No warning window is opened. No change in displayed list, together with a `No data to clear` message shown
+
+<br>
+
+### Viewing help
+1. Opening the help window when the application is running
+   1. Prerequisites: Application is launched successfully
+   2. Test case: `hel`<br>
+      Expected: No help window pops up, together with a `Unknown command` error message shown
+   4. Test case: `help`<br>
+      Expected: Help window opens, together with a `Opened help window`. success message
+2. Closing the help window after it has been opened
+   1. Prerequisites: Help window is open
+   2. Test case: Close the help window<br>
+      Expected: Help window closes, together with a `Closed help window` message shown in the result display
+   3. Test case: Press `ESC`<br>
+      Expected: Help window closes, together with a `Closed help window` message shown in the result display
+
+<br>
+
+### Exiting the program
+
+1. Exiting the program
+
+    1. Prerequisites: Any state of the app
+
+    1. Test case: `exi`<br>
+       Expected: No change in displayed list, together with a `Unknown command` error message shown
+
+    1. Test case: `exit`<br>
+       Expected: App closes
+
+    1. Test case: Exit via `File` -> `Exit` menu option<br>
+       Expected: App closes
+
+<br>
 
 ### Saving data
 
-1. Dealing with missing/corrupted data files
+1. Data files save modified data continuously as commands are executed
+   1. Prerequisites: App is running
 
-   1. _{explain how to simulate a missing/corrupted file, and the expected behavior}_
+   1. Test case: Run a command that modifies data (e.g., `add`, `delete`, `edit`) and manually check `/data/addressbook.json`<br> 
+      Expected: The modified data is immediately saved to the file
 
-1. _{ more test cases …​ }_
+1. Program still runs despite missing/corrupted data files
+    1. Prerequisites: App is not running at first
+
+    1. Test case: Delete /data/addressbook.json and start the app 
+       Expected: App initializes with sample member data, and `INFO: Creating a new data file [path] populated with a sample AddressBook` is logged to the console
+
+    1. Test case: Enter invalid JSON to /data/addressbook.json and start the app
+       Expected: App initializes with an empty address book, and `WARNING: Data file at [path] could not be loaded. Will be starting with an empty AddressBook` is logged to the console
+
+    1. Test case: Enter invalid JSON to /preferences.json and start the app
+       Expected: App initiliazes with default preferences and `WARNING: Preference file at [path] could not be loaded. Using default preferences`is logged to the console

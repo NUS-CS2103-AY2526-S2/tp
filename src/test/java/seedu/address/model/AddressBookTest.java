@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_ADDRESS_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
 import static seedu.address.testutil.TypicalPersons.getTypicalAddressBook;
@@ -18,6 +17,7 @@ import org.junit.jupiter.api.Test;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
+import seedu.address.model.person.MembershipId;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.exceptions.DuplicatePersonException;
 import seedu.address.testutil.PersonBuilder;
@@ -29,6 +29,9 @@ public class AddressBookTest {
     @Test
     public void constructor() {
         assertEquals(Collections.emptyList(), addressBook.getPersonList());
+        assertTrue(addressBook.canGenerateMembershipId());
+        assertEquals(MembershipId.MIN_ID, addressBook.getNextMembershipId());
+        assertEquals(MembershipId.MIN_ID + 1, addressBook.getNextMembershipId());
     }
 
     @Test
@@ -39,15 +42,61 @@ public class AddressBookTest {
     @Test
     public void resetData_withValidReadOnlyAddressBook_replacesData() {
         AddressBook newData = getTypicalAddressBook();
+        int expectedNextMembershipId = newData.peekNextMembershipId();
         addressBook.resetData(newData);
         assertEquals(newData, addressBook);
+        assertEquals(expectedNextMembershipId, addressBook.peekNextMembershipId());
+        assertEquals(MembershipId.MIN_ID + 7, addressBook.getNextMembershipId());
+        assertTrue(addressBook.canGenerateMembershipId());
+    }
+
+    @Test
+    public void resetData_withEmptyAddressBook_resetsNextMembershipIdToMinimum() {
+        AddressBook newData = new AddressBook();
+        addressBook.addPerson(ALICE);
+
+        addressBook.resetData(newData);
+
+        assertEquals(Collections.emptyList(), addressBook.getPersonList());
+        assertEquals(MembershipId.MIN_ID, addressBook.getNextMembershipId());
+    }
+
+    @Test
+    public void resetData_withAddressBook_preservesNextMembershipId() {
+        AddressBook newData = getTypicalAddressBook();
+        newData.getNextMembershipId();
+        int expectedNext = newData.peekNextMembershipId();
+
+        addressBook.resetData(newData);
+
+        assertEquals(expectedNext, addressBook.peekNextMembershipId());
+    }
+
+    @Test
+    public void constructor_copyConstructor_preservesNextMembershipId() {
+        AddressBook source = getTypicalAddressBook();
+        source.getNextMembershipId();
+
+        AddressBook copy = new AddressBook(source);
+
+        assertEquals(source.peekNextMembershipId(), copy.peekNextMembershipId());
+    }
+
+    @Test
+    public void resetData_withMaxMembershipId_cannotGenerateMoreIds() {
+        Person maxIdPerson = new PersonBuilder(ALICE).withMembershipId(MembershipId.MAX_ID).build();
+        AddressBookStub newData = new AddressBookStub(List.of(maxIdPerson));
+
+        addressBook.resetData(newData);
+
+        assertFalse(addressBook.canGenerateMembershipId());
+        assertEquals(MembershipId.MAX_ID + 1, addressBook.getNextMembershipId());
     }
 
     @Test
     public void resetData_withDuplicatePersons_throwsDuplicatePersonException() {
         // Two persons with the same identity fields
-        Person editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND)
-                .build();
+        Person editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).build();
         List<Person> newPersons = Arrays.asList(ALICE, editedAlice);
         AddressBookStub newData = new AddressBookStub(newPersons);
 
@@ -73,14 +122,42 @@ public class AddressBookTest {
     @Test
     public void hasPerson_personWithSameIdentityFieldsInAddressBook_returnsTrue() {
         addressBook.addPerson(ALICE);
-        Person editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND)
-                .build();
+        Person editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).build();
         assertTrue(addressBook.hasPerson(editedAlice));
     }
 
     @Test
     public void getPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> addressBook.getPersonList().remove(0));
+    }
+
+    @Test
+    public void equals_sameObject_returnsTrue() {
+        assertTrue(addressBook.equals(addressBook));
+    }
+
+    @Test
+    public void equals_nonAddressBook_returnsFalse() {
+        assertFalse(addressBook.equals(null));
+        assertFalse(addressBook.equals("not an address book"));
+    }
+
+    @Test
+    public void hashCode_equalsAddressBookSameHashCode() {
+        AddressBook first = getTypicalAddressBook();
+        AddressBook second = new AddressBook(first);
+
+        assertEquals(first, second);
+        assertEquals(first.hashCode(), second.hashCode());
+    }
+
+    @Test
+    public void equals_differentNextMembershipId_returnsFalse() {
+        AddressBook first = getTypicalAddressBook();
+        AddressBook second = new AddressBook(first);
+        second.getNextMembershipId();
+
+        assertFalse(first.equals(second));
     }
 
     @Test

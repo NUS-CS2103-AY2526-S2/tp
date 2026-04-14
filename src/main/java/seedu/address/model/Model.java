@@ -1,6 +1,7 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
@@ -76,6 +77,16 @@ public interface Model {
      */
     void setPerson(Person target, Person editedPerson);
 
+    /**
+     * Gets the next available membership ID and increments the counter.
+     */
+    int getNextMembershipId();
+
+    /**
+     * Returns true if a new membership ID can still be generated.
+     */
+    boolean canGenerateMembershipId();
+
     /** Returns an unmodifiable view of the filtered person list */
     ObservableList<Person> getFilteredPersonList();
 
@@ -84,4 +95,9 @@ public interface Model {
      * @throws NullPointerException if {@code predicate} is null.
      */
     void updateFilteredPersonList(Predicate<Person> predicate);
+
+    /**
+     * Sorts the filtered person list by the given comparator. If comparator is null, restores original order.
+     */
+    void sortFilteredPersonList(Comparator<Person> comparator);
 }

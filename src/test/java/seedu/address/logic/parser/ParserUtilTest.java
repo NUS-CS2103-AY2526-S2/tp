@@ -1,38 +1,35 @@
 package seedu.address.logic.parser;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.parser.ParserUtil.MESSAGE_INVALID_INDEX;
 import static seedu.address.testutil.Assert.assertThrows;
+import static seedu.address.testutil.TestUtil.getDateNDaysRelativeToToday;
 import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
-
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.MembershipExpiryDate;
+import seedu.address.model.person.MembershipId;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
 
 public class ParserUtilTest {
     private static final String INVALID_NAME = "R@chel";
     private static final String INVALID_PHONE = "+651234";
     private static final String INVALID_ADDRESS = " ";
     private static final String INVALID_EMAIL = "example.com";
-    private static final String INVALID_TAG = "#friend";
+    private static final String INVALID_MEMBERSHIP_EXPIRY_DATE = "2026-02-31";
+    private static final String INVALID_MEMBERSHIP_ID = "abc";
 
     private static final String VALID_NAME = "Rachel Walker";
-    private static final String VALID_PHONE = "123456";
-    private static final String VALID_ADDRESS = "123 Main Street #0505";
+    private static final String VALID_PHONE = "91234567";
+    private static final String VALID_ADDRESS = "123 Main Street #0505 123456";
     private static final String VALID_EMAIL = "rachel@example.com";
-    private static final String VALID_TAG_1 = "friend";
-    private static final String VALID_TAG_2 = "neighbour";
+    private static final String VALID_MEMBERSHIP_EXPIRY_DATE = getDateNDaysRelativeToToday(285);
+    private static final String VALID_MEMBERSHIP_ID = "1000";
 
     private static final String WHITESPACE = " \t\r\n";
 
@@ -77,6 +74,26 @@ public class ParserUtilTest {
         String nameWithWhitespace = WHITESPACE + VALID_NAME + WHITESPACE;
         Name expectedName = new Name(VALID_NAME);
         assertEquals(expectedName, ParserUtil.parseName(nameWithWhitespace));
+    }
+
+    @Test
+    public void parseName_validValueWithExtraSpaces_returnsNormalizedName() throws Exception {
+        // multiple spaces between words should be normalized to single space
+        String nameWithExtraSpaces = "Rachel    Walker";
+        Name expectedName = new Name("Rachel Walker");
+        assertEquals(expectedName, ParserUtil.parseName(nameWithExtraSpaces));
+    }
+
+    @Test
+    public void parseName_validNameWithPunctuation_returnsName() throws Exception {
+        Name expectedName = new Name("Mary-Jane");
+        assertEquals(expectedName, ParserUtil.parseName("Mary-Jane"));
+
+        Name expectedNameWithApostrophe = new Name("O'Brien");
+        assertEquals(expectedNameWithApostrophe, ParserUtil.parseName("O'Brien"));
+
+        Name expectedNameWithPeriod = new Name("Dr. Lim");
+        assertEquals(expectedNameWithPeriod, ParserUtil.parseName("Dr. Lim"));
     }
 
     @Test
@@ -149,48 +166,60 @@ public class ParserUtilTest {
     }
 
     @Test
-    public void parseTag_null_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> ParserUtil.parseTag(null));
+    public void parseMembershipExpiryDate_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseMembershipExpiryDate((String) null));
     }
 
     @Test
-    public void parseTag_invalidValue_throwsParseException() {
-        assertThrows(ParseException.class, () -> ParserUtil.parseTag(INVALID_TAG));
+    public void parseMembershipExpiryDate_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseMembershipExpiryDate(INVALID_MEMBERSHIP_EXPIRY_DATE));
     }
 
     @Test
-    public void parseTag_validValueWithoutWhitespace_returnsTag() throws Exception {
-        Tag expectedTag = new Tag(VALID_TAG_1);
-        assertEquals(expectedTag, ParserUtil.parseTag(VALID_TAG_1));
+    public void parseMembershipExpiryDate_validValueWithoutWhitespace_returnsMembershipExpiryDate() throws Exception {
+        MembershipExpiryDate expectedMembershipExpiryDate = new MembershipExpiryDate(VALID_MEMBERSHIP_EXPIRY_DATE);
+        assertEquals(expectedMembershipExpiryDate, ParserUtil.parseMembershipExpiryDate(VALID_MEMBERSHIP_EXPIRY_DATE));
     }
 
     @Test
-    public void parseTag_validValueWithWhitespace_returnsTrimmedTag() throws Exception {
-        String tagWithWhitespace = WHITESPACE + VALID_TAG_1 + WHITESPACE;
-        Tag expectedTag = new Tag(VALID_TAG_1);
-        assertEquals(expectedTag, ParserUtil.parseTag(tagWithWhitespace));
+    public void parseMembershipExpiryDate_validValueWithWhitespace_returnsTrimmedMembershipExpiryDate()
+            throws Exception {
+        String membershipExpiryDateWithWhitespace = WHITESPACE + VALID_MEMBERSHIP_EXPIRY_DATE + WHITESPACE;
+        MembershipExpiryDate expectedMembershipExpiryDate = new MembershipExpiryDate(VALID_MEMBERSHIP_EXPIRY_DATE);
+        assertEquals(expectedMembershipExpiryDate, ParserUtil
+                .parseMembershipExpiryDate(membershipExpiryDateWithWhitespace));
     }
 
     @Test
-    public void parseTags_null_throwsNullPointerException() {
-        assertThrows(NullPointerException.class, () -> ParserUtil.parseTags(null));
+    public void parseMembershipId_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseMembershipId((String) null));
     }
 
     @Test
-    public void parseTags_collectionWithInvalidTags_throwsParseException() {
-        assertThrows(ParseException.class, () -> ParserUtil.parseTags(Arrays.asList(VALID_TAG_1, INVALID_TAG)));
+    public void parseMembershipId_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, MembershipId.MESSAGE_CONSTRAINTS, () -> ParserUtil
+                .parseMembershipId(INVALID_MEMBERSHIP_ID));
+        assertThrows(ParseException.class, MembershipId.MESSAGE_CONSTRAINTS, () -> ParserUtil
+                .parseMembershipId("+1000"));
+        assertThrows(ParseException.class, MembershipId.MESSAGE_CONSTRAINTS, () -> ParserUtil
+                .parseMembershipId("0001000"));
+        assertThrows(ParseException.class, MembershipId.MESSAGE_CONSTRAINTS, () -> ParserUtil
+                .parseMembershipId("999"));
+        assertThrows(ParseException.class, MembershipId.MESSAGE_CONSTRAINTS, () -> ParserUtil
+                .parseMembershipId("10000"));
     }
 
     @Test
-    public void parseTags_emptyCollection_returnsEmptySet() throws Exception {
-        assertTrue(ParserUtil.parseTags(Collections.emptyList()).isEmpty());
+    public void parseMembershipId_validValueWithoutWhitespace_returnsMembershipId() throws Exception {
+        MembershipId expectedMembershipId = new MembershipId(1000);
+        assertEquals(expectedMembershipId, ParserUtil.parseMembershipId(VALID_MEMBERSHIP_ID));
     }
 
     @Test
-    public void parseTags_collectionWithValidTags_returnsTagSet() throws Exception {
-        Set<Tag> actualTagSet = ParserUtil.parseTags(Arrays.asList(VALID_TAG_1, VALID_TAG_2));
-        Set<Tag> expectedTagSet = new HashSet<Tag>(Arrays.asList(new Tag(VALID_TAG_1), new Tag(VALID_TAG_2)));
-
-        assertEquals(expectedTagSet, actualTagSet);
+    public void parseMembershipId_validValueWithWhitespace_returnsTrimmedMembershipId() throws Exception {
+        String membershipIdWithWhitespace = WHITESPACE + VALID_MEMBERSHIP_ID + WHITESPACE;
+        MembershipId expectedMembershipId = new MembershipId(1000);
+        assertEquals(expectedMembershipId, ParserUtil.parseMembershipId(membershipIdWithWhitespace));
     }
+
 }

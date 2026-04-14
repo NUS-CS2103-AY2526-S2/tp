@@ -14,10 +14,12 @@ public class Messages {
 
     public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
     public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
-    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
-    public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
+    public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d member(s) found!";
+    public static final String MESSAGE_PERSON_NOT_FOUND = "No member with Membership ID %1$s found";
     public static final String MESSAGE_DUPLICATE_FIELDS =
                 "Multiple values specified for the following single-valued field(s): ";
+    public static final String MESSAGE_DUPLICATE_ID = "Duplicate membership ID detected: %1$s";
+    public static final String MESSAGE_NO_CHANGE_IN_DISPLAYED_LIST = "No change in displayed list";
 
     /**
      * Returns an error message indicating the duplicate prefixes.
@@ -42,9 +44,11 @@ public class Messages {
                 .append("; Email: ")
                 .append(person.getEmail())
                 .append("; Address: ")
-                .append(person.getAddress())
-                .append("; Tags: ");
-        person.getTags().forEach(builder::append);
+                .append(person.getAddress());
+        builder.append("; Membership ID: ")
+                .append(person.getMembershipId())
+                .append("; Membership Expiry Date: ")
+                .append(person.getMembershipExpiryDate());
         return builder.toString();
     }
 

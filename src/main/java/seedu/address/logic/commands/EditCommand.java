@@ -3,19 +3,18 @@ package seedu.address.logic.commands;
 import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_MEMBERSHIP_EXPIRY_DATE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 
-import java.util.Collections;
-import java.util.HashSet;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
+import java.util.logging.Logger;
 
-import seedu.address.commons.core.index.Index;
+import seedu.address.commons.core.LogsCenter;
 import seedu.address.commons.util.CollectionUtil;
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
@@ -23,10 +22,11 @@ import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.MembershipExpiryDate;
+import seedu.address.model.person.MembershipId;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
 
 /**
  * Edits the details of an existing person in the address book.
@@ -35,57 +35,150 @@ public class EditCommand extends Command {
 
     public static final String COMMAND_WORD = "edit";
 
-    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Edits the details of the person identified "
-            + "by the index number used in the displayed person list. "
-            + "Existing values will be overwritten by the input values.\n"
-            + "Parameters: INDEX (must be a positive integer) "
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Edits the fields of the member identified "
+            + "by membership ID.\n"
+            + "Parameters: MEMBERSHIP_ID "
             + "[" + PREFIX_NAME + "NAME] "
             + "[" + PREFIX_PHONE + "PHONE] "
             + "[" + PREFIX_EMAIL + "EMAIL] "
             + "[" + PREFIX_ADDRESS + "ADDRESS] "
-            + "[" + PREFIX_TAG + "TAG]...\n"
-            + "Example: " + COMMAND_WORD + " 1 "
+            + "[" + PREFIX_MEMBERSHIP_EXPIRY_DATE + "EXPIRY_DATE]\n"
+            + "Existing values will be overwritten by the input values "
+            + "(unless all values are the same).\n"
+            + "Example: " + COMMAND_WORD + " 1001 "
             + PREFIX_PHONE + "91234567 "
             + PREFIX_EMAIL + "johndoe@example.com";
 
-    public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited Person: %1$s";
+    public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited member: %1$s";
     public static final String MESSAGE_NOT_EDITED = "At least one field to edit must be provided.";
-    public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book.";
+    public static final String MESSAGE_DUPLICATE_PERSON = "This member already exists in the address book.";
+    public static final String MESSAGE_NO_CHANGES = "No changes made — the provided fields are identical";
 
-    private final Index index;
+
+    private static final Logger logger = LogsCenter.getLogger(EditCommand.class);
+
+    private final MembershipId membershipId;
     private final EditPersonDescriptor editPersonDescriptor;
 
     /**
-     * @param index of the person in the filtered person list to edit
+     * @param membershipId membership ID of the person in the filtered person list to edit
      * @param editPersonDescriptor details to edit the person with
      */
-    public EditCommand(Index index, EditPersonDescriptor editPersonDescriptor) {
-        requireNonNull(index);
+    public EditCommand(MembershipId membershipId, EditPersonDescriptor editPersonDescriptor) {
+        requireNonNull(membershipId);
         requireNonNull(editPersonDescriptor);
 
-        this.index = index;
+        this.membershipId = membershipId;
         this.editPersonDescriptor = new EditPersonDescriptor(editPersonDescriptor);
     }
 
     @Override
     public CommandResult execute(Model model) throws CommandException {
         requireNonNull(model);
-        List<Person> lastShownList = model.getFilteredPersonList();
+        assert membershipId != null : "Target membership ID should not be null";
+        assert editPersonDescriptor != null : "Edit descriptor should not be null";
 
-        if (index.getZeroBased() >= lastShownList.size()) {
-            throw new CommandException(Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        logger.info("Executing EditCommand for Membership ID: " + membershipId
+                + " with descriptor: " + editPersonDescriptor);
+        List<Person> allPersons = model.getAddressBook().getPersonList();
+
+        Person personToEdit = null;
+        for (Person person : allPersons) {
+            if (person.getMembershipId().equals(membershipId)) {
+                personToEdit = person;
+                break;
+            }
+        }
+        if (personToEdit == null) {
+            logger.warning("No member found with Membership ID: " + membershipId);
+            throw new CommandException(String.format(Messages.MESSAGE_PERSON_NOT_FOUND, membershipId));
         }
 
-        Person personToEdit = lastShownList.get(index.getZeroBased());
         Person editedPerson = createEditedPerson(personToEdit, editPersonDescriptor);
 
-        if (!personToEdit.isSamePerson(editedPerson) && model.hasPerson(editedPerson)) {
-            throw new CommandException(MESSAGE_DUPLICATE_PERSON);
+        if (personToEdit.equals(editedPerson)) {
+            return new CommandResult(MESSAGE_NO_CHANGES);
         }
+
+        for (Person person : model.getAddressBook().getPersonList()) {
+            if (person.getMembershipId().equals(membershipId)) {
+                continue;
+            }
+            if (person.isSamePerson(editedPerson)) {
+                logger.warning("Duplicate member detected while editing Membership ID: " + membershipId);
+                throw new CommandException(MESSAGE_DUPLICATE_PERSON);
+            }
+        }
+
+        List<String> changed = new ArrayList<>();
+        List<String> unchanged = new ArrayList<>();
+        classifyField("Name", editPersonDescriptor.getName(), personToEdit.getName(), changed, unchanged);
+        classifyField("Phone", editPersonDescriptor.getPhone(), personToEdit.getPhone(), changed, unchanged);
+        classifyField("Email", editPersonDescriptor.getEmail(), personToEdit.getEmail(), changed, unchanged);
+        classifyField("Address", editPersonDescriptor.getAddress(), personToEdit.getAddress(), changed, unchanged);
+        classifyField("Membership Expiry Date", editPersonDescriptor.getMembershipExpiryDate(),
+                personToEdit.getMembershipExpiryDate(), changed, unchanged);
 
         model.setPerson(personToEdit, editedPerson);
         model.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
-        return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson)));
+
+        // Some fields are changed while other fields are unchanged
+        if (!changed.isEmpty() && !unchanged.isEmpty()) {
+            return new CommandResult(buildEditFeedback(editedPerson, changed, unchanged));
+        }
+
+        // All supplied fields are changed
+        return new CommandResult(buildAllChangedFeedback(editedPerson, changed));
+    }
+
+    /**
+     * Classifies a supplied field as changed or unchanged by comparing it with the original value.
+     * Fields not supplied by the user are ignored.
+     *
+     * @param fieldName Name of the field being classified.
+     * @param maybeNewValue New value supplied by the user, if present.
+     * @param originalValue Original value from the person before editing.
+     * @param changed List that collects field names detected as changed.
+     * @param unchanged List that collects field names detected as unchanged.
+     * @param <T> Type of the field value.
+     */
+    private static <T> void classifyField(String fieldName, Optional<T> maybeNewValue, T originalValue,
+                                          List<String> changed, List<String> unchanged) {
+        if (maybeNewValue.isEmpty()) {
+            return;
+        }
+        if (maybeNewValue.get().equals(originalValue)) {
+            unchanged.add(fieldName);
+        } else {
+            changed.add(fieldName);
+        }
+    }
+
+    /**
+     * Builds detailed edit feedback for the case where some supplied fields are changed
+     * and some supplied fields are unchanged.
+     *
+     * @param editedPerson Edited person to be shown in the success message.
+     * @param changed List of supplied field names that were changed.
+     * @param unchanged List of supplied field names that were unchanged.
+     * @return Formatted edit feedback message containing changed and unchanged fields.
+     */
+    private static String buildEditFeedback(Person editedPerson, List<String> changed, List<String> unchanged) {
+        return String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson))
+                + "\nChanged field(s): " + String.join(", ", changed)
+                + "\nUnchanged field(s): " + String.join(", ", unchanged);
+    }
+
+    /**
+     * Builds edit feedback for the case where all supplied fields are changed.
+     *
+     * @param editedPerson Edited person to be shown in the success message.
+     * @param changed List of supplied field names that were changed.
+     * @return Formatted edit feedback message containing changed fields only.
+     */
+    private static String buildAllChangedFeedback(Person editedPerson, List<String> changed) {
+        return String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson))
+                + "\nChanged field(s): " + String.join(", ", changed);
     }
 
     /**
@@ -99,9 +192,13 @@ public class EditCommand extends Command {
         Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
         Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
         Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
-        Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
+        // Membership ID cannot be edited - preserve original
+        MembershipId membershipId = personToEdit.getMembershipId();
+        MembershipExpiryDate updatedMembershipExpiryDate = editPersonDescriptor.getMembershipExpiryDate()
+                .orElse(personToEdit.getMembershipExpiryDate());
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, membershipId,
+                updatedMembershipExpiryDate);
     }
 
     @Override
@@ -116,14 +213,14 @@ public class EditCommand extends Command {
         }
 
         EditCommand otherEditCommand = (EditCommand) other;
-        return index.equals(otherEditCommand.index)
+        return membershipId.equals(otherEditCommand.membershipId)
                 && editPersonDescriptor.equals(otherEditCommand.editPersonDescriptor);
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
-                .add("index", index)
+                .add("membershipId", membershipId)
                 .add("editPersonDescriptor", editPersonDescriptor)
                 .toString();
     }
@@ -137,7 +234,7 @@ public class EditCommand extends Command {
         private Phone phone;
         private Email email;
         private Address address;
-        private Set<Tag> tags;
+        private MembershipExpiryDate membershipExpiryDate;
 
         public EditPersonDescriptor() {}
 
@@ -150,14 +247,14 @@ public class EditCommand extends Command {
             setPhone(toCopy.phone);
             setEmail(toCopy.email);
             setAddress(toCopy.address);
-            setTags(toCopy.tags);
+            setMembershipExpiryDate(toCopy.membershipExpiryDate);
         }
 
         /**
          * Returns true if at least one field is edited.
          */
         public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+            return CollectionUtil.isAnyNonNull(name, phone, email, address, membershipExpiryDate);
         }
 
         public void setName(Name name) {
@@ -192,21 +289,12 @@ public class EditCommand extends Command {
             return Optional.ofNullable(address);
         }
 
-        /**
-         * Sets {@code tags} to this object's {@code tags}.
-         * A defensive copy of {@code tags} is used internally.
-         */
-        public void setTags(Set<Tag> tags) {
-            this.tags = (tags != null) ? new HashSet<>(tags) : null;
+        public void setMembershipExpiryDate(MembershipExpiryDate membershipExpiryDate) {
+            this.membershipExpiryDate = membershipExpiryDate;
         }
 
-        /**
-         * Returns an unmodifiable tag set, which throws {@code UnsupportedOperationException}
-         * if modification is attempted.
-         * Returns {@code Optional#empty()} if {@code tags} is null.
-         */
-        public Optional<Set<Tag>> getTags() {
-            return (tags != null) ? Optional.of(Collections.unmodifiableSet(tags)) : Optional.empty();
+        public Optional<MembershipExpiryDate> getMembershipExpiryDate() {
+            return Optional.ofNullable(membershipExpiryDate);
         }
 
         @Override
@@ -225,7 +313,7 @@ public class EditCommand extends Command {
                     && Objects.equals(phone, otherEditPersonDescriptor.phone)
                     && Objects.equals(email, otherEditPersonDescriptor.email)
                     && Objects.equals(address, otherEditPersonDescriptor.address)
-                    && Objects.equals(tags, otherEditPersonDescriptor.tags);
+                    && Objects.equals(membershipExpiryDate, otherEditPersonDescriptor.membershipExpiryDate);
         }
 
         @Override
@@ -235,7 +323,7 @@ public class EditCommand extends Command {
                     .add("phone", phone)
                     .add("email", email)
                     .add("address", address)
-                    .add("tags", tags)
+                    .add("membershipExpiryDate", membershipExpiryDate)
                     .toString();
         }
     }
