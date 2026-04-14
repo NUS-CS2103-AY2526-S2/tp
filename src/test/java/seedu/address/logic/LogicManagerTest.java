@@ -1,12 +1,14 @@
 package seedu.address.logic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
-import static seedu.address.logic.commands.CommandTestUtil.ADDRESS_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.EMAIL_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.USERNAME_DESC_AMY;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.AMY;
 
@@ -18,8 +20,12 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import seedu.address.commons.core.GuiSettings;
 import seedu.address.logic.commands.AddCommand;
+import seedu.address.logic.commands.AnswerConfirmationCommand;
+import seedu.address.logic.commands.Command;
 import seedu.address.logic.commands.CommandResult;
+import seedu.address.logic.commands.DeleteCommand;
 import seedu.address.logic.commands.ListCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
@@ -61,13 +67,13 @@ public class LogicManagerTest {
     @Test
     public void execute_commandExecutionError_throwsCommandException() {
         String deleteCommand = "delete 9";
-        assertCommandException(deleteCommand, MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        assertCommandRequiresConfirmationException(deleteCommand, MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
     }
 
     @Test
     public void execute_validCommand_success() throws Exception {
         String listCommand = ListCommand.COMMAND_WORD;
-        assertCommandSuccess(listCommand, ListCommand.MESSAGE_SUCCESS, model);
+        assertCommandSuccess(listCommand, ListCommand.MESSAGE_EMPTY, model);
     }
 
     @Test
@@ -85,6 +91,82 @@ public class LogicManagerTest {
     @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredPersonList().remove(0));
+    }
+
+    @Test
+    public void execute_parseExceptionWhilePendingCommand_clearsPendingCommand() {
+        // Arrange: manually set a pending command in the model
+        model.setPendingCommand(new ListCommand());
+
+        // Act: execute an invalid command that triggers a ParseException
+        assertThrows(ParseException.class, () -> logic.execute("uicfhmowqewca"));
+
+        // Assert: the pending command must have been cleared
+        assertNull(model.getPendingCommand());
+    }
+
+    @Test
+    public void execute_commandExceptionWhilePendingCommand_clearsPendingCommand() {
+        // Arrange: set a pending command that will throw CommandException when executed
+        Command throwingCommand = new Command() {
+            @Override
+            public CommandResult execute(Model m) throws CommandException {
+                throw new CommandException("forced failure");
+            }
+        };
+        model.setPendingCommand(throwingCommand);
+
+        // Act: "Y" triggers AnswerConfirmationCommand which calls the throwing pending command
+        assertThrows(CommandException.class, () -> logic.execute(AnswerConfirmationCommand.COMMAND_WORD_YES));
+
+        // Assert: the pending command must have been cleared
+        assertNull(model.getPendingCommand());
+    }
+
+    @Test
+    public void execute_pendingResult_doesNotClearPendingCommand() throws Exception {
+        // Arrange: add a person so that delete 1 is a valid index
+        model.addPerson(new PersonBuilder(AMY).build());
+
+        // Act: execute delete 1 — returns a pending CommandResult
+        logic.execute(DeleteCommand.COMMAND_WORD + " 1");
+
+        // Assert: pending command must still be set (not cleared)
+        assertNotNull(model.getPendingCommand());
+    }
+
+    @Test
+    public void execute_nonPendingResult_clearsPendingCommand() throws Exception {
+        // Arrange: manually set a pending command
+        model.setPendingCommand(new ListCommand());
+
+        // Act: execute a normal (non-pending) command
+        logic.execute(ListCommand.COMMAND_WORD);
+
+        // Assert: the pending command must have been cleared
+        assertNull(model.getPendingCommand());
+    }
+
+    @Test
+    public void getAddressBook_returnsModelAddressBook() {
+        assertEquals(model.getAddressBook(), logic.getAddressBook());
+    }
+
+    @Test
+    public void getAddressBookFilePath_returnsModelFilePath() {
+        assertEquals(model.getAddressBookFilePath(), logic.getAddressBookFilePath());
+    }
+
+    @Test
+    public void getGuiSettings_returnsModelGuiSettings() {
+        assertEquals(model.getGuiSettings(), logic.getGuiSettings());
+    }
+
+    @Test
+    public void setGuiSettings_updatesModelGuiSettings() {
+        GuiSettings newSettings = new GuiSettings(800, 600, 10, 20);
+        logic.setGuiSettings(newSettings);
+        assertEquals(newSettings, model.getGuiSettings());
     }
 
     /**
@@ -141,6 +223,47 @@ public class LogicManagerTest {
     }
 
     /**
+     * Executes the command that requires user confirmation.
+     * Confirms that a CommandException is thrown and that the result message is correct.
+     * @see #assertCommandFailure(String, Class, String, Model)
+     */
+    private void assertCommandRequiresConfirmationException(String inputCommand, String expectedMessage) {
+        assertCommandRequiresConfirmationFailure(inputCommand, CommandException.class, expectedMessage);
+    }
+
+    /**
+     * Executes the command that requires user confirmation.
+     * Confirms that a CommandException is thrown and that the result message is correct.
+     * @see #assertCommandFailure(String, Class, String, Model)
+     */
+    private void assertCommandRequiresConfirmationFailure(
+            String inputCommand,
+            Class<? extends Throwable> expectedException,
+            String expectedMessage) {
+        Model expectedModel = new ModelManager(model.getAddressBook(), new UserPrefs());
+        assertCommandRequiresConfirmationFailure(inputCommand, expectedException, expectedMessage, expectedModel);
+    }
+
+    /**
+     * Executes the command that requires user confirmation and confirms that
+     * - the {@code expectedException} is thrown <br>
+     * - the resulting error message is equal to {@code expectedMessage} <br>
+     * - the internal model manager state is the same as that in {@code expectedModel} <br>
+     * @see #assertCommandSuccess(String, String, Model)
+     */
+    private void assertCommandRequiresConfirmationFailure(
+            String inputCommand,
+            Class<? extends Throwable> expectedException,
+            String expectedMessage,
+            Model expectedModel) {
+        assertThrows(expectedException, expectedMessage, () -> {
+            logic.execute(inputCommand);
+            logic.execute(AnswerConfirmationCommand.COMMAND_WORD_YES);
+        });
+        assertEquals(expectedModel, model);
+    }
+
+    /**
      * Tests the Logic component's handling of an {@code IOException} thrown by the Storage component.
      *
      * @param e the exception to be thrown by the Storage component
@@ -166,7 +289,7 @@ public class LogicManagerTest {
 
         // Triggers the saveAddressBook method by executing an add command
         String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
-                + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
+                + EMAIL_DESC_AMY + USERNAME_DESC_AMY;
         Person expectedPerson = new PersonBuilder(AMY).withTags().build();
         ModelManager expectedModel = new ModelManager();
         expectedModel.addPerson(expectedPerson);

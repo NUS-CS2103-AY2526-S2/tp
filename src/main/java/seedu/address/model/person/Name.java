@@ -9,14 +9,11 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  */
 public class Name {
 
-    public static final String MESSAGE_CONSTRAINTS =
-            "Names should only contain alphanumeric characters and spaces, and it should not be blank";
+    public static final String MESSAGE_CONSTRAINTS = getNameConstraintsMessage();
 
-    /*
-     * The first character of the address must not be a whitespace,
-     * otherwise " " (a blank string) becomes a valid input.
-     */
-    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
+    public static final String VALIDATION_REGEX = initValidationRegex();
+
+    public static final String MESSAGE_FIND_NAME_VALIDATE_ERROR = getNameConstraintsMessage();
 
     public final String fullName;
 
@@ -29,6 +26,41 @@ public class Name {
         requireNonNull(name);
         checkArgument(isValidName(name), MESSAGE_CONSTRAINTS);
         fullName = name;
+    }
+
+    private static String initValidationRegex() {
+        String namePart = "[a-zA-Z0-9](?:[a-zA-Z0-9']*[a-zA-Z0-9])?";
+
+        String separator = "(?:[ /-]|[.,] )";
+
+        String nameSequence = namePart + "(?:" + separator + namePart + ")*\\.?";
+
+        return "^" + nameSequence + "(?: \\(" + nameSequence + "\\))?$";
+    }
+
+    private static String getNameConstraintsMessage() {
+        return "Constraints for names:\n"
+                + "- Use only letters, numbers, and symbols: '/', ',', '-', ''', '(', ')' and '.'\n"
+                + "- Cannot be empty or only whitespace.\n"
+                + "- Between words, use either:\n"
+                + "    - a single space ' ',\n"
+                + "    - hyphen '-',\n"
+                + "    - forward slash '/',\n"
+                + "    - comma and space ', ',\n"
+                + "    - period and space '. ',\n"
+                + "- Must start with an alphanumeric character.\n"
+                + "- Must end with either alphanumeric character, closing bracket ')' or period '.'.\n"
+                + "- Parentheses must be at the end, properly ordered, i.e, open bracket '(' "
+                + "must always be followed with close bracket ')', and non-empty.\n"
+                + "Valid Examples:\n"
+                + "- John Doe\n"
+                + "- David, Tan Ah Khow\n"
+                + "- Lily-Rose\n"
+                + "- Ronald O'Donald\n"
+                + "- Soh La Min (Su La Min)\n"
+                + "- Child S/O Father\n"
+                + "- Donald Trump Sr.\n"
+                + "- J. R. R. Tolkien";
     }
 
     /**

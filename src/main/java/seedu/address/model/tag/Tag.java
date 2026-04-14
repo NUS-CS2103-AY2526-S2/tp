@@ -1,18 +1,17 @@
 package seedu.address.model.tag;
 
-import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.AppUtil.checkArgument;
+
+import java.util.Objects;
 
 /**
  * Represents a Tag in the address book.
+ * Tags are case-insensitive (i.e. tag and Tag are equivalent)
  * Guarantees: immutable; name is valid as declared in {@link #isValidTagName(String)}
  */
-public class Tag {
-
-    public static final String MESSAGE_CONSTRAINTS = "Tags names should be alphanumeric";
+public class Tag extends AbstractTag {
+    public static final String MESSAGE_CONSTRAINTS = "Tag names should be alphanumeric and non-empty";
     public static final String VALIDATION_REGEX = "\\p{Alnum}+";
-
-    public final String tagName;
 
     /**
      * Constructs a {@code Tag}.
@@ -20,9 +19,8 @@ public class Tag {
      * @param tagName A valid tag name.
      */
     public Tag(String tagName) {
-        requireNonNull(tagName);
+        super(tagName);
         checkArgument(isValidTagName(tagName), MESSAGE_CONSTRAINTS);
-        this.tagName = tagName;
     }
 
     /**
@@ -33,30 +31,24 @@ public class Tag {
     }
 
     @Override
+    public TagType getTagType() {
+        return TagType.TAG;
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(tagName.toLowerCase(), getTagType());
+    }
+
+    @Override
     public boolean equals(Object other) {
         if (other == this) {
             return true;
         }
 
-        // instanceof handles nulls
-        if (!(other instanceof Tag)) {
+        if (!(other instanceof Tag otherTag)) {
             return false;
         }
-
-        Tag otherTag = (Tag) other;
-        return tagName.equals(otherTag.tagName);
+        return tagName.toLowerCase().equals(otherTag.tagName.toLowerCase()) && getTagType() == otherTag.getTagType();
     }
-
-    @Override
-    public int hashCode() {
-        return tagName.hashCode();
-    }
-
-    /**
-     * Format state as text for viewing.
-     */
-    public String toString() {
-        return '[' + tagName + ']';
-    }
-
 }

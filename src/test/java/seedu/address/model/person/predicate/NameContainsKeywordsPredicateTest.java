@@ -1,7 +1,8 @@
-package seedu.address.model.person;
+package seedu.address.model.person.predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.Arrays;
@@ -40,6 +41,12 @@ public class NameContainsKeywordsPredicateTest {
     }
 
     @Test
+    public void test_nameKeywordsNull() {
+        assertThrows(AssertionError.class, () -> new NameContainsKeywordsPredicate(null)
+                .test(new PersonBuilder().build()));
+    }
+
+    @Test
     public void test_nameContainsKeywords_returnsTrue() {
         // One keyword
         NameContainsKeywordsPredicate predicate = new NameContainsKeywordsPredicate(Collections.singletonList("Alice"));
@@ -68,10 +75,10 @@ public class NameContainsKeywordsPredicateTest {
         predicate = new NameContainsKeywordsPredicate(Arrays.asList("Carol"));
         assertFalse(predicate.test(new PersonBuilder().withName("Alice Bob").build()));
 
-        // Keywords match phone, email and address, but does not match name
-        predicate = new NameContainsKeywordsPredicate(Arrays.asList("12345", "alice@email.com", "Main", "Street"));
-        assertFalse(predicate.test(new PersonBuilder().withName("Alice").withPhone("12345")
-                .withEmail("alice@email.com").withAddress("Main Street").build()));
+        // Keywords match phone, email and username, but does not match name
+        predicate = new NameContainsKeywordsPredicate(Arrays.asList("81234567", "alice@email.com", "alicebee"));
+        assertFalse(predicate.test(new PersonBuilder().withName("Alice").withPhone("81234567")
+                .withEmail("alice@email.com").withUsername("alicebee").build()));
     }
 
     @Test

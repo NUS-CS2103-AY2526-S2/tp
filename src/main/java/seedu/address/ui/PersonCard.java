@@ -8,6 +8,8 @@ import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.TeachingStaff;
+import seedu.address.model.tag.TagType;
 
 /**
  * An UI component that displays information of a {@code Person}.
@@ -35,14 +37,21 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label phone;
     @FXML
-    private Label address;
+    private Label username;
+    @FXML
+    private Label position;
     @FXML
     private Label email;
     @FXML
     private FlowPane tags;
+    @FXML
+    private FlowPane availabilityPane;
 
     /**
-     * Creates a {@code PersonCode} with the given {@code Person} and index to display.
+     * Creates a {@code PersonCard} with the given person and index to display.
+     *
+     * @param person The person to display.
+     * @param displayedIndex The 1-based index shown in the list.
      */
     public PersonCard(Person person, int displayedIndex) {
         super(FXML);
@@ -50,10 +59,35 @@ public class PersonCard extends UiPart<Region> {
         id.setText(displayedIndex + ". ");
         name.setText(person.getName().fullName);
         phone.setText(person.getPhone().value);
-        address.setText(person.getAddress().value);
+        username.setText(person.getUsername().value);
+        String positionText = "(Student)";
+        if (person instanceof TeachingStaff staff) {
+            positionText = "(" + staff.getPosition().value + ")";
+            staff.getAvailability().stream()
+                    .sorted()
+                    .forEach(slot -> {
+                        Label label = new Label(slot.toDisplayString());
+                        label.getStyleClass().add("availability-tag");
+                        availabilityPane.getChildren().add(label);
+                    });
+        }
+        position.setText(positionText);
         email.setText(person.getEmail().value);
         person.getTags().stream()
-                .sorted(Comparator.comparing(tag -> tag.tagName))
-                .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+                .sorted(Comparator.comparing(tag -> tag.getTagType().getUiPriority()))
+                .forEach(tag -> {
+                    Label label = new Label(tag.getTagName());
+                    label.getStyleClass().add(getStyleClassForTagType(tag.getTagType()));
+                    tags.getChildren().add(label);
+                });
+    }
+
+    private String getStyleClassForTagType(TagType tagType) {
+        return switch (tagType) {
+        case TAG -> "default-tag";
+        case TUTORIAL -> "tutorial-tag";
+        case LAB -> "lab-tag";
+        case COURSE -> "course-tag";
+        };
     }
 }

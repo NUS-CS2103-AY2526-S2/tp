@@ -3,11 +3,20 @@ package seedu.address.model.person;
 import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.AppUtil.checkArgument;
 
+import java.util.Locale;
+
 /**
  * Represents a Person's email in the address book.
  * Guarantees: immutable; is valid as declared in {@link #isValidEmail(String)}
+ * <p>
+ * Two emails are considered the same for {@link #equals(Object)} and {@link #hashCode()} if they match after
+ * trimming and upper-casing (duplicate detection is case-insensitive); the stored value keeps the user's casing.
+ * </p>
  */
 public class Email {
+
+    public static final String MESSAGE_FIND_EMAIL_VALIDATE_ERROR =
+            "Email keyword is not a valid email or a part of a valid email";
 
     private static final String SPECIAL_CHARACTERS = "+_.-";
     public static final String MESSAGE_CONSTRAINTS = "Emails should be of the format local-part@domain "
@@ -15,21 +24,28 @@ public class Email {
             + "1. The local-part should only contain alphanumeric characters and these special characters, excluding "
             + "the parentheses, (" + SPECIAL_CHARACTERS + "). The local-part may not start or end with any special "
             + "characters.\n"
-            + "2. This is followed by a '@' and then a domain name. The domain name is made up of domain labels "
-            + "separated by periods.\n"
-            + "The domain name must:\n"
-            + "    - end with a domain label at least 2 characters long\n"
-            + "    - have each domain label start and end with alphanumeric characters\n"
-            + "    - have each domain label consist of alphanumeric characters, separated only by hyphens, if any.";
+            + "2. This is followed by a '@' and then a domain. The domain may use multiple labels separated by periods "
+            + "(e.g. user@mail.example.com), or valid forms accepted by the validator including some single-part "
+            + "domains (e.g. user@localhost).\n"
+            + "The domain must:\n"
+            + "    - end with a segment at least 2 characters long\n"
+            + "    - have each label start and end with alphanumeric characters\n"
+            + "    - have each label consist of alphanumeric characters, separated only by hyphens, if any.";
     // alphanumeric and special characters
     private static final String ALPHANUMERIC_NO_UNDERSCORE = "[^\\W_]+"; // alphanumeric characters except underscore
     private static final String LOCAL_PART_REGEX = "^" + ALPHANUMERIC_NO_UNDERSCORE + "([" + SPECIAL_CHARACTERS + "]"
             + ALPHANUMERIC_NO_UNDERSCORE + ")*";
+    private static final String LOCAL_SUBSTRING_REGEX = "([" + SPECIAL_CHARACTERS + "]?" + ALPHANUMERIC_NO_UNDERSCORE
+            + ")" + "*[" + SPECIAL_CHARACTERS + "]?";
     private static final String DOMAIN_PART_REGEX = ALPHANUMERIC_NO_UNDERSCORE
             + "(-" + ALPHANUMERIC_NO_UNDERSCORE + ")*";
+    private static final String DOMAIN_SUBSTRING_REGEX = "([.-]?" + ALPHANUMERIC_NO_UNDERSCORE + ")*[.-]?";
     private static final String DOMAIN_LAST_PART_REGEX = "(" + DOMAIN_PART_REGEX + "){2,}$"; // At least two chars
     private static final String DOMAIN_REGEX = "(" + DOMAIN_PART_REGEX + "\\.)*" + DOMAIN_LAST_PART_REGEX;
     public static final String VALIDATION_REGEX = LOCAL_PART_REGEX + "@" + DOMAIN_REGEX;
+
+    public static final String SUBSTRING_VALIDATION_REGEX = "^(?=.)(" + LOCAL_SUBSTRING_REGEX + "|"
+            + DOMAIN_SUBSTRING_REGEX + "|" + LOCAL_SUBSTRING_REGEX + "@" + DOMAIN_SUBSTRING_REGEX + ")$";
 
     public final String value;
 
@@ -40,8 +56,13 @@ public class Email {
      */
     public Email(String email) {
         requireNonNull(email);
-        checkArgument(isValidEmail(email), MESSAGE_CONSTRAINTS);
-        value = email;
+        String trimmed = email.trim();
+        checkArgument(isValidEmail(trimmed), MESSAGE_CONSTRAINTS);
+        value = trimmed;
+    }
+
+    private static String normalizedKey(String email) {
+        return email.toUpperCase(Locale.ROOT);
     }
 
     /**
@@ -68,12 +89,12 @@ public class Email {
         }
 
         Email otherEmail = (Email) other;
-        return value.equals(otherEmail.value);
+        return normalizedKey(value).equals(normalizedKey(otherEmail.value));
     }
 
     @Override
     public int hashCode() {
-        return value.hashCode();
+        return normalizedKey(value).hashCode();
     }
 
 }
