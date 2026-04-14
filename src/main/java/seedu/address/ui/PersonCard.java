@@ -29,6 +29,8 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private HBox cardPane;
     @FXML
+    private Label entryHeader;
+    @FXML
     private Label name;
     @FXML
     private Label id;
@@ -39,6 +41,12 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label email;
     @FXML
+    private Label lesson;
+    @FXML
+    private Label rate;
+    @FXML
+    private Label paymentStatus;
+    @FXML
     private FlowPane tags;
 
     /**
@@ -47,11 +55,34 @@ public class PersonCard extends UiPart<Region> {
     public PersonCard(Person person, int displayedIndex) {
         super(FXML);
         this.person = person;
-        id.setText(displayedIndex + ". ");
+        entryHeader.setText("ENTRY " + displayedIndex);
+        id.setText(String.valueOf(displayedIndex));
         name.setText(person.getName().fullName);
         phone.setText(person.getPhone().value);
-        address.setText(person.getAddress().value);
         email.setText(person.getEmail().value);
+        address.setText(person.getAddress().value);
+
+        if (person.getDay() != null && person.getStartTime() != null && person.getEndTime() != null) {
+            lesson.setText("Lesson: " + person.getDay().value + " "
+                    + person.getStartTime().value + "-" + person.getEndTime().value);
+        } else {
+            lesson.setText("");
+        }
+
+        if (person.getRate() != null) {
+            rate.setText("$" + person.getRate().value);
+        } else {
+            rate.setText("");
+        }
+
+        if (person.isPaid()) {
+            paymentStatus.setText("Paid");
+            paymentStatus.getStyleClass().add("payment-paid");
+        } else {
+            paymentStatus.setText("Unpaid");
+            paymentStatus.getStyleClass().add("payment-unpaid");
+        }
+
         person.getTags().stream()
                 .sorted(Comparator.comparing(tag -> tag.tagName))
                 .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));

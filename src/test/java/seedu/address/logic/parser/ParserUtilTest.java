@@ -9,15 +9,20 @@ import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
+import seedu.address.commons.core.index.Index;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Day;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Rate;
+import seedu.address.model.person.Time;
 import seedu.address.model.tag.Tag;
 
 public class ParserUtilTest {
@@ -25,14 +30,20 @@ public class ParserUtilTest {
     private static final String INVALID_PHONE = "+651234";
     private static final String INVALID_ADDRESS = " ";
     private static final String INVALID_EMAIL = "example.com";
-    private static final String INVALID_TAG = "#friend";
+    private static final String INVALID_TAG = "";
+    private static final String INVALID_DAY = "Funday";
+    private static final String INVALID_TIME = "3 pm";
+    private static final String INVALID_RATE = "-10";
 
     private static final String VALID_NAME = "Rachel Walker";
-    private static final String VALID_PHONE = "123456";
+    private static final String VALID_PHONE = "64357829";
     private static final String VALID_ADDRESS = "123 Main Street #0505";
     private static final String VALID_EMAIL = "rachel@example.com";
     private static final String VALID_TAG_1 = "friend";
     private static final String VALID_TAG_2 = "neighbour";
+    private static final String VALID_DAY = "Monday";
+    private static final String VALID_TIME = "12:24";
+    private static final String VALID_RATE = "100";
 
     private static final String WHITESPACE = " \t\r\n";
 
@@ -54,6 +65,49 @@ public class ParserUtilTest {
 
         // Leading and trailing whitespaces
         assertEquals(INDEX_FIRST_PERSON, ParserUtil.parseIndex("  1  "));
+    }
+
+    @Test
+    public void parseIndices_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseIndices(null));
+    }
+
+    @Test
+    public void parseIndices_emptyString_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseIndices(""));
+        assertThrows(ParseException.class, () -> ParserUtil.parseIndices("  "));
+    }
+
+    @Test
+    public void parseIndices_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseIndices("a"));
+        assertThrows(ParseException.class, () -> ParserUtil.parseIndices("1 a 2"));
+        assertThrows(ParseException.class, () -> ParserUtil.parseIndices("0 1"));
+        assertThrows(ParseException.class, () -> ParserUtil.parseIndices("-1 2"));
+    }
+
+    @Test
+    public void parseIndices_singleValidValue_returnsSingletonList() throws Exception {
+        List<Index> result = ParserUtil.parseIndices("1");
+        assertEquals(List.of(Index.fromOneBased(1)), result);
+    }
+
+    @Test
+    public void parseIndices_multipleValidValues_returnsList() throws Exception {
+        List<Index> result = ParserUtil.parseIndices("1 2 3");
+        assertEquals(List.of(Index.fromOneBased(1), Index.fromOneBased(2), Index.fromOneBased(3)), result);
+    }
+
+    @Test
+    public void parseIndices_duplicateValues_deduplicatesPreservingOrder() throws Exception {
+        List<Index> result = ParserUtil.parseIndices("1 2 1 3 2");
+        assertEquals(List.of(Index.fromOneBased(1), Index.fromOneBased(2), Index.fromOneBased(3)), result);
+    }
+
+    @Test
+    public void parseIndices_extraWhitespace_returnsList() throws Exception {
+        List<Index> result = ParserUtil.parseIndices("  1   2   3  ");
+        assertEquals(List.of(Index.fromOneBased(1), Index.fromOneBased(2), Index.fromOneBased(3)), result);
     }
 
     @Test
@@ -149,6 +203,65 @@ public class ParserUtilTest {
     }
 
     @Test
+    public void parseDay_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseDay((String) null));
+    }
+
+    @Test
+    public void parseDay_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseDay(INVALID_DAY));
+    }
+
+    @Test
+    public void parseDay_validValueWithoutWhitespace_returnsDay() throws Exception {
+        Day expectedDay = new Day(VALID_DAY);
+        assertEquals(expectedDay, ParserUtil.parseDay(VALID_DAY));
+    }
+
+    @Test
+    public void parseDay_validValueWithWhitespace_returnsTrimmedDay() throws Exception {
+        String dayWithWhitespace = WHITESPACE + VALID_DAY + WHITESPACE;
+        Day expectedDay = new Day(VALID_DAY);
+        assertEquals(expectedDay, ParserUtil.parseDay(dayWithWhitespace));
+    }
+
+    @Test
+    public void parseTime_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseTime(INVALID_TIME));
+    }
+
+    @Test
+    public void parseTime_validValueWithoutWhitespace_returnsTime() throws Exception {
+        Time expectedTime = new Time(VALID_TIME);
+        assertEquals(expectedTime, ParserUtil.parseTime(VALID_TIME));
+    }
+
+    @Test
+    public void parseTime_validValueWithWhitespace_returnsTrimmedTime() throws Exception {
+        String timeWithWhitespace = WHITESPACE + VALID_TIME + WHITESPACE;
+        Time expectedTime = new Time(VALID_TIME);
+        assertEquals(expectedTime, ParserUtil.parseTime(timeWithWhitespace));
+    }
+
+    @Test
+    public void parseRate_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseRate(INVALID_RATE));
+    }
+
+    @Test
+    public void parseRate_validValueWithoutWhitespace_returnsRate() throws Exception {
+        Rate expectedRate = new Rate(VALID_RATE);
+        assertEquals(expectedRate, ParserUtil.parseRate(VALID_RATE));
+    }
+
+    @Test
+    public void parseRate_validValueWithWhitespace_returnsTrimmedRate() throws Exception {
+        String rateWithWhitespace = WHITESPACE + VALID_RATE + WHITESPACE;
+        Rate expectedRate = new Rate(VALID_RATE);
+        assertEquals(expectedRate, ParserUtil.parseRate(rateWithWhitespace));
+    }
+
+    @Test
     public void parseTag_null_throwsNullPointerException() {
         assertThrows(NullPointerException.class, () -> ParserUtil.parseTag(null));
     }
@@ -172,6 +285,13 @@ public class ParserUtilTest {
     }
 
     @Test
+    public void parseTag_mixedCaseValue_returnsLowerCaseTag() throws Exception {
+        String mixedCaseTag = "FrIeNdS";
+        Tag expectedTag = new Tag("friends");
+        assertEquals(expectedTag, ParserUtil.parseTag(mixedCaseTag));
+    }
+
+    @Test
     public void parseTags_null_throwsNullPointerException() {
         assertThrows(NullPointerException.class, () -> ParserUtil.parseTags(null));
     }
@@ -190,6 +310,14 @@ public class ParserUtilTest {
     public void parseTags_collectionWithValidTags_returnsTagSet() throws Exception {
         Set<Tag> actualTagSet = ParserUtil.parseTags(Arrays.asList(VALID_TAG_1, VALID_TAG_2));
         Set<Tag> expectedTagSet = new HashSet<Tag>(Arrays.asList(new Tag(VALID_TAG_1), new Tag(VALID_TAG_2)));
+
+        assertEquals(expectedTagSet, actualTagSet);
+    }
+
+    @Test
+    public void parseTags_collectionWithCaseVariants_returnsDeduplicatedTagSet() throws Exception {
+        Set<Tag> actualTagSet = ParserUtil.parseTags(Arrays.asList("friends", "FRIENDS", "FrIeNdS"));
+        Set<Tag> expectedTagSet = Set.of(new Tag("friends"));
 
         assertEquals(expectedTagSet, actualTagSet);
     }

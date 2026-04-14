@@ -3,7 +3,12 @@ package seedu.address.logic.parser;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
+
+import seedu.address.logic.parser.exceptions.ParseException;
 
 /**
  * Tokenizes arguments string of the form: {@code preamble <prefix>value <prefix>value ...}<br>
@@ -14,6 +19,8 @@ import java.util.stream.Collectors;
  *    in the above example.<br>
  */
 public class ArgumentTokenizer {
+    private static final Pattern PREFIX_TOKEN_PATTERN = Pattern.compile("(^| )([A-Za-z]+/)");
+    private static final String UNKNOWN_PREFIX_ERROR = "Unknown prefix: ";
 
     /**
      * Tokenizes an arguments string and returns an {@code ArgumentMultimap} object that maps prefixes to their
@@ -23,9 +30,26 @@ public class ArgumentTokenizer {
      * @param prefixes   Prefixes to tokenize the arguments string with
      * @return           ArgumentMultimap object that maps prefixes to their arguments
      */
-    public static ArgumentMultimap tokenize(String argsString, Prefix... prefixes) {
+    public static ArgumentMultimap tokenize(String argsString, Prefix... prefixes) throws ParseException {
         List<PrefixPosition> positions = findAllPrefixPositions(argsString, prefixes);
+        validateNoUnknownPrefixes(argsString, positions);
         return extractArguments(argsString, positions);
+    }
+
+    /**
+     * Rejects tokens that look like prefixes but are not part of the allowed prefix set.
+     */
+    private static void validateNoUnknownPrefixes(String argsString, List<PrefixPosition> prefixPositions)
+            throws ParseException {
+        Set<Integer> knownPrefixPositions = prefixPositions.stream()
+                .map(PrefixPosition::getStartPosition)
+                .collect(Collectors.toSet());
+        Matcher matcher = PREFIX_TOKEN_PATTERN.matcher(argsString);
+        while (matcher.find()) {
+            if (!knownPrefixPositions.contains(matcher.start(2))) {
+                throw new ParseException(UNKNOWN_PREFIX_ERROR + matcher.group(2));
+            }
+        }
     }
 
     /**
@@ -47,11 +71,14 @@ public class ArgumentTokenizer {
     private static List<PrefixPosition> findPrefixPositions(String argsString, Prefix prefix) {
         List<PrefixPosition> positions = new ArrayList<>();
 
-        int prefixPosition = findPrefixPosition(argsString, prefix.getPrefix(), 0);
+        int fromIndex = 0;
+        int prefixPosition = findPrefixPosition(argsString, prefix.getPrefix(), fromIndex);
         while (prefixPosition != -1) {
             PrefixPosition extendedPrefix = new PrefixPosition(prefix, prefixPosition);
             positions.add(extendedPrefix);
-            prefixPosition = findPrefixPosition(argsString, prefix.getPrefix(), prefixPosition);
+            // Move fromIndex forward to avoid infinite loop
+            fromIndex = prefixPosition + prefix.getPrefix().length();
+            prefixPosition = findPrefixPosition(argsString, prefix.getPrefix(), fromIndex);
         }
 
         return positions;
@@ -70,9 +97,13 @@ public class ArgumentTokenizer {
      * {@code fromIndex} = 0, this method returns 5.
      */
     private static int findPrefixPosition(String argsString, String prefix, int fromIndex) {
+        // Check for prefix at the very start (index 0)
+        if (argsString.startsWith(prefix, fromIndex)) {
+            return fromIndex;
+        }
         int prefixIndex = argsString.indexOf(" " + prefix, fromIndex);
         return prefixIndex == -1 ? -1
-                : prefixIndex + 1; // +1 as offset for whitespace
+            : prefixIndex + 1; // +1 as offset for whitespace
     }
 
     /**
@@ -128,7 +159,7 @@ public class ArgumentTokenizer {
      * Represents a prefix's position in an arguments string.
      */
     private static class PrefixPosition {
-        private int startPosition;
+        private final int startPosition;
         private final Prefix prefix;
 
         PrefixPosition(Prefix prefix, int startPosition) {

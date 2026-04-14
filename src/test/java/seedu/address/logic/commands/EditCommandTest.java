@@ -5,9 +5,14 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.commands.CommandTestUtil.DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.DESC_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_DAY_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_END_TIME_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_IS_PAID_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_NAME_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_PHONE_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_RATE_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_START_TIME_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_PHYSICS;
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandFailure;
 import static seedu.address.logic.commands.CommandTestUtil.assertCommandSuccess;
 import static seedu.address.logic.commands.CommandTestUtil.showPersonAtIndex;
@@ -25,6 +30,7 @@ import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.UserPrefs;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Time;
 import seedu.address.testutil.EditPersonDescriptorBuilder;
 import seedu.address.testutil.PersonBuilder;
 
@@ -56,10 +62,10 @@ public class EditCommandTest {
 
         PersonBuilder personInList = new PersonBuilder(lastPerson);
         Person editedPerson = personInList.withName(VALID_NAME_BOB).withPhone(VALID_PHONE_BOB)
-                .withTags(VALID_TAG_HUSBAND).build();
+                .withTags(VALID_TAG_PHYSICS).build();
 
         EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB)
-                .withPhone(VALID_PHONE_BOB).withTags(VALID_TAG_HUSBAND).build();
+                .withPhone(VALID_PHONE_BOB).withTags(VALID_TAG_PHYSICS).build();
         EditCommand editCommand = new EditCommand(indexLastPerson, descriptor);
 
         String expectedMessage = String.format(EditCommand.MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
@@ -71,15 +77,9 @@ public class EditCommandTest {
     }
 
     @Test
-    public void execute_noFieldSpecifiedUnfilteredList_success() {
+    public void execute_noFieldSpecifiedUnfilteredList_failure() {
         EditCommand editCommand = new EditCommand(INDEX_FIRST_PERSON, new EditPersonDescriptor());
-        Person editedPerson = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
-
-        String expectedMessage = String.format(EditCommand.MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
-
-        Model expectedModel = new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs());
-
-        assertCommandSuccess(editCommand, model, expectedMessage, expectedModel);
+        assertCommandFailure(editCommand, model, EditCommand.MESSAGE_VALUES_UNCHANGED);
     }
 
     @Test
@@ -126,7 +126,8 @@ public class EditCommandTest {
         EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB).build();
         EditCommand editCommand = new EditCommand(outOfBoundIndex, descriptor);
 
-        assertCommandFailure(editCommand, model, Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        assertCommandFailure(editCommand, model,
+                Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX + ": " + outOfBoundIndex.getOneBased());
     }
 
     /**
@@ -143,7 +144,34 @@ public class EditCommandTest {
         EditCommand editCommand = new EditCommand(outOfBoundIndex,
                 new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB).build());
 
-        assertCommandFailure(editCommand, model, Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        assertCommandFailure(editCommand, model,
+                Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX + ": " + outOfBoundIndex.getOneBased());
+    }
+
+    @Test
+    public void execute_startTimeAfterEndTime_failure() {
+        Index indexLastPerson = Index.fromOneBased(model.getFilteredPersonList().size());
+
+        // Start: 18:00, End: 08:00 (Invalid)
+        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder()
+                .withStartTime("18:00")
+                .withEndTime("08:00").build();
+        EditCommand editCommand = new EditCommand(indexLastPerson, descriptor);
+
+        assertCommandFailure(editCommand, model, Time.MESSAGE_COMPARISON_CONSTRAINTS);
+    }
+
+    @Test
+    public void execute_startTimeEqualsEndTime_failure() {
+        Index indexLastPerson = Index.fromOneBased(model.getFilteredPersonList().size());
+
+        // Start: 10:00, End: 10:00 (Invalid)
+        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder()
+                .withStartTime("10:00")
+                .withEndTime("10:00").build();
+        EditCommand editCommand = new EditCommand(indexLastPerson, descriptor);
+
+        assertCommandFailure(editCommand, model, Time.MESSAGE_COMPARISON_CONSTRAINTS);
     }
 
     @Test
@@ -162,13 +190,44 @@ public class EditCommandTest {
         assertFalse(standardCommand.equals(null));
 
         // different types -> returns false
-        assertFalse(standardCommand.equals(new ClearCommand()));
+        assertFalse(standardCommand.equals(new ClearCommand(ClearCommand.ClearState.PROMPT)));
 
         // different index -> returns false
         assertFalse(standardCommand.equals(new EditCommand(INDEX_SECOND_PERSON, DESC_AMY)));
 
         // different descriptor -> returns false
         assertFalse(standardCommand.equals(new EditCommand(INDEX_FIRST_PERSON, DESC_BOB)));
+
+        // different day -> returns false
+        EditPersonDescriptor differentDay = new EditPersonDescriptorBuilder(DESC_AMY)
+                .withDay(VALID_DAY_BOB)
+                .build();
+        assertFalse(standardCommand.equals(new EditCommand(INDEX_FIRST_PERSON, differentDay)));
+
+        // different start time -> returns false
+        EditPersonDescriptor differentStart = new EditPersonDescriptorBuilder(DESC_AMY)
+                .withStartTime(VALID_START_TIME_BOB)
+                .build();
+        assertFalse(standardCommand.equals(new EditCommand(INDEX_FIRST_PERSON, differentStart)));
+
+        // different end time -> returns false
+        EditPersonDescriptor differentEnd = new EditPersonDescriptorBuilder(DESC_AMY)
+                .withEndTime(VALID_END_TIME_BOB)
+                .build();
+        assertFalse(standardCommand.equals(new EditCommand(INDEX_FIRST_PERSON, differentEnd)));
+
+        // different rate -> returns false
+        EditPersonDescriptor differentRate = new EditPersonDescriptorBuilder(DESC_AMY)
+                .withRate(VALID_RATE_BOB)
+                .build();
+        assertFalse(standardCommand.equals(new EditCommand(INDEX_FIRST_PERSON, differentRate)));
+
+
+        // different isPaid -> returns false
+        EditPersonDescriptor differentIsPaid = new EditPersonDescriptorBuilder(DESC_AMY)
+                .withIsPaid(VALID_IS_PAID_BOB)
+                .build();
+        assertFalse(standardCommand.equals(new EditCommand(INDEX_FIRST_PERSON, differentRate)));
     }
 
     @Test

@@ -1,0 +1,50 @@
+package seedu.address.logic.parser;
+
+import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
+import static seedu.address.logic.commands.CommandTestUtil.TAG_DESC_MATH;
+import static seedu.address.logic.parser.CommandParserTestUtil.assertParseFailure;
+import static seedu.address.logic.parser.CommandParserTestUtil.assertParseSuccess;
+import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
+
+import java.util.List;
+import java.util.Set;
+
+import org.junit.jupiter.api.Test;
+
+import seedu.address.logic.commands.DeleteTagCommand;
+import seedu.address.model.tag.Tag;
+
+public class DeleteTagCommandParserTest {
+
+    private final DeleteTagCommandParser parser = new DeleteTagCommandParser();
+
+    @Test
+    public void parse_allFieldsPresent_success() {
+        Set<Tag> tags = Set.of(new Tag("classmate"), new Tag("math!!!"));
+        DeleteTagCommand expectedCommand = new DeleteTagCommand(List.of(INDEX_FIRST_PERSON), tags);
+        assertParseSuccess(parser, "1" + TAG_DESC_MATH + " t/classmate", expectedCommand);
+    }
+
+    @Test
+    public void parse_missingIndex_failure() {
+        String expectedMessage = String.format(MESSAGE_INVALID_COMMAND_FORMAT, DeleteTagCommand.MESSAGE_USAGE);
+        assertParseFailure(parser, TAG_DESC_MATH, expectedMessage);
+    }
+
+    @Test
+    public void parse_missingTag_failure() {
+        String expectedMessage = String.format(MESSAGE_INVALID_COMMAND_FORMAT, DeleteTagCommand.MESSAGE_USAGE);
+        assertParseFailure(parser, "1", expectedMessage);
+    }
+
+    @Test
+    public void parse_invalidTag_failure() {
+        String expectedMessage = String.format(MESSAGE_INVALID_COMMAND_FORMAT, DeleteTagCommand.MESSAGE_USAGE);
+        assertParseFailure(parser, "1 t/sandronecolumbinagenshinimpact", expectedMessage);
+    }
+
+    @Test
+    public void parse_unknownPrefix_failure() {
+        assertParseFailure(parser, "1 t/friend z/unexpected", "Unknown prefix: z/");
+    }
+}

@@ -3,9 +3,13 @@ package seedu.address.logic.commands;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_DAY;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_END;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_RATE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_START;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 import static seedu.address.testutil.Assert.assertThrows;
 
@@ -25,17 +29,24 @@ import seedu.address.testutil.EditPersonDescriptorBuilder;
  * Contains helper methods for testing commands.
  */
 public class CommandTestUtil {
-
     public static final String VALID_NAME_AMY = "Amy Bee";
     public static final String VALID_NAME_BOB = "Bob Choo";
-    public static final String VALID_PHONE_AMY = "11111111";
-    public static final String VALID_PHONE_BOB = "22222222";
+    public static final String VALID_PHONE_AMY = "92456372";
+    public static final String VALID_PHONE_BOB = "63745023";
     public static final String VALID_EMAIL_AMY = "amy@example.com";
     public static final String VALID_EMAIL_BOB = "bob@example.com";
     public static final String VALID_ADDRESS_AMY = "Block 312, Amy Street 1";
     public static final String VALID_ADDRESS_BOB = "Block 123, Bobby Street 3";
-    public static final String VALID_TAG_HUSBAND = "husband";
-    public static final String VALID_TAG_FRIEND = "friend";
+    public static final String VALID_DAY_AMY = "Friday";
+    public static final String VALID_DAY_BOB = "Monday";
+    public static final String VALID_START_TIME_AMY = "16:00";
+    public static final String VALID_START_TIME_BOB = "10:00";
+    public static final String VALID_END_TIME_AMY = "18:00";
+    public static final String VALID_END_TIME_BOB = "12:00";
+    public static final String VALID_RATE_AMY = "40";
+    public static final String VALID_RATE_BOB = "50";
+    public static final String VALID_TAG_PHYSICS = "physics~~";
+    public static final String VALID_TAG_MATH = "math!!!";
 
     public static final String NAME_DESC_AMY = " " + PREFIX_NAME + VALID_NAME_AMY;
     public static final String NAME_DESC_BOB = " " + PREFIX_NAME + VALID_NAME_BOB;
@@ -45,14 +56,30 @@ public class CommandTestUtil {
     public static final String EMAIL_DESC_BOB = " " + PREFIX_EMAIL + VALID_EMAIL_BOB;
     public static final String ADDRESS_DESC_AMY = " " + PREFIX_ADDRESS + VALID_ADDRESS_AMY;
     public static final String ADDRESS_DESC_BOB = " " + PREFIX_ADDRESS + VALID_ADDRESS_BOB;
-    public static final String TAG_DESC_FRIEND = " " + PREFIX_TAG + VALID_TAG_FRIEND;
-    public static final String TAG_DESC_HUSBAND = " " + PREFIX_TAG + VALID_TAG_HUSBAND;
+    public static final String DAY_DESC_AMY = " " + PREFIX_DAY + VALID_DAY_AMY;
+    public static final String DAY_DESC_BOB = " " + PREFIX_DAY + VALID_DAY_BOB;
+    public static final String START_TIME_DESC_AMY = " " + PREFIX_START + VALID_START_TIME_AMY;
+    public static final String START_TIME_DESC_BOB = " " + PREFIX_START + VALID_START_TIME_BOB;
+    public static final String END_TIME_DESC_AMY = " " + PREFIX_END + VALID_END_TIME_AMY;
+    public static final String END_TIME_DESC_BOB = " " + PREFIX_END + VALID_END_TIME_BOB;
+    public static final String RATE_DESC_AMY = " " + PREFIX_RATE + VALID_RATE_AMY;
+    public static final String RATE_DESC_BOB = " " + PREFIX_RATE + VALID_RATE_BOB;
+    public static final String TAG_DESC_MATH = " " + PREFIX_TAG + VALID_TAG_MATH;
+    public static final String TAG_DESC_PHYSICS = " " + PREFIX_TAG + VALID_TAG_PHYSICS;
+
+    public static final boolean VALID_IS_PAID_AMY = true;
+    public static final boolean VALID_IS_PAID_BOB = false;
 
     public static final String INVALID_NAME_DESC = " " + PREFIX_NAME + "James&"; // '&' not allowed in names
     public static final String INVALID_PHONE_DESC = " " + PREFIX_PHONE + "911a"; // 'a' not allowed in phones
     public static final String INVALID_EMAIL_DESC = " " + PREFIX_EMAIL + "bob!yahoo"; // missing '@' symbol
     public static final String INVALID_ADDRESS_DESC = " " + PREFIX_ADDRESS; // empty string not allowed for addresses
-    public static final String INVALID_TAG_DESC = " " + PREFIX_TAG + "hubby*"; // '*' not allowed in tags
+    public static final String INVALID_TAG_DESC =
+            " " + PREFIX_TAG + "sandronecolumbinagenshinimpact"; // exceeds 20 characters
+    public static final String INVALID_DAY_DESC = " " + PREFIX_DAY + "Funday"; // not a valid day of the week
+    public static final String INVALID_START_TIME_DESC = " " + PREFIX_START + "3 pm"; // not in HH:mm format
+    public static final String INVALID_END_TIME_DESC = " " + PREFIX_END + "25:00"; // not a valid time
+    public static final String INVALID_RATE_DESC = " " + PREFIX_RATE + "-0"; // tuition rate cannot be negative
 
     public static final String PREAMBLE_WHITESPACE = "\t  \r  \n";
     public static final String PREAMBLE_NON_EMPTY = "NonEmptyPreamble";
@@ -63,10 +90,14 @@ public class CommandTestUtil {
     static {
         DESC_AMY = new EditPersonDescriptorBuilder().withName(VALID_NAME_AMY)
                 .withPhone(VALID_PHONE_AMY).withEmail(VALID_EMAIL_AMY).withAddress(VALID_ADDRESS_AMY)
-                .withTags(VALID_TAG_FRIEND).build();
+                .withDay(VALID_DAY_AMY).withStartTime(VALID_START_TIME_AMY).withEndTime(VALID_END_TIME_AMY)
+                .withIsPaid(VALID_IS_PAID_AMY).withRate(VALID_RATE_AMY)
+                .withTags(VALID_TAG_MATH).build();
         DESC_BOB = new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB)
                 .withPhone(VALID_PHONE_BOB).withEmail(VALID_EMAIL_BOB).withAddress(VALID_ADDRESS_BOB)
-                .withTags(VALID_TAG_HUSBAND, VALID_TAG_FRIEND).build();
+                .withDay(VALID_DAY_BOB).withStartTime(VALID_START_TIME_BOB).withEndTime(VALID_END_TIME_BOB)
+                .withRate(VALID_RATE_AMY).withIsPaid(VALID_IS_PAID_BOB)
+                .withTags(VALID_TAG_PHYSICS, VALID_TAG_MATH).build();
     }
 
     /**

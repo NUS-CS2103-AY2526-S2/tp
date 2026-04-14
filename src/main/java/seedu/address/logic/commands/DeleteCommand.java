@@ -1,48 +1,46 @@
 package seedu.address.logic.commands;
 
-import static java.util.Objects.requireNonNull;
-
 import java.util.List;
+import java.util.Objects;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.ToStringBuilder;
-import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
 import seedu.address.model.person.Person;
 
 /**
- * Deletes a person identified using it's displayed index from the address book.
+ * Deletes one or more persons identified using their displayed indices from the address book.
  */
-public class DeleteCommand extends Command {
+public class DeleteCommand extends BatchCommand {
 
     public static final String COMMAND_WORD = "delete";
 
     public static final String MESSAGE_USAGE = COMMAND_WORD
-            + ": Deletes the person identified by the index number used in the displayed person list.\n"
-            + "Parameters: INDEX (must be a positive integer)\n"
-            + "Example: " + COMMAND_WORD + " 1";
+            + ": Deletes the student(s) identified by the index number(s) used in the displayed student list.\n"
+            + "Parameters: INDEX [INDEX]... (must be positive integers)\n"
+            + "Example: " + COMMAND_WORD + " 1 2 3";
 
-    public static final String MESSAGE_DELETE_PERSON_SUCCESS = "Deleted Person: %1$s";
+    public static final String MESSAGE_DELETE_SUCCESS = "Deleted %1$d student(s): %2$s";
 
-    private final Index targetIndex;
-
-    public DeleteCommand(Index targetIndex) {
-        this.targetIndex = targetIndex;
+    /**
+     * Creates a DeleteCommand to delete persons at {@code targetIndices}.
+     */
+    public DeleteCommand(List<Index> targetIndices) {
+        super(targetIndices);
     }
 
     @Override
-    public CommandResult execute(Model model) throws CommandException {
-        requireNonNull(model);
-        List<Person> lastShownList = model.getFilteredPersonList();
-
-        if (targetIndex.getZeroBased() >= lastShownList.size()) {
-            throw new CommandException(Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+    protected void executeBatch(List<Person> targetPersons, Model model) throws CommandException {
+        for (Person person : targetPersons) {
+            model.deletePerson(person);
         }
+    }
 
-        Person personToDelete = lastShownList.get(targetIndex.getZeroBased());
-        model.deletePerson(personToDelete);
-        return new CommandResult(String.format(MESSAGE_DELETE_PERSON_SUCCESS, Messages.format(personToDelete)));
+    @Override
+    protected String formatSuccessMessage(List<Person> processedPersons) {
+        return String.format(MESSAGE_DELETE_SUCCESS, processedPersons.size(),
+                joinNamesWithIndices(processedPersons));
     }
 
     @Override
@@ -50,20 +48,22 @@ public class DeleteCommand extends Command {
         if (other == this) {
             return true;
         }
-
-        // instanceof handles nulls
         if (!(other instanceof DeleteCommand)) {
             return false;
         }
-
         DeleteCommand otherDeleteCommand = (DeleteCommand) other;
-        return targetIndex.equals(otherDeleteCommand.targetIndex);
+        return getTargetIndices().equals(otherDeleteCommand.getTargetIndices());
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(getTargetIndices());
     }
 
     @Override
     public String toString() {
         return new ToStringBuilder(this)
-                .add("targetIndex", targetIndex)
+                .add("targetIndices", getTargetIndices())
                 .toString();
     }
 }

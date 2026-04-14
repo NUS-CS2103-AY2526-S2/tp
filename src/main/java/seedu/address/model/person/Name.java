@@ -10,14 +10,20 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
 public class Name {
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Names should only contain alphanumeric characters and spaces, and it should not be blank";
+            "Names should contain only English characters, with words separated by a single space, "
+                    + "e.g. 'Tan Ah Kow'. "
+                    + "Names may also contain apostrophes, hyphens, and periods, "
+                    + "e.g. 'O'Brien' or 'Mary-Jane'. "
+                    + "Names must not start or end with a space, "
+                    + "and must not contain consecutive spaces.";
 
     /*
-     * The first character of the address must not be a whitespace,
-     * otherwise " " (a blank string) becomes a valid input.
+     * 1. Must start with a letter: [a-zA-Z]
+     * 2. Letters may be followed by apostrophes, hyphens, or periods: [a-zA-Z'.\\-]
+     * 3. Words can be separated by a single space:
+     * 4. This ensures no consecutive spaces or slashes and no trailing spaces or slashes.
      */
-    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
-
+    public static final String VALIDATION_REGEX = "^[a-zA-Z][a-zA-Z'.\\-]*(\\s[a-zA-Z][a-zA-Z'.\\-]*)*$";
     public final String fullName;
 
     /**
@@ -26,6 +32,7 @@ public class Name {
      * @param name A valid name.
      */
     public Name(String name) {
+        name = name.trim();
         requireNonNull(name);
         checkArgument(isValidName(name), MESSAGE_CONSTRAINTS);
         fullName = name;
@@ -42,6 +49,17 @@ public class Name {
     @Override
     public String toString() {
         return fullName;
+    }
+
+    /**
+     * Returns true if two names are the same (case-insensitive)
+     */
+    public boolean isSameName(Name otherName) {
+        if (otherName == this) {
+            return true;
+        }
+
+        return this.fullName.equalsIgnoreCase(otherName.fullName);
     }
 
     @Override

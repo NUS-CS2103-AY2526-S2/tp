@@ -14,17 +14,22 @@ import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.commands.AddCommand;
+import seedu.address.logic.commands.AddTagCommand;
 import seedu.address.logic.commands.ClearCommand;
 import seedu.address.logic.commands.DeleteCommand;
+import seedu.address.logic.commands.DeleteTagCommand;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.logic.commands.ExitCommand;
 import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.MarkCommand;
+import seedu.address.logic.commands.UnmarkCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
 import seedu.address.model.person.Person;
+import seedu.address.model.tag.Tag;
 import seedu.address.testutil.EditPersonDescriptorBuilder;
 import seedu.address.testutil.PersonBuilder;
 import seedu.address.testutil.PersonUtil;
@@ -41,17 +46,60 @@ public class AddressBookParserTest {
     }
 
     @Test
-    public void parseCommand_clear() throws Exception {
-        assertTrue(parser.parseCommand(ClearCommand.COMMAND_WORD) instanceof ClearCommand);
-        assertTrue(parser.parseCommand(ClearCommand.COMMAND_WORD + " 3") instanceof ClearCommand);
+    public void parseCommand_clear_returnsPrompt() throws Exception {
+        ClearCommand command = (ClearCommand) parser.parseCommand(ClearCommand.COMMAND_WORD);
+        assertEquals(new ClearCommand(ClearCommand.ClearState.PROMPT), command);
+    }
+
+    @Test
+    public void parseCommand_clearThenY_returnsConfirmed() throws Exception {
+        parser.parseCommand(ClearCommand.COMMAND_WORD);
+        ClearCommand command = (ClearCommand) parser.parseCommand("y");
+        assertEquals(new ClearCommand(ClearCommand.ClearState.CONFIRMED), command);
+    }
+
+    @Test
+    public void parseCommand_clearThenUpperY_returnsConfirmed() throws Exception {
+        parser.parseCommand(ClearCommand.COMMAND_WORD);
+        ClearCommand command = (ClearCommand) parser.parseCommand("Y");
+        assertEquals(new ClearCommand(ClearCommand.ClearState.CONFIRMED), command);
+    }
+
+    @Test
+    public void parseCommand_clearThenN_returnsAborted() throws Exception {
+        parser.parseCommand(ClearCommand.COMMAND_WORD);
+        ClearCommand command = (ClearCommand) parser.parseCommand("n");
+        assertEquals(new ClearCommand(ClearCommand.ClearState.ABORTED), command);
+    }
+
+    @Test
+    public void parseCommand_clearThenUpperN_returnsAborted() throws Exception {
+        parser.parseCommand(ClearCommand.COMMAND_WORD);
+        ClearCommand command = (ClearCommand) parser.parseCommand("N");
+        assertEquals(new ClearCommand(ClearCommand.ClearState.ABORTED), command);
+    }
+
+    @Test
+    public void parseCommand_clearThenInvalidInput_returnsAborted() throws Exception {
+        parser.parseCommand(ClearCommand.COMMAND_WORD);
+        ClearCommand command = (ClearCommand) parser.parseCommand("maybe");
+        assertEquals(new ClearCommand(ClearCommand.ClearState.ABORTED), command);
+    }
+
+    @Test
+    public void parseCommand_clearConfirmWithoutClear_throwsParseException() {
+        // bypass attempt — should fail as unknown command
+        assertThrows(ParseException.class, MESSAGE_UNKNOWN_COMMAND, () ->
+                parser.parseCommand("confirm clear"));
     }
 
     @Test
     public void parseCommand_delete() throws Exception {
         DeleteCommand command = (DeleteCommand) parser.parseCommand(
                 DeleteCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
-        assertEquals(new DeleteCommand(INDEX_FIRST_PERSON), command);
+        assertEquals(new DeleteCommand(List.of(INDEX_FIRST_PERSON)), command);
     }
+
 
     @Test
     public void parseCommand_edit() throws Exception {
@@ -86,6 +134,31 @@ public class AddressBookParserTest {
     public void parseCommand_list() throws Exception {
         assertTrue(parser.parseCommand(ListCommand.COMMAND_WORD) instanceof ListCommand);
         assertTrue(parser.parseCommand(ListCommand.COMMAND_WORD + " 3") instanceof ListCommand);
+    }
+
+    @Test
+    public void parseCommand_mark() throws Exception {
+        MarkCommand command = (MarkCommand) parser.parseCommand(
+                MarkCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
+        assertEquals(new MarkCommand(List.of(INDEX_FIRST_PERSON)), command);
+    }
+
+    @Test
+    public void parseCommand_unmark() throws Exception {
+        UnmarkCommand command = (UnmarkCommand) parser.parseCommand(
+                UnmarkCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
+        assertEquals(new UnmarkCommand(List.of(INDEX_FIRST_PERSON)), command);
+    }
+
+    @Test
+    public void parseCommand_tag() throws Exception {
+        AddTagCommand addTagCommand = (AddTagCommand) parser.parseCommand("tag add 1 t/friends");
+        assertEquals(new AddTagCommand(List.of(INDEX_FIRST_PERSON), java.util.Set.of(new Tag("friends"))),
+                addTagCommand);
+
+        DeleteTagCommand deleteTagCommand = (DeleteTagCommand) parser.parseCommand("tag delete 1 t/friends");
+        assertEquals(new DeleteTagCommand(List.of(INDEX_FIRST_PERSON), java.util.Set.of(new Tag("friends"))),
+                deleteTagCommand);
     }
 
     @Test
