@@ -21,12 +21,16 @@ import seedu.address.model.ModelManager;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
 import seedu.address.model.UserPrefs;
-import seedu.address.model.util.SampleDataUtil;
+import seedu.address.model.task.MaintenanceTaskList;
+import seedu.address.model.util.SampleContractorDataUtil;
+import seedu.address.model.util.SampleTaskDataUtil;
 import seedu.address.storage.AddressBookStorage;
 import seedu.address.storage.JsonAddressBookStorage;
+import seedu.address.storage.JsonTaskListStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
 import seedu.address.storage.Storage;
 import seedu.address.storage.StorageManager;
+import seedu.address.storage.TaskListStorage;
 import seedu.address.storage.UserPrefsStorage;
 import seedu.address.ui.Ui;
 import seedu.address.ui.UiManager;
@@ -36,7 +40,7 @@ import seedu.address.ui.UiManager;
  */
 public class MainApp extends Application {
 
-    public static final Version VERSION = new Version(0, 2, 2, true);
+    public static final Version VERSION = new Version(1, 6, 0, true);
 
     private static final Logger logger = LogsCenter.getLogger(MainApp.class);
 
@@ -58,7 +62,10 @@ public class MainApp extends Application {
         UserPrefsStorage userPrefsStorage = new JsonUserPrefsStorage(config.getUserPrefsFilePath());
         UserPrefs userPrefs = initPrefs(userPrefsStorage);
         AddressBookStorage addressBookStorage = new JsonAddressBookStorage(userPrefs.getAddressBookFilePath());
-        storage = new StorageManager(addressBookStorage, userPrefsStorage);
+        TaskListStorage taskListStorage = new JsonTaskListStorage(userPrefs.getAddressBookFilePath()
+                                            .resolveSibling("tasklist.json"));
+
+        storage = new StorageManager(addressBookStorage, userPrefsStorage, taskListStorage);
 
         model = initModelManager(storage, userPrefs);
 
@@ -83,14 +90,38 @@ public class MainApp extends Application {
                 logger.info("Creating a new data file " + storage.getAddressBookFilePath()
                         + " populated with a sample AddressBook.");
             }
-            initialData = addressBookOptional.orElseGet(SampleDataUtil::getSampleAddressBook);
+            initialData = addressBookOptional.orElseGet(SampleContractorDataUtil::getSampleAddressBook);
         } catch (DataLoadingException e) {
             logger.warning("Data file at " + storage.getAddressBookFilePath() + " could not be loaded."
                     + " Will be starting with an empty AddressBook.");
             initialData = new AddressBook();
         }
 
-        return new ModelManager(initialData, userPrefs);
+        ModelManager modelManager = new ModelManager(initialData, userPrefs);
+        loadTaskList(storage, modelManager);
+        return modelManager;
+    }
+
+    /**
+     * Loads the saved {@link MaintenanceTaskList} from storage into the given model.
+     * If the file is not found, sample task data is used instead.
+     * If loading fails, the model starts with an empty task list.
+     *
+     * @param storage      The storage component to read from.
+     * @param modelManager The model to populate with loaded tasks.
+     */
+    private void loadTaskList(Storage storage, ModelManager modelManager) {
+        try {
+            Optional<MaintenanceTaskList> taskListOptional = storage.readTaskList();
+            if (!taskListOptional.isPresent()) {
+                logger.info("Creating a new data file " + storage.getTaskListFilePath()
+                        + " populated with a sample task list.");
+            }
+            MaintenanceTaskList initialTaskList = taskListOptional.orElseGet(SampleTaskDataUtil::getSampleTaskList);
+            initialTaskList.getTasks().forEach(modelManager.getMaintenanceTaskList()::addTask);
+        } catch (DataLoadingException e) {
+            logger.warning("Task list data could not be loaded. Starting with an empty task list.");
+        }
     }
 
     private void initLogging(Config config) {

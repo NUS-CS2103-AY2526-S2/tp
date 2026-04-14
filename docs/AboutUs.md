@@ -1,59 +1,59 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Tan Yeong Teng Justin
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/cyprux.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
+[[github](http://github.com/cyprux)]
 [[portfolio](team/johndoe.md)]
 
-* Role: Project Advisor
+- Role: Developer
+- Responsibilities: UI
 
-### Jane Doe
+### Yap Shao Wen
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/yapshaowen.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](https://github.com/yapshaowen)]
+
+* Role: Scheduling and deadline
+
+### Cody
+
+<img src="images/codcod30.png" width="200px">
+
+[[github](http://github.com/codcod30)]
 [[portfolio](team/johndoe.md)]
-
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
 
 * Role: Developer
 * Responsibilities: Data
 
-### Jean Doe
+### Jackson Chia Dong
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/jacksoncddd.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/jacksoncddd)]
 
 * Role: Developer
-* Responsibilities: UI
+
+### Tan Min Zhe
+
+<img src="images/tminzhe.png" width="200px">
+
+[[github](http://github.com/TMinZhe)]
+[[portfolio](team/johndoe.md)]
+
+- Role: Developer
+- Responsibilities: Dev Ops + Threading
+

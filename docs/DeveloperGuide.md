@@ -1,16 +1,31 @@
 ---
-layout: page
-title: Developer Guide
+  layout: default.md
+  title: "Developer Guide"
+  pageNav: 3
 ---
-* Table of Contents
-{:toc}
+
+# EstateContacts Developer Guide
+
+<!-- * Table of Contents -->
+<page-nav-print />
 
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Acknowledgements**
 
-* {list here sources of all reused/adapted ideas, code, documentation, and third-party libraries -- include links to the original source as well}
+This project is adapted from [AddressBook-Level3](https://se-education.org/addressbook-level3/) by the [SE-EDU initiative](https://se-education.org).
 
+EstateContacts relies on the following third-party libraries/frameworks:
+
+* [JavaFX](https://openjfx.io/) for the GUI.
+* [Jackson](https://github.com/FasterXML/jackson) for JSON serialization/deserialization.
+* [JUnit 5](https://junit.org/junit5/) for automated testing.
+
+AI usage:
+- The team also used GitHub Copilot for IDE-assisted autocomplete during development.
+- Google Gemini: Used by Tan Min Zhe for the implementation and troubleshooting of the HistoryCommand,  HistoryCommandParser classes and its test cases.
+- Claude: Used by Tan Yeong Teng Justin for implementation and troubleshooting of persistent storage in maintenance task and addt command.
+- Codex: Used by Chia Dong (Jackson) for implementation and troubleshoot of editt, findc command and general code improvements.
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Setting up, getting started**
@@ -21,14 +36,9 @@ Refer to the guide [_Setting up and getting started_](SettingUp.md).
 
 ## **Design**
 
-<div markdown="span" class="alert alert-primary">
-
-:bulb: **Tip:** The `.puml` files used to create diagrams are in this document `docs/diagrams` folder. Refer to the [_PlantUML Tutorial_ at se-edu/guides](https://se-education.org/guides/tutorials/plantUml.html) to learn how to create and edit diagrams.
-</div>
-
 ### Architecture
 
-<img src="images/ArchitectureDiagram.png" width="280" />
+<puml src="diagrams/ArchitectureDiagram.puml" width="280" />
 
 The ***Architecture Diagram*** given above explains the high-level design of the App.
 
@@ -36,7 +46,7 @@ Given below is a quick overview of main components and how they interact with ea
 
 **Main components of the architecture**
 
-**`Main`** (consisting of classes [`Main`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/Main.java) and [`MainApp`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/MainApp.java)) is in charge of the app launch and shut down.
+**`Main`** (consisting of classes [`Main`](https://github.com/AY2526S2-CS2103-F13-3/tp/blob/master/src/main/java/seedu/address/Main.java) and [`MainApp`](https://github.com/AY2526S2-CS2103-F13-3/tp/blob/master/src/main/java/seedu/address/MainApp.java)) is in charge of the app launch and shut down.
 * At app launch, it initializes the other components in the correct sequence, and connects them up with each other.
 * At shut down, it shuts down the other components and invokes cleanup methods where necessary.
 
@@ -51,9 +61,9 @@ The bulk of the app's work is done by the following four components:
 
 **How the architecture components interact with each other**
 
-The *Sequence Diagram* below shows how the components interact with each other for the scenario where the user issues the command `delete 1`.
+The *Sequence Diagram* below shows how the components interact with each other for the scenario where the user issues the command `delc 1`.
 
-<img src="images/ArchitectureSequenceDiagram.png" width="574" />
+<puml src="diagrams/ArchitectureSequenceDiagram.puml" width="574" />
 
 Each of the four main components (also shown in the diagram above),
 
@@ -62,19 +72,19 @@ Each of the four main components (also shown in the diagram above),
 
 For example, the `Logic` component defines its API in the `Logic.java` interface and implements its functionality using the `LogicManager.java` class which follows the `Logic` interface. Other components interact with a given component through its interface rather than the concrete class (reason: to prevent outside component's being coupled to the implementation of a component), as illustrated in the (partial) class diagram below.
 
-<img src="images/ComponentManagers.png" width="300" />
+<puml src="diagrams/ComponentManagers.puml" width="300" />
 
 The sections below give more details of each component.
 
 ### UI component
 
-The **API** of this component is specified in [`Ui.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/Ui.java)
+The **API** of this component is specified in [`Ui.java`](https://github.com/AY2526S2-CS2103-F13-3/tp/blob/master/src/main/java/seedu/address/ui/Ui.java)
 
-![Structure of the UI Component](images/UiClassDiagram.png)
+<puml src="diagrams/UiClassDiagram.puml" alt="Structure of the UI Component"/>
 
 The UI consists of a `MainWindow` that is made up of parts e.g.`CommandBox`, `ResultDisplay`, `PersonListPanel`, `StatusBarFooter` etc. All these, including the `MainWindow`, inherit from the abstract `UiPart` class which captures the commonalities between classes that represent parts of the visible GUI.
 
-The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/resources/view/MainWindow.fxml)
+The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/AY2526S2-CS2103-F13-3/tp/blob/master/src/main/java/seedu/address/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/AY2526S2-CS2103-F13-3/tp/blob/master/src/main/resources/view/MainWindow.fxml)
 
 The `UI` component,
 
@@ -85,18 +95,20 @@ The `UI` component,
 
 ### Logic component
 
-**API** : [`Logic.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/logic/Logic.java)
+**API** : [`Logic.java`](https://github.com/AY2526S2-CS2103-F13-3/tp/blob/master/src/main/java/seedu/address/logic/Logic.java)
 
 Here's a (partial) class diagram of the `Logic` component:
 
-<img src="images/LogicClassDiagram.png" width="550"/>
+<puml src="diagrams/LogicClassDiagram.puml" width="550"/>
 
-The sequence diagram below illustrates the interactions within the `Logic` component, taking `execute("delete 1")` API call as an example.
+The sequence diagram below illustrates the interactions within the `Logic` component, taking `execute("delc 1")` API call as an example.
 
-![Interactions Inside the Logic Component for the `delete 1` Command](images/DeleteSequenceDiagram.png)
+<puml src="diagrams/DeleteSequenceDiagram.puml" alt="Interactions Inside the Logic Component for the `delete 1` Command" />
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `DeleteCommandParser` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline continues till the end of diagram.
-</div>
+<box type="info" seamless>
+
+**Note:** The lifeline for `DeleteCommandParser` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline continues till the end of diagram.
+</box>
 
 How the `Logic` component works:
 
@@ -108,16 +120,16 @@ How the `Logic` component works:
 
 Here are the other classes in `Logic` (omitted from the class diagram above) that are used for parsing a user command:
 
-<img src="images/ParserClasses.png" width="600"/>
+<puml src="diagrams/ParserClasses.puml" width="600"/>
 
 How the parsing works:
 * When called upon to parse a user command, the `AddressBookParser` class creates an `XYZCommandParser` (`XYZ` is a placeholder for the specific command name e.g., `AddCommandParser`) which uses the other classes shown above to parse the user command and create a `XYZCommand` object (e.g., `AddCommand`) which the `AddressBookParser` returns back as a `Command` object.
 * All `XYZCommandParser` classes (e.g., `AddCommandParser`, `DeleteCommandParser`, ...) inherit from the `Parser` interface so that they can be treated similarly where possible e.g, during testing.
 
 ### Model component
-**API** : [`Model.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/model/Model.java)
+**API** : [`Model.java`](https://github.com/AY2526S2-CS2103-F13-3/tp/blob/master/src/main/java/seedu/address/model/Model.java)
 
-<img src="images/ModelClassDiagram.png" width="450" />
+<puml src="diagrams/ModelClassDiagram.puml" width="450" />
 
 
 The `Model` component,
@@ -127,18 +139,31 @@ The `Model` component,
 * stores a `UserPref` object that represents the user’s preferences. This is exposed to the outside as a `ReadOnlyUserPref` objects.
 * does not depend on any of the other three components (as the `Model` represents data entities of the domain, they should make sense on their own without depending on other components)
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** An alternative (arguably, a more OOP) model is given below. It has a `Tag` list in the `AddressBook`, which `Person` references. This allows `AddressBook` to only require one `Tag` object per unique tag, instead of each `Person` needing their own `Tag` objects.<br>
+<box type="info" seamless>
 
-<img src="images/BetterModelClassDiagram.png" width="450" />
+**Note:** An alternative (arguably, a more OOP) model is given below. It has a `Tag` list in the `AddressBook`, which `Person` references. This allows `AddressBook` to only require one `Tag` object per unique tag, instead of each `Person` needing their own `Tag` objects.<br>
 
-</div>
+<puml src="diagrams/BetterModelClassDiagram.puml" width="450" />
+
+</box>
+
+#### Maintenance Task Model
+
+The following class diagram shows how the `MaintenanceTask` feature is integrated into the Model component:
+
+<puml src="diagrams/MaintenanceTaskClassDiagram.puml" width="260" />
+
+The `MaintenanceTaskList` component,
+* stores all `MaintenanceTask` objects added by the user.
+* each `MaintenanceTask` holds a reference to the contractor's `Tag` set and `Service`, inherited at the time of task creation.
+* is held by `ModelManager` and accessed via the `Model` interface.
 
 
 ### Storage component
 
-**API** : [`Storage.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/storage/Storage.java)
+**API** : [`Storage.java`](https://github.com/AY2526S2-CS2103-F13-3/tp/blob/master/src/main/java/seedu/address/storage/Storage.java)
 
-<img src="images/StorageClassDiagram.png" width="550" />
+<puml src="diagrams/StorageClassDiagram.puml" width="550" />
 
 The `Storage` component,
 * can save both address book data and user preference data in JSON format, and read them back into corresponding objects.
@@ -155,94 +180,41 @@ Classes used by multiple components are in the `seedu.address.commons` package.
 
 This section describes some noteworthy details on how certain features are implemented.
 
-### \[Proposed\] Undo/redo feature
+### Maintenance Task Feature
 
-#### Proposed Implementation
+The maintenance task feature allows estate managers to add, list, and delete maintenance tasks via the `addt`, `listt`, `editt` and `delt` commands.
 
-The proposed undo/redo mechanism is facilitated by `VersionedAddressBook`. It extends `AddressBook` with an undo/redo history, stored internally as an `addressBookStateList` and `currentStatePointer`. Additionally, it implements the following operations:
+#### Implementation
 
-* `VersionedAddressBook#commit()` — Saves the current address book state in its history.
-* `VersionedAddressBook#undo()` — Restores the previous address book state from its history.
-* `VersionedAddressBook#redo()` — Restores a previously undone address book state from its history.
+The following sequence diagram shows how the `addt` command is executed:
 
-These operations are exposed in the `Model` interface as `Model#commitAddressBook()`, `Model#undoAddressBook()` and `Model#redoAddressBook()` respectively.
+<puml src="diagrams/AddtSequenceDiagram.puml" alt="Interactions Inside the Logic Component for the addt Command" />
 
-Given below is an example usage scenario and how the undo/redo mechanism behaves at each step.
+<box type="info" seamless>
 
-Step 1. The user launches the application for the first time. The `VersionedAddressBook` will be initialized with the initial address book state, and the `currentStatePointer` pointing to that single address book state.
+**Note:** The lifeline for `AddtCommandParser` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline continues till the end of diagram.
 
-![UndoRedoState0](images/UndoRedoState0.png)
+</box>
 
-Step 2. The user executes `delete 5` command to delete the 5th person in the address book. The `delete` command calls `Model#commitAddressBook()`, causing the modified state of the address book after the `delete 5` command executes to be saved in the `addressBookStateList`, and the `currentStatePointer` is shifted to the newly inserted address book state.
-
-![UndoRedoState1](images/UndoRedoState1.png)
-
-Step 3. The user executes `add n/David …​` to add a new person. The `add` command also calls `Model#commitAddressBook()`, causing another modified address book state to be saved into the `addressBookStateList`.
-
-![UndoRedoState2](images/UndoRedoState2.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If a command fails its execution, it will not call `Model#commitAddressBook()`, so the address book state will not be saved into the `addressBookStateList`.
-
-</div>
-
-Step 4. The user now decides that adding the person was a mistake, and decides to undo that action by executing the `undo` command. The `undo` command will call `Model#undoAddressBook()`, which will shift the `currentStatePointer` once to the left, pointing it to the previous address book state, and restores the address book to that state.
-
-![UndoRedoState3](images/UndoRedoState3.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index 0, pointing to the initial AddressBook state, then there are no previous AddressBook states to restore. The `undo` command uses `Model#canUndoAddressBook()` to check if this is the case. If so, it will return an error to the user rather
-than attempting to perform the undo.
-
-</div>
-
-The following sequence diagram shows how an undo operation goes through the `Logic` component:
-
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Logic.png)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `UndoCommand` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline reaches the end of diagram.
-
-</div>
-
-Similarly, how an undo operation goes through the `Model` component is shown below:
-
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Model.png)
-
-The `redo` command does the opposite — it calls `Model#redoAddressBook()`, which shifts the `currentStatePointer` once to the right, pointing to the previously undone state, and restores the address book to that state.
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index `addressBookStateList.size() - 1`, pointing to the latest address book state, then there are no undone AddressBook states to restore. The `redo` command uses `Model#canRedoAddressBook()` to check if this is the case. If so, it will return an error to the user rather than attempting to perform the redo.
-
-</div>
-
-Step 5. The user then decides to execute the command `list`. Commands that do not modify the address book, such as `list`, will usually not call `Model#commitAddressBook()`, `Model#undoAddressBook()` or `Model#redoAddressBook()`. Thus, the `addressBookStateList` remains unchanged.
-
-![UndoRedoState4](images/UndoRedoState4.png)
-
-Step 6. The user executes `clear`, which calls `Model#commitAddressBook()`. Since the `currentStatePointer` is not pointing at the end of the `addressBookStateList`, all address book states after the `currentStatePointer` will be purged. Reason: It no longer makes sense to redo the `add n/David …​` command. This is the behavior that most modern desktop applications follow.
-
-![UndoRedoState5](images/UndoRedoState5.png)
-
-The following activity diagram summarizes what happens when a user executes a new command:
-
-<img src="images/CommitActivityDiagram.png" width="250" />
+The `addt` command works as follows:
+1. The user enters `addt f/FACILITY d/DATE c/CONTRACTOR_INDEX`.
+2. `AddressBookParser` creates an `AddtCommandParser` which parses the arguments.
+3. `AddtCommand` is created and executed by `LogicManager`.
+4. `AddtCommand` validates the contractor index against the filtered person list.
+5. The contractor's `Tag` set and `Service` are retrieved from the matched `Person`.
+6. A new `MaintenanceTask` is created and added to the `MaintenanceTaskList` in the `Model`.
 
 #### Design considerations:
 
-**Aspect: How undo & redo executes:**
+**Aspect: Where to store contractor information in the task:**
 
-* **Alternative 1 (current choice):** Saves the entire address book.
-  * Pros: Easy to implement.
-  * Cons: May have performance issues in terms of memory usage.
+* **Alternative 1 (current choice):** Store contractor's `Tag` and `Service` in the task at creation time.
+    * Pros: Task display is self-contained, no need to look up contractor for every display.
+    * Cons: If contractor details change, the task's stored tags/service become outdated.
 
-* **Alternative 2:** Individual command knows how to undo/redo by
-  itself.
-  * Pros: Will use less memory (e.g. for `delete`, just save the person being deleted).
-  * Cons: We must ensure that the implementation of each individual command are correct.
-
-_{more aspects and alternatives to be added}_
-
-### \[Proposed\] Data archiving
-
-_{Explain here how the data archiving feature will be implemented}_
-
+* **Alternative 2:** Store only the contractor index and look up details at display time.
+    * Pros: Always shows the latest contractor details.
+    * Cons: Requires model access at display time; contractor deletion could cause errors.
 
 --------------------------------------------------------------------------------------------------------------------
 
@@ -262,121 +234,498 @@ _{Explain here how the data archiving feature will be implemented}_
 
 **Target user profile**:
 
-* has a need to manage a significant number of contacts
-* prefer desktop apps over other types
-* can type fast
-* prefers typing to mouse interactions
-* is reasonably comfortable using CLI apps
+* condominium estate managers or operations managers
+* manage multiple contractors and vendors
+* need to track maintenance contacts and service providers
+* can type fast and prefer keyboard interaction
 
-**Value proposition**: manage contacts faster than a typical mouse/GUI driven app
+**Value proposition**:
+helps estate managers organise contractor contract details in a searchable desktop
+system, allowing them to retrieve and update contact information fast.
 
 
 ### User stories
 
 Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unlikely to have) - `*`
 
-| Priority | As a …​                                    | I want to …​                     | So that I can…​                                                        |
-| -------- | ------------------------------------------ | ------------------------------ | ---------------------------------------------------------------------- |
-| `* * *`  | new user                                   | see usage instructions         | refer to instructions when I forget how to use the App                 |
-| `* * *`  | user                                       | add a new person               |                                                                        |
-| `* * *`  | user                                       | delete a person                | remove entries that I no longer need                                   |
-| `* * *`  | user                                       | find a person by name          | locate details of persons without having to go through the entire list |
-| `* *`    | user                                       | hide private contact details   | minimize chance of someone else seeing them by accident                |
-| `*`      | user with many persons in the address book | sort persons by name           | locate a person easily                                                 |
+| Priority | As a …​ | I want to …​                          | So that I can…​                                     |
+|----------|---------|---------------------------------------|-----------------------------------------------------|
+| `* * *`  | user    | view a list of contractors            | browse available vendors                            |
+| `* * *`  | user    | add contractor contact details        | store essential contacts in one place               |
+| `* * *`  | user    | search contractors by name or service | find a contractor quickly                           |
+| `* * *`  | user    | delete contractor records             | remove outdated or incorrect contacts               |
+| `* * *`  | user    | add a maintenance task                | track scheduled work                                |
+| `* * *`  | user    | delete a maintenance task             | remove tasks that are no longer required            |
+| `* * *`  | user    | view a list of maintenance tasks      | view all ongoing maintenance issues in the estate   |
+| `* * *`  | user    | mark a maintenance task as complete   | track which tasks have been finished                |
+| `* * *`  | user    | unmark a completed maintenance task   | unmark tasks so that they can be deleted            |
+| `* * *`  | user    | generate a monthly maintenance report | review completed work for the month                 |
+| `* *`    | user    | sort maintenance tasks by date        | see upcoming tasks in chronological order           |
+| `* *`    | user    | tag contractors by service type       | organise contacts by services provided              |
+| `* *`    | user    | edit contractor details               | keep contact information up to date                 |
+| `* *`    | user    | edit maintenance task details         | keep task up to date                                |
 
-*{More to be added}*
+
 
 ### Use cases
 
-(For all use cases below, the **System** is the `AddressBook` and the **Actor** is the `user`, unless specified otherwise)
+(For all use cases below, the **System** is the `EstateContacts` and the **Actor** is the `user`, unless specified otherwise)
 
-**Use case: Delete a person**
+**Use case: Add a contractor contact**
 
 **MSS**
 
-1.  User requests to list persons
-2.  AddressBook shows a list of persons
-3.  User requests to delete a specific person in the list
-4.  AddressBook deletes the person
+1. User requests to add a new contact.
+2. EstateContacts prompts for the contact details.
+3. User provides the contractor's details.
+4. EstateContacts adds the contact to the system.
 
-    Use case ends.
+   Use case ends.
+
+**Current duplicate contractor rule**
+* A contractor is considered a duplicate if any one of these matches an existing contractor exactly: `NAME`, `PHONE_NUMBER`, or `EMAIL`.
+* `NAME` matching is case-sensitive and spacing-sensitive.
+* `ADDRESS`, `SERVICE`, and `TAG` are not used for duplicate detection.
 
 **Extensions**
 
-* 2a. The list is empty.
+* 3a. The provided contact details are invalid.
+
+    * 3a1. EstateContacts identifies the invalid field(s) and displays the expected format.
+
+  Use case resumes at step 2.
+
+* 3b. The provided contact is a duplicate based on the duplicate contractor rule.
+
+    * 3b1. EstateContacts shows a duplicate contractor error.
+
+  Use case resumes at step 2.
+
+
+**Use case: List contractor contacts**
+
+**MSS**
+
+1. User requests to list all contractor contacts.
+2. EstateContacts retrieves all stored contractor contacts.
+3. EstateContacts displays the contractor list.
+
+   Use case ends.
+
+**Extensions**
+
+* 2a. There are no contractor contacts found.
+
+    * 2a1. EstateContacts informs the user that no contractor contacts exist.
 
   Use case ends.
 
-* 3a. The given index is invalid.
 
-    * 3a1. AddressBook shows an error message.
+**Use case: Delete a contractor contact**
 
-      Use case resumes at step 2.
+**MSS**
 
-*{More to be added}*
+1. User requests to list all contractor contacts.
+2. EstateContacts displays contractor contacts with indices.
+3. User requests to delete a contractor using an index.
+4. EstateContacts deletes the selected contractor contact.
+5. EstateContacts preserves the contractor's details in related maintenance tasks.
+
+   Use case ends.
+
+**Extensions**
+
+* 3a. The provided index is invalid.
+
+    * 3a1. EstateContacts informs the user that the index must be a positive integer within the displayed contractor list range.
+
+  Use case resumes at step 2.
+
+
+**Use case: Find contractor contacts**
+
+**MSS**
+
+1. User requests to find contractor contacts by name or service.
+2. User provides search keyword(s).
+3. EstateContacts filters contractor contacts matching the query.
+4. EstateContacts displays matching contractor contacts.
+
+   Use case ends.
+
+**Extensions**
+
+* 2a. The provided query format is invalid.
+
+    * 2a1. EstateContacts informs the user that at least one supported prefix is required.
+
+  Use case resumes at step 1.
+
+* 3a. No contractor contacts match the query.
+
+    * 3a1. EstateContacts informs the user that no matching contractors were found.
+
+  Use case ends.
+
+
+**Use case: Edit a contractor contact**
+
+**MSS**
+
+1. User requests to list all contractor contacts.
+2. EstateContacts displays contractor contacts with indices.
+3. User requests to edit a contractor contact by providing an index and updated field values.
+4. EstateContacts validates the index and updated fields.
+5. EstateContacts updates the contractor contact.
+6. EstateContacts displays the updated contractor details.
+
+   Use case ends.
+
+**Extensions**
+
+* 3a. The provided index is invalid.
+
+    * 3a1. EstateContacts informs the user that the index must be a positive integer within the displayed contractor contact list range.
+
+  Use case resumes at step 2.
+
+* 3b. One or more updated fields are invalid.
+
+    * 3b1. EstateContacts identifies the invalid field(s) and displays the expected format.
+
+  Use case resumes at step 3.
+
+* 3c. No fields are provided for update.
+
+    * 3c1. EstateContacts informs the user that at least one editable field must be provided.
+
+  Use case resumes at step 3.
+
+
+**Use case: Add a maintenance task**
+
+**MSS**
+
+1. User requests to add a maintenance task with facility, date, and contractor index.
+2. EstateContacts validates the contractor index against the contractor list.
+3. EstateContacts creates the maintenance task and links contractor details.
+4. EstateContacts adds the task to the maintenance task list.
+
+   Use case ends.
+
+**Extensions**
+
+* 1a. Task input format is invalid.
+
+    * 1a1. EstateContacts identifies the invalid field and displays the expected format.
+
+  Use case resumes at step 1.
+
+* 2a. The contractor index is invalid.
+
+    * 2a1. EstateContacts informs the user that contractor index must reference an existing contractor index from the current contractor list.
+
+  Use case resumes at step 1.
+
+* 3a. A duplicate maintenance task already exists.
+
+    * 3a1. EstateContacts informs the user that a task with the same facility and date already exists for that contractor, and the task is not added.
+
+  Use case ends.
+
+
+**Use case: List maintenance tasks**
+
+**MSS**
+
+1. User requests to view maintenance tasks.
+2. EstateContacts retrieves all stored maintenance tasks.
+3. EstateContacts displays the list of maintenance tasks.
+
+   Use case ends.
+
+**Extensions**
+
+* 2a. There are no maintenance tasks found.
+
+    * 2a1. EstateContacts informs the user that no tasks exist.
+
+  Use case ends.
+
+
+**Use case: Edit a maintenance task**
+
+**MSS**
+
+1. User requests to list all maintenance tasks.
+2. EstateContacts displays maintenance tasks with indices.
+3. User requests to edit a maintenance task by providing an index and updated field values.
+4. EstateContacts validates the index and updated fields.
+5. EstateContacts updates the maintenance task.
+6. EstateContacts displays the updated task details.
+
+   Use case ends.
+
+**Extensions**
+
+* 3a. The provided index is invalid.
+
+    * 3a1. EstateContacts informs the user that the index must be a positive integer within the displayed maintenance task list range.
+
+  Use case resumes at step 2.
+
+* 3b. One or more updated fields are invalid.
+
+    * 3b1. EstateContacts identifies the invalid field(s) and displays the expected format.
+
+  Use case resumes at step 3.
+
+* 3c. No fields are provided for update.
+
+    * 3c1. EstateContacts informs the user that at least one editable field must be provided.
+
+  Use case resumes at step 3.
+
+
+**Use case: Delete a maintenance task**
+
+**MSS**
+
+1. User requests to list maintenance tasks.
+2. EstateContacts displays maintenance tasks with indices.
+3. User requests to delete a task by index.
+4. EstateContacts deletes the selected maintenance task.
+
+   Use case ends.
+
+**Extensions**
+
+* 3a. The task index is invalid.
+
+    * 3a1. EstateContacts informs the user that the index must be a positive integer within the displayed maintenance task list range.
+
+  Use case resumes at step 2.
+
+* 4a. The selected task is already marked as done.
+
+    * 4a1. EstateContacts rejects the deletion and informs the user that completed tasks cannot be deleted.
+
+  Use case ends.
+
+
+**Use case: Mark a maintenance task as done**
+
+**MSS**
+
+1. User requests to mark a maintenance task as done.
+2. EstateContacts validates the task index.
+3. EstateContacts updates the task status to done.
+4. EstateContacts displays the updated task list.
+
+   Use case ends.
+
+**Extensions**
+
+* 2a. The task index is invalid.
+
+    * 2a1. EstateContacts informs the user that the index must be a positive integer within the displayed maintenance task list range.
+
+  Use case resumes at step 1.
+
+* 3a. The task is already marked as done.
+
+    * 3a1. EstateContacts sets the task status back to `pending`.
+
+  Use case resumes at step 4.
+
+
+**Use case: View maintenance history by facility**
+
+**MSS**
+
+1. User requests maintenance history for a specific facility.
+2. EstateContacts retrieves matching maintenance task records for that facility.
+3. EstateContacts displays the maintenance history.
+
+   Use case ends.
+
+**Extensions**
+
+* 1a. Facility input format is invalid.
+
+    * 1a1. EstateContacts informs the user that the facility prefix is required and displays the expected format.
+
+  Use case resumes at step 1.
+
+* 2a. No maintenance history exists for the specified facility.
+
+    * 2a1. EstateContacts informs the user that no maintenance records were found for the specified facility name.
+
+  Use case ends.
+
+
+**Use case: Generate a monthly maintenance report**
+
+**MSS**
+
+1. User requests a report for a given month.
+2. EstateContacts validates the month input.
+3. EstateContacts retrieves completed maintenance tasks for that month.
+4. EstateContacts generates and displays the monthly report.
+
+   Use case ends.
+
+**Extensions**
+
+* 2a. The month input is invalid.
+
+    * 2a1. EstateContacts informs the user that month must follow `YYYY-MM` format and displays the expected format.
+
+  Use case resumes at step 1.
+
+* 3a. No completed maintenance tasks are found for the selected month.
+
+    * 3a1. EstateContacts informs the user that no completed tasks were found.
+
+  Use case ends.
+
 
 ### Non-Functional Requirements
 
-1.  Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
-2.  Should be able to hold up to 1000 persons without a noticeable sluggishness in performance for typical usage.
-3.  A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
+1. The application should work on Windows 10/11, macOS 12+, and Ubuntu 20.04+ with Java 17 installed.
+2. The application should be optimized for keyboard-first usage; all core features should be executable via CLI commands without requiring mouse interaction.
+3. For a dataset of up to 1,000 contractor contacts and 2,000 maintenance tasks, typical commands (`addc`, `findc`, `listt`, `donet`, `report`) should complete within 1 second on a mainstream personal computer.
+4. The application should start up and show the main window within 5 seconds under normal conditions.
+5. The application should persist data locally and remain fully usable without an Internet connection.
+6. The system should save all committed changes to local storage and recover them correctly after application restart.
+7. The system should handle invalid user inputs gracefully by showing clear error messages without crashing.
+8. User data files should be stored in a human-readable format (JSON) so that advanced users can inspect or back up data manually if needed.
 
-*{More to be added}*
 
 ### Glossary
 
 * **Mainstream OS**: Windows, Linux, Unix, MacOS
-* **Private contact detail**: A contact detail that is not meant to be shared with others
-
+* **Contractor Contact**: A service provider such as an electrician, plumber, or a cleaning company.
+* **Estate Manager**: A person responsible for managing the daily operations of a condominium estate.
 --------------------------------------------------------------------------------------------------------------------
 
 ## **Appendix: Instructions for manual testing**
 
 Given below are instructions to test the app manually.
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** These instructions only provide a starting point for testers to work on;
+<box type="info" seamless>
+
+**Note:** These instructions only provide a starting point for testers to work on;
 testers are expected to do more *exploratory* testing.
 
-</div>
+</box>
 
 ### Launch and shutdown
 
 1. Initial launch
-
-   1. Download the jar file and copy into an empty folder
-
-   1. Double-click the jar file Expected: Shows the GUI with a set of sample contacts. The window size may not be optimum.
+    1. Download the JAR file and copy into an empty folder.
+    1. Open a terminal, navigate to the folder, and run `java -jar estatecontacts.jar`.
+    1. Expected: GUI appears with sample data.
 
 1. Saving window preferences
 
-   1. Resize the window to an optimum size. Move the window to a different location. Close the window.
+    1. Resize the window and move it to a different location. Close the window.
+    1. Re-launch the app.
+    1. Expected: The most recent window size and location is retained.
 
-   1. Re-launch the app by double-clicking the jar file.<br>
-       Expected: The most recent window size and location is retained.
 
-1. _{ more test cases …​ }_
+### Managing contractors
 
-### Deleting a person
+1. **Adding a contractor**
+    1. Test case: `addc n/John Doe p/98765432 e/johnd@example.com a/123 Street s/Plumbing`
+    1. Expected: Contractor added successfully with all details shown.
 
-1. Deleting a person while all persons are being shown
+1. **Finding a contractor**
+    1. Test case: `findc n/John`
+    1. Expected: All contractors with "John" in their name are shown.
+    1. Test case: `findc s/Plumbing`
+    1. Expected: All contractors with "Plumbing" as their service are shown.
 
-   1. Prerequisites: List all persons using the `list` command. Multiple persons in the list.
+1. **Deleting a contractor**
+    1. Prerequisites: Run `listc` to see all contractors.
+    1. Test case: `delc 1`
+    1. Expected: First contractor deleted. Associated tasks preserve the contractor's details at the time of task creation.
+    1. Test case: `delc 0`
+    1. Expected: Error message shown. No contractor deleted.
 
-   1. Test case: `delete 1`<br>
-      Expected: First contact is deleted from the list. Details of the deleted contact shown in the status message. Timestamp in the status bar is updated.
+### Managing maintenance tasks
 
-   1. Test case: `delete 0`<br>
-      Expected: No person is deleted. Error details shown in the status message. Status bar remains the same.
+1. **Adding a task**
+    1. Prerequisites: Run `listc` to confirm contractor indices.
+    1. Test case: `addt f/Sports Hall d/2026-12-01 c/1`
+    1. Expected: Task added with contractor name, service and tags shown.
+    1. Test case: `addt f/Sports Hall d/2026-12-01 c/1` (duplicate)
+    1. Expected: Error about duplicate task.
 
-   1. Other incorrect delete commands to try: `delete`, `delete x`, `...` (where x is larger than the list size)<br>
-      Expected: Similar to previous.
+1. **Listing tasks**
+    1. Test case: `listt`
+    1. Expected: All tasks shown with `[PENDING]` or `[DONE]` status.
 
-1. _{ more test cases …​ }_
+1. **Editing a task**
+    1. Prerequisites: Run `listt` to confirm task indices. Ensure task at index 1 is pending.
+    1. Test case: `editt 1 d/2020-01-01` (editing to a past date)
+    1. Expected: Task date updated successfully to the past date without throwing an error.
+
+1. **Marking a task as complete**
+    1. Prerequisites: Add a task first.
+    1. Test case: `donet 1`
+    1. Expected: Task marked as `[DONE]`.
+    1. Test case: `donet 1` again
+    1. Expected: Task reverted back to `[PENDING]`.
+
+1. **Deleting a task**
+    1. Prerequisites: Run `listt` to view all tasks. Identify a `[PENDING]` task and a `[DONE]` task and note their indices.
+    1. Test case: `delt [INDEX]` where `[INDEX]` is the index of a `[PENDING]` task.
+    1. Expected: Task deleted successfully with details shown.
+    1. Test case: `delt [INDEX]` where `[INDEX]` is the index of a `[DONE]` task.
+    1. Expected: Error saying completed tasks cannot be deleted.
+    1. Test case: `delt 0`
+    1. Expected: Error message shown. No task deleted.
+
+1. **View Facility Task**
+    1. Test case: `history f/Sports Hall`
+    1. Expected: List showing all the maintenance history on the specific facility.
+    1. Test case: `history f/Gym` (no matching facility)
+    1. Expected: Message saying no maintenance history found for that facility.
+
+1. **Generating a report**
+    1. Prerequisites: Add tasks, mark some as complete.
+    1. Test case: `report m/2026-12`
+    1. Expected: Report shows completed tasks grouped by contractor.
+    1. Test case: `report m/2025-01` (no tasks)
+    1. Expected: No completed tasks found message.
 
 ### Saving data
 
-1. Dealing with missing/corrupted data files
+1. **Missing data file**
+    1. Delete `data/addressbook.json` and `data/tasklist.json` and restart the app.
+    1. Expected: App starts with sample data.
 
-   1. _{explain how to simulate a missing/corrupted file, and the expected behavior}_
+1. **Corrupted data file**
+    1. Open `data/addressbook.json` and `data/tasklist.json` and add invalid text.
+    1. Restart the app.
+    1. Expected: App starts with empty data files.
 
-1. _{ more test cases …​ }_
+## **Appendix: Planned Enhancements**
+
+Team size: 5
+
+1. **Normalize internal whitespace for contractor-name duplicate checks**
+   Current behavior treats `John Doe` and `John  Doe` as different names. We plan to normalize consecutive spaces to a single space before duplicate detection so these are treated as the same contractor.
+2. **Use case-insensitive contractor-name duplicate checks**
+   Current behavior treats `John Doe`, `john doe`, and `JOHN DOE` as different names. We plan to compare contractor names case-insensitively during duplicate detection.
+3. **Allow same-name contractors when other identity fields differ**
+   Current behavior blocks adding a second contractor when the exact same name already exists, even if phone/email are different. We plan to revise contractor identity so valid same-name contractors can coexist when their contact details differ.
+4. **Support read-only file access for listing operations**
+   Current behavior throws an error if the data files lack write permissions, preventing users from listing contractors and tasks. We plan to allow listing operations to proceed when the application only has read access to files, since viewing data does not require writing to disk. Error messages will only appear when write operations are attempted.
+5. **Expand character support in contractor name field**
+   Current behavior only accepts alphanumeric characters and spaces for contractor name. We plan to support additional symbols such as periods (`.`) and hyphens (`-`) to accommodate names with common punctuation like "Mary-Jane" or "Dr. Smith".
+6. **Enable text selection and copying in result window**
+   Current behavior does not allow users to copy text displayed in the main result window. We plan to implement text selection and copying functionality to improve usability when users need to reference or share command output.
+7. **Add findt command to filter maintenance tasks**
+   Currently, there is no direct way to filter maintenance tasks by specific criteria. We plan to add a `findt` command that allows users to search and filter maintenance tasks by facility name, contractor, status, or date range, similar to the existing `findc` command for contractors.
