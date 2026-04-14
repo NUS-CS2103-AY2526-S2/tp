@@ -1,59 +1,58 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Chong Wei Jun
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/dubbeyou.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/dubbeyou)]
 
-* Role: Project Advisor
+* Role: Code Quality + Testing
+* Responsibilities:  Ensure adherence to coding standards and ensures testing is done properly.
 
-### Jane Doe
+### Clara Ng
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/x3boffing.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/x3boffing)]
+
+* Role: Deliverables and deadlines
+* Responsibilities: Ensure project deliverables are done on time and in the right format.
+
+### Koh Wei Long, Dylan
+
+<img src="images/raisinmoldybread.png" width="200px">
+
+[[github](https://github.com/RaisinMoldyBread)]
 
 * Role: Team Lead
-* Responsibilities: UI
+* Responsibilities: Overall Project coordination
 
-### Johnny Doe
+### Navid Chew
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/nvdchw.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/nvdchw)]
 
-* Role: Developer
-* Responsibilities: Data
+* Role: Documentation + Integration
+* Responsibilities: Responsible for the quality of various project documents. In charge of versioning of the code, maintaining the code repository, integrating various parts of the software to create a whole.
 
-### Jean Doe
 
-<img src="images/johndoe.png" width="200px">
+### LI KEHAN
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+<img src="images/kehan-li2.png" width="200px">
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+[[github](https://github.com/kehan-li2)]
 
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: UI
+* Role: Scheduling and tracking
+* Responsibilities: In charge of defining, assigning and tracking project tasks.

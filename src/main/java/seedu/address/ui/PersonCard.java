@@ -39,7 +39,11 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label email;
     @FXML
+    private Label note;
+    @FXML
     private FlowPane tags;
+    @FXML
+    private Label visitDateTime;
 
     /**
      * Creates a {@code PersonCode} with the given {@code Person} and index to display.
@@ -51,9 +55,25 @@ public class PersonCard extends UiPart<Region> {
         name.setText(person.getName().fullName);
         phone.setText(person.getPhone().value);
         address.setText(person.getAddress().value);
+        note.setText(person.getNote().value);
         email.setText(person.getEmail().value);
+
+        String noteRecord = person.getNote().value;
+        if (noteRecord == null || noteRecord.trim().isEmpty()) {
+            note.setText("--- No Notes Record ---");
+        } else {
+            note.setText(noteRecord);
+        }
+
         person.getTags().stream()
                 .sorted(Comparator.comparing(tag -> tag.tagName))
                 .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+
+        // Set visit date time if present
+        if (person.getVisitDateTime().isPresent()) {
+            visitDateTime.setText("Next Visit: " + person.getVisitDateTime().getDisplayValue());
+        } else {
+            visitDateTime.setText("--- No Visit Date Set ---");
+        }
     }
 }

@@ -13,8 +13,10 @@ import seedu.address.commons.exceptions.IllegalValueException;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
+import seedu.address.model.person.Note;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.VisitDateTime;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -28,7 +30,10 @@ class JsonAdaptedPerson {
     private final String phone;
     private final String email;
     private final String address;
+    private final String note;
     private final List<JsonAdaptedTag> tags = new ArrayList<>();
+    private final String visitDateTime;
+    private final boolean isArchived;
 
     /**
      * Constructs a {@code JsonAdaptedPerson} with the given person details.
@@ -36,14 +41,21 @@ class JsonAdaptedPerson {
     @JsonCreator
     public JsonAdaptedPerson(@JsonProperty("name") String name, @JsonProperty("phone") String phone,
             @JsonProperty("email") String email, @JsonProperty("address") String address,
-            @JsonProperty("tags") List<JsonAdaptedTag> tags) {
+                             @JsonProperty("note") String note, @JsonProperty("tags") List<JsonAdaptedTag> tags,
+                             @JsonProperty("visitDateTime") String visitDateTime,
+                             @JsonProperty("isArchived") Boolean isArchived) {
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
+        this.note = note;
         if (tags != null) {
             this.tags.addAll(tags);
         }
+        this.visitDateTime = visitDateTime;
+        this.isArchived = isArchived != null
+                ? isArchived
+                : false; // default to false if null (Backwards compatibility)
     }
 
     /**
@@ -54,9 +66,12 @@ class JsonAdaptedPerson {
         phone = source.getPhone().value;
         email = source.getEmail().value;
         address = source.getAddress().value;
+        note = source.getNote().value;
         tags.addAll(source.getTags().stream()
                 .map(JsonAdaptedTag::new)
                 .collect(Collectors.toList()));
+        visitDateTime = source.getVisitDateTime().toString();
+        isArchived = source.isArchived();
     }
 
     /**
@@ -102,8 +117,33 @@ class JsonAdaptedPerson {
         }
         final Address modelAddress = new Address(address);
 
+        // Ensures backwards compatibility for old application version
+        final Note modelNote;
+        if (note == null) {
+            modelNote = new Note(""); // default value
+        } else {
+            if (!Note.isValidNote(note)) {
+                throw new IllegalValueException(Note.MESSAGE_CONSTRAINTS);
+            }
+            modelNote = new Note(note);
+        }
+
+        // Handle optional visitDateTime field
+        final VisitDateTime modelVisitDateTime;
+        if (visitDateTime == null || visitDateTime.trim().isEmpty()) {
+            modelVisitDateTime = new VisitDateTime();
+        } else {
+            try {
+                modelVisitDateTime = new VisitDateTime(visitDateTime.trim());
+            } catch (IllegalArgumentException e) {
+                throw new IllegalValueException(VisitDateTime.MESSAGE_CONSTRAINTS);
+            }
+        }
+
         final Set<Tag> modelTags = new HashSet<>(personTags);
-        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelTags);
+
+        return new Person(modelName, modelPhone, modelEmail, modelAddress, modelNote, modelTags,
+                modelVisitDateTime, isArchived);
     }
 
 }

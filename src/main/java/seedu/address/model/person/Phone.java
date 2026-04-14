@@ -10,9 +10,22 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
 public class Phone {
 
 
+    public static final int MIN_LENGTH = 3;
+    public static final int MAX_LENGTH = 15;
     public static final String MESSAGE_CONSTRAINTS =
-            "Phone numbers should only contain numbers, and it should be at least 3 digits long";
-    public static final String VALIDATION_REGEX = "\\d{3,}";
+            "Phone numbers should be between " + MIN_LENGTH + " and " + MAX_LENGTH
+                    + " characters, start with a digit or plus (+), contain only digits, plus (+), spaces, or "
+                    + "hyphens (-), and include at least one digit.";
+
+    /*
+     * Regex breakdown:
+     * - (?=.{MIN_LENGTH,MAX_LENGTH}$) : total length must be between MIN_LENGTH and MAX_LENGTH
+     * - (?=.*\\d)                     : must contain at least one digit
+     * - [0-9+]                        : first character must be a digit or plus (+)
+     * - [0-9+ -]{2,MAX_LENGTH - 1}    : remaining characters may be digits, plus, spaces, or hyphens
+     */
+    public static final String VALIDATION_REGEX = "(?=.{" + MIN_LENGTH + "," + MAX_LENGTH
+            + "}$)(?=.*\\d)[0-9+][0-9+ -]{2," + (MAX_LENGTH - 1) + "}";
     public final String value;
 
     /**

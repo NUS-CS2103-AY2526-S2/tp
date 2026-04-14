@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_ADDRESS_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_EMAIL_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_NAME_BOB;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_NOTE_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_PHONE_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
 import static seedu.address.testutil.Assert.assertThrows;
@@ -41,9 +42,9 @@ public class PersonTest {
         editedAlice = new PersonBuilder(ALICE).withName(VALID_NAME_BOB).build();
         assertFalse(ALICE.isSamePerson(editedAlice));
 
-        // name differs in case, all other attributes same -> returns false
+        // name differs in case, all other attributes same -> returns true
         Person editedBob = new PersonBuilder(BOB).withName(VALID_NAME_BOB.toLowerCase()).build();
-        assertFalse(BOB.isSamePerson(editedBob));
+        assertTrue(BOB.isSamePerson(editedBob));
 
         // name has trailing spaces, all other attributes same -> returns false
         String nameWithTrailingSpaces = VALID_NAME_BOB + " ";
@@ -85,15 +86,134 @@ public class PersonTest {
         editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).build();
         assertFalse(ALICE.equals(editedAlice));
 
+        // different note -> returns false
+        editedAlice = new PersonBuilder(ALICE).withNote(VALID_NOTE_BOB).build();
+        assertFalse(ALICE.equals(editedAlice));
+
         // different tags -> returns false
         editedAlice = new PersonBuilder(ALICE).withTags(VALID_TAG_HUSBAND).build();
+        assertFalse(ALICE.equals(editedAlice));
+
+        // different visitDateTime -> returns false
+        editedAlice = new PersonBuilder(ALICE).withVisitDateTime("2026-12-01 14:00").build();
+        assertFalse(ALICE.equals(editedAlice));
+
+        // different isArchived -> returns false
+        editedAlice = new PersonBuilder(ALICE).build();
+        editedAlice.setArchived(true);
         assertFalse(ALICE.equals(editedAlice));
     }
 
     @Test
     public void toStringMethod() {
         String expected = Person.class.getCanonicalName() + "{name=" + ALICE.getName() + ", phone=" + ALICE.getPhone()
-                + ", email=" + ALICE.getEmail() + ", address=" + ALICE.getAddress() + ", tags=" + ALICE.getTags() + "}";
+                + ", email=" + ALICE.getEmail() + ", address=" + ALICE.getAddress()
+                + ", note=" + ALICE.getNote() + ", tags=" + ALICE.getTags()
+                + ", isArchived=" + ALICE.isArchived() + "}";
         assertEquals(expected, ALICE.toString());
+    }
+
+    @Test
+    public void hashCodeMethod() {
+        // same values -> same hash code
+        Person aliceCopy = new PersonBuilder(ALICE).build();
+        assertEquals(ALICE.hashCode(), aliceCopy.hashCode());
+
+        // with visitDateTime -> same values same hash code
+        Person aliceWithVisit = new PersonBuilder(ALICE).withVisitDateTime("2026-12-01 14:00").build();
+        Person aliceWithVisitCopy = new PersonBuilder(ALICE).withVisitDateTime("2026-12-01 14:00").build();
+        assertEquals(aliceWithVisit.hashCode(), aliceWithVisitCopy.hashCode());
+    }
+
+    @Test
+    public void toStringMethod_withVisitDateTime() {
+        Person aliceWithVisitDateTime = new PersonBuilder(ALICE)
+                .withVisitDateTime("2026-12-01 14:00")
+                .build();
+
+        String expected = Person.class.getCanonicalName()
+                + "{name=" + aliceWithVisitDateTime.getName()
+                + ", phone=" + aliceWithVisitDateTime.getPhone()
+                + ", email=" + aliceWithVisitDateTime.getEmail()
+                + ", address=" + aliceWithVisitDateTime.getAddress()
+                + ", note=" + aliceWithVisitDateTime.getNote()
+                + ", tags=" + aliceWithVisitDateTime.getTags()
+                + ", visitDateTime=" + aliceWithVisitDateTime.getVisitDateTime()
+                + ", isArchived=" + aliceWithVisitDateTime.isArchived()
+                + "}";
+
+        assertEquals(expected, aliceWithVisitDateTime.toString());
+    }
+
+    @Test
+    public void constructor_sixArg_defaultsApplied() {
+        Person person = new Person(
+                ALICE.getName(),
+                ALICE.getPhone(),
+                ALICE.getEmail(),
+                ALICE.getAddress(),
+                ALICE.getNote(),
+                ALICE.getTags());
+
+        assertFalse(person.getVisitDateTime().isPresent());
+        assertFalse(person.isArchived());
+    }
+
+    @Test
+    public void constructor_withVisitDateTimeAndArchived() {
+        Person person = new PersonBuilder(ALICE)
+                .withVisitDateTime("2026-12-01 14:00")
+                .build();
+        person.setArchived(true);
+
+        assertTrue(person.getVisitDateTime().isPresent());
+        assertTrue(person.isArchived());
+    }
+
+    @Test
+    public void setArchived() {
+        Person person = new PersonBuilder().build();
+
+        person.setArchived(true);
+        assertTrue(person.isArchived());
+
+        person.setArchived(false);
+        assertFalse(person.isArchived());
+    }
+
+    @Test
+    public void toStringMethod_withoutVisitDateTime() {
+        Person person = new PersonBuilder(ALICE).build();
+
+        String result = person.toString();
+        assertFalse(result.contains("visitDateTime="));
+    }
+
+
+    @Test
+    public void constructor_nullArguments_throwsNullPointerException() {
+        Name validName = ALICE.getName();
+        Phone validPhone = ALICE.getPhone();
+        Email validEmail = ALICE.getEmail();
+        Address validAddress = ALICE.getAddress();
+        Note validNote = ALICE.getNote();
+
+        assertThrows(NullPointerException.class, () ->
+                new Person(null, validPhone, validEmail, validAddress, validNote, ALICE.getTags()));
+
+        assertThrows(NullPointerException.class, () ->
+                new Person(validName, null, validEmail, validAddress, validNote, ALICE.getTags()));
+
+        assertThrows(NullPointerException.class, () ->
+                new Person(validName, validPhone, null, validAddress, validNote, ALICE.getTags()));
+
+        assertThrows(NullPointerException.class, () ->
+                new Person(validName, validPhone, validEmail, null, validNote, ALICE.getTags()));
+
+        assertThrows(NullPointerException.class, () ->
+                new Person(validName, validPhone, validEmail, validAddress, null, ALICE.getTags()));
+
+        assertThrows(NullPointerException.class, () ->
+                new Person(validName, validPhone, validEmail, validAddress, validNote, null));
     }
 }
