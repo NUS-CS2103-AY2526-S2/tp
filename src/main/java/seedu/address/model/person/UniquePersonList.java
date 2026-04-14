@@ -5,6 +5,7 @@ import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -37,10 +38,23 @@ public class UniquePersonList implements Iterable<Person> {
     }
 
     /**
+     * Returns Person in the list with this email (if any).
+     *
+     * @param email to check existence for.
+     * @return Person if the list contains a contact with this email, an empty optional otherwise.
+     */
+    public Optional<Person> findByEmail(Email email) {
+        requireNonNull(email);
+        return internalList.stream()
+                .filter(person -> person.getEmail().equals(email))
+                .findFirst();
+    }
+
+    /**
      * Adds a person to the list.
      * The person must not already exist in the list.
      */
-    public void add(Person toAdd) {
+    public void add(Person toAdd) throws DuplicatePersonException {
         requireNonNull(toAdd);
         if (contains(toAdd)) {
             throw new DuplicatePersonException();
@@ -53,7 +67,7 @@ public class UniquePersonList implements Iterable<Person> {
      * {@code target} must exist in the list.
      * The person identity of {@code editedPerson} must not be the same as another existing person in the list.
      */
-    public void setPerson(Person target, Person editedPerson) {
+    public void setPerson(Person target, Person editedPerson) throws DuplicatePersonException {
         requireAllNonNull(target, editedPerson);
 
         int index = internalList.indexOf(target);
@@ -88,7 +102,7 @@ public class UniquePersonList implements Iterable<Person> {
      * Replaces the contents of this list with {@code persons}.
      * {@code persons} must not contain duplicate persons.
      */
-    public void setPersons(List<Person> persons) {
+    public void setPersons(List<Person> persons) throws DuplicatePersonException {
         requireAllNonNull(persons);
         if (!personsAreUnique(persons)) {
             throw new DuplicatePersonException();

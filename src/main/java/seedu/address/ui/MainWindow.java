@@ -4,16 +4,20 @@ import java.util.logging.Logger;
 
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.control.MenuItem;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
 import javafx.scene.layout.StackPane;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
+import seedu.address.logic.commands.FindCommand;
+import seedu.address.logic.commands.FindProductCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
 
@@ -34,6 +38,7 @@ public class MainWindow extends UiPart<Stage> {
     private PersonListPanel personListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private InventoryListPanel inventoryListPanel;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -49,6 +54,9 @@ public class MainWindow extends UiPart<Stage> {
 
     @FXML
     private StackPane statusbarPlaceholder;
+
+    @FXML
+    private StackPane inventoryListPanelPlaceholder;
 
     /**
      * Creates a {@code MainWindow} with the given {@code Stage} and {@code Logic}.
@@ -82,7 +90,6 @@ public class MainWindow extends UiPart<Stage> {
      */
     private void setAccelerator(MenuItem menuItem, KeyCombination keyCombination) {
         menuItem.setAccelerator(keyCombination);
-
         /*
          * TODO: the code below can be removed once the bug reported here
          * https://bugs.openjdk.java.net/browse/JDK-8131666
@@ -113,25 +120,65 @@ public class MainWindow extends UiPart<Stage> {
         personListPanel = new PersonListPanel(logic.getFilteredPersonList());
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
 
+        inventoryListPanel = new InventoryListPanel(
+                logic.getFilteredProductList(),
+                logic.getFilteredPersonList(),
+                logic.getVendorVault().getPersonList(),
+                logic.getVendorVault().getProductList());
+        inventoryListPanelPlaceholder.getChildren().add(inventoryListPanel.getRoot());
+
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
 
         StatusBarFooter statusBarFooter = new StatusBarFooter(logic.getAddressBookFilePath());
         statusbarPlaceholder.getChildren().add(statusBarFooter.getRoot());
 
-        CommandBox commandBox = new CommandBox(this::executeCommand);
+        CommandBox commandBox = new CommandBox(
+                this::executeCommand,
+                logic::getPrevCommandHistory,
+                logic::getNextCommandHistory);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
     }
 
+    private boolean isWithinScreenBounds(double x, double y, double width, double height) {
+        Rectangle2D windowRectangle = new Rectangle2D(x, y, width, height);
+        for (Screen screen : Screen.getScreens()) {
+            if (screen.getVisualBounds().intersects(windowRectangle)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     /**
-     * Sets the default size based on {@code guiSettings}.
+     * Sets the default size and minimum size based on {@code guiSettings} and sets
+     * to maximized if it is specified in {@code guiSettings}.
      */
     private void setWindowDefaultSize(GuiSettings guiSettings) {
+
+        primaryStage.setMinHeight(GuiSettings.MIN_HEIGHT);
+        primaryStage.setMinWidth(GuiSettings.MIN_WIDTH);
+
+        if (guiSettings.isFullScreen()) {
+            primaryStage.setMaximized(true);
+            return;
+        }
+
         primaryStage.setHeight(guiSettings.getWindowHeight());
         primaryStage.setWidth(guiSettings.getWindowWidth());
         if (guiSettings.getWindowCoordinates() != null) {
-            primaryStage.setX(guiSettings.getWindowCoordinates().getX());
-            primaryStage.setY(guiSettings.getWindowCoordinates().getY());
+
+            double savedX = guiSettings.getWindowCoordinates().getX();
+            double savedY = guiSettings.getWindowCoordinates().getY();
+            double savedW = guiSettings.getWindowWidth();
+            double savedH = guiSettings.getWindowHeight();
+
+            if (isWithinScreenBounds(savedX, savedY, savedW, savedH)) {
+                primaryStage.setX(guiSettings.getWindowCoordinates().getX());
+                primaryStage.setY(guiSettings.getWindowCoordinates().getY());
+            } else {
+                primaryStage.setMaximized(true);
+            }
         }
     }
 
@@ -140,10 +187,13 @@ public class MainWindow extends UiPart<Stage> {
      */
     @FXML
     public void handleHelp() {
-        if (!helpWindow.isShowing()) {
-            helpWindow.show();
-        } else {
+        if (helpWindow.isShowing()) {
+            if (helpWindow.isMinimized()) {
+                helpWindow.restore();
+            }
             helpWindow.focus();
+        } else {
+            helpWindow.show();
         }
     }
 
@@ -176,21 +226,39 @@ public class MainWindow extends UiPart<Stage> {
         try {
             CommandResult commandResult = logic.execute(commandText);
             logger.info("Result: " + commandResult.getFeedbackToUser());
-            resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
 
-            if (commandResult.isShowHelp()) {
-                handleHelp();
-            }
+            String trimmed = commandText.trim().toLowerCase();
+            String commandString = logic.getOriginalCommand(trimmed.split(" ")[0]);
 
-            if (commandResult.isExit()) {
-                handleExit();
-            }
+            boolean isFindProduct = commandString.startsWith(FindProductCommand.COMMAND_WORD);
+            boolean isFind = commandString.startsWith(FindCommand.COMMAND_WORD) && !isFindProduct;
+            inventoryListPanel.setFiltered(isFindProduct || isFind);
+            personListPanel.setFiltered(isFind || isFindProduct);
+
+            handleCommandResultEffects(commandResult);
 
             return commandResult;
         } catch (CommandException | ParseException e) {
             logger.info("An error occurred while executing command: " + commandText);
-            resultDisplay.setFeedbackToUser(e.getMessage());
+            resultDisplay.setFeedbackToUser(e.getMessage(), CommandResult.FEEDBACK_TYPE_ERROR);
             throw e;
         }
+    }
+
+    private void handleCommandResultEffects(CommandResult commandResult) {
+
+        if (commandResult.isShowHelp()) {
+            handleHelp();
+        }
+
+        if (commandResult.isExit()) {
+            handleExit();
+        }
+
+        if (commandResult.isScrollPersonListToBottom()) {
+            personListPanel.scrollToBottom();
+        }
+        resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser(), commandResult.getFeedbackType());
+
     }
 }

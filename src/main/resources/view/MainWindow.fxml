@@ -6,55 +6,108 @@
 <?import javafx.scene.control.Menu?>
 <?import javafx.scene.control.MenuBar?>
 <?import javafx.scene.control.MenuItem?>
-<?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
 
-<fx:root type="javafx.stage.Stage" xmlns="http://javafx.com/javafx/17" xmlns:fx="http://javafx.com/fxml/1"
-         title="Address App" minWidth="450" minHeight="600" onCloseRequest="#handleExit">
-  <icons>
-    <Image url="@/images/address_book_32.png" />
-  </icons>
-  <scene>
-    <Scene>
-      <stylesheets>
-        <URL value="@DarkTheme.css" />
-        <URL value="@Extensions.css" />
-      </stylesheets>
+<fx:root type="javafx.stage.Stage"
+         xmlns="http://javafx.com/javafx/17"
+         xmlns:fx="http://javafx.com/fxml/1"
+         title="VendorVault"
+         minWidth="800"
+         minHeight="600"
+         onCloseRequest="#handleExit">
 
-      <VBox>
-        <MenuBar fx:id="menuBar" VBox.vgrow="NEVER">
-          <Menu mnemonicParsing="false" text="File">
-            <MenuItem mnemonicParsing="false" onAction="#handleExit" text="Exit" />
-          </Menu>
-          <Menu mnemonicParsing="false" text="Help">
-            <MenuItem fx:id="helpMenuItem" mnemonicParsing="false" onAction="#handleHelp" text="Help" />
-          </Menu>
-        </MenuBar>
+    <icons>
+        <Image url="@/images/vendor_vault.png"/>
+    </icons>
 
-        <StackPane VBox.vgrow="NEVER" fx:id="commandBoxPlaceholder" styleClass="pane-with-border">
-          <padding>
-            <Insets top="5" right="10" bottom="5" left="10" />
-          </padding>
-        </StackPane>
+    <scene>
+        <Scene>
 
-        <StackPane VBox.vgrow="NEVER" fx:id="resultDisplayPlaceholder" styleClass="pane-with-border"
-                   minHeight="100" prefHeight="100" maxHeight="100">
-          <padding>
-            <Insets top="5" right="10" bottom="5" left="10" />
-          </padding>
-        </StackPane>
+            <stylesheets>
+                <URL value="@DarkTheme.css"/>
+                <URL value="@Extensions.css"/>
+            </stylesheets>
 
-        <VBox fx:id="personList" styleClass="pane-with-border" minWidth="340" prefWidth="340" VBox.vgrow="ALWAYS">
-          <padding>
-            <Insets top="10" right="10" bottom="10" left="10" />
-          </padding>
-          <StackPane fx:id="personListPanelPlaceholder" VBox.vgrow="ALWAYS"/>
-        </VBox>
+            <VBox>
 
-        <StackPane fx:id="statusbarPlaceholder" VBox.vgrow="NEVER" />
-      </VBox>
-    </Scene>
-  </scene>
+                <HBox alignment="CENTER_LEFT" spacing="5" styleClass="pane-with-border">
+                    <padding>
+                        <Insets top="5" right="5" bottom="0" left="5"/>
+                    </padding>
+
+                    <ImageView fitHeight="24" fitWidth="24" preserveRatio="true">
+                        <image>
+                            <Image url="@/images/vendor_vault.png"/>
+                        </image>
+                    </ImageView>
+
+                    <MenuBar fx:id="menuBar">
+
+                        <Menu text="File">
+                            <MenuItem text="Exit" onAction="#handleExit"/>
+                        </Menu>
+
+                        <Menu text="Help" >
+                            <MenuItem fx:id="helpMenuItem"
+                                      text="Command Summary"
+                                      onAction="#handleHelp"/>
+                        </Menu>
+
+                    </MenuBar>
+                </HBox>
+
+                <HBox VBox.vgrow="ALWAYS">
+
+                    <!-- LEFT: contacts — grows equally, protected by minWidth -->
+                    <VBox HBox.hgrow="ALWAYS"
+                          prefWidth="400"
+                          minWidth="350">
+
+                        <StackPane fx:id="commandBoxPlaceholder"
+                                   styleClass="pane-with-border">
+                            <padding>
+                                <Insets top="5" right="10" bottom="5" left="10"/>
+                            </padding>
+                        </StackPane>
+
+                        <StackPane fx:id="resultDisplayPlaceholder"
+                                   styleClass="pane-with-border"
+                                   minHeight="120"
+                                   prefHeight="180"
+                                   maxHeight="220">
+                            <padding>
+                                <Insets top="5" right="10" bottom="5" left="10"/>
+                            </padding>
+                        </StackPane>
+
+                        <StackPane fx:id="personListPanelPlaceholder"
+                                   styleClass="pane-with-border"
+                                   VBox.vgrow="ALWAYS"/>
+
+                    </VBox>
+
+                    <!-- RIGHT: inventory — grows equally, protected by minWidth -->
+                    <VBox HBox.hgrow="ALWAYS"
+                          prefWidth="400"
+                          minWidth="350"
+                          styleClass="pane-with-border">
+
+                        <padding>
+                            <Insets top="10" right="10" bottom="10" left="10"/>
+                        </padding>
+
+                        <StackPane fx:id="inventoryListPanelPlaceholder"
+                                   VBox.vgrow="ALWAYS"/>
+                    </VBox>
+
+                </HBox>
+
+                <StackPane fx:id="statusbarPlaceholder"/>
+            </VBox>
+        </Scene>
+    </scene>
 </fx:root>

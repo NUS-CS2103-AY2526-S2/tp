@@ -6,11 +6,25 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.Arrays;
+import java.util.Locale;
 
 /**
  * Helper functions for handling strings.
  */
 public class StringUtil {
+
+    public static final int WORD_MATCH_SCORE_NO_MATCH = 0;
+    public static final int WORD_MATCH_SCORE_SUBSTRING = 1;
+    public static final int WORD_MATCH_SCORE_PREFIX = 2;
+    public static final int WORD_MATCH_SCORE_EXACT = 3;
+
+    private static final String ERROR_SENTENCE_WORD_EMPTY = "Sentence word parameter cannot be empty";
+    private static final String ERROR_WORD_EMPTY = "Word parameter cannot be empty";
+    private static final String ERROR_SENTENCE_WORD_SINGLE = "Sentence word parameter should be a single word";
+    private static final String ERROR_WORD_SINGLE = "Word parameter should be a single word";
+
+    private static final int DP_OFFSET = 1;
+    private static final int NO_MATCH = 0;
 
     /**
      * Returns true if the {@code sentence} contains the {@code word}.
@@ -36,6 +50,42 @@ public class StringUtil {
 
         return Arrays.stream(wordsInPreppedSentence)
                 .anyMatch(preppedWord::equalsIgnoreCase);
+    }
+
+    /**
+     * Returns a token-level partial match score between {@code sentenceWord} and {@code word}. Ignores case.
+     *
+     * @param sentenceWord cannot be null, cannot be empty, must be a single word
+     * @param word cannot be null, cannot be empty, must be a single word
+     */
+    public static int getWordPartialMatchScoreIgnoreCase(String sentenceWord, String word) {
+        String preppedSentenceWord = normalizeSingleWord(sentenceWord, ERROR_SENTENCE_WORD_EMPTY,
+                ERROR_SENTENCE_WORD_SINGLE);
+        String preppedWord = normalizeSingleWord(word, ERROR_WORD_EMPTY, ERROR_WORD_SINGLE);
+
+        String sentenceWordLower = preppedSentenceWord.toLowerCase(Locale.ROOT);
+        String wordLower = preppedWord.toLowerCase(Locale.ROOT);
+
+        if (sentenceWordLower.equals(wordLower)) {
+            return WORD_MATCH_SCORE_EXACT;
+        }
+        if (sentenceWordLower.startsWith(wordLower)) {
+            return WORD_MATCH_SCORE_PREFIX;
+        }
+        if (sentenceWordLower.contains(wordLower)) {
+            return WORD_MATCH_SCORE_SUBSTRING;
+        }
+        return WORD_MATCH_SCORE_NO_MATCH;
+    }
+
+    private static String normalizeSingleWord(String value, String emptyMessage, String singleWordMessage) {
+        requireNonNull(value);
+
+        String preppedValue = value.trim();
+        checkArgument(!preppedValue.isEmpty(), emptyMessage);
+        checkArgument(preppedValue.split("\\s+").length == 1, singleWordMessage);
+
+        return preppedValue;
     }
 
     /**
@@ -65,4 +115,54 @@ public class StringUtil {
             return false;
         }
     }
+
+    /**
+     * Returns true if {@code s} can be parsed as an integer.
+     *
+     */
+    public static boolean isValidInteger(String s) {
+        requireNonNull(s);
+
+        try {
+            int value = Integer.parseInt(s);
+            return true;
+        } catch (NumberFormatException e) {
+            return false;
+        }
+    }
+
+    /**
+     * Returns the length of the longest contiguous substring common to both strings,
+     * ignoring case differences.
+     *
+     * @param a The first string to compare.
+     * @param b The second string to compare.
+     * @return The length of the longest common contiguous substring.
+     */
+    public static int longestContiguousMatch(String a, String b) {
+        String normalizedA = a.toLowerCase();
+        String normalizedB = b.toLowerCase();
+
+        // Two rows is enough because each cell depends only on the row above,
+        int[] previousRow = new int[normalizedB.length() + DP_OFFSET];
+        int[] currentRow = new int[normalizedB.length() + DP_OFFSET];
+
+        int longestMatch = NO_MATCH;
+
+        for (int i = DP_OFFSET; i <= normalizedA.length(); i++) {
+            for (int j = DP_OFFSET; j <= normalizedB.length(); j++) {
+                boolean charsMatch = normalizedA.charAt(i - DP_OFFSET) == normalizedB.charAt(j - DP_OFFSET);
+                currentRow[j] = charsMatch ? previousRow[j - DP_OFFSET] + DP_OFFSET : NO_MATCH;
+                longestMatch = Math.max(longestMatch, currentRow[j]);
+            }
+
+            int[] temp = previousRow;
+            previousRow = currentRow;
+            currentRow = temp;
+            Arrays.fill(currentRow, NO_MATCH);
+        }
+
+        return longestMatch;
+    }
+
 }

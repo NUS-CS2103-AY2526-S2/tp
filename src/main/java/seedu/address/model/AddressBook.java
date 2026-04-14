@@ -2,10 +2,14 @@ package seedu.address.model;
 
 import static java.util.Objects.requireNonNull;
 
+import java.util.Comparator;
 import java.util.List;
+import java.util.Optional;
 
 import javafx.collections.ObservableList;
+import seedu.address.commons.util.StringUtil;
 import seedu.address.commons.util.ToStringBuilder;
+import seedu.address.model.person.Email;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.UniquePersonList;
 
@@ -68,6 +72,14 @@ public class AddressBook implements ReadOnlyAddressBook {
     }
 
     /**
+     * Returns Person if email is found.
+     */
+    public Optional<Person> findByEmail(Email email) {
+        requireNonNull(email);
+        return persons.findByEmail(email);
+    }
+
+    /**
      * Adds a person to the address book.
      * The person must not already exist in the address book.
      */
@@ -92,6 +104,49 @@ public class AddressBook implements ReadOnlyAddressBook {
      */
     public void removePerson(Person key) {
         persons.remove(key);
+    }
+
+    /**
+     * Archives the specified person.
+     */
+    public void archivePerson(Person person) {
+        Person archivedPerson = person.archive();
+        persons.setPerson(person, archivedPerson);
+    }
+
+    /**
+     * Restores the specified archived person.
+     */
+    public void restorePerson(Person person) {
+        Person restoredPerson = person.restore();
+        persons.setPerson(person, restoredPerson);
+    }
+
+    @Override
+    public Optional<Person> findSimilarNameMatch(Person candidate, Person exclude) {
+        return persons.asUnmodifiableObservableList().stream()
+                .filter(p -> !p.equals(exclude))
+                .filter(candidate::isSimilarNameTo)
+                .max(Comparator.comparingInt(p -> StringUtil.longestContiguousMatch(
+                        candidate.getName().fullName, p.getName().fullName)));
+    }
+
+    @Override
+    public Optional<Person> findSimilarPhoneMatch(Person candidate, Person exclude) {
+        return persons.asUnmodifiableObservableList().stream()
+                .filter(p -> !p.equals(exclude))
+                .filter(candidate::isSimilarPhoneTo)
+                .max(Comparator.comparingInt(p -> StringUtil.longestContiguousMatch(
+                        candidate.getPhone().value, p.getPhone().value)));
+    }
+
+    @Override
+    public Optional<Person> findSimilarAddressMatch(Person candidate, Person exclude) {
+        return persons.asUnmodifiableObservableList().stream()
+                .filter(p -> !p.equals(exclude))
+                .filter(candidate::isSimilarAddressTo)
+                .max(Comparator.comparingInt(p -> StringUtil.longestContiguousMatch(
+                        candidate.getAddress().value, p.getAddress().value)));
     }
 
     //// util methods

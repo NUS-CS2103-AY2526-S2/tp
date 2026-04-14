@@ -9,14 +9,17 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  */
 public class Name {
 
-    public static final String MESSAGE_CONSTRAINTS =
-            "Names should only contain alphanumeric characters and spaces, and it should not be blank";
+    public static final String MESSAGE_BLANK =
+            "Name should not be blank.";
+    public static final String MESSAGE_CONSTRAINTS = MESSAGE_BLANK;
+    public static final int MAX_LENGTH = 256;
+    public static final String MESSAGE_LENGTH_CONSTRAINTS =
+            "Name should be at most " + MAX_LENGTH + " characters.";
+    public static final String MESSAGE_WARN =
+            "⚠ Warning: Name contains unusual symbols, is this intentional?";
 
-    /*
-     * The first character of the address must not be a whitespace,
-     * otherwise " " (a blank string) becomes a valid input.
-     */
-    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
+    public static final String WARNING_VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
+    public static final String VALIDATION_REGEX = "[^\\s].{0,255}";
 
     public final String fullName;
 
@@ -35,7 +38,22 @@ public class Name {
      * Returns true if a given string is a valid name.
      */
     public static boolean isValidName(String test) {
+        requireNonNull(test);
+
         return test.matches(VALIDATION_REGEX);
+    }
+
+    /**
+     * Returns true if a given string is a valid name according to stricter validation.
+     * Used for warning users about potential issues with their input.
+     *
+     * @param test the string to test.
+     * @return true if the string is a valid name according to the stronger validation criteria.
+     */
+    public static boolean isValidNameWarn(String test) {
+        requireNonNull(test);
+
+        return test.matches(WARNING_VALIDATION_REGEX);
     }
 
 

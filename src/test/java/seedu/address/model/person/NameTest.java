@@ -24,18 +24,48 @@ public class NameTest {
         // null name
         assertThrows(NullPointerException.class, () -> Name.isValidName(null));
 
-        // invalid name
-        assertFalse(Name.isValidName("")); // empty string
-        assertFalse(Name.isValidName(" ")); // spaces only
-        assertFalse(Name.isValidName("^")); // only non-alphanumeric characters
-        assertFalse(Name.isValidName("peter*")); // contains non-alphanumeric characters
+        // -------------------- INVALID NAME --------------------
+        assertFalse(Name.isValidName(""));
+        assertFalse(Name.isValidName(" "));
 
-        // valid name
-        assertTrue(Name.isValidName("peter jack")); // alphabets only
-        assertTrue(Name.isValidName("12345")); // numbers only
-        assertTrue(Name.isValidName("peter the 2nd")); // alphanumeric characters
-        assertTrue(Name.isValidName("Capital Tan")); // with capital letters
-        assertTrue(Name.isValidName("David Roger Jackson Ray Jr 2nd")); // long names
+        // EP: starts with whitespace
+        assertFalse(Name.isValidName(" leading space"));
+
+        // EP: exceeds max length (257 characters)
+        assertFalse(Name.isValidName("a".repeat(257)));
+
+        // -------------------- VALID NAME --------------------
+        // EP: single character
+        assertTrue(Name.isValidName("a"));
+        // EP: special characters (valid under isValidName)
+        assertTrue(Name.isValidName("peter*"));
+        assertTrue(Name.isValidName("^caret"));
+        // EP: exactly at max length (256 characters)
+        assertTrue(Name.isValidName("a".repeat(256)));
+
+        // -------------------- INVALID NAME, WARNING --------------------
+        // EP: empty string
+        assertFalse(Name.isValidNameWarn(""));
+        // EP: spaces only
+        assertFalse(Name.isValidNameWarn(" "));
+        // EP: only non-alphanumeric characters
+        assertFalse(Name.isValidNameWarn("^"));
+        // EP: contains non-alphanumeric characters
+        assertFalse(Name.isValidNameWarn("peter*"));
+
+        // -------------------- VALID NAME, NO WARNING --------------------
+        // EP: alphabets only
+        assertTrue(Name.isValidNameWarn("peter jack"));
+        // EP: numbers only
+        assertTrue(Name.isValidNameWarn("12345"));
+        // EP: alphanumeric characters
+        assertTrue(Name.isValidNameWarn("peter the 2nd"));
+        // EP: capital letters
+        assertTrue(Name.isValidNameWarn("Capital Tan"));
+        // EP: with numbers
+        assertTrue(Name.isValidNameWarn("David Roger Jackson Ray Jr 2nd"));
+        // EP: single alphanumeric character
+        assertTrue(Name.isValidNameWarn("A"));
     }
 
     @Test

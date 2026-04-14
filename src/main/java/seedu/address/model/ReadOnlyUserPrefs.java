@@ -13,4 +13,9 @@ public interface ReadOnlyUserPrefs {
 
     Path getAddressBookFilePath();
 
+    Path getProductsFilePath();
+
+    Path getAliasFilePath();
+
+    int getDefaultRestockThresholdValue();
 }

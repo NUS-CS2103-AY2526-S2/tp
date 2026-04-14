@@ -1,0 +1,26 @@
+@startuml
+!include style.puml
+skinparam ClassBorderColor MODEL_COLOR
+skinparam ClassBackgroundColor MODEL_COLOR_T1
+skinparam ArrowColor MODEL_COLOR
+
+title Before archive
+
+object "<u>vendorList : UniquePersonList</u>" as list {
+}
+
+object "<u>alice : Person</u>" as alice {
+  name = "Alice"
+  email = alice@example.com
+  isArchived = false
+}
+
+object "<u>bob : Person</u>" as bob {
+  name = "Bob"
+  email = bob@example.com
+  isArchived = false
+}
+
+list --> alice
+list --> bob
+@enduml

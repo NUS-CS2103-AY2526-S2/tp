@@ -1,12 +1,14 @@
 package seedu.address.logic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static seedu.address.logic.Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static seedu.address.logic.Messages.MESSAGE_INVALID_PERSON_DISPLAYED_EMAIL;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
 import static seedu.address.logic.commands.CommandTestUtil.ADDRESS_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.EMAIL_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_EMAIL_AMY;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.AMY;
 
@@ -20,15 +22,21 @@ import org.junit.jupiter.api.io.TempDir;
 
 import seedu.address.logic.commands.AddCommand;
 import seedu.address.logic.commands.CommandResult;
+import seedu.address.logic.commands.DeleteCommand;
 import seedu.address.logic.commands.ListCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.Aliases;
 import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.ReadOnlyAliases;
+import seedu.address.model.ReadOnlyInventory;
 import seedu.address.model.UserPrefs;
 import seedu.address.model.person.Person;
 import seedu.address.storage.JsonAddressBookStorage;
+import seedu.address.storage.JsonAliasStorage;
+import seedu.address.storage.JsonInventoryStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
 import seedu.address.storage.StorageManager;
 import seedu.address.testutil.PersonBuilder;
@@ -36,6 +44,8 @@ import seedu.address.testutil.PersonBuilder;
 public class LogicManagerTest {
     private static final IOException DUMMY_IO_EXCEPTION = new IOException("dummy IO exception");
     private static final IOException DUMMY_AD_EXCEPTION = new AccessDeniedException("dummy access denied exception");
+
+    private static final String DELETE_COMMAND_EXCEPTION = MESSAGE_INVALID_PERSON_DISPLAYED_EMAIL;
 
     @TempDir
     public Path temporaryFolder;
@@ -48,8 +58,36 @@ public class LogicManagerTest {
         JsonAddressBookStorage addressBookStorage =
                 new JsonAddressBookStorage(temporaryFolder.resolve("addressBook.json"));
         JsonUserPrefsStorage userPrefsStorage = new JsonUserPrefsStorage(temporaryFolder.resolve("userPrefs.json"));
-        StorageManager storage = new StorageManager(addressBookStorage, userPrefsStorage);
+        JsonInventoryStorage inventoryStorage = new JsonInventoryStorage(temporaryFolder.resolve("products.json"));
+        JsonAliasStorage aliasStorage = new JsonAliasStorage(temporaryFolder.resolve("alias.json"));
+        StorageManager storage = new StorageManager(addressBookStorage,
+                userPrefsStorage,
+                inventoryStorage,
+                aliasStorage);
         logic = new LogicManager(model, storage);
+    }
+
+    @Test
+    public void getOriginalCommand_knownAlias_returnsOriginalCommand() throws Exception {
+        logic.execute("alias list ls");
+        String result = logic.getOriginalCommand("ls");
+        assertEquals("list", result);
+    }
+
+    @Test
+    public void getOriginalCommand_unknownAlias_returnsInputUnchanged() {
+        String nonAlias = "someRandomCommand";
+        assertEquals(nonAlias, logic.getOriginalCommand(nonAlias));
+    }
+
+    @Test
+    public void getOriginalCommand_originalCommandWithNoAlias_returnsOriginalCommand() {
+        assertEquals(ListCommand.COMMAND_WORD, logic.getOriginalCommand(ListCommand.COMMAND_WORD));
+    }
+
+    @Test
+    public void getOriginalCommand_emptyString_returnsEmptyString() {
+        assertEquals("", logic.getOriginalCommand(""));
     }
 
     @Test
@@ -60,8 +98,8 @@ public class LogicManagerTest {
 
     @Test
     public void execute_commandExecutionError_throwsCommandException() {
-        String deleteCommand = "delete 9";
-        assertCommandException(deleteCommand, MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        String deleteCommand = "delete test@example.com";
+        assertCommandException(deleteCommand, DELETE_COMMAND_EXCEPTION);
     }
 
     @Test
@@ -71,20 +109,64 @@ public class LogicManagerTest {
     }
 
     @Test
-    public void execute_storageThrowsIoException_throwsCommandException() {
-        assertCommandFailureForExceptionFromStorage(DUMMY_IO_EXCEPTION, String.format(
+    public void execute_addressBookStorageThrowsIoException_throwsCommandException() {
+        assertCommandFailureForExceptionFromAddressBookStorage(DUMMY_IO_EXCEPTION, String.format(
                 LogicManager.FILE_OPS_ERROR_FORMAT, DUMMY_IO_EXCEPTION.getMessage()));
     }
 
     @Test
-    public void execute_storageThrowsAdException_throwsCommandException() {
-        assertCommandFailureForExceptionFromStorage(DUMMY_AD_EXCEPTION, String.format(
+    public void execute_addressBookStorageThrowsAdException_throwsCommandException() {
+        assertCommandFailureForExceptionFromAddressBookStorage(DUMMY_AD_EXCEPTION, String.format(
+                LogicManager.FILE_OPS_PERMISSION_ERROR_FORMAT, DUMMY_AD_EXCEPTION.getMessage()));
+    }
+
+    @Test
+    public void execute_inventoryStorageThrowsIoException_throwsCommandException() {
+        assertCommandFailureForExceptionFromInventoryStorage(DUMMY_IO_EXCEPTION, String.format(
+                LogicManager.FILE_OPS_ERROR_FORMAT, DUMMY_IO_EXCEPTION.getMessage()));
+    }
+
+    @Test
+    public void execute_inventoryStorageThrowsAdException_throwsCommandException() {
+        assertCommandFailureForExceptionFromInventoryStorage(DUMMY_AD_EXCEPTION, String.format(
+                LogicManager.FILE_OPS_PERMISSION_ERROR_FORMAT, DUMMY_AD_EXCEPTION.getMessage()));
+    }
+
+    @Test
+    public void execute_aliasStorageThrowsIoException_throwsCommandException() {
+        assertCommandFailureForExceptionFromAliasStorage(DUMMY_IO_EXCEPTION, String.format(
+                LogicManager.FILE_OPS_ERROR_FORMAT, DUMMY_IO_EXCEPTION.getMessage()));
+    }
+
+    @Test
+    public void execute_aliasStorageThrowsAdException_throwsCommandException() {
+        assertCommandFailureForExceptionFromAliasStorage(DUMMY_AD_EXCEPTION, String.format(
                 LogicManager.FILE_OPS_PERMISSION_ERROR_FORMAT, DUMMY_AD_EXCEPTION.getMessage()));
     }
 
     @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredPersonList().remove(0));
+    }
+
+    @Test
+    public void getFilteredProductList_returnsProductList() {
+        assertNotNull(logic.getFilteredProductList());
+    }
+
+    @Test
+    public void execute_pendingConfirmationResponse_notAddedToCommandHistory() throws Exception {
+        String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
+                + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
+        logic.execute(addCommand);
+
+        String deleteCommand = DeleteCommand.COMMAND_WORD + " " + VALID_EMAIL_AMY;
+        logic.execute(deleteCommand);
+        logic.execute("y");
+
+        assertEquals(deleteCommand, logic.getPrevCommandHistory(""));
+        assertEquals(addCommand, logic.getPrevCommandHistory(""));
+        assertEquals(deleteCommand, logic.getNextCommandHistory(""));
     }
 
     /**
@@ -123,7 +205,7 @@ public class LogicManagerTest {
      */
     private void assertCommandFailure(String inputCommand, Class<? extends Throwable> expectedException,
             String expectedMessage) {
-        Model expectedModel = new ModelManager(model.getAddressBook(), new UserPrefs());
+        Model expectedModel = new ModelManager(model.getVendorVault(), new UserPrefs(), new Aliases());
         assertCommandFailure(inputCommand, expectedException, expectedMessage, expectedModel);
     }
 
@@ -146,7 +228,7 @@ public class LogicManagerTest {
      * @param e the exception to be thrown by the Storage component
      * @param expectedMessage the message expected inside exception thrown by the Logic component
      */
-    private void assertCommandFailureForExceptionFromStorage(IOException e, String expectedMessage) {
+    private void assertCommandFailureForExceptionFromAddressBookStorage(IOException e, String expectedMessage) {
         Path prefPath = temporaryFolder.resolve("ExceptionUserPrefs.json");
 
         // Inject LogicManager with an AddressBookStorage that throws the IOException e when saving
@@ -160,7 +242,75 @@ public class LogicManagerTest {
 
         JsonUserPrefsStorage userPrefsStorage =
                 new JsonUserPrefsStorage(temporaryFolder.resolve("ExceptionUserPrefs.json"));
-        StorageManager storage = new StorageManager(addressBookStorage, userPrefsStorage);
+        JsonInventoryStorage inventoryStorage = new JsonInventoryStorage(temporaryFolder.resolve("products.json"));
+        JsonAliasStorage aliasStorage = new JsonAliasStorage(temporaryFolder.resolve("alias.json"));
+        StorageManager storage = new StorageManager(addressBookStorage,
+                userPrefsStorage,
+                inventoryStorage,
+                aliasStorage);
+
+        logic = new LogicManager(model, storage);
+
+        // Triggers the saveAddressBook method by executing an add command
+        String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
+                + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
+        Person expectedPerson = new PersonBuilder(AMY).withTags().build();
+        ModelManager expectedModel = new ModelManager();
+        expectedModel.addPerson(expectedPerson);
+        assertCommandFailure(addCommand, CommandException.class, expectedMessage, expectedModel);
+    }
+
+    private void assertCommandFailureForExceptionFromInventoryStorage(IOException e, String expectedMessage) {
+        Path prefPath = temporaryFolder.resolve("ExceptionUserPrefs.json");
+
+        JsonAddressBookStorage addressBookStorage =
+                new JsonAddressBookStorage(temporaryFolder.resolve("exceptionAddressBookStorage"));
+        JsonUserPrefsStorage userPrefsStorage =
+                new JsonUserPrefsStorage(temporaryFolder.resolve("ExceptionUserPrefs.json"));
+        JsonInventoryStorage inventoryStorage = new JsonInventoryStorage(prefPath) {
+            @Override
+            public void saveInventory(ReadOnlyInventory inventory, Path filePath) throws IOException {
+                throw e;
+            }
+        };
+        JsonAliasStorage aliasStorage = new JsonAliasStorage(temporaryFolder.resolve("alias.json"));
+
+        StorageManager storage = new StorageManager(addressBookStorage,
+                userPrefsStorage,
+                inventoryStorage,
+                aliasStorage);
+
+        logic = new LogicManager(model, storage);
+
+        // Triggers the saveAddressBook method by executing an add command
+        String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
+                + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
+        Person expectedPerson = new PersonBuilder(AMY).withTags().build();
+        ModelManager expectedModel = new ModelManager();
+        expectedModel.addPerson(expectedPerson);
+        assertCommandFailure(addCommand, CommandException.class, expectedMessage, expectedModel);
+    }
+
+    private void assertCommandFailureForExceptionFromAliasStorage(IOException e, String expectedMessage) {
+        Path prefPath = temporaryFolder.resolve("ExceptionUserPrefs.json");
+
+        JsonAddressBookStorage addressBookStorage =
+                new JsonAddressBookStorage(temporaryFolder.resolve("exceptionAddressBookStorage"));
+        JsonUserPrefsStorage userPrefsStorage =
+                new JsonUserPrefsStorage(temporaryFolder.resolve("ExceptionUserPrefs.json"));
+        JsonInventoryStorage inventoryStorage =
+                new JsonInventoryStorage(temporaryFolder.resolve("exceptionInventory.json"));
+        JsonAliasStorage aliasStorage = new JsonAliasStorage(prefPath) {
+            @Override
+            public void saveAliases(ReadOnlyAliases aliases, Path filePath) throws IOException {
+                throw e;
+            }
+        };
+
+        StorageManager storage = new StorageManager(addressBookStorage,
+                userPrefsStorage,
+                inventoryStorage,
+                aliasStorage);
 
         logic = new LogicManager(model, storage);
 

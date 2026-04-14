@@ -9,18 +9,18 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  */
 public class Email {
 
+    public static final String WARNING_VALIDATION_REGEX = "^.{0,256}$";
+    public static final String MESSAGE_BLANK = "Email should not be blank.";
+    public static final String MESSAGE_WARN = "⚠ Warning: Email address is unusually long, is this intentional?";
+    public static final String MESSAGE_DOMAIN_FORMAT_WARN =
+            "⚠ Warning: Email uses a non-standard domain (e.g. user@localhost, without \".\"). Is this intentional?";
+    public static final int MAX_LENGTH = 320;
+    public static final String MESSAGE_LENGTH_CONSTRAINTS = "Email should be at most "
+            + MAX_LENGTH + " characters.";
+    public static final String MESSAGE_CONSTRAINTS = "Email should be a valid format (e.g. user@example.com).";
+    public static final String DOMAIN_SEPARATOR = "@";
+    public static final String DOT_SEPARATOR = ".";
     private static final String SPECIAL_CHARACTERS = "+_.-";
-    public static final String MESSAGE_CONSTRAINTS = "Emails should be of the format local-part@domain "
-            + "and adhere to the following constraints:\n"
-            + "1. The local-part should only contain alphanumeric characters and these special characters, excluding "
-            + "the parentheses, (" + SPECIAL_CHARACTERS + "). The local-part may not start or end with any special "
-            + "characters.\n"
-            + "2. This is followed by a '@' and then a domain name. The domain name is made up of domain labels "
-            + "separated by periods.\n"
-            + "The domain name must:\n"
-            + "    - end with a domain label at least 2 characters long\n"
-            + "    - have each domain label start and end with alphanumeric characters\n"
-            + "    - have each domain label consist of alphanumeric characters, separated only by hyphens, if any.";
     // alphanumeric and special characters
     private static final String ALPHANUMERIC_NO_UNDERSCORE = "[^\\W_]+"; // alphanumeric characters except underscore
     private static final String LOCAL_PART_REGEX = "^" + ALPHANUMERIC_NO_UNDERSCORE + "([" + SPECIAL_CHARACTERS + "]"
@@ -29,7 +29,7 @@ public class Email {
             + "(-" + ALPHANUMERIC_NO_UNDERSCORE + ")*";
     private static final String DOMAIN_LAST_PART_REGEX = "(" + DOMAIN_PART_REGEX + "){2,}$"; // At least two chars
     private static final String DOMAIN_REGEX = "(" + DOMAIN_PART_REGEX + "\\.)*" + DOMAIN_LAST_PART_REGEX;
-    public static final String VALIDATION_REGEX = LOCAL_PART_REGEX + "@" + DOMAIN_REGEX;
+    public static final String VALIDATION_REGEX = LOCAL_PART_REGEX + DOMAIN_SEPARATOR + DOMAIN_REGEX;
 
     public final String value;
 
@@ -41,14 +41,55 @@ public class Email {
     public Email(String email) {
         requireNonNull(email);
         checkArgument(isValidEmail(email), MESSAGE_CONSTRAINTS);
-        value = email;
+        value = email.toLowerCase();
     }
 
     /**
      * Returns if a given string is a valid email.
      */
     public static boolean isValidEmail(String test) {
+        requireNonNull(test);
+
+        if (test.length() > MAX_LENGTH) {
+            return false;
+        }
         return test.matches(VALIDATION_REGEX);
+    }
+
+    /**
+     * Returns true if a given string is a valid email with stronger validation.
+     * Used for warning users about potential issues with their input.
+     *
+     * @param test the string to test.
+     * @return true if the string is a valid email according to the length validation criteria.
+     */
+    public static boolean isValidEmailWarn(String test) {
+        requireNonNull(test);
+
+        return test.matches(WARNING_VALIDATION_REGEX);
+    }
+
+    /**
+     * Returns true if a valid email's domain part (after '@') does not contain a dot.
+     * This may indicate a missing or incomplete domain format.
+     *
+     * @param test the string to test.
+     * @return true if the domain part does not contain a dot.
+     */
+    public static boolean isMissingDomainFormatWarn(String test) {
+        requireNonNull(test);
+
+        int atIndex = test.lastIndexOf(DOMAIN_SEPARATOR);
+        boolean hasNoDomainSeparator = atIndex < 0;
+        boolean hasNoDomainPart = atIndex == test.length() - 1;
+
+        if (hasNoDomainSeparator || hasNoDomainPart) {
+            // No valid domain exists to evaluate, so treat as no warning.
+            return false;
+        }
+
+        String domainPart = test.substring(atIndex + 1);
+        return !domainPart.contains(DOT_SEPARATOR);
     }
 
     @Override

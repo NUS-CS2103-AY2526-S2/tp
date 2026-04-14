@@ -18,6 +18,76 @@ import seedu.address.testutil.PersonBuilder;
 
 public class PersonTest {
 
+    // Phone: shares "123456" overlap to trigger similar phone match
+    private static final String PHONE_VALID_A = "91234567";
+    private static final String PHONE_VALID_NO_OVERLAP = "80000000";
+    private static final String PHONE_VALID_OVERLAP = "00123456";
+
+    // Names: share one word ("Supplies") to trigger similar name match
+    private static final String NAME_SHARED_WORD_A = "Acme Supplies";
+    private static final String NAME_SHARED_WORD_B = "Global Supplies";
+    private static final String NAME_NO_SHARED_WORD = "Tan Ah Kow";
+
+    // Addresses: ADDRESS_PARTIAL is fully contained within ADDRESS_FULL
+    private static final String ADDRESS_FULL = "123 Woodlands Avenue 5";
+    private static final String ADDRESS_PARTIAL = "Woodlands";
+    private static final String ADDRESS_UNRELATED = "99 Tuas Road";
+
+    // -------------------- isSimilarNameTo Tests --------------------
+
+    @Test
+    public void isSimilarNameTo_returnsTrue() {
+        // EP: names share at least one word
+        assertTrue(new PersonBuilder().withName(NAME_SHARED_WORD_A).build()
+                .isSimilarNameTo(new PersonBuilder().withName(NAME_SHARED_WORD_B).build()));
+
+        // EP: identical names
+        assertTrue(new PersonBuilder().withName(NAME_SHARED_WORD_A).build()
+                .isSimilarNameTo(new PersonBuilder().withName(NAME_SHARED_WORD_A).build()));
+    }
+
+    @Test
+    public void isSimilarNameTo_returnsFalse() {
+        // EP: names share no words
+        assertFalse(new PersonBuilder().withName(NAME_SHARED_WORD_A).build()
+                .isSimilarNameTo(new PersonBuilder().withName(NAME_NO_SHARED_WORD).build()));
+    }
+
+    // -------------------- isSimilarAddressTo Tests --------------------
+
+    @Test
+    public void isSimilarAddressTo_returnsTrue() {
+        // EP: one address fully contains the other
+        assertTrue(new PersonBuilder().withAddress(ADDRESS_FULL).build()
+                .isSimilarAddressTo(new PersonBuilder().withAddress(ADDRESS_PARTIAL).build()));
+
+        // EP: identical addresses
+        assertTrue(new PersonBuilder().withAddress(ADDRESS_FULL).build()
+                .isSimilarAddressTo(new PersonBuilder().withAddress(ADDRESS_FULL).build()));
+    }
+
+    @Test
+    public void isSimilarAddressTo_returnsFalse() {
+        // EP: neither address contains the other
+        assertFalse(new PersonBuilder().withAddress(ADDRESS_FULL).build()
+                .isSimilarAddressTo(new PersonBuilder().withAddress(ADDRESS_UNRELATED).build()));
+    }
+
+    // -------------------- isSimilarPhoneTo Tests --------------------
+    @Test
+    public void isSimilarPhoneTo_returnsFalse() {
+        // EP: both valid length but no contiguous digit overlap
+        assertFalse(new PersonBuilder().withPhone(PHONE_VALID_A).build()
+                .isSimilarPhoneTo(new PersonBuilder().withPhone(PHONE_VALID_NO_OVERLAP).build()));
+    }
+
+    @Test
+    public void isSimilarPhoneTo_returnsTrue() {
+        // EP: phones share a contiguous digit sequence of sufficient length
+        assertTrue(new PersonBuilder().withPhone(PHONE_VALID_A).build()
+                .isSimilarPhoneTo(new PersonBuilder().withPhone(PHONE_VALID_OVERLAP).build()));
+    }
+
     @Test
     public void asObservableList_modifyList_throwsUnsupportedOperationException() {
         Person person = new PersonBuilder().build();
@@ -26,29 +96,24 @@ public class PersonTest {
 
     @Test
     public void isSamePerson() {
-        // same object -> returns true
+        // EP: same reference -> true
         assertTrue(ALICE.isSamePerson(ALICE));
 
-        // null -> returns false
+        // EP: same email, all other attributes different -> true (email is the unique identifier)
+        assertTrue(ALICE.isSamePerson(new PersonBuilder(ALICE)
+                .withName(VALID_NAME_BOB)
+                .withPhone(VALID_PHONE_BOB)
+                .withAddress(VALID_ADDRESS_BOB)
+                .withTags(VALID_TAG_HUSBAND)
+                .build()));
+
+        // EP: null -> false
         assertFalse(ALICE.isSamePerson(null));
 
-        // same name, all other attributes different -> returns true
-        Person editedAlice = new PersonBuilder(ALICE).withPhone(VALID_PHONE_BOB).withEmail(VALID_EMAIL_BOB)
-                .withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND).build();
-        assertTrue(ALICE.isSamePerson(editedAlice));
-
-        // different name, all other attributes same -> returns false
-        editedAlice = new PersonBuilder(ALICE).withName(VALID_NAME_BOB).build();
-        assertFalse(ALICE.isSamePerson(editedAlice));
-
-        // name differs in case, all other attributes same -> returns false
-        Person editedBob = new PersonBuilder(BOB).withName(VALID_NAME_BOB.toLowerCase()).build();
-        assertFalse(BOB.isSamePerson(editedBob));
-
-        // name has trailing spaces, all other attributes same -> returns false
-        String nameWithTrailingSpaces = VALID_NAME_BOB + " ";
-        editedBob = new PersonBuilder(BOB).withName(nameWithTrailingSpaces).build();
-        assertFalse(BOB.isSamePerson(editedBob));
+        // EP: different email -> false (even if other fields match)
+        assertFalse(ALICE.isSamePerson(new PersonBuilder(ALICE)
+                .withEmail(VALID_EMAIL_BOB)
+                .build()));
     }
 
     @Test
@@ -92,8 +157,16 @@ public class PersonTest {
 
     @Test
     public void toStringMethod() {
-        String expected = Person.class.getCanonicalName() + "{name=" + ALICE.getName() + ", phone=" + ALICE.getPhone()
-                + ", email=" + ALICE.getEmail() + ", address=" + ALICE.getAddress() + ", tags=" + ALICE.getTags() + "}";
+        String expected = ALICE.getName()
+                + ", Phone: " + ALICE.getPhone()
+                + ", Email: " + ALICE.getEmail()
+                + ", Address: " + ALICE.getAddress();
+
+        if (!ALICE.getTags().isEmpty()) {
+            expected += ", Tags: " + ALICE.getTags();
+        }
+
         assertEquals(expected, ALICE.toString());
     }
+
 }

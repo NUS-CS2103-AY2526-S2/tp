@@ -6,6 +6,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.Label;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import seedu.address.model.person.Person;
 
@@ -45,13 +46,35 @@ public class PersonCard extends UiPart<Region> {
      * Creates a {@code PersonCode} with the given {@code Person} and index to display.
      */
     public PersonCard(Person person, int displayedIndex) {
+        this(person, displayedIndex, false);
+    }
+
+    /**
+     * Creates a {@code PersonCard} with the given {@code Person}, index, and wrap mode.
+     * When {@code wrapDetails} is true, phone/email/address wrap instead of truncating.
+     */
+    public PersonCard(Person person, int displayedIndex, boolean wrapDetails) {
         super(FXML);
         this.person = person;
         id.setText(displayedIndex + ". ");
+        name.setWrapText(true);
+        name.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(name, Priority.ALWAYS);
         name.setText(person.getName().fullName);
         phone.setText(person.getPhone().value);
         address.setText(person.getAddress().value);
         email.setText(person.getEmail().value);
+
+        phone.setWrapText(wrapDetails);
+        email.setWrapText(wrapDetails);
+        address.setWrapText(wrapDetails);
+
+        if (!wrapDetails) {
+            phone.setTextOverrun(javafx.scene.control.OverrunStyle.ELLIPSIS);
+            email.setTextOverrun(javafx.scene.control.OverrunStyle.ELLIPSIS);
+            address.setTextOverrun(javafx.scene.control.OverrunStyle.ELLIPSIS);
+        }
+
         person.getTags().stream()
                 .sorted(Comparator.comparing(tag -> tag.tagName))
                 .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));

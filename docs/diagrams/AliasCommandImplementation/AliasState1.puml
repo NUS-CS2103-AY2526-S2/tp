@@ -1,0 +1,24 @@
+@startuml
+!include ../style.puml
+skinparam ClassBorderColor MODEL_COLOR
+skinparam ClassBackgroundColor MODEL_COLOR_T1
+skinparam ArrowColor MODEL_COLOR
+
+title After command "alias list ls"
+
+object "<u>aliasList:AliasList</u>" as list {
+}
+
+object "<u>ap:Alias</u>" as addproduct {
+}
+
+object "<u>lp:Alias</u>" as listproduct {
+}
+
+object "<u>ls:Alias</u>" as ls {
+}
+
+list --> addproduct
+list --> listproduct
+list --> ls
+@enduml

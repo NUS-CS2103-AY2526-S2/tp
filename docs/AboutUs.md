@@ -1,59 +1,50 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Jolene
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/jolenechong.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[homepage](https://jolenechong.pages.dev/)]
+[[github](https://github.com/jolenechong/)]
+[[portfolio](team/jolenechong.md)]
 
-* Role: Project Advisor
+* Role: Team Lead, Integration
+* Responsibilities: Logic
 
-### Jane Doe
+### Aw Ming Xuan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/icyyolo.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/icyyolo)]
 
-* Role: Team Lead
-* Responsibilities: UI
+* Role: Deliverables and deadlines
+* Responsibilities: Model
 
-### Johnny Doe
+### Le Hua
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/l3hu4l1.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/l3hu4l1)]
 
-* Role: Developer
-* Responsibilities: Data
+* Role: Developer, Testing
+* Responsibilities: Storage
 
-### Jean Doe
+### Shermaine
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/shermainepeh08.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/ShermainePeh08)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
+* Role: Documentation
 * Responsibilities: UI
