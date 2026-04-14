@@ -1,11 +1,13 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.model.person.Person;
+import seedu.address.model.workout.WorkoutLog;
 
 /**
  * The API of the Model component.
@@ -84,4 +86,42 @@ public interface Model {
      * @throws NullPointerException if {@code predicate} is null.
      */
     void updateFilteredPersonList(Predicate<Person> predicate);
+
+    /**
+     * Updates the comparator of the person list to sort by the given {@code comparator}.
+     * @throws NullPointerException if {@code comparator} is null.
+     */
+    void updatePersonListComparator(Comparator<Person> comparator);
+
+    /** Returns the WorkoutLogBook */
+    WorkoutLogBook getWorkoutLogBook();
+
+    /**
+     * Deletes all current logs in the {@code WorkoutLogBook}
+     */
+    void resetLogs();
+
+    /**
+     * Returns true if a workout log with the same identity as {@code log} exists in
+     * the workout log book.
+     */
+    boolean hasLog(WorkoutLog log);
+
+    /**
+     * Adds the given log.
+     * {@code log} must not already exist in the workout log book.
+     */
+    void addLog(WorkoutLog log);
+
+    /**
+     * Returns the most recent {@code WorkoutLog} for the specified
+     * {@code Person}.
+     */
+    WorkoutLog lastLog(Person person);
+
+    /**
+     * Deletes all {@code WorkoutLog} objects for the specified
+     * {@code Person}.
+     */
+    void clearLogs(Person person);
 }

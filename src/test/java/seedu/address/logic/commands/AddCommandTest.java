@@ -10,6 +10,7 @@ import static seedu.address.testutil.TypicalPersons.ALICE;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
@@ -22,7 +23,9 @@ import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
+import seedu.address.model.WorkoutLogBook;
 import seedu.address.model.person.Person;
+import seedu.address.model.workout.WorkoutLog;
 import seedu.address.testutil.PersonBuilder;
 
 public class AddCommandTest {
@@ -49,6 +52,16 @@ public class AddCommandTest {
         Person validPerson = new PersonBuilder().build();
         AddCommand addCommand = new AddCommand(validPerson);
         ModelStub modelStub = new ModelStubWithPerson(validPerson);
+
+        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, () -> addCommand.execute(modelStub));
+    }
+
+    @Test
+    public void execute_duplicatePersonWithRepeatedSpacesInName_throwsCommandException() {
+        Person existingPerson = new PersonBuilder().withName("John Doe").build();
+        Person nearDuplicatePerson = new PersonBuilder().withName("John  Doe").build();
+        AddCommand addCommand = new AddCommand(nearDuplicatePerson);
+        ModelStub modelStub = new ModelStubWithPerson(existingPerson);
 
         assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, () -> addCommand.execute(modelStub));
     }
@@ -155,6 +168,41 @@ public class AddCommandTest {
 
         @Override
         public void updateFilteredPersonList(Predicate<Person> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updatePersonListComparator(Comparator<Person> comparator) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public WorkoutLogBook getWorkoutLogBook() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void resetLogs() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean hasLog(WorkoutLog log) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addLog(WorkoutLog log) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public WorkoutLog lastLog(Person person) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void clearLogs(Person person) {
             throw new AssertionError("This method should not be called.");
         }
     }

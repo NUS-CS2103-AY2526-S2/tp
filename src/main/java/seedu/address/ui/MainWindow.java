@@ -2,9 +2,11 @@ package seedu.address.ui;
 
 import java.util.logging.Logger;
 
+import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
 import javafx.scene.control.MenuItem;
+import javafx.scene.control.SplitPane;
 import javafx.scene.control.TextInputControl;
 import javafx.scene.input.KeyCombination;
 import javafx.scene.input.KeyEvent;
@@ -18,12 +20,14 @@ import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
 
 /**
- * The Main Window. Provides the basic application layout containing
- * a menu bar and space where other JavaFX elements can be placed.
+ * The Main Window. Provides the basic application layout containing a menu bar and space where
+ * other JavaFX elements can be placed.
  */
 public class MainWindow extends UiPart<Stage> {
 
     private static final String FXML = "MainWindow.fxml";
+    private static final boolean IS_COMMAND_INPUT = true;
+    private static final boolean IS_COMMAND_RESULT = false;
 
     private final Logger logger = LogsCenter.getLogger(getClass());
 
@@ -32,6 +36,7 @@ public class MainWindow extends UiPart<Stage> {
 
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
+    private PersonDetailPanel personDetailPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
 
@@ -43,6 +48,15 @@ public class MainWindow extends UiPart<Stage> {
 
     @FXML
     private StackPane personListPanelPlaceholder;
+
+    @FXML
+    private SplitPane mainHorizontalSplitPane;
+
+    @FXML
+    private SplitPane verticalSplitPane;
+
+    @FXML
+    private StackPane personDetailPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -78,6 +92,7 @@ public class MainWindow extends UiPart<Stage> {
 
     /**
      * Sets the accelerator of a MenuItem.
+     *
      * @param keyCombination the KeyCombination value of the accelerator
      */
     private void setAccelerator(MenuItem menuItem, KeyCombination keyCombination) {
@@ -85,18 +100,15 @@ public class MainWindow extends UiPart<Stage> {
 
         /*
          * TODO: the code below can be removed once the bug reported here
-         * https://bugs.openjdk.java.net/browse/JDK-8131666
-         * is fixed in later version of SDK.
+         * https://bugs.openjdk.java.net/browse/JDK-8131666 is fixed in later version of SDK.
          *
-         * According to the bug report, TextInputControl (TextField, TextArea) will
-         * consume function-key events. Because CommandBox contains a TextField, and
-         * ResultDisplay contains a TextArea, thus some accelerators (e.g F1) will
-         * not work when the focus is in them because the key event is consumed by
-         * the TextInputControl(s).
+         * According to the bug report, TextInputControl (TextField, TextArea) will consume
+         * function-key events. Because CommandBox contains a TextField, and ResultDisplay contains
+         * a TextArea, thus some accelerators (e.g F1) will not work when the focus is in them
+         * because the key event is consumed by the TextInputControl(s).
          *
-         * For now, we add following event filter to capture such key events and open
-         * help window purposely so to support accelerators even when focus is
-         * in CommandBox or ResultDisplay.
+         * For now, we add following event filter to capture such key events and open help window
+         * purposely so to support accelerators even when focus is in CommandBox or ResultDisplay.
          */
         getRoot().addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getTarget() instanceof TextInputControl && keyCombination.match(event)) {
@@ -113,6 +125,9 @@ public class MainWindow extends UiPart<Stage> {
         personListPanel = new PersonListPanel(logic.getFilteredPersonList());
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
 
+        personDetailPanel = new PersonDetailPanel();
+        personDetailPanelPlaceholder.getChildren().add(personDetailPanel.getRoot());
+
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
 
@@ -121,6 +136,13 @@ public class MainWindow extends UiPart<Stage> {
 
         CommandBox commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        // Programmatically enforce divider positions after layout to
+        // work around JavaFX resetting dividerPositions on first layout pass.
+        Platform.runLater(() -> {
+            mainHorizontalSplitPane.setDividerPositions(0.35);
+            verticalSplitPane.setDividerPositions(0.7);
+        });
     }
 
     /**
@@ -168,29 +190,56 @@ public class MainWindow extends UiPart<Stage> {
     }
 
     /**
+     * Keeps the detail panel in sync with model updates for the currently viewed person. Clears the
+     * detail panel only when the person no longer exists.
+     */
+    private void refreshDetailViewForCurrentPerson() {
+        if (personDetailPanel == null || personDetailPanel.getCurrentPerson() == null) {
+            return;
+        }
+
+        logic.getAddressBook().getPersonList().stream()
+                .filter(p -> p.isSamePersonId(personDetailPanel.getCurrentPerson())).findFirst()
+                .ifPresentOrElse(personDetailPanel::displayPerson, personDetailPanel::clearPerson);
+    }
+
+    /**
      * Executes the command and returns the result.
      *
      * @see seedu.address.logic.Logic#execute(String)
      */
-    private CommandResult executeCommand(String commandText) throws CommandException, ParseException {
+    private CommandResult executeCommand(String commandText)
+            throws CommandException, ParseException {
+        resultDisplay.setFeedbackToUser(commandText, IS_COMMAND_INPUT);
         try {
             CommandResult commandResult = logic.execute(commandText);
-            logger.info("Result: " + commandResult.getFeedbackToUser());
-            resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
-
-            if (commandResult.isShowHelp()) {
-                handleHelp();
-            }
-
-            if (commandResult.isExit()) {
-                handleExit();
-            }
-
+            handleCommandSuccess(commandResult);
             return commandResult;
         } catch (CommandException | ParseException e) {
-            logger.info("An error occurred while executing command: " + commandText);
-            resultDisplay.setFeedbackToUser(e.getMessage());
+            handleCommandFailure(commandText, e);
             throw e;
         }
+    }
+
+    private void handleCommandSuccess(CommandResult commandResult) {
+        logger.info("Result: " + commandResult.getFeedbackToUser());
+        resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser(), IS_COMMAND_RESULT);
+        if (commandResult.isShowHelp()) {
+            handleHelp();
+        }
+        if (commandResult.isExit()) {
+            handleExit();
+        }
+        if (commandResult.isShowPersonView()) {
+            personDetailPanel.displayPerson(commandResult.getPersonToView());
+            return;
+        }
+        refreshDetailViewForCurrentPerson();
+    }
+
+    private void handleCommandFailure(String commandText, Exception exception) {
+        logger.warning(() -> "Failed to execute command: " + commandText + ". Reason: "
+                + exception.getMessage());
+        resultDisplay.setFeedbackToUser(exception.getMessage(), IS_COMMAND_RESULT);
     }
 }

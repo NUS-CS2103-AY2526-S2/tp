@@ -11,13 +11,16 @@ import seedu.address.model.Model;
 public class ClearCommand extends Command {
 
     public static final String COMMAND_WORD = "clear";
-    public static final String MESSAGE_SUCCESS = "Address book has been cleared!";
-
+    public static final String MESSAGE_SUCCESS = "All client entries and workout logs have been cleared!";
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Clears all client entries"
+            + " and workout logs.\n"
+            + "Example: " + COMMAND_WORD;
 
     @Override
     public CommandResult execute(Model model) {
         requireNonNull(model);
         model.setAddressBook(new AddressBook());
+        model.resetLogs();
         return new CommandResult(MESSAGE_SUCCESS);
     }
 }

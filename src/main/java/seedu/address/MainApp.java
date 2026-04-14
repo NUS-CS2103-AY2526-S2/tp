@@ -21,13 +21,16 @@ import seedu.address.model.ModelManager;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
 import seedu.address.model.UserPrefs;
+import seedu.address.model.WorkoutLogBook;
 import seedu.address.model.util.SampleDataUtil;
 import seedu.address.storage.AddressBookStorage;
 import seedu.address.storage.JsonAddressBookStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
+import seedu.address.storage.JsonWorkoutLogBookStorage;
 import seedu.address.storage.Storage;
 import seedu.address.storage.StorageManager;
 import seedu.address.storage.UserPrefsStorage;
+import seedu.address.storage.WorkoutLogBookStorage;
 import seedu.address.ui.Ui;
 import seedu.address.ui.UiManager;
 
@@ -36,7 +39,7 @@ import seedu.address.ui.UiManager;
  */
 public class MainApp extends Application {
 
-    public static final Version VERSION = new Version(0, 2, 2, true);
+    public static final Version VERSION = new Version(1, 6, 0, true);
 
     private static final Logger logger = LogsCenter.getLogger(MainApp.class);
 
@@ -55,10 +58,14 @@ public class MainApp extends Application {
         config = initConfig(appParameters.getConfigPath());
         initLogging(config);
 
-        UserPrefsStorage userPrefsStorage = new JsonUserPrefsStorage(config.getUserPrefsFilePath());
+        UserPrefsStorage userPrefsStorage =
+                new JsonUserPrefsStorage(config.getUserPrefsFilePath());
         UserPrefs userPrefs = initPrefs(userPrefsStorage);
-        AddressBookStorage addressBookStorage = new JsonAddressBookStorage(userPrefs.getAddressBookFilePath());
-        storage = new StorageManager(addressBookStorage, userPrefsStorage);
+        AddressBookStorage addressBookStorage =
+                new JsonAddressBookStorage(userPrefs.getAddressBookFilePath());
+        WorkoutLogBookStorage workoutLogBookStorage =
+                new JsonWorkoutLogBookStorage(userPrefs.getWorkoutLogBookFilePath());
+        storage = new StorageManager(addressBookStorage, userPrefsStorage, workoutLogBookStorage);
 
         model = initModelManager(storage, userPrefs);
 
@@ -77,9 +84,11 @@ public class MainApp extends Application {
 
         Optional<ReadOnlyAddressBook> addressBookOptional;
         ReadOnlyAddressBook initialData;
+        boolean isAddressBookPresent = true;
         try {
             addressBookOptional = storage.readAddressBook();
             if (!addressBookOptional.isPresent()) {
+                isAddressBookPresent = false;
                 logger.info("Creating a new data file " + storage.getAddressBookFilePath()
                         + " populated with a sample AddressBook.");
             }
@@ -90,7 +99,27 @@ public class MainApp extends Application {
             initialData = new AddressBook();
         }
 
-        return new ModelManager(initialData, userPrefs);
+        Optional<WorkoutLogBook> workoutLogBookOptional;
+        WorkoutLogBook initialLogs;
+        try {
+            workoutLogBookOptional = storage.readWorkoutLogBook();
+            if (!workoutLogBookOptional.isPresent() && !isAddressBookPresent) {
+                logger.info("Creating new workout log file " + storage.getWorkoutLogBookFilePath());
+                initialLogs = SampleDataUtil.getSampleWorkoutLogBook();
+            } else if (!workoutLogBookOptional.isPresent() && isAddressBookPresent) {
+                logger.info("AddressBook detected but no WorkoutLogBook detected."
+                        + " Starting with empty WorkoutLogBook");
+                initialLogs = new WorkoutLogBook();
+            } else {
+                initialLogs = workoutLogBookOptional.get();
+            }
+        } catch (DataLoadingException e) {
+            logger.warning("Workout Log File at " + storage.getWorkoutLogBookFilePath() + " could not be loaded."
+                + " Will be starting with empty workout log book.");
+            initialLogs = new WorkoutLogBook();
+        }
+
+        return new ModelManager(initialData, userPrefs, initialLogs);
     }
 
     private void initLogging(Config config) {

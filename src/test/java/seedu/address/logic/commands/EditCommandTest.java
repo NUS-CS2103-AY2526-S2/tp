@@ -2,6 +2,7 @@ package seedu.address.logic.commands;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.commands.CommandTestUtil.DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.DESC_BOB;
@@ -15,6 +16,8 @@ import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
 import static seedu.address.testutil.TypicalIndexes.INDEX_SECOND_PERSON;
 import static seedu.address.testutil.TypicalPersons.getTypicalAddressBook;
 
+import java.util.Set;
+
 import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.index.Index;
@@ -24,7 +27,9 @@ import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.UserPrefs;
+import seedu.address.model.WorkoutLogBook;
 import seedu.address.model.person.Person;
+import seedu.address.model.tag.Tag;
 import seedu.address.testutil.EditPersonDescriptorBuilder;
 import seedu.address.testutil.PersonBuilder;
 
@@ -33,24 +38,40 @@ import seedu.address.testutil.PersonBuilder;
  */
 public class EditCommandTest {
 
-    private Model model = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+    private Model model = new ModelManager(getTypicalAddressBook(), new UserPrefs(), new WorkoutLogBook());
 
     @Test
     public void execute_allFieldsSpecifiedUnfilteredList_success() {
-        Person editedPerson = new PersonBuilder().build();
+        // EP: unfiltered list with all editable fields specified.
+
+        Person editedPerson = new PersonBuilder()
+                .withNote(model.getFilteredPersonList().get(0).getNote().value)
+                .withPlan(model.getFilteredPersonList().get(0).getPlan().toString())
+                .withRate(model.getFilteredPersonList().get(0).getRate().value)
+                .withHeight(model.getFilteredPersonList().get(0).getHeight().value)
+                .withWeight(model.getFilteredPersonList().get(0).getWeight().value)
+                .withBodyFatPercentage(model.getFilteredPersonList().get(0).getBodyFatPercentage().value)
+                .build();
+
         EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder(editedPerson).build();
         EditCommand editCommand = new EditCommand(INDEX_FIRST_PERSON, descriptor);
 
-        String expectedMessage = String.format(EditCommand.MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
+        String expectedMessage = expectedEditOutcome(model.getFilteredPersonList().get(0), editedPerson, descriptor);
 
-        Model expectedModel = new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs());
+        Model expectedModel = new ModelManager(
+                new AddressBook(model.getAddressBook()),
+                new UserPrefs(),
+                new WorkoutLogBook());
         expectedModel.setPerson(model.getFilteredPersonList().get(0), editedPerson);
 
         assertCommandSuccess(editCommand, model, expectedMessage, expectedModel);
+
+
     }
 
     @Test
     public void execute_someFieldsSpecifiedUnfilteredList_success() {
+        // EP: unfiltered list with subset of fields specified.
         Index indexLastPerson = Index.fromOneBased(model.getFilteredPersonList().size());
         Person lastPerson = model.getFilteredPersonList().get(indexLastPerson.getZeroBased());
 
@@ -62,9 +83,10 @@ public class EditCommandTest {
                 .withPhone(VALID_PHONE_BOB).withTags(VALID_TAG_HUSBAND).build();
         EditCommand editCommand = new EditCommand(indexLastPerson, descriptor);
 
-        String expectedMessage = String.format(EditCommand.MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
+        String expectedMessage = expectedEditOutcome(lastPerson, editedPerson, descriptor);
 
-        Model expectedModel = new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs());
+        Model expectedModel =
+                new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs(), new WorkoutLogBook());
         expectedModel.setPerson(lastPerson, editedPerson);
 
         assertCommandSuccess(editCommand, model, expectedMessage, expectedModel);
@@ -72,18 +94,21 @@ public class EditCommandTest {
 
     @Test
     public void execute_noFieldSpecifiedUnfilteredList_success() {
+        // EP: no-op edit descriptor (no fields specified).
         EditCommand editCommand = new EditCommand(INDEX_FIRST_PERSON, new EditPersonDescriptor());
         Person editedPerson = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
 
-        String expectedMessage = String.format(EditCommand.MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
+        String expectedMessage = expectedEditOutcome(editedPerson, editedPerson, new EditPersonDescriptor());
 
-        Model expectedModel = new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs());
+        Model expectedModel =
+                new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs(), new WorkoutLogBook());
 
         assertCommandSuccess(editCommand, model, expectedMessage, expectedModel);
     }
 
     @Test
     public void execute_filteredList_success() {
+        // EP: valid edit on filtered list.
         showPersonAtIndex(model, INDEX_FIRST_PERSON);
 
         Person personInFilteredList = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
@@ -91,9 +116,12 @@ public class EditCommandTest {
         EditCommand editCommand = new EditCommand(INDEX_FIRST_PERSON,
                 new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB).build());
 
-        String expectedMessage = String.format(EditCommand.MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson));
+        String expectedMessage = expectedEditOutcome(personInFilteredList, editedPerson,
+                new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB).build());
 
-        Model expectedModel = new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs());
+        Model expectedModel =
+                new ModelManager(new AddressBook(model.getAddressBook()), new UserPrefs(), new WorkoutLogBook());
+        showPersonAtIndex(expectedModel, INDEX_FIRST_PERSON);
         expectedModel.setPerson(model.getFilteredPersonList().get(0), editedPerson);
 
         assertCommandSuccess(editCommand, model, expectedMessage, expectedModel);
@@ -101,6 +129,7 @@ public class EditCommandTest {
 
     @Test
     public void execute_duplicatePersonUnfilteredList_failure() {
+        // EP: duplicate person detection in unfiltered list.
         Person firstPerson = model.getFilteredPersonList().get(INDEX_FIRST_PERSON.getZeroBased());
         EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder(firstPerson).build();
         EditCommand editCommand = new EditCommand(INDEX_SECOND_PERSON, descriptor);
@@ -110,9 +139,10 @@ public class EditCommandTest {
 
     @Test
     public void execute_duplicatePersonFilteredList_failure() {
+        // EP: duplicate person detection in filtered list.
         showPersonAtIndex(model, INDEX_FIRST_PERSON);
 
-        // edit person in filtered list into a duplicate in address book
+        // edit client in filtered list into a duplicate in PowerRoster
         Person personInList = model.getAddressBook().getPersonList().get(INDEX_SECOND_PERSON.getZeroBased());
         EditCommand editCommand = new EditCommand(INDEX_FIRST_PERSON,
                 new EditPersonDescriptorBuilder(personInList).build());
@@ -122,6 +152,8 @@ public class EditCommandTest {
 
     @Test
     public void execute_invalidPersonIndexUnfilteredList_failure() {
+        // EP: index out of range for unfiltered list.
+        // BVA: first out-of-bounds index = size + 1.
         Index outOfBoundIndex = Index.fromOneBased(model.getFilteredPersonList().size() + 1);
         EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB).build();
         EditCommand editCommand = new EditCommand(outOfBoundIndex, descriptor);
@@ -131,13 +163,15 @@ public class EditCommandTest {
 
     /**
      * Edit filtered list where index is larger than size of filtered list,
-     * but smaller than size of address book
+     * but smaller than size of clients in PowerRoster
      */
     @Test
     public void execute_invalidPersonIndexFilteredList_failure() {
+        // EP: index valid in full list but invalid in current filtered view.
+        // BVA: breach at filtered-list boundary.
         showPersonAtIndex(model, INDEX_FIRST_PERSON);
         Index outOfBoundIndex = INDEX_SECOND_PERSON;
-        // ensures that outOfBoundIndex is still in bounds of address book list
+        // ensures that outOfBoundIndex is still in bounds of PowerRoster list
         assertTrue(outOfBoundIndex.getZeroBased() < model.getAddressBook().getPersonList().size());
 
         EditCommand editCommand = new EditCommand(outOfBoundIndex,
@@ -169,6 +203,15 @@ public class EditCommandTest {
 
         // different descriptor -> returns false
         assertFalse(standardCommand.equals(new EditCommand(INDEX_FIRST_PERSON, DESC_BOB)));
+
+        // equal objects must have the same hash code
+        assertTrue(standardCommand.hashCode() == commandWithSameValues.hashCode());
+    }
+
+    @Test
+    public void constructor_nullArguments_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> new EditCommand(null, DESC_AMY));
+        assertThrows(NullPointerException.class, () -> new EditCommand(INDEX_FIRST_PERSON, null));
     }
 
     @Test
@@ -179,6 +222,90 @@ public class EditCommandTest {
         String expected = EditCommand.class.getCanonicalName() + "{index=" + index + ", editPersonDescriptor="
                 + editPersonDescriptor + "}";
         assertEquals(expected, editCommand.toString());
+    }
+
+    private String expectedEditOutcome(Person beforeEdit, Person afterEdit, EditPersonDescriptor descriptor) {
+        String clientName = afterEdit.getName().toString();
+        StringBuilder builder = new StringBuilder();
+
+        appendOutcomeIfEdited(builder,
+                descriptor.getName().isPresent(),
+                beforeEdit.getName().equals(afterEdit.getName()),
+                String.format(EditCommand.MESSAGE_NAME_UNCHANGED, clientName),
+                String.format(EditCommand.MESSAGE_NAME_SET_SUCCESS, clientName, afterEdit.getName()));
+
+        appendOutcomeIfEdited(builder,
+                descriptor.getGender().isPresent(),
+                beforeEdit.getGender().equals(afterEdit.getGender()),
+                String.format(EditCommand.MESSAGE_GENDER_UNCHANGED, clientName),
+                String.format(EditCommand.MESSAGE_GENDER_SET_SUCCESS, clientName, afterEdit.getGender()));
+
+        appendOutcomeIfEdited(builder,
+                descriptor.getDateOfBirth().isPresent(),
+                beforeEdit.getDateOfBirth().equals(afterEdit.getDateOfBirth()),
+                String.format(EditCommand.MESSAGE_DOB_UNCHANGED, clientName),
+                String.format(EditCommand.MESSAGE_DOB_SET_SUCCESS, clientName, afterEdit.getDateOfBirth()));
+
+        appendOutcomeIfEdited(builder,
+                descriptor.getPhone().isPresent(),
+                beforeEdit.getPhone().equals(afterEdit.getPhone()),
+                String.format(EditCommand.MESSAGE_PHONE_UNCHANGED, clientName),
+                String.format(EditCommand.MESSAGE_PHONE_SET_SUCCESS, clientName, afterEdit.getPhone()));
+
+        appendOutcomeIfEdited(builder,
+                descriptor.getEmail().isPresent(),
+                beforeEdit.getEmail().equals(afterEdit.getEmail()),
+                String.format(EditCommand.MESSAGE_EMAIL_UNCHANGED, clientName),
+                String.format(EditCommand.MESSAGE_EMAIL_SET_SUCCESS, clientName, afterEdit.getEmail()));
+
+        appendOutcomeIfEdited(builder,
+                descriptor.getAddress().isPresent(),
+                beforeEdit.getAddress().equals(afterEdit.getAddress()),
+                String.format(EditCommand.MESSAGE_ADDRESS_UNCHANGED, clientName),
+                String.format(EditCommand.MESSAGE_ADDRESS_SET_SUCCESS, clientName, afterEdit.getAddress()));
+
+        String displayLocation = afterEdit.getLocation().value.isEmpty() ? "N/A" : afterEdit.getLocation().value;
+        appendOutcomeIfEdited(builder,
+                descriptor.getLocation().isPresent(),
+                beforeEdit.getLocation().equals(afterEdit.getLocation()),
+                String.format(EditCommand.MESSAGE_LOCATION_UNCHANGED, clientName),
+                String.format(EditCommand.MESSAGE_LOCATION_SET_SUCCESS, clientName, displayLocation));
+
+        appendOutcomeIfEdited(builder,
+                descriptor.getTags().isPresent(),
+                beforeEdit.getTags().equals(afterEdit.getTags()),
+                String.format(EditCommand.MESSAGE_TAGS_UNCHANGED, clientName),
+                String.format(EditCommand.MESSAGE_TAGS_SET_SUCCESS, clientName, formatTags(afterEdit.getTags())));
+
+        if (builder.isEmpty()) {
+            return String.format(EditCommand.MESSAGE_NO_CHANGES, clientName);
+        }
+        return builder.toString();
+    }
+
+    private void appendOutcomeIfEdited(StringBuilder builder, boolean isEdited, boolean isUnchanged,
+                                       String unchangedMessage, String changedMessage) {
+        if (!isEdited) {
+            return;
+        }
+        appendLine(builder, isUnchanged ? unchangedMessage : changedMessage);
+    }
+
+    private void appendLine(StringBuilder builder, String messageLine) {
+        if (!builder.isEmpty()) {
+            builder.append("\n");
+        }
+        builder.append(messageLine);
+    }
+
+    private String formatTags(Set<Tag> tags) {
+        if (tags.isEmpty()) {
+            return "[]";
+        }
+        return tags.stream()
+                .map(tag -> tag.tagName)
+                .sorted()
+                .collect(java.util.stream.Collectors.joining(", ", "[", "]"));
     }
 
 }

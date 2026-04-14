@@ -4,6 +4,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_BODY_FAT;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_HEIGHT;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_LOCATION;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_NOTE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_NOTE_APPEND;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PLAN;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_RATE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_WEIGHT;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalIndexes.INDEX_FIRST_PERSON;
 
@@ -19,12 +27,25 @@ import seedu.address.logic.commands.DeleteCommand;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.EditCommand.EditPersonDescriptor;
 import seedu.address.logic.commands.ExitCommand;
+import seedu.address.logic.commands.FilterCommand;
 import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.MeasureCommand;
+import seedu.address.logic.commands.NoteCommand;
+import seedu.address.logic.commands.PlanCommand;
+import seedu.address.logic.commands.RateCommand;
+import seedu.address.logic.commands.ViewCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.person.BodyFatPercentage;
+import seedu.address.model.person.Height;
+import seedu.address.model.person.LocationContainsKeywordsPredicate;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.Note;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Plan;
+import seedu.address.model.person.Rate;
+import seedu.address.model.person.Weight;
 import seedu.address.testutil.EditPersonDescriptorBuilder;
 import seedu.address.testutil.PersonBuilder;
 import seedu.address.testutil.PersonUtil;
@@ -35,6 +56,7 @@ public class AddressBookParserTest {
 
     @Test
     public void parseCommand_add() throws Exception {
+        // EP: valid add command payload routes to AddCommand parser
         Person person = new PersonBuilder().build();
         AddCommand command = (AddCommand) parser.parseCommand(PersonUtil.getAddCommand(person));
         assertEquals(new AddCommand(person), command);
@@ -48,18 +70,67 @@ public class AddressBookParserTest {
 
     @Test
     public void parseCommand_delete() throws Exception {
-        DeleteCommand command = (DeleteCommand) parser.parseCommand(
-                DeleteCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
+        // EP: command requiring a valid one-based index
+        // BVA: lower valid index boundary (1)
+        DeleteCommand command = (DeleteCommand) parser
+                .parseCommand(DeleteCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
         assertEquals(new DeleteCommand(INDEX_FIRST_PERSON), command);
     }
 
     @Test
     public void parseCommand_edit() throws Exception {
+        // EP: valid edit command with index and descriptor payload
         Person person = new PersonBuilder().build();
         EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder(person).build();
-        EditCommand command = (EditCommand) parser.parseCommand(EditCommand.COMMAND_WORD + " "
-                + INDEX_FIRST_PERSON.getOneBased() + " " + PersonUtil.getEditPersonDescriptorDetails(descriptor));
+        EditCommand command = (EditCommand) parser
+                .parseCommand(EditCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased()
+                        + " " + PersonUtil.getEditPersonDescriptorDetails(descriptor));
         assertEquals(new EditCommand(INDEX_FIRST_PERSON, descriptor), command);
+    }
+
+    @Test
+    public void parseCommand_note() throws Exception {
+        // EP: note command with note prefix and non-empty payload
+        NoteCommand command = (NoteCommand) parser.parseCommand(NoteCommand.COMMAND_WORD + " "
+                + INDEX_FIRST_PERSON.getOneBased() + " " + PREFIX_NOTE + "New note.");
+        assertEquals(new NoteCommand(INDEX_FIRST_PERSON, new Note("New note."), false), command);
+    }
+
+    @Test
+    public void parseCommand_noteAppend() throws Exception {
+        // EP: note command with append prefix and non-empty payload
+        NoteCommand command = (NoteCommand) parser.parseCommand(NoteCommand.COMMAND_WORD + " "
+                + INDEX_FIRST_PERSON.getOneBased() + " " + PREFIX_NOTE_APPEND + "Append text.");
+        assertEquals(new NoteCommand(INDEX_FIRST_PERSON, new Note("Append text."), true), command);
+    }
+
+    @Test
+    public void parseCommand_rate() throws Exception {
+        // EP: rate command with valid decimal value
+        RateCommand command = (RateCommand) parser.parseCommand(RateCommand.COMMAND_WORD + " "
+                + INDEX_FIRST_PERSON.getOneBased() + " " + PREFIX_RATE + "120.5");
+        assertEquals(new RateCommand(INDEX_FIRST_PERSON, new Rate("120.5")), command);
+    }
+
+    @Test
+    public void parseCommand_measure() throws Exception {
+        // EP: valid measure command with all required measurement prefixes
+        MeasureCommand command = (MeasureCommand) parser.parseCommand(MeasureCommand.COMMAND_WORD
+                + " " + INDEX_FIRST_PERSON.getOneBased() + " " + PREFIX_HEIGHT + "175.5 "
+                + PREFIX_WEIGHT + "72.0 " + PREFIX_BODY_FAT + "14.8");
+
+        assertEquals(new MeasureCommand(INDEX_FIRST_PERSON, new Height("175.5"), new Weight("72.0"),
+                new BodyFatPercentage("14.8")), command);
+    }
+
+    @Test
+    public void parseCommand_plan() throws Exception {
+        // EP: valid plan command with supported plan keyword
+        PlanCommand command = (PlanCommand) parser.parseCommand(PlanCommand.COMMAND_WORD + " "
+                + INDEX_FIRST_PERSON.getOneBased() + " " + PREFIX_PLAN + "PUSH");
+
+        Plan expectedPlan = new Plan("PUSH");
+        assertEquals(new PlanCommand(INDEX_FIRST_PERSON, expectedPlan), command);
     }
 
     @Test
@@ -70,10 +141,20 @@ public class AddressBookParserTest {
 
     @Test
     public void parseCommand_find() throws Exception {
+        // EP: find command with multiple keyword payload
         List<String> keywords = Arrays.asList("foo", "bar", "baz");
-        FindCommand command = (FindCommand) parser.parseCommand(
-                FindCommand.COMMAND_WORD + " " + keywords.stream().collect(Collectors.joining(" ")));
+        FindCommand command = (FindCommand) parser.parseCommand(FindCommand.COMMAND_WORD + " "
+                + keywords.stream().collect(Collectors.joining(" ")));
         assertEquals(new FindCommand(new NameContainsKeywordsPredicate(keywords)), command);
+    }
+
+    @Test
+    public void parseCommand_filter() throws Exception {
+        // EP: prefixed keyword payload for filter command
+        List<String> keywords = Arrays.asList("Anytime Buona Vista");
+        FilterCommand command = (FilterCommand) parser.parseCommand(
+                FilterCommand.COMMAND_WORD + " " + PREFIX_LOCATION + "Anytime Buona Vista");
+        assertEquals(new FilterCommand(new LocationContainsKeywordsPredicate(keywords)), command);
     }
 
     @Test
@@ -89,13 +170,27 @@ public class AddressBookParserTest {
     }
 
     @Test
+    public void parseCommand_view() throws Exception {
+        // EP: view command with valid one-based index
+        // BVA: lower valid index boundary (1)
+        ViewCommand command = (ViewCommand) parser
+                .parseCommand(ViewCommand.COMMAND_WORD + " " + INDEX_FIRST_PERSON.getOneBased());
+        assertEquals(new ViewCommand(INDEX_FIRST_PERSON), command);
+    }
+
+    @Test
     public void parseCommand_unrecognisedInput_throwsParseException() {
-        assertThrows(ParseException.class, String.format(MESSAGE_INVALID_COMMAND_FORMAT, HelpCommand.MESSAGE_USAGE), ()
-            -> parser.parseCommand(""));
+        // EP: empty command partition
+        // BVA: empty input
+        assertThrows(ParseException.class,
+            String.format(MESSAGE_INVALID_COMMAND_FORMAT, HelpCommand.MESSAGE_USAGE), (
+                ) -> parser.parseCommand(""));
     }
 
     @Test
     public void parseCommand_unknownCommand_throwsParseException() {
-        assertThrows(ParseException.class, MESSAGE_UNKNOWN_COMMAND, () -> parser.parseCommand("unknownCommand"));
+        // EP: unknown command word partition
+        assertThrows(ParseException.class, MESSAGE_UNKNOWN_COMMAND, (
+            ) -> parser.parseCommand("unknownCommand"));
     }
 }

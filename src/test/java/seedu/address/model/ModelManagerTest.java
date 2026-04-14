@@ -7,15 +7,21 @@ import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
 import static seedu.address.testutil.TypicalPersons.BENSON;
+import static seedu.address.testutil.TypicalPersons.CARL;
+import static seedu.address.testutil.TypicalWorkoutLogs.ALICE_LOG_1;
+import static seedu.address.testutil.TypicalWorkoutLogs.ALICE_LOG_2;
+import static seedu.address.testutil.TypicalWorkoutLogs.BENSON_LOG_1;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Comparator;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.Person;
 import seedu.address.testutil.AddressBookBuilder;
 
 public class ModelManagerTest {
@@ -94,14 +100,100 @@ public class ModelManagerTest {
     }
 
     @Test
+    public void updatePersonListComparator_nullComparator_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> modelManager.updatePersonListComparator(null));
+    }
+
+    @Test
+    public void updatePersonListComparator_validComparator_sortsList() {
+        modelManager.addPerson(CARL);
+        modelManager.addPerson(ALICE);
+        modelManager.addPerson(BENSON);
+
+        // Sort by name ascending
+        Comparator<Person> nameComparator = Comparator.comparing(p -> p.getName().fullName.toLowerCase());
+        modelManager.updatePersonListComparator(nameComparator);
+
+        // ALICE, BENSON, CARL (alphabetical order)
+        assertEquals(Arrays.asList(ALICE, BENSON, CARL), modelManager.getFilteredPersonList());
+    }
+
+    @Test
+    public void updatePersonListComparator_sortWithFilter_maintainsFilter() {
+        modelManager.addPerson(ALICE);
+        modelManager.addPerson(BENSON);
+        modelManager.addPerson(CARL);
+
+        // Filter for persons with "Meier" in name
+        String[] keywords = {"Meier"};
+        modelManager.updateFilteredPersonList(new NameContainsKeywordsPredicate(Arrays.asList(keywords)));
+
+        // Sort by name ascending
+        Comparator<Person> nameComparator = Comparator.comparing(p -> p.getName().fullName.toLowerCase());
+        modelManager.updatePersonListComparator(nameComparator);
+
+        // Should have only BENSON (has "Meier" in name)
+        assertEquals(1, modelManager.getFilteredPersonList().size());
+        assertEquals(BENSON, modelManager.getFilteredPersonList().get(0));
+    }
+
+    @Test
+    public void resetLogs_logsInLogBook_emptyLogBook() {
+        modelManager.addLog(ALICE_LOG_1);
+        modelManager.addLog(BENSON_LOG_1);
+
+        modelManager.resetLogs();
+
+        assertFalse(modelManager.hasLog(ALICE_LOG_1));
+        assertFalse(modelManager.hasLog(BENSON_LOG_1));
+    }
+
+    @Test
+    public void hasLog_nullLog_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> modelManager.hasLog(null));
+    }
+
+    @Test
+    public void hasLog_logNotInLogBook_returnsFalse() {
+        assertFalse(modelManager.hasLog(ALICE_LOG_1));
+    }
+
+    @Test
+    public void hasLog_logInLogBook_returnsTrue() {
+        modelManager.addLog(ALICE_LOG_1);
+        assertTrue(modelManager.hasLog(ALICE_LOG_1));
+    }
+
+    @Test
+    public void lastLog_multipleLogs_retrievesMostRecentLog() {
+        modelManager.addLog(ALICE_LOG_1);
+        modelManager.addLog(ALICE_LOG_2);
+        assertEquals(ALICE_LOG_2, modelManager.lastLog(ALICE));
+    }
+
+    @Test
+    public void clearLogs_multipleLogs_deletesCorrectLogsOnly() {
+        modelManager.addLog(ALICE_LOG_1);
+        modelManager.addLog(ALICE_LOG_2);
+        modelManager.addLog(BENSON_LOG_1);
+
+        modelManager.clearLogs(ALICE);
+
+        assertFalse(modelManager.hasLog(ALICE_LOG_1));
+        assertFalse(modelManager.hasLog(ALICE_LOG_2));
+        assertTrue(modelManager.hasLog(BENSON_LOG_1));
+    }
+
+    @Test
     public void equals() {
         AddressBook addressBook = new AddressBookBuilder().withPerson(ALICE).withPerson(BENSON).build();
         AddressBook differentAddressBook = new AddressBook();
         UserPrefs userPrefs = new UserPrefs();
+        WorkoutLogBook workoutLogBook = new WorkoutLogBook();
 
         // same values -> returns true
-        modelManager = new ModelManager(addressBook, userPrefs);
-        ModelManager modelManagerCopy = new ModelManager(addressBook, userPrefs);
+        modelManager = new ModelManager(addressBook, userPrefs, workoutLogBook);
+        ModelManager modelManagerCopy = new ModelManager(addressBook, userPrefs, workoutLogBook);
         assertTrue(modelManager.equals(modelManagerCopy));
 
         // same object -> returns true
@@ -114,12 +206,12 @@ public class ModelManagerTest {
         assertFalse(modelManager.equals(5));
 
         // different addressBook -> returns false
-        assertFalse(modelManager.equals(new ModelManager(differentAddressBook, userPrefs)));
+        assertFalse(modelManager.equals(new ModelManager(differentAddressBook, userPrefs, workoutLogBook)));
 
         // different filteredList -> returns false
         String[] keywords = ALICE.getName().fullName.split("\\s+");
         modelManager.updateFilteredPersonList(new NameContainsKeywordsPredicate(Arrays.asList(keywords)));
-        assertFalse(modelManager.equals(new ModelManager(addressBook, userPrefs)));
+        assertFalse(modelManager.equals(new ModelManager(addressBook, userPrefs, workoutLogBook)));
 
         // resets modelManager to initial state for upcoming tests
         modelManager.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
@@ -127,6 +219,6 @@ public class ModelManagerTest {
         // different userPrefs -> returns false
         UserPrefs differentUserPrefs = new UserPrefs();
         differentUserPrefs.setAddressBookFilePath(Paths.get("differentFilePath"));
-        assertFalse(modelManager.equals(new ModelManager(addressBook, differentUserPrefs)));
+        assertFalse(modelManager.equals(new ModelManager(addressBook, differentUserPrefs, workoutLogBook)));
     }
 }

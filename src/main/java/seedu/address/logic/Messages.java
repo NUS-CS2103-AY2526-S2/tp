@@ -14,8 +14,8 @@ public class Messages {
 
     public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
     public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
-    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
-    public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
+    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The client index provided is invalid";
+    public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d client(s) listed!";
     public static final String MESSAGE_DUPLICATE_FIELDS =
                 "Multiple values specified for the following single-valued field(s): ";
 
@@ -37,12 +37,30 @@ public class Messages {
     public static String format(Person person) {
         final StringBuilder builder = new StringBuilder();
         builder.append(person.getName())
+                .append("; Gender: ")
+                .append(person.getGender())
+                .append("; Date of Birth: ")
+                .append(person.getDateOfBirth())
                 .append("; Phone: ")
                 .append(person.getPhone())
                 .append("; Email: ")
                 .append(person.getEmail())
                 .append("; Address: ")
                 .append(person.getAddress())
+                .append("; Location: ")
+                .append(person.getLocation())
+                .append("; Note: ")
+                .append(person.getNote())
+                .append("; Plan: ")
+                .append(person.getPlan())
+                .append("; Height: ")
+                .append(person.getHeight())
+                .append("; Weight: ")
+                .append(person.getWeight())
+                .append("; Body Fat %: ")
+                .append(person.getBodyFatPercentage())
+                .append("; Rate: ")
+                .append(person.getRate())
                 .append("; Tags: ");
         person.getTags().forEach(builder::append);
         return builder.toString();
