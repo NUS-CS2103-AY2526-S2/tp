@@ -14,10 +14,16 @@ import seedu.address.logic.commands.Command;
 import seedu.address.logic.commands.DeleteCommand;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.ExitCommand;
+import seedu.address.logic.commands.FavouritesCommand;
 import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.MarkAsFavouriteCommand;
+import seedu.address.logic.commands.MeetingCommand;
+import seedu.address.logic.commands.UndoCommand;
+import seedu.address.logic.commands.UnmarkAsFavouriteCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
+
 
 /**
  * Parses user input.
@@ -63,10 +69,13 @@ public class AddressBookParser {
             return new DeleteCommandParser().parse(arguments);
 
         case ClearCommand.COMMAND_WORD:
-            return new ClearCommand();
+            return new ClearCommandParser().parse(arguments);
 
         case FindCommand.COMMAND_WORD:
             return new FindCommandParser().parse(arguments);
+
+        case FavouritesCommand.COMMAND_WORD:
+            return new FavouritesCommand();
 
         case ListCommand.COMMAND_WORD:
             return new ListCommand();
@@ -76,6 +85,18 @@ public class AddressBookParser {
 
         case HelpCommand.COMMAND_WORD:
             return new HelpCommand();
+
+        case UndoCommand.COMMAND_WORD:
+            return new UndoCommand();
+
+        case MarkAsFavouriteCommand.COMMAND_WORD:
+            return new MarkAsFavouriteCommandParser().parse(arguments);
+
+        case MeetingCommand.COMMAND_WORD:
+            return new MeetingCommandParser().parse(arguments);
+
+        case UnmarkAsFavouriteCommand.COMMAND_WORD:
+            return new UnmarkAsFavouriteParser().parse(arguments);
 
         default:
             logger.finer("This user input caused a ParseException: " + userInput);

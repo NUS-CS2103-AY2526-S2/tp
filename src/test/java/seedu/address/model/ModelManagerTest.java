@@ -10,13 +10,19 @@ import static seedu.address.testutil.TypicalPersons.BENSON;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.time.LocalDateTime;
 import java.util.Arrays;
+import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.GuiSettings;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.Meeting;
+import seedu.address.model.person.Person;
+import seedu.address.model.person.SearchPersonForKeyword;
 import seedu.address.testutil.AddressBookBuilder;
+import seedu.address.testutil.PersonBuilder;
+
 
 public class ModelManagerTest {
 
@@ -94,6 +100,49 @@ public class ModelManagerTest {
     }
 
     @Test
+    public void getFilteredPersonList_meetingsShownFirstAndSortedByDateTime() {
+        Person laterMeetingPerson = new PersonBuilder(ALICE)
+                .withMeeting(new Meeting(LocalDateTime.of(2030, 3, 26, 14, 30)))
+                .build();
+        Person earlierMeetingPerson = new PersonBuilder(BENSON)
+                .withMeeting(new Meeting(LocalDateTime.of(2030, 3, 25, 14, 30)))
+                .build();
+        Person noMeetingPerson = new PersonBuilder().withName("Charlie Puth").withPhone("91234567").build();
+
+        modelManager.addPerson(noMeetingPerson);
+        modelManager.addPerson(BENSON);
+        modelManager.addPerson(ALICE);
+
+        modelManager.setPerson(ALICE, laterMeetingPerson);
+        modelManager.setPerson(BENSON, earlierMeetingPerson);
+
+        assertEquals(earlierMeetingPerson, modelManager.getFilteredPersonList().get(0));
+        assertEquals(laterMeetingPerson, modelManager.getFilteredPersonList().get(1));
+        assertEquals(noMeetingPerson, modelManager.getFilteredPersonList().get(2));
+    }
+
+    @Test
+    public void canUndoAddressBook_noSavedState_returnsFalse() {
+        assertFalse(modelManager.canUndoAddressBook());
+    }
+
+    @Test
+    public void undoAddressBook_savedState_restoresDataAndResetsFilter() {
+        modelManager = new ModelManager(new AddressBookBuilder().withPerson(ALICE).withPerson(BENSON).build(),
+                new UserPrefs());
+        modelManager.saveAddressBookState(modelManager.getAddressBook(), "delete 11111111");
+
+        modelManager.updateFilteredPersonList(person -> person.equals(ALICE));
+        modelManager.deletePerson(ALICE);
+
+        String undoneCommand = modelManager.undoAddressBook();
+
+        assertEquals("delete 11111111", undoneCommand);
+        assertEquals(Arrays.asList(ALICE, BENSON), modelManager.getAddressBook().getPersonList());
+        assertEquals(Arrays.asList(BENSON, ALICE), modelManager.getFilteredPersonList());
+    }
+
+    @Test
     public void equals() {
         AddressBook addressBook = new AddressBookBuilder().withPerson(ALICE).withPerson(BENSON).build();
         AddressBook differentAddressBook = new AddressBook();
@@ -118,7 +167,12 @@ public class ModelManagerTest {
 
         // different filteredList -> returns false
         String[] keywords = ALICE.getName().fullName.split("\\s+");
-        modelManager.updateFilteredPersonList(new NameContainsKeywordsPredicate(Arrays.asList(keywords)));
+
+        modelManager.updateFilteredPersonList(
+                new SearchPersonForKeyword(
+                        Map.of(SearchPersonForKeyword.GENERAL_KEY,
+                                Arrays.asList(keywords))));
+
         assertFalse(modelManager.equals(new ModelManager(addressBook, userPrefs)));
 
         // resets modelManager to initial state for upcoming tests

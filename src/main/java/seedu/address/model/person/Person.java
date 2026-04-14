@@ -5,6 +5,7 @@ import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 import seedu.address.commons.util.ToStringBuilder;
@@ -23,18 +24,26 @@ public class Person {
 
     // Data fields
     private final Address address;
+    private final Details details;
     private final Set<Tag> tags = new HashSet<>();
+    private final boolean isFavourite;
+    private final Meeting meeting;
 
     /**
-     * Every field must be present and not null.
+     * Every field must be present and not null. Meeting is optional.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(Name name, Phone phone, Email email, Address address,
+                  Details details, Set<Tag> tags, boolean isFavourite,
+                  Meeting meeting) {
+        requireAllNonNull(name, phone, email, address, details, tags);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
+        this.details = details;
         this.tags.addAll(tags);
+        this.isFavourite = isFavourite;
+        this.meeting = meeting;
     }
 
     public Name getName() {
@@ -53,6 +62,28 @@ public class Person {
         return address;
     }
 
+    public Details getDetails() {
+        return details;
+    }
+
+    public boolean getIsFavourite() {
+        return isFavourite;
+    }
+
+    /**
+     * Returns the scheduled meeting, if one has been assigned.
+     */
+    public Optional<Meeting> getMeeting() {
+        return Optional.ofNullable(meeting);
+    }
+
+    /**
+     * Returns true if a meeting has been assigned.
+     */
+    public boolean hasMeeting() {
+        return meeting != null;
+    }
+
     /**
      * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
      * if modification is attempted.
@@ -61,22 +92,22 @@ public class Person {
         return Collections.unmodifiableSet(tags);
     }
 
+
+
     /**
-     * Returns true if both persons have the same name.
+     * Returns true if both persons have the same phone number.
      * This defines a weaker notion of equality between two persons.
      */
     public boolean isSamePerson(Person otherPerson) {
         if (otherPerson == this) {
             return true;
         }
-
-        return otherPerson != null
-                && otherPerson.getName().equals(getName());
+        return otherPerson != null && otherPerson.getPhone().equals(getPhone());
     }
 
     /**
-     * Returns true if both persons have the same identity and data fields.
-     * This defines a stronger notion of equality between two persons.
+     * Returns true if both persons have the same identity and data fields, including
+     * favourite status and any scheduled meeting.
      */
     @Override
     public boolean equals(Object other) {
@@ -94,15 +125,24 @@ public class Person {
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && details.equals(otherPerson.details)
+                && tags.equals(otherPerson.tags)
+                && isFavourite == otherPerson.isFavourite
+                && Objects.equals(meeting, otherPerson.meeting);
     }
 
+    /**
+     * Returns a hash code that includes the person's identity, details, favourite status and meeting.
+     */
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, address, details, tags, isFavourite, meeting);
     }
 
+    /**
+     * Returns a string representation of this person for debugging.
+     */
     @Override
     public String toString() {
         return new ToStringBuilder(this)
@@ -110,7 +150,10 @@ public class Person {
                 .add("phone", phone)
                 .add("email", email)
                 .add("address", address)
+                .add("details", details)
                 .add("tags", tags)
+                .add("isFavourite", isFavourite)
+                .add("meeting", meeting)
                 .toString();
     }
 

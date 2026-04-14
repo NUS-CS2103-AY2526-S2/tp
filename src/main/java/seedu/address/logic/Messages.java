@@ -12,12 +12,12 @@ import seedu.address.model.person.Person;
  */
 public class Messages {
 
-    public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
+    public static final String MESSAGE_DUPLICATE_FIELDS =
+                "Multiple values specified for the following single-valued field(s): ";
     public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
     public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
     public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
-    public static final String MESSAGE_DUPLICATE_FIELDS =
-                "Multiple values specified for the following single-valued field(s): ";
+    public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
 
     /**
      * Returns an error message indicating the duplicate prefixes.
@@ -40,11 +40,22 @@ public class Messages {
                 .append("; Phone: ")
                 .append(person.getPhone())
                 .append("; Email: ")
-                .append(person.getEmail())
+                .append(person.getEmail().value.isEmpty() ? "No email" : person.getEmail())
                 .append("; Address: ")
-                .append(person.getAddress())
-                .append("; Tags: ");
-        person.getTags().forEach(builder::append);
+                .append(person.getAddress().value.isEmpty() ? "No address" : person.getAddress())
+                .append("; Details: ")
+                .append(person.getDetails().value.isEmpty() ? "No details" : person.getDetails())
+                .append("; Tags: ")
+                .append(person.getTags().isEmpty()
+                        ? "No tags"
+                        : person.getTags().stream()
+                                .map(Object::toString)
+                                .sorted()
+                                .collect(Collectors.joining(", ")));
+        if (person.hasMeeting()) {
+            builder.append("; Meeting: ")
+                    .append(person.getMeeting().orElseThrow().getFormattedDateTime());
+        }
         return builder.toString();
     }
 

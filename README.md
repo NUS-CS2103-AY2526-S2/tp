@@ -1,14 +1,37 @@
-[![CI Status](https://github.com/se-edu/addressbook-level3/workflows/Java%20CI/badge.svg)](https://github.com/se-edu/addressbook-level3/actions)
+![Build Status](https://github.com/AY2526S2-CS2103T-T14-2/tP/actions/workflows/gradle.yml/badge.svg)
+
+# CLIentTracker
 
 ![Ui](docs/images/Ui.png)
 
-* This is **a sample project for Software Engineering (SE) students**.<br>
-  Example usages:
-  * as a starting point of a course project (as opposed to writing everything from scratch)
-  * as a case study
-* The project simulates an ongoing software project for a desktop application (called _AddressBook_) used for managing contact details.
-  * It is **written in OOP fashion**. It provides a **reasonably well-written** code base **bigger** (around 6 KLoC) than what students usually write in beginner-level SE modules, without being overwhelmingly big.
-  * It comes with a **reasonable level of user and developer documentation**.
-* It is named `AddressBook Level 3` (`AB3` for short) because it was initially created as a part of a series of `AddressBook` projects (`Level 1`, `Level 2`, `Level 3` ...).
-* For the detailed documentation of this project, see the **[Address Book Product Website](https://se-education.org/addressbook-level3)**.
-* This project is a **part of the se-education.org** initiative. If you would like to contribute code to this project, see [se-education.org](https://se-education.org/#contributing-to-se-edu) for more info.
+This is a **lightweight CLI CRM** that enables property agents to efficiently track their clients information such as contacts, property preferences/details, transaction information, manages events
+within a streamlined interface.  ClientTracker makes it easy to organize and access client data, ensuring agents can focus on building relationships and closing deals.
+
+---
+
+### 🚀 Quick Start
+1. Download the latest version of the application [here](https://github.com/AY2526S2-CS2103T-T14-2/tp/releases)
+2. Navigate to where you downloaded the file.
+3. Run the application
+   * Windows: Double-click on the JAR file
+   * Linux/MacOS/Windows: run `java -jar app.jar`
+
+For more detailed instructions, see the [User Guide](https://ay2526s2-cs2103t-t14-2.github.io/tp/UserGuide.html#quick-start)
+
+---
+
+### 🔑 Features
+* List, add, find, edit and delete contacts
+* clear all entries
+* Mark/unmark specific contacts
+* Manage events with streamlined commands
+* Built-in help command
+* Improved UI for better usability
+* Help command
+* For the detailed documentation of this project, see the **[CLIentTracker Product Website](https://se-education.org/addressbook-level3)**.
+
+*Acknowledgment: This project is based on the AddressBook-Level3 project created by the [SE-EDU initiative](https://se-education.org)*
+
+Test CI Image(first fork)
+[![codecov](https://codecov.io/github/AY2526S2-CS2103T-T14-2/tp/branch/CI/graph/badge.svg?token=V1JGR23D01)](https://codecov.io/github/AY2526S2-CS2103T-T14-2/tp)
+

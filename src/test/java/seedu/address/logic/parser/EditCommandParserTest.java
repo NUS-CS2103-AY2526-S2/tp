@@ -205,4 +205,38 @@ public class EditCommandParserTest {
 
         assertParseSuccess(parser, userInput, expectedCommand);
     }
+
+    @Test
+    public void parse_emptyDetails_success() throws Exception {
+        Index targetIndex = INDEX_FIRST_PERSON;
+        String userInput = targetIndex.getOneBased() + " d/";
+        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder()
+                .withDetails("").build();
+
+        // empty details - should succeed
+        EditCommand expectedCommand = new EditCommand(targetIndex, descriptor);
+        assertParseSuccess(parser, userInput, expectedCommand);
+    }
+
+    @Test
+    public void parse_blankDetails_success() throws Exception {
+        Index targetIndex = INDEX_FIRST_PERSON;
+        String userInput = targetIndex.getOneBased() + " d/ ";
+        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder()
+                .withDetails("").build();
+
+        // blank details (whitespace only) - should succeed because Details constructor trims to empty
+        EditCommand expectedCommand = new EditCommand(targetIndex, descriptor);
+        assertParseSuccess(parser, userInput, expectedCommand);
+    }
+
+    @Test
+    public void parse_validDetails_success() throws Exception {
+        Index targetIndex = INDEX_FIRST_PERSON;
+        String userInput = targetIndex.getOneBased() + " d/Valid details";
+        EditPersonDescriptor descriptor = new EditPersonDescriptorBuilder()
+                .withDetails("Valid details").build();
+
+        assertParseSuccess(parser, userInput, new EditCommand(targetIndex, descriptor));
+    }
 }

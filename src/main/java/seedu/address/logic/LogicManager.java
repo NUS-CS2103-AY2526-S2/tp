@@ -8,11 +8,14 @@ import java.util.logging.Logger;
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.logic.commands.ClearCommand;
 import seedu.address.logic.commands.Command;
 import seedu.address.logic.commands.CommandResult;
+import seedu.address.logic.commands.DeleteCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.AddressBookParser;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.person.Person;
@@ -47,9 +50,66 @@ public class LogicManager implements Logic {
         logger.info("----------------[USER COMMAND][" + commandText + "]");
 
         CommandResult commandResult;
-        Command command = addressBookParser.parseCommand(commandText);
-        commandResult = command.execute(model);
 
+        if (DeleteCommand.hasPendingConfirmation()) {
+            AddressBook previousState = null;
+            String executedCommandText = null;
+            if (commandText.equalsIgnoreCase("y")) {
+                previousState = new AddressBook(model.getAddressBook());
+                executedCommandText = DeleteCommand.getPendingCommandText();
+            }
+            commandResult = DeleteCommand.confirmationCommand(model, commandText);
+            if (previousState != null) {
+                model.saveAddressBookState(previousState, executedCommandText);
+            }
+            saveAddressBook();
+            return commandResult;
+        }
+
+        if (ClearCommand.hasPendingConfirmation()) {
+            AddressBook previousState = null;
+            String executedCommandText = null;
+            if (commandText.equalsIgnoreCase("y")) {
+                previousState = new AddressBook(model.getAddressBook());
+                executedCommandText = ClearCommand.getPendingCommandText();
+            }
+            commandResult = ClearCommand.confirmationCommand(model, commandText);
+            if (previousState != null) {
+                model.saveAddressBookState(previousState, executedCommandText);
+            }
+            saveAddressBook();
+            return commandResult;
+        }
+
+        Command command = addressBookParser.parseCommand(commandText);
+
+        if (command instanceof DeleteCommand) {
+            DeleteCommand deleteCommand = (DeleteCommand) command;
+            return deleteCommand.requestConfirmation(model, commandText);
+        }
+
+        if (command instanceof ClearCommand) {
+            ClearCommand clearCommand = (ClearCommand) command;
+            return clearCommand.requestConfirmation(model, commandText);
+        }
+
+        AddressBook previousState = null;
+        String executedCommandText = null;
+        if (command.modifiesAddressBook()) {
+            previousState = new AddressBook(model.getAddressBook());
+            executedCommandText = commandText.trim();
+        }
+
+        commandResult = command.execute(model);
+        if (previousState != null) {
+            model.saveAddressBookState(previousState, executedCommandText);
+        }
+        saveAddressBook();
+
+        return commandResult;
+    }
+
+    private void saveAddressBook() throws CommandException {
         try {
             storage.saveAddressBook(model.getAddressBook());
         } catch (AccessDeniedException e) {
@@ -57,8 +117,6 @@ public class LogicManager implements Logic {
         } catch (IOException ioe) {
             throw new CommandException(String.format(FILE_OPS_ERROR_FORMAT, ioe.getMessage()), ioe);
         }
-
-        return commandResult;
     }
 
     @Override
