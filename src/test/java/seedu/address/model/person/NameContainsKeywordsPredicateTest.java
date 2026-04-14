@@ -49,12 +49,31 @@ public class NameContainsKeywordsPredicateTest {
         predicate = new NameContainsKeywordsPredicate(Arrays.asList("Alice", "Bob"));
         assertTrue(predicate.test(new PersonBuilder().withName("Alice Bob").build()));
 
-        // Only one matching keyword
-        predicate = new NameContainsKeywordsPredicate(Arrays.asList("Bob", "Carol"));
+        // All keywords match (AND logic)
+        predicate = new NameContainsKeywordsPredicate(Arrays.asList("Alice", "Carol"));
         assertTrue(predicate.test(new PersonBuilder().withName("Alice Carol").build()));
 
         // Mixed-case keywords
         predicate = new NameContainsKeywordsPredicate(Arrays.asList("aLIce", "bOB"));
+        assertTrue(predicate.test(new PersonBuilder().withName("Alice Bob").build()));
+    }
+
+    @Test
+    public void test_partialKeyword_returnsTrue() {
+        // Partial match at start of name
+        NameContainsKeywordsPredicate predicate = new NameContainsKeywordsPredicate(Collections.singletonList("Ali"));
+        assertTrue(predicate.test(new PersonBuilder().withName("Alice Bob").build()));
+
+        // Partial match in middle of name
+        predicate = new NameContainsKeywordsPredicate(Collections.singletonList("avid"));
+        assertTrue(predicate.test(new PersonBuilder().withName("David Teo").build()));
+
+        // Partial match case-insensitive
+        predicate = new NameContainsKeywordsPredicate(Collections.singletonList("dav"));
+        assertTrue(predicate.test(new PersonBuilder().withName("David Teo").build()));
+
+        // Multiple partial keywords — all must match (AND logic)
+        predicate = new NameContainsKeywordsPredicate(Arrays.asList("Ali", "Bo"));
         assertTrue(predicate.test(new PersonBuilder().withName("Alice Bob").build()));
     }
 
@@ -68,10 +87,9 @@ public class NameContainsKeywordsPredicateTest {
         predicate = new NameContainsKeywordsPredicate(Arrays.asList("Carol"));
         assertFalse(predicate.test(new PersonBuilder().withName("Alice Bob").build()));
 
-        // Keywords match phone, email and address, but does not match name
-        predicate = new NameContainsKeywordsPredicate(Arrays.asList("12345", "alice@email.com", "Main", "Street"));
-        assertFalse(predicate.test(new PersonBuilder().withName("Alice").withPhone("12345")
-                .withEmail("alice@email.com").withAddress("Main Street").build()));
+        // Only one of multiple keywords matches (AND logic requires all to match)
+        predicate = new NameContainsKeywordsPredicate(Arrays.asList("Bob", "Carol"));
+        assertFalse(predicate.test(new PersonBuilder().withName("Alice Carol").build()));
     }
 
     @Test

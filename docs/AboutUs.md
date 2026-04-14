@@ -1,59 +1,56 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
+
+You can reach us at the email `e1408790@u.nus.edu`
 
 ## Project team
 
-### John Doe
+### Ng Wai Keet
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/arcane-cs.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/arcane-cs)]
 
-* Role: Project Advisor
+* Role: Developer
 
-### Jane Doe
+### Benjamin Ong ZhenYu
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/benjumpin.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/benjumpin)]
 
-* Role: Team Lead
-* Responsibilities: UI
+* Role: Developer
+* Responsibilities: Team Morale
 
-### Johnny Doe
+### Yeo Xin Yu
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/yxy8899.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/YXY8899)]
 
 * Role: Developer
 * Responsibilities: Data
 
-### Jean Doe
+### Janelle Lum
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/jangleloom.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/jangleloom)]
 
 * Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Responsibilities: Testing
 
-### James Doe
+### Sheng Zixuan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/zixuan224.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/Zixuan224)]
 
 * Role: Developer
 * Responsibilities: UI

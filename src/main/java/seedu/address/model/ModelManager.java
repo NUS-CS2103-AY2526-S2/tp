@@ -4,6 +4,7 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
@@ -29,11 +30,14 @@ public class ModelManager implements Model {
     public ModelManager(ReadOnlyAddressBook addressBook, ReadOnlyUserPrefs userPrefs) {
         requireAllNonNull(addressBook, userPrefs);
 
-        logger.fine("Initializing with address book: " + addressBook + " and user prefs " + userPrefs);
+        logger.fine("Initializing with contact list: " + addressBook + " and user prefs " + userPrefs);
 
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        if (filteredPersons.isEmpty() || !filteredPersons.get(0).isUserProfile()) {
+            addUserProfile();
+        }
     }
 
     public ModelManager() {
@@ -96,6 +100,9 @@ public class ModelManager implements Model {
     @Override
     public void deletePerson(Person target) {
         addressBook.removePerson(target);
+        if (target.isUserProfile()) {
+            addUserProfile();
+        }
     }
 
     @Override
@@ -109,6 +116,22 @@ public class ModelManager implements Model {
         requireAllNonNull(target, editedPerson);
 
         addressBook.setPerson(target, editedPerson);
+    }
+
+    //=========== User Profile ===========================================================================
+
+    @Override
+    public Optional<Person> getUserProfile() {
+        return addressBook.getPersonList().stream()
+                .filter(Person::isUserProfile)
+                .findFirst();
+    }
+
+    @Override
+    public void addUserProfile() {
+        if (getUserProfile().isEmpty()) {
+            addressBook.addUserProfile();
+        }
     }
 
     //=========== Filtered Person List Accessors =============================================================
@@ -125,7 +148,7 @@ public class ModelManager implements Model {
     @Override
     public void updateFilteredPersonList(Predicate<Person> predicate) {
         requireNonNull(predicate);
-        filteredPersons.setPredicate(predicate);
+        filteredPersons.setPredicate(person -> person.isUserProfile() || predicate.test(person));
     }
 
     @Override

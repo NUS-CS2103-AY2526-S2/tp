@@ -3,9 +3,13 @@ package seedu.address.logic.commands;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
+
+import seedu.address.model.person.Person;
+import seedu.address.testutil.PersonBuilder;
 
 public class CommandResultTest {
     @Test
@@ -15,6 +19,7 @@ public class CommandResultTest {
         // same values -> returns true
         assertTrue(commandResult.equals(new CommandResult("feedback")));
         assertTrue(commandResult.equals(new CommandResult("feedback", false, false)));
+        assertTrue(commandResult.equals(new CommandResult("feedback", false, false, null)));
 
         // same object -> returns true
         assertTrue(commandResult.equals(commandResult));
@@ -33,6 +38,29 @@ public class CommandResultTest {
 
         // different exit value -> returns false
         assertFalse(commandResult.equals(new CommandResult("feedback", false, true)));
+
+        // awaiting confirmation vs not -> returns false
+        Person person = new PersonBuilder().withName("Alice Pauline").build();
+        assertFalse(commandResult.equals(new CommandResult("feedback", person)));
+
+        // different personToView value -> returns false
+        assertFalse(commandResult.equals(new CommandResult("feedback", false, false, person)));
+
+        // different pendingPerson value -> returns false
+        Person alice = new PersonBuilder().withName("Alice").build();
+        Person bob = new PersonBuilder().withName("Bob").build();
+        CommandResult commandResultAlice = new CommandResult("feedback", alice);
+        CommandResult commandResultBob = new CommandResult("feedback", bob);
+        assertFalse(commandResultAlice.equals(commandResultBob));
+
+        //same themeToSwitch -> returns true
+        assertEquals(new CommandResult("feedback", "light"), new CommandResult("feedback", "light"));
+
+        // different themeToSwitch -> returns false
+        assertNotEquals(new CommandResult("feedback", "light"), new CommandResult("feedback", "dark"));
+
+        // one with theme, one without -> returns false
+        assertNotEquals(new CommandResult("feedback", "light"), new CommandResult("feedback"));
     }
 
     @Test
@@ -50,6 +78,34 @@ public class CommandResultTest {
 
         // different exit value -> returns different hashcode
         assertNotEquals(commandResult.hashCode(), new CommandResult("feedback", false, true).hashCode());
+
+        // different personToView value -> returns different hashcode
+        Person person = new PersonBuilder().withName("Alice Pauline").build();
+        assertNotEquals(commandResult.hashCode(), new CommandResult("feedback", false, false, person).hashCode());
+
+        // different themeToSwitch -> returns different hashcode
+        assertNotEquals(new CommandResult("feedback", "light").hashCode(),
+                new CommandResult("feedback", "dark").hashCode());
+    }
+
+    @Test
+    public void isAwaitingConfirmation_defaultConstructor_returnsFalse() {
+        CommandResult commandResult = new CommandResult("feedback");
+        assertFalse(commandResult.isAwaitingConfirmation());
+        assertNull(commandResult.getPendingPerson());
+        assertNull(commandResult.getViewedPerson());
+    }
+
+    @Test
+    public void isAwaitingConfirmation_confirmationConstructor_returnsTrue() {
+        Person person = new PersonBuilder().withName("Alice Pauline").build();
+        CommandResult commandResult = new CommandResult("confirm?", person);
+
+        assertTrue(commandResult.isAwaitingConfirmation());
+        assertEquals(person, commandResult.getPendingPerson());
+        assertFalse(commandResult.isShowHelp());
+        assertFalse(commandResult.isExit());
+        assertEquals(person, commandResult.getViewedPerson());
     }
 
     @Test
@@ -57,7 +113,12 @@ public class CommandResultTest {
         CommandResult commandResult = new CommandResult("feedback");
         String expected = CommandResult.class.getCanonicalName() + "{feedbackToUser="
                 + commandResult.getFeedbackToUser() + ", showHelp=" + commandResult.isShowHelp()
-                + ", exit=" + commandResult.isExit() + "}";
+                + ", exit=" + commandResult.isExit() + ", awaitingConfirmation="
+                + commandResult.isAwaitingConfirmation() + ", awaitingClearConfirmation="
+                + commandResult.isAwaitingClearConfirmation() + ", themeToSwitch="
+                + commandResult.getThemeToSwitch() + ", pendingPerson="
+                + commandResult.getPendingPerson() + ", personToView="
+                + commandResult.getViewedPerson() + "}";
         assertEquals(expected, commandResult.toString());
     }
 }

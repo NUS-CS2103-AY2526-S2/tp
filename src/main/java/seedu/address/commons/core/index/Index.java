@@ -4,7 +4,7 @@ import seedu.address.commons.util.ToStringBuilder;
 
 /**
  * Represents a zero-based or one-based index.
- *
+ * <p>
  * {@code Index} should be used right from the start (when parsing in a new user input), so that if the current
  * component wants to communicate with another component, it can send an {@code Index} to avoid having to know what
  * base the other component is using for its index. However, after receiving the {@code Index}, that component can
@@ -15,7 +15,7 @@ public class Index {
 
     /**
      * Index can only be created by calling {@link Index#fromZeroBased(int)} or
-     * {@link Index#fromOneBased(int)}.
+     * {@link Index#fromZeroBased(int)}.
      */
     private Index(int zeroBasedIndex) {
         if (zeroBasedIndex < 0) {
