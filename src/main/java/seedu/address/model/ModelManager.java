@@ -4,6 +4,9 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
@@ -11,17 +14,20 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
-import seedu.address.model.person.Person;
+import seedu.address.model.application.Application;
 
 /**
- * Represents the in-memory model of the address book data.
+ * Represents the in-memory model of the Hired! data.
  */
 public class ModelManager implements Model {
     private static final Logger logger = LogsCenter.getLogger(ModelManager.class);
+    private static final int MAX_UNDO_LIMIT = 10;
 
-    private final AddressBook addressBook;
+    private final VersionedAddressBook versionedAddressBook;
     private final UserPrefs userPrefs;
-    private final FilteredList<Person> filteredPersons;
+    private final FilteredList<Application> filteredApplications;
+    private final List<Boolean> reminderHighlightStateList;
+    private int currentReminderStatePointer;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -29,15 +35,63 @@ public class ModelManager implements Model {
     public ModelManager(ReadOnlyAddressBook addressBook, ReadOnlyUserPrefs userPrefs) {
         requireAllNonNull(addressBook, userPrefs);
 
-        logger.fine("Initializing with address book: " + addressBook + " and user prefs " + userPrefs);
+        logger.fine("Initializing with Hired!: " + addressBook + " and user prefs " + userPrefs);
 
-        this.addressBook = new AddressBook(addressBook);
+        this.versionedAddressBook = new VersionedAddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
-        filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        filteredApplications = new FilteredList<>(this.versionedAddressBook.getApplicationList());
+        reminderHighlightStateList = new ArrayList<>();
+        reminderHighlightStateList.add(this.userPrefs.isReminderHighlightEnabled());
+        currentReminderStatePointer = 0;
     }
 
-    public ModelManager() {
-        this(new AddressBook(), new UserPrefs());
+    //    public ModelManager() {
+    //        this(new VersionedAddressBook(), new UserPrefs());
+    //    }
+
+    //=========== Undo ==================================================================================
+
+    @Override
+    public boolean canUndoAddressBook() {
+        return versionedAddressBook.canUndo();
+    }
+
+    @Override
+    public void undoAddressBook() {
+        versionedAddressBook.undo();
+        currentReminderStatePointer--;
+        userPrefs.setReminderHighlightEnabled(reminderHighlightStateList.get(currentReminderStatePointer));
+    }
+
+    @Override
+    public void commitAddressBook() {
+        versionedAddressBook.commit();
+        commitReminderHighlightState();
+    }
+
+    //=========== Undo ==================================================================================
+
+    @Override
+    public boolean canRedoAddressBook() {
+        return versionedAddressBook.canRedo();
+    }
+
+    @Override
+    public void redoAddressBook() {
+        versionedAddressBook.redo();
+        currentReminderStatePointer++;
+        userPrefs.setReminderHighlightEnabled(reminderHighlightStateList.get(currentReminderStatePointer));
+    }
+
+    private void commitReminderHighlightState() {
+        reminderHighlightStateList.subList(currentReminderStatePointer + 1, reminderHighlightStateList.size()).clear();
+        reminderHighlightStateList.add(userPrefs.isReminderHighlightEnabled());
+        currentReminderStatePointer++;
+
+        if (reminderHighlightStateList.size() > MAX_UNDO_LIMIT) {
+            reminderHighlightStateList.remove(0);
+            currentReminderStatePointer--;
+        }
     }
 
     //=========== UserPrefs ==================================================================================
@@ -79,53 +133,63 @@ public class ModelManager implements Model {
 
     @Override
     public void setAddressBook(ReadOnlyAddressBook addressBook) {
-        this.addressBook.resetData(addressBook);
+        this.versionedAddressBook.resetData(addressBook);
     }
 
     @Override
     public ReadOnlyAddressBook getAddressBook() {
-        return addressBook;
+        return versionedAddressBook;
     }
 
     @Override
-    public boolean hasPerson(Person person) {
-        requireNonNull(person);
-        return addressBook.hasPerson(person);
+    public boolean hasApplication(Application application) {
+        requireNonNull(application);
+        return versionedAddressBook.hasApplication(application);
     }
 
     @Override
-    public void deletePerson(Person target) {
-        addressBook.removePerson(target);
+    public void deleteApplication(Application target) {
+        versionedAddressBook.removeApplication(target);
     }
 
     @Override
-    public void addPerson(Person person) {
-        addressBook.addPerson(person);
-        updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+    public void addApplication(Application application) {
+        versionedAddressBook.addApplication(application);
+        updateFilteredApplicationList(PREDICATE_SHOW_ALL_APPLICATIONS);
     }
 
     @Override
-    public void setPerson(Person target, Person editedPerson) {
-        requireAllNonNull(target, editedPerson);
-
-        addressBook.setPerson(target, editedPerson);
+    public void setApplication(Application target, Application editedApplication) {
+        requireAllNonNull(target, editedApplication);
+        versionedAddressBook.setApplication(target, editedApplication);
     }
 
-    //=========== Filtered Person List Accessors =============================================================
+    //=========== Filtered Application List Accessors =============================================================
 
     /**
-     * Returns an unmodifiable view of the list of {@code Person} backed by the internal list of
+     * Returns an unmodifiable view of the list of {@code Application} backed by the internal list of
      * {@code versionedAddressBook}
      */
     @Override
-    public ObservableList<Person> getFilteredPersonList() {
-        return filteredPersons;
+    public ObservableList<Application> getFilteredApplicationList() {
+        return filteredApplications;
     }
 
     @Override
-    public void updateFilteredPersonList(Predicate<Person> predicate) {
+    public void updateFilteredApplicationList(Predicate<Application> predicate) {
         requireNonNull(predicate);
-        filteredPersons.setPredicate(predicate);
+        filteredApplications.setPredicate(predicate);
+    }
+
+    @Override
+    public void updateSortedApplicationList(Comparator<Application> comparator) {
+        requireNonNull(comparator);
+
+        List<Application> sortedList = new ArrayList<>(versionedAddressBook.getApplicationList());
+
+        sortedList.sort(comparator);
+
+        versionedAddressBook.setApplications(sortedList);
     }
 
     @Override
@@ -140,9 +204,8 @@ public class ModelManager implements Model {
         }
 
         ModelManager otherModelManager = (ModelManager) other;
-        return addressBook.equals(otherModelManager.addressBook)
+        return versionedAddressBook.equals(otherModelManager.versionedAddressBook)
                 && userPrefs.equals(otherModelManager.userPrefs)
-                && filteredPersons.equals(otherModelManager.filteredPersons);
+                && filteredApplications.equals(otherModelManager.filteredApplications);
     }
-
 }

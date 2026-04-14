@@ -3,45 +3,55 @@ package seedu.address.storage;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static seedu.address.testutil.Assert.assertThrows;
 
-import java.nio.file.Path;
-import java.nio.file.Paths;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.exceptions.IllegalValueException;
-import seedu.address.commons.util.JsonUtil;
 import seedu.address.model.AddressBook;
-import seedu.address.testutil.TypicalPersons;
+import seedu.address.testutil.TypicalApplications;
 
+/**
+ * Tests for {@link JsonSerializableAddressBook}.
+ * These tests construct in-memory JSON-adapted data instead of reading from files,
+ * to avoid any dependency on the file system layout.
+ */
 public class JsonSerializableAddressBookTest {
 
-    private static final Path TEST_DATA_FOLDER = Paths.get("src", "test", "data", "JsonSerializableAddressBookTest");
-    private static final Path TYPICAL_PERSONS_FILE = TEST_DATA_FOLDER.resolve("typicalPersonsAddressBook.json");
-    private static final Path INVALID_PERSON_FILE = TEST_DATA_FOLDER.resolve("invalidPersonAddressBook.json");
-    private static final Path DUPLICATE_PERSON_FILE = TEST_DATA_FOLDER.resolve("duplicatePersonAddressBook.json");
-
     @Test
-    public void toModelType_typicalPersonsFile_success() throws Exception {
-        JsonSerializableAddressBook dataFromFile = JsonUtil.readJsonFile(TYPICAL_PERSONS_FILE,
-                JsonSerializableAddressBook.class).get();
-        AddressBook addressBookFromFile = dataFromFile.toModelType();
-        AddressBook typicalPersonsAddressBook = TypicalPersons.getTypicalAddressBook();
-        assertEquals(addressBookFromFile, typicalPersonsAddressBook);
+    public void toModelType_typicalApplications_success() throws Exception {
+        AddressBook typicalApplicationsAddressBook = TypicalApplications.getTypicalAddressBook();
+        JsonSerializableAddressBook serializable = new JsonSerializableAddressBook(typicalApplicationsAddressBook);
+        AddressBook companyBookFromSerializable = serializable.toModelType();
+        assertEquals(companyBookFromSerializable, typicalApplicationsAddressBook);
     }
 
     @Test
-    public void toModelType_invalidPersonFile_throwsIllegalValueException() throws Exception {
-        JsonSerializableAddressBook dataFromFile = JsonUtil.readJsonFile(INVALID_PERSON_FILE,
-                JsonSerializableAddressBook.class).get();
-        assertThrows(IllegalValueException.class, dataFromFile::toModelType);
+    public void toModelType_invalidApplication_throwsIllegalValueException() {
+        // Application with invalid role (empty string)
+        JsonAdaptedApplication invalidApplication = new JsonAdaptedApplication("",
+                "94351253", "alice@example.com",
+                "Some Company", "",
+                Collections.emptyList(),
+                "APPLIED",
+                null, null,
+                null, null, null, null, null, null, "", "");
+        JsonSerializableAddressBook serializable =
+                new JsonSerializableAddressBook(Collections.singletonList(invalidApplication));
+        assertThrows(IllegalValueException.class, serializable::toModelType);
     }
 
     @Test
-    public void toModelType_duplicatePersons_throwsIllegalValueException() throws Exception {
-        JsonSerializableAddressBook dataFromFile = JsonUtil.readJsonFile(DUPLICATE_PERSON_FILE,
-                JsonSerializableAddressBook.class).get();
-        assertThrows(IllegalValueException.class, JsonSerializableAddressBook.MESSAGE_DUPLICATE_PERSON,
-                dataFromFile::toModelType);
-    }
+    public void toModelType_duplicateApplications_throwsIllegalValueException() {
+        JsonAdaptedApplication alice = new JsonAdaptedApplication(TypicalApplications.GOOGLE_SWE);
+        // Duplicate by identity (same role)
+        JsonAdaptedApplication duplicateAlice = new JsonAdaptedApplication(TypicalApplications.GOOGLE_SWE);
+        List<JsonAdaptedApplication> applications = Arrays.asList(alice, duplicateAlice);
+        JsonSerializableAddressBook serializable = new JsonSerializableAddressBook(applications);
 
+        assertThrows(IllegalValueException.class, JsonSerializableAddressBook.MESSAGE_DUPLICATE_APPLICATION,
+                serializable::toModelType);
+    }
 }

@@ -39,6 +39,24 @@ public class StringUtil {
     }
 
     /**
+     * Checks if the {@code sentence} contains the {@code keyword} as a case-insensitive substring.
+     *
+     * @param sentence The target text to be searched. Must not be null.
+     * @param keyword A single keyword to be matched as a substring. Must not be null/blank.
+     * @return True if the sentence contains the keyword as a substring.
+     * @throws NullPointerException if {@code sentence} or {@code keyword} is null.
+     */
+    public static boolean containsSubstringIgnoreCase(String sentence, String keyword) {
+        requireNonNull(sentence);
+        requireNonNull(keyword);
+
+        String preppedKeyword = keyword.trim().toLowerCase();
+        checkArgument(!preppedKeyword.isEmpty(), "Keyword parameter cannot be empty");
+        String lowerSentence = sentence.toLowerCase();
+        return lowerSentence.contains(preppedKeyword);
+    }
+
+    /**
      * Returns a detailed message of the t, including the stack trace.
      */
     public static String getDetails(Throwable t) {

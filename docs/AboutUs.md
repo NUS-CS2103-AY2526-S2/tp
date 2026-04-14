@@ -9,51 +9,50 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Jing Yang
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/jiya-oh.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/Jiya-OH)]
 
-* Role: Project Advisor
+* Role: Software Developer
+* Responsibilities: Creating, designing, and programming,
+* Running tests to identify bugs and troubleshooting issues to ensure software functionality.
 
-### Jane Doe
+### Gao Huiying
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/ghyyuan.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/ghyyuan)]
 
-* Role: Team Lead
-* Responsibilities: UI
+* Role: Software Developer (Integration)
+* Responsibilities: Lead the implementation of core features, ensuring system reliability through unit testing and documentation.
+  Manage the project repository and branching strategy to integrate individual modules into a cohesive, high-quality software release.
 
-### Johnny Doe
+### Li Qiyu
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/leechy67.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/leechy67)]
 
-* Role: Developer
-* Responsibilities: Data
+* Role: Team Leader
+* Responsibilities: software development
 
-### Jean Doe
+### Guo Xingchen
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/xingchen722.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/Xingchen722)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Role: Tech Lead
+* Responsibilities: software development
 
-### James Doe
+### Brenda Tan Kai Xin
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/brenda77777.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/brenda77777)]
 
-* Role: Developer
-* Responsibilities: UI
+* Role: Tech Lead
+* Responsibilities: Design and implement backend features. Review pull requests and maintain code quality.
+Coordinate integration of team features.

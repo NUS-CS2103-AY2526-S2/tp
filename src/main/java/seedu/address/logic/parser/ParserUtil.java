@@ -9,10 +9,13 @@ import java.util.Set;
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
-import seedu.address.model.person.Phone;
+import seedu.address.model.application.Company;
+import seedu.address.model.application.Deadline;
+import seedu.address.model.application.HrEmail;
+import seedu.address.model.application.Note;
+import seedu.address.model.application.Phone;
+import seedu.address.model.application.Resume;
+import seedu.address.model.application.Role;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -36,18 +39,32 @@ public class ParserUtil {
     }
 
     /**
-     * Parses a {@code String name} into a {@code Name}.
+     * Parses a {@code String resume} into a {@code Resume}.
      * Leading and trailing whitespaces will be trimmed.
      *
-     * @throws ParseException if the given {@code name} is invalid.
+     * @throws ParseException if the given {@code resume} is invalid.
      */
-    public static Name parseName(String name) throws ParseException {
-        requireNonNull(name);
-        String trimmedName = name.trim();
-        if (!Name.isValidName(trimmedName)) {
-            throw new ParseException(Name.MESSAGE_CONSTRAINTS);
+    public static Resume parseResume(String resume) throws ParseException {
+        requireNonNull(resume);
+        String trimmedResume = resume.trim();
+        if (!Resume.isValidResume(trimmedResume)) {
+            throw new ParseException(Resume.MESSAGE_CONSTRAINTS);
         }
-        return new Name(trimmedName);
+        return new Resume(trimmedResume);
+    }
+
+    /**
+     * Parses a {@code String role} into a {@code Role}.
+     * Normalizes the input by trimming whitespaces and compressing multiple internal spaces into a single space.
+     * @throws ParseException if the given {@code role} is invalid.
+     */
+    public static Role parseRole(String role) throws ParseException {
+        requireNonNull(role);
+        String normalizedRole = role.trim().replaceAll("\\s+", " ");
+        if (!Role.isValidRole(normalizedRole)) {
+            throw new ParseException(Role.MESSAGE_CONSTRAINTS);
+        }
+        return new Role(normalizedRole);
     }
 
     /**
@@ -66,18 +83,30 @@ public class ParserUtil {
     }
 
     /**
-     * Parses a {@code String address} into an {@code Address}.
-     * Leading and trailing whitespaces will be trimmed.
-     *
-     * @throws ParseException if the given {@code address} is invalid.
+     * Parses a {@code String companyName} and returns a sanitized string.
+     * Normalizes internal whitespaces to ensure consistent duplicate detection and UI display.
+     * @throws ParseException if the given {@code companyName} is invalid.
      */
-    public static Address parseAddress(String address) throws ParseException {
-        requireNonNull(address);
-        String trimmedAddress = address.trim();
-        if (!Address.isValidAddress(trimmedAddress)) {
-            throw new ParseException(Address.MESSAGE_CONSTRAINTS);
+    public static String parseCompanyName(String companyName) throws ParseException {
+        requireNonNull(companyName);
+        String normalizedName = companyName.trim().replaceAll("\\s+", " ");
+        if (!Company.isValidCompanyName(normalizedName)) {
+            throw new ParseException(Company.MESSAGE_CONSTRAINTS_NAME);
         }
-        return new Address(trimmedAddress);
+        return normalizedName;
+    }
+
+    /**
+     * Parses a {@code String location} and returns a sanitized string.
+     * Normalizes whitespaces to maintain data integrity across different input formats.
+     */
+    public static String parseCompanyLocation(String location) throws ParseException {
+        requireNonNull(location);
+        String normalizedLocation = location.trim().replaceAll("\\s+", " ");
+        if (!Company.isValidCompanyLocation(normalizedLocation)) {
+            throw new ParseException(Company.MESSAGE_CONSTRAINTS_LOCATION);
+        }
+        return normalizedLocation;
     }
 
     /**
@@ -86,13 +115,13 @@ public class ParserUtil {
      *
      * @throws ParseException if the given {@code email} is invalid.
      */
-    public static Email parseEmail(String email) throws ParseException {
+    public static HrEmail parseHrEmail(String email) throws ParseException {
         requireNonNull(email);
         String trimmedEmail = email.trim();
-        if (!Email.isValidEmail(trimmedEmail)) {
-            throw new ParseException(Email.MESSAGE_CONSTRAINTS);
+        if (!HrEmail.isValidHrEmail(trimmedEmail)) {
+            throw new ParseException(HrEmail.MESSAGE_CONSTRAINTS);
         }
-        return new Email(trimmedEmail);
+        return new HrEmail(trimmedEmail);
     }
 
     /**
@@ -120,5 +149,47 @@ public class ParserUtil {
             tagSet.add(parseTag(tagName));
         }
         return tagSet;
+    }
+
+    /**
+     * Parses a {@code String deadline} into a {@code Deadline}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the format or the date value is invalid.
+     */
+    public static Deadline parseDeadline(String deadline) throws ParseException {
+        if (deadline == null || deadline.isBlank()) {
+            return Deadline.getEmptyDeadline();
+        }
+
+        String trimmedDeadline = deadline.trim();
+
+        if (trimmedDeadline.equals(Deadline.PLACEHOLDER_DEADLINE)) {
+            return Deadline.getEmptyDeadline();
+        }
+
+        if (!Deadline.isValidFormat(trimmedDeadline)) {
+            throw new ParseException(Deadline.MESSAGE_CONSTRAINTS_FORMAT);
+        }
+
+        if (!Deadline.isValidCalendarDate(trimmedDeadline)) {
+            throw new ParseException(Deadline.MESSAGE_CONSTRAINTS_DATE);
+        }
+
+        return new Deadline(trimmedDeadline);
+    }
+
+    /**
+     * Parses a {@code String note} into a {@code Note}.
+     * Normalizes the note content by trimming and compressing redundant internal whitespaces.
+     * @throws ParseException if the given {@code note} fails length constraints.
+     */
+    public static Note parseNote(String note) throws ParseException {
+        requireNonNull(note);
+        String normalizedNote = note.trim().replaceAll("\\s+", " ");
+        if (!Note.isValidNote(normalizedNote)) {
+            throw new ParseException(Note.MESSAGE_CONSTRAINTS);
+        }
+        return new Note(normalizedNote);
     }
 }
