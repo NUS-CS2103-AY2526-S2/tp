@@ -4,6 +4,7 @@ import java.util.Comparator;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.control.OverrunStyle;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
@@ -15,6 +16,7 @@ import seedu.address.model.person.Person;
 public class PersonCard extends UiPart<Region> {
 
     private static final String FXML = "PersonListCard.fxml";
+    private static final double TAG_LABEL_MAX_WIDTH = 120;
 
     /**
      * Note: Certain keywords such as "location" and "resources" are reserved keywords in JavaFX.
@@ -33,11 +35,17 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label id;
     @FXML
-    private Label phone;
-    @FXML
     private Label address;
     @FXML
     private Label email;
+    @FXML
+    private Label emergencyContact;
+    @FXML
+    private Label paymentStatus;
+    @FXML
+    private Label remark;
+    @FXML
+    private FlowPane lessonSlots;
     @FXML
     private FlowPane tags;
 
@@ -49,11 +57,33 @@ public class PersonCard extends UiPart<Region> {
         this.person = person;
         id.setText(displayedIndex + ". ");
         name.setText(person.getName().fullName);
-        phone.setText(person.getPhone().value);
         address.setText(person.getAddress().value);
         email.setText(person.getEmail().value);
+        emergencyContact.setText("Emergency: "
+                + person.getEmergencyContact().value);
+        paymentStatus.setText("Payment: "
+                + person.getPaymentStatus().value);
+        String remarkText = person.getRemark().value;
+        remark.setText(remarkText.isEmpty() ? "" : "Remark: " + remarkText);
+        remark.setVisible(!remarkText.isEmpty());
+        remark.setManaged(!remarkText.isEmpty());
+        String lessonText = person.getLessonSlots().stream()
+                .sorted(Comparator.comparing(ls -> ls.toString()))
+                .map(ls -> ls.toString())
+                .collect(java.util.stream.Collectors.joining(", "));
+        if (!lessonText.isEmpty()) {
+            lessonSlots.getChildren().add(new Label(lessonText));
+        }
         person.getTags().stream()
                 .sorted(Comparator.comparing(tag -> tag.tagName))
-                .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+                .forEach(tag -> tags.getChildren()
+                        .add(createTagLabel(tag.tagName)));
+    }
+
+    private Label createTagLabel(String tagName) {
+        Label tagLabel = new Label(tagName);
+        tagLabel.setMaxWidth(TAG_LABEL_MAX_WIDTH);
+        tagLabel.setTextOverrun(OverrunStyle.ELLIPSIS);
+        return tagLabel;
     }
 }

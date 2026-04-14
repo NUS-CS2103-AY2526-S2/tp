@@ -6,13 +6,17 @@ import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 
 /**
- * Clears the address book.
+ * Clears all students from Tutor Central.
  */
 public class ClearCommand extends Command {
 
     public static final String COMMAND_WORD = "clear";
-    public static final String MESSAGE_SUCCESS = "Address book has been cleared!";
+    public static final String MESSAGE_SUCCESS = "Tutor Central has been cleared!";
 
+    @Override
+    public boolean isMutating() {
+        return true;
+    }
 
     @Override
     public CommandResult execute(Model model) {
