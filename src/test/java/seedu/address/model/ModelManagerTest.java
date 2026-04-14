@@ -4,19 +4,31 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
+import static seedu.address.model.util.SampleDataUtil.getEmptyAddressBookWithDefaultCatalogs;
 import static seedu.address.testutil.Assert.assertThrows;
-import static seedu.address.testutil.TypicalPersons.ALICE;
-import static seedu.address.testutil.TypicalPersons.BENSON;
+import static seedu.address.testutil.TypicalPersons.PLAYER_AMY;
+import static seedu.address.testutil.TypicalPersons.PLAYER_BEN;
 
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.logic.commands.exceptions.CommandException;
+import seedu.address.model.event.Date;
+import seedu.address.model.event.Event;
+import seedu.address.model.event.EventName;
+import seedu.address.model.event.EventPlayerList;
+import seedu.address.model.event.EventType;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.Person;
+import seedu.address.model.person.Team;
 import seedu.address.testutil.AddressBookBuilder;
+import seedu.address.testutil.EventBuilder;
+import seedu.address.testutil.PersonBuilder;
 
 public class ModelManagerTest {
 
@@ -79,13 +91,39 @@ public class ModelManagerTest {
 
     @Test
     public void hasPerson_personNotInAddressBook_returnsFalse() {
-        assertFalse(modelManager.hasPerson(ALICE));
+        assertFalse(modelManager.hasPerson(PLAYER_AMY));
     }
 
     @Test
     public void hasPerson_personInAddressBook_returnsTrue() {
-        modelManager.addPerson(ALICE);
-        assertTrue(modelManager.hasPerson(ALICE));
+        modelManager.addPerson(PLAYER_AMY);
+        assertTrue(modelManager.hasPerson(PLAYER_AMY));
+    }
+
+    @Test
+    public void deletePerson_playerInEvent_preservesOtherPlayersAttendance() throws CommandException {
+        AddressBook addressBook = new AddressBook();
+        addressBook.addPerson(PLAYER_AMY);
+        addressBook.addPerson(PLAYER_BEN);
+
+        Event baseEvent = new EventBuilder()
+                .withEventName("Team Training")
+                .withEventType("TRAINING")
+                .withDate("2025-01-10 1800")
+                .withPlayers(Set.of(PLAYER_AMY, PLAYER_BEN))
+                .build();
+        Event event = Event.createEventWithAttendees(baseEvent.getEventName(), baseEvent.getEventDate(),
+                baseEvent.getEventType(), baseEvent.getEventPlayerList(), new EventPlayerList(Set.of(PLAYER_BEN)));
+        addressBook.addEvent(event);
+
+        ModelManager model = new ModelManager(addressBook, new UserPrefs());
+        model.deletePerson(PLAYER_AMY);
+
+        Event updatedEvent = model.getEventList().get(0);
+        assertFalse(updatedEvent.getEventPlayerList().contains(PLAYER_AMY));
+        assertTrue(updatedEvent.getEventPlayerList().contains(PLAYER_BEN));
+        assertTrue(updatedEvent.getAttendedPlayerList().contains(PLAYER_BEN));
+        assertEquals(PLAYER_BEN.getName().toString() + " : 100.0%\n", model.getAttendanceReport());
     }
 
     @Test
@@ -94,8 +132,24 @@ public class ModelManagerTest {
     }
 
     @Test
+    public void setTeam_playerInEvent_cascadesRenamedPlayerToEvent() {
+        Person player = new PersonBuilder(PLAYER_AMY).withTeam("First Team").build();
+        AddressBook addressBook = getEmptyAddressBookWithDefaultCatalogs();
+        addressBook.addPerson(player);
+        addressBook.addEvent(Event.createEvent(new EventName("Chelsea"), new Date("2026-04-15 1600"),
+                EventType.MATCH, new EventPlayerList(Set.of(player))));
+        modelManager = new ModelManager(addressBook, new UserPrefs());
+
+        modelManager.setTeam(new Team("First Team"), new Team("Reserve Team"));
+
+        Person editedPlayer = modelManager.getAddressBook().getPersonList().get(0);
+        Event editedEvent = modelManager.getAddressBook().getEventList().get(0);
+        assertTrue(editedEvent.getEventPlayerList().asUnmodifiableObservableList().contains(editedPlayer));
+    }
+
+    @Test
     public void equals() {
-        AddressBook addressBook = new AddressBookBuilder().withPerson(ALICE).withPerson(BENSON).build();
+        AddressBook addressBook = new AddressBookBuilder().withPerson(PLAYER_AMY).withPerson(PLAYER_BEN).build();
         AddressBook differentAddressBook = new AddressBook();
         UserPrefs userPrefs = new UserPrefs();
 
@@ -117,7 +171,7 @@ public class ModelManagerTest {
         assertFalse(modelManager.equals(new ModelManager(differentAddressBook, userPrefs)));
 
         // different filteredList -> returns false
-        String[] keywords = ALICE.getName().fullName.split("\\s+");
+        String[] keywords = PLAYER_AMY.getName().fullName.split("\\s+");
         modelManager.updateFilteredPersonList(new NameContainsKeywordsPredicate(Arrays.asList(keywords)));
         assertFalse(modelManager.equals(new ModelManager(addressBook, userPrefs)));
 

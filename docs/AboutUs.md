@@ -9,51 +9,49 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Barnabas Sng
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/barnabassng.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/barnabassng)]
+[[portfolio](team/barnabassng.md)]
 
 * Role: Project Advisor
 
-### Jane Doe
+### Neo Ryan "ryrybn"
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/ryrybn.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/ryrybn)]
+[[portfolio](team/ryrybn.md)]
+
+* Role: Architect
+* Responsibilities: Integration
+
+### Damian
+
+<img src="images/damianngwz.png" width="200px">
+
+[[github](http://github.com/damianngwz.md)] [[portfolio](team/damianngwz.md)]
 
 * Role: Team Lead
-* Responsibilities: UI
+* Responsibilities: Responsible for overall project coordination.
 
-### Johnny Doe
+### Isaac Goh
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/zenercurrent.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Data
-
-### Jean Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/zenercurrent)]
+[[portfolio](team/zenercurrent.md)]
 
 * Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Responsibilities: Testing
 
-### James Doe
+### Rui Sheng
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/arrus218.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/Arrus218)]
+[[portfolio](team/arrus218.md)]
 
-* Role: Developer
-* Responsibilities: UI
+* Role: Scheduling and tracking
