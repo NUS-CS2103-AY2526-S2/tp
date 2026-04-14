@@ -1,0 +1,37 @@
+@startuml
+!include style.puml
+skinparam arrowThickness 1.1
+skinparam arrowColor MODEL_COLOR
+skinparam classBackgroundColor MODEL_COLOR
+
+Class Person
+Class ContactPerson
+Class Patient
+Class Name
+Class Phone
+Class Email
+Class Address
+Class Tag
+Class NRIC
+Class Diagnosis
+Class LocalDate
+class Sex <<enum>> {
+    MALE
+    FEMALE
+    INTERSEX
+}
+
+
+ContactPerson --|> Person
+Patient --|> ContactPerson
+Person *--> "1" Name
+Person *--> "1" Phone
+Person *--> "1" Email
+Person *--> "1" Address
+Person *--> "*" Tag
+Patient *--> "1" NRIC
+Patient *--> "1" LocalDate : dateOfBirth
+Patient *--> "1" Sex
+Patient *--> "*" Diagnosis
+
+@enduml
