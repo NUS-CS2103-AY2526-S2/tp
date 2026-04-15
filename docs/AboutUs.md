@@ -9,51 +9,49 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Lim Yong Qing
 
-<img src="images/johndoe.png" width="200px">
-
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Project Advisor
-
-### Jane Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+<img src="images/lyq1375560.png" width="200px">
 
 * Role: Developer
-* Responsibilities: Data
+* Responsibilities: Implementation, testing
 
-### Jean Doe
+[[github](https://github.com/lyq1375560)]
 
-<img src="images/johndoe.png" width="200px">
+### Tran Gia Huy
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+<img src="images/unknown15082.png" width="200px">
+
+[[github](http://github.com/Unknown15082)]
 
 * Role: Developer
 * Responsibilities: Dev Ops + Threading
 
-### James Doe
+### Hazel Nur Hidayah
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/hazelhidayah.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/hazelhidayah)]
 
 * Role: Developer
 * Responsibilities: UI
+
+### coder114514
+
+<img src="images/coder114514.png" width="200px">
+
+[[homepage]](https://coder114514.github.io/)
+[[github](http://github.com/coder114514)]
+
+* Role: Developer
+* Responsibilities: Reviewer
+
+### Sureshkumar Sheasu
+
+<img src="images/sheasu.png" width="200px">
+
+[[github](https://github.com/Sheasu)]
+
+* Role: Developer
+* Responsibilities: Data
+

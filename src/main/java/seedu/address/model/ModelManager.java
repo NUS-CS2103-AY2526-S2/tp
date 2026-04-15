@@ -7,11 +7,14 @@ import java.nio.file.Path;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
+import javafx.beans.property.BooleanProperty;
+import javafx.beans.property.SimpleBooleanProperty;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.model.person.Person;
+import seedu.address.model.product.Product;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -22,6 +25,7 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final BooleanProperty isFiltered;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -34,6 +38,7 @@ public class ModelManager implements Model {
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        isFiltered = new SimpleBooleanProperty(false);
     }
 
     public ModelManager() {
@@ -88,6 +93,27 @@ public class ModelManager implements Model {
     }
 
     @Override
+    public ObservableList<Product> getProductList() {
+        return addressBook.getProductList();
+    }
+
+    @Override
+    public boolean hasProduct(Product product) {
+        requireNonNull(product);
+        return addressBook.hasProduct(product);
+    }
+
+    @Override
+    public void addProduct(Product product) {
+        addressBook.addProduct(product);
+    }
+
+    @Override
+    public void deleteProduct(Product product) {
+        addressBook.removeProduct(product);
+    }
+
+    @Override
     public boolean hasPerson(Person person) {
         requireNonNull(person);
         return addressBook.hasPerson(person);
@@ -126,6 +152,17 @@ public class ModelManager implements Model {
     public void updateFilteredPersonList(Predicate<Person> predicate) {
         requireNonNull(predicate);
         filteredPersons.setPredicate(predicate);
+
+        if (predicate == PREDICATE_SHOW_ALL_PERSONS) {
+            isFiltered.set(false);
+        } else {
+            isFiltered.set(true);
+        }
+    }
+
+    @Override
+    public BooleanProperty isFiltered() {
+        return isFiltered;
     }
 
     @Override
