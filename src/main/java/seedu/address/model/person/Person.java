@@ -2,8 +2,10 @@ package seedu.address.model.person;
 
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -17,13 +19,14 @@ import seedu.address.model.tag.Tag;
 public class Person {
 
     // Identity fields
-    private final Name name;
     private final Phone phone;
-    private final Email email;
 
     // Data fields
+    private final Name name;
+    private final Email email;
     private final Address address;
     private final Set<Tag> tags = new HashSet<>();
+    private final List<Pet> pets = new ArrayList<>();
 
     /**
      * Every field must be present and not null.
@@ -35,6 +38,38 @@ public class Person {
         this.email = email;
         this.address = address;
         this.tags.addAll(tags);
+    }
+
+    /**
+     * Every field must be present and not null.
+     */
+    public Person(Person person, List<Pet> pets) {
+        requireAllNonNull(person, pets);
+        this.name = person.getName();
+        this.phone = person.getPhone();
+        this.email = person.getEmail();
+        this.address = person.getAddress();
+        this.tags.addAll(person.getTags());
+        this.pets.addAll(pets);
+    }
+
+    /**
+     * Every field must be present and not null.
+     */
+    public Person(Person person, boolean isAdd, Pet pet) {
+        requireAllNonNull(person, pet);
+        this.name = person.getName();
+        this.phone = person.getPhone();
+        this.email = person.getEmail();
+        this.address = person.getAddress();
+        this.tags.addAll(person.getTags());
+        this.pets.addAll(person.getPets());
+
+        if (isAdd) {
+            this.pets.add(pet);
+        } else {
+            this.pets.remove(pet);
+        }
     }
 
     public Name getName() {
@@ -62,7 +97,37 @@ public class Person {
     }
 
     /**
-     * Returns true if both persons have the same name.
+     * Returns a mutable pet set.
+     */
+    public List<Pet> getPets() {
+        return pets;
+    }
+
+    /**
+     * Adds a pet to the person's pet set and returns the updated person.
+     */
+    public Person addPet(Pet pet) {
+        return new Person(this, true, pet);
+    }
+
+    /**
+     * Replaces the existing pet with the replacement and returns the updated person.
+     */
+    public Person setPet(Pet existing, Pet replacement) {
+        List<Pet> list = this.getPets();
+        list.set(list.indexOf(existing), replacement);
+        return new Person(new Person(this.name, this.phone, this.email, this.address, this.tags), list);
+    }
+
+    /**
+     * Removes a pet from the person's pet set and returns the updated person.
+     */
+    public Person removePet(Pet pet) {
+        return new Person(this, false, pet);
+    }
+
+    /**
+     * Returns true if both persons have the same phone.
      * This defines a weaker notion of equality between two persons.
      */
     public boolean isSamePerson(Person otherPerson) {
@@ -71,7 +136,7 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && otherPerson.getPhone().equals(getPhone());
     }
 
     /**
@@ -94,13 +159,14 @@ public class Person {
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && tags.equals(otherPerson.tags)
+                && pets.equals(otherPerson.pets);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, address, tags, pets);
     }
 
     @Override
@@ -111,6 +177,7 @@ public class Person {
                 .add("email", email)
                 .add("address", address)
                 .add("tags", tags)
+                .add("pets", pets)
                 .toString();
     }
 

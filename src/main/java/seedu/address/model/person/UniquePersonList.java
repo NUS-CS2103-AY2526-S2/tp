@@ -37,6 +37,23 @@ public class UniquePersonList implements Iterable<Person> {
     }
 
     /**
+     * Returns true if the list contains a person with the given phone.
+     */
+    public boolean containsPhone(Phone toCheck) {
+        requireNonNull(toCheck);
+        return internalList.stream().anyMatch(p -> toCheck.equals(p.getPhone()));
+    }
+
+    /**
+     * Returns true if the list contains a person with the given phone and has the given pet.
+     */
+    public boolean containsPet(Phone phone, Pet pet) {
+        requireAllNonNull(phone, pet);
+        return internalList.stream().filter(person -> phone.equals(person.getPhone()))
+                .anyMatch(person -> person.getPets().contains(pet));
+    }
+
+    /**
      * Adds a person to the list.
      * The person must not already exist in the list.
      */
@@ -46,6 +63,63 @@ public class UniquePersonList implements Iterable<Person> {
             throw new DuplicatePersonException();
         }
         internalList.add(toAdd);
+    }
+
+    /**
+     * Adds a person to the front of the list.
+     * The person must not already exist in the list.
+     */
+    public void addPersonToFront(Person toAdd) {
+        requireNonNull(toAdd);
+        if (contains(toAdd)) {
+            throw new DuplicatePersonException();
+        }
+        internalList.add(0, toAdd);
+    }
+
+    /**
+     * Returns the person with the given phone number.
+     * The person must exist in the list.
+     * @param phone The phone number to search for.
+     *
+     * @return The person with the given phone number.
+     * @throws PersonNotFoundException if no person with the given phone number is found.
+     */
+    public Person searchByPhone(Phone phone) {
+        requireNonNull(phone);
+        return internalList.stream().filter(p -> p.getPhone().equals(phone))
+                .findFirst()
+                .orElseThrow(() -> new PersonNotFoundException());
+    }
+
+    /**
+     * Adds a pet to the person with the given phone number.
+     * The person must exist in the list.
+     * @param pet The pet to add.
+     * @param ownerPhone The phone number of the owner of the pet.
+     *
+     * @throws PersonNotFoundException if no person with the given phone number is found.
+     */
+    public void addPet(Pet pet, Phone ownerPhone) {
+        requireAllNonNull(pet, ownerPhone);
+        Person owner = searchByPhone(ownerPhone);
+        Person editedOwner = owner.addPet(pet);
+        setPerson(owner, editedOwner);
+    }
+
+    /**
+     * Removes a pet from the person with the given phone number.
+     * The person must exist in the list.
+     * @param pet The pet to remove.
+     * @param ownerPhone The phone number of the owner of the pet.
+     *
+     * @throws PersonNotFoundException if no person with the given phone number is found.
+     */
+    public void removePet(Pet pet, Phone ownerPhone) {
+        requireAllNonNull(pet, ownerPhone);
+        Person owner = searchByPhone(ownerPhone);
+        Person editedOwner = owner.removePet(pet);
+        setPerson(owner, editedOwner);
     }
 
     /**

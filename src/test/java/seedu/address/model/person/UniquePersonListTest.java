@@ -8,6 +8,8 @@ import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
 import static seedu.address.testutil.TypicalPersons.BOB;
+import static seedu.address.testutil.TypicalPersons.GEORGE;
+import static seedu.address.testutil.TypicalPets.SNOOPY;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -48,6 +50,31 @@ public class UniquePersonListTest {
     }
 
     @Test
+    public void containsPhone_phoneInList_returnsTrue() {
+        uniquePersonList.add(ALICE);
+        assertTrue(uniquePersonList.containsPhone(ALICE.getPhone()));
+    }
+
+    @Test
+    public void containsPhone_phoneNotInList_returnsFalse() {
+        uniquePersonList.add(ALICE);
+        assertFalse(uniquePersonList.containsPhone(BOB.getPhone()));
+    }
+
+    @Test
+    public void containsPet_petInList_returnsTrue() {
+        Person validPerson = new PersonBuilder(ALICE).withPet(SNOOPY).build();
+        uniquePersonList.add(validPerson);
+        assertTrue(uniquePersonList.containsPet(validPerson.getPhone(), SNOOPY));
+    }
+
+    @Test
+    public void containsPet_petNotInList_returnsFalse() {
+        uniquePersonList.add(ALICE);
+        assertFalse(uniquePersonList.containsPet(ALICE.getPhone(), SNOOPY));
+    }
+
+    @Test
     public void add_nullPerson_throwsNullPointerException() {
         assertThrows(NullPointerException.class, () -> uniquePersonList.add(null));
     }
@@ -56,6 +83,17 @@ public class UniquePersonListTest {
     public void add_duplicatePerson_throwsDuplicatePersonException() {
         uniquePersonList.add(ALICE);
         assertThrows(DuplicatePersonException.class, () -> uniquePersonList.add(ALICE));
+    }
+
+    @Test
+    public void addPersonToFront_nullPerson_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> uniquePersonList.addPersonToFront(null));
+    }
+
+    @Test
+    public void addPersonToFront_duplicatePerson_throwsDuplicatePersonException() {
+        uniquePersonList.add(ALICE);
+        assertThrows(DuplicatePersonException.class, () -> uniquePersonList.addPersonToFront(ALICE));
     }
 
     @Test
@@ -163,9 +201,76 @@ public class UniquePersonListTest {
     }
 
     @Test
+    public void add_nullPet_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> uniquePersonList.addPet(null, ALICE.getPhone()));
+    }
+
+    @Test
+    public void addPet_nullOwnerPhone_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> uniquePersonList.addPet(SNOOPY, null));
+    }
+
+    @Test
+    public void addPet_nonExistentOwner_throwsPersonNotFoundException() {
+        assertThrows(PersonNotFoundException.class, () -> uniquePersonList.addPet(SNOOPY, GEORGE.getPhone()));
+    }
+
+    @Test
+    public void addPet_ownerExists_success() {
+        uniquePersonList.add(ALICE);
+        uniquePersonList.addPet(SNOOPY, ALICE.getPhone());
+
+        UniquePersonList expectedList = new UniquePersonList();
+        Person expectedPerson = ALICE.addPet(SNOOPY);
+        expectedList.add(expectedPerson);
+
+        assertEquals(expectedList, uniquePersonList);
+    }
+
+    @Test
     public void asUnmodifiableObservableList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, ()
             -> uniquePersonList.asUnmodifiableObservableList().remove(0));
+    }
+
+    @Test
+    public void searchByPhone_nullPhone_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> uniquePersonList.searchByPhone(null));
+    }
+
+    @Test
+    public void searchByPhone_personNotInList_throwsPersonNotFoundException() {
+        assertThrows(PersonNotFoundException.class, () -> uniquePersonList.searchByPhone(GEORGE.getPhone()));
+    }
+
+    @Test
+    public void searchByPhone_personInList_returnsPerson() {
+        uniquePersonList.add(ALICE);
+        assertEquals(ALICE, uniquePersonList.searchByPhone(ALICE.getPhone()));
+    }
+
+    @Test
+    public void removePet_nullPet_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> uniquePersonList.removePet(null, ALICE.getPhone()));
+    }
+
+    @Test
+    public void removePet_nullPhone_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> uniquePersonList.removePet(SNOOPY, null));
+    }
+
+    @Test
+    public void removePet_personNotFound_throwsPersonNotFoundException() {
+        assertThrows(PersonNotFoundException.class, () -> uniquePersonList.removePet(SNOOPY, ALICE.getPhone()));
+    }
+
+    @Test
+    public void removePet_existingPet_removesPet() {
+        Person personWithPet = new PersonBuilder(ALICE).withPet(SNOOPY).build();
+        uniquePersonList.add(personWithPet);
+        uniquePersonList.removePet(SNOOPY, ALICE.getPhone());
+        Person expectedPerson = new PersonBuilder(ALICE).build(); // without pets
+        assertEquals(expectedPerson, uniquePersonList.searchByPhone(ALICE.getPhone()));
     }
 
     @Test

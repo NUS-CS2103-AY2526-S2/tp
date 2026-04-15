@@ -4,8 +4,12 @@ import java.nio.file.Path;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
+import javafx.util.Pair;
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.commons.core.index.Index;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Pet;
+import seedu.address.model.person.Phone;
 
 /**
  * The API of the Model component.
@@ -58,6 +62,17 @@ public interface Model {
     boolean hasPerson(Person person);
 
     /**
+     * Returns true if a phone with the same number as {@code phone} exists in the address book.
+     */
+    boolean hasPhone(Phone phone);
+
+    /**
+     * Returns true if a phone with the same number as {@code phone} exists in the address book
+     * and {@code pet} is owned by a person with this phone.
+     */
+    boolean hasPet(Phone phone, Pet pet);
+
+    /**
      * Deletes the given person.
      * The person must exist in the address book.
      */
@@ -68,6 +83,33 @@ public interface Model {
      * {@code person} must not already exist in the address book.
      */
     void addPerson(Person person);
+
+    /**
+     * Adds the given person to the front of the list.
+     * {@code person} must not already exist in the address book.
+     */
+    void addPersonToFront(Person person);
+
+    /**
+     * Returns the person at given index.
+     * Throws IndexOutOfBoundsException if the index too large.
+     */
+    Person getPerson(Index index) throws IndexOutOfBoundsException;
+
+    /**
+     * Returns the pet and owner at the given index.
+     * Throws IndexOutOfBoundsException if the index is too large.
+     */
+    public Pair<Person, Pet> getPet(Index index) throws IndexOutOfBoundsException;
+
+    /**
+     * Returns the total number of pets currently shown.
+     */
+    public int getTotalPets();
+
+    void addPet(Pet pet, Phone phone);
+
+    void removePet(Pet pet, Phone phone);
 
     /**
      * Replaces the given person {@code target} with {@code editedPerson}.

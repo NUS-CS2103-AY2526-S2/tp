@@ -1,12 +1,15 @@
 package seedu.address.model;
 
 import static java.util.Objects.requireNonNull;
+import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.util.List;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Pet;
+import seedu.address.model.person.Phone;
 import seedu.address.model.person.UniquePersonList;
 
 /**
@@ -27,6 +30,8 @@ public class AddressBook implements ReadOnlyAddressBook {
     {
         persons = new UniquePersonList();
     }
+
+
 
     public AddressBook() {}
 
@@ -68,11 +73,44 @@ public class AddressBook implements ReadOnlyAddressBook {
     }
 
     /**
+     * Returns true if a phone with the same number as {@code phone} exists in the address book.
+     */
+    public boolean hasPhone(Phone phone) {
+        requireNonNull(phone);
+        return persons.containsPhone(phone);
+    }
+
+    /**
+     * Returns true if a phone with the same number as {@code phone} exists in the address book
+     * and {@code pet} is owned by a person with this phone.
+     */
+    public boolean hasPet(Phone phone, Pet pet) {
+        requireAllNonNull(phone, pet);
+        return persons.containsPet(phone, pet);
+    }
+
+    /**
      * Adds a person to the address book.
      * The person must not already exist in the address book.
      */
     public void addPerson(Person p) {
         persons.add(p);
+    }
+
+    /**
+     * Adds a person to the front of the address book.
+     * The person must not already exist in the address book.
+     */
+    public void addPersonToFront(Person p) {
+        persons.addPersonToFront(p);
+    }
+
+    public void addPet(Pet pet, Phone ownerPhone) {
+        persons.addPet(pet, ownerPhone);
+    }
+
+    public void removePet(Pet pet, Phone ownerPhone) {
+        persons.removePet(pet, ownerPhone);
     }
 
     /**

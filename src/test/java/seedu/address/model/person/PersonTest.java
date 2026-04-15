@@ -11,10 +11,16 @@ import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
 import static seedu.address.testutil.TypicalPersons.BOB;
+import static seedu.address.testutil.TypicalPets.DOGGY;
+import static seedu.address.testutil.TypicalPets.SNOOPY;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.testutil.PersonBuilder;
+import seedu.address.testutil.PetBuilder;
 
 public class PersonTest {
 
@@ -25,6 +31,20 @@ public class PersonTest {
     }
 
     @Test
+    public void petConstructor() {
+        Person person = new PersonBuilder().build();
+        Person newPerson = new PersonBuilder(person)
+                .withPet(new PetBuilder().build())
+                .build();
+
+        // same phone number -> returns true
+        assertTrue(person.isSamePerson(newPerson));
+
+        // different pet list -> returns false
+        assertFalse(person.equals(newPerson));
+    }
+
+    @Test
     public void isSamePerson() {
         // same object -> returns true
         assertTrue(ALICE.isSamePerson(ALICE));
@@ -32,23 +52,28 @@ public class PersonTest {
         // null -> returns false
         assertFalse(ALICE.isSamePerson(null));
 
-        // same name, all other attributes different -> returns true
-        Person editedAlice = new PersonBuilder(ALICE).withPhone(VALID_PHONE_BOB).withEmail(VALID_EMAIL_BOB)
+        // same phone, all other attributes different -> returns true
+        Person editedAlice = new PersonBuilder(ALICE).withName(VALID_NAME_BOB).withEmail(VALID_EMAIL_BOB)
                 .withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND).build();
         assertTrue(ALICE.isSamePerson(editedAlice));
 
-        // different name, all other attributes same -> returns false
-        editedAlice = new PersonBuilder(ALICE).withName(VALID_NAME_BOB).build();
+        // different phone, all other attributes same -> returns false
+        editedAlice = new PersonBuilder(ALICE).withPhone(VALID_PHONE_BOB).build();
         assertFalse(ALICE.isSamePerson(editedAlice));
 
-        // name differs in case, all other attributes same -> returns false
-        Person editedBob = new PersonBuilder(BOB).withName(VALID_NAME_BOB.toLowerCase()).build();
+        // phone has trailing spaces, all other attributes same -> returns false
+        String phoneWithTrailingSpaces = VALID_PHONE_BOB + " ";
+        Person editedBob = new PersonBuilder(BOB).withPhone(phoneWithTrailingSpaces).build();
         assertFalse(BOB.isSamePerson(editedBob));
+    }
 
-        // name has trailing spaces, all other attributes same -> returns false
-        String nameWithTrailingSpaces = VALID_NAME_BOB + " ";
-        editedBob = new PersonBuilder(BOB).withName(nameWithTrailingSpaces).build();
-        assertFalse(BOB.isSamePerson(editedBob));
+    @Test
+    public void addPet() {
+        Person aliceCopy = ALICE.addPet(SNOOPY).addPet(DOGGY);
+        List<Pet> expectedPets = new ArrayList<Pet>();
+        expectedPets.add(SNOOPY);
+        expectedPets.add(DOGGY);
+        assertEquals(expectedPets, aliceCopy.getPets());
     }
 
     @Test
@@ -88,12 +113,67 @@ public class PersonTest {
         // different tags -> returns false
         editedAlice = new PersonBuilder(ALICE).withTags(VALID_TAG_HUSBAND).build();
         assertFalse(ALICE.equals(editedAlice));
+
+        //different pets ->returns false
+        editedAlice = new PersonBuilder(editedAlice).withPet(SNOOPY).build();
+        assertFalse(ALICE.equals(editedAlice));
     }
 
     @Test
     public void toStringMethod() {
         String expected = Person.class.getCanonicalName() + "{name=" + ALICE.getName() + ", phone=" + ALICE.getPhone()
-                + ", email=" + ALICE.getEmail() + ", address=" + ALICE.getAddress() + ", tags=" + ALICE.getTags() + "}";
+                + ", email=" + ALICE.getEmail() + ", address=" + ALICE.getAddress()
+                + ", tags=" + ALICE.getTags() + ", pets=" + ALICE.getPets() + "}";
         assertEquals(expected, ALICE.toString());
+    }
+
+    @Test
+    public void hashCodeMethod() {
+        // same values -> returns true
+        Person aliceCopy = new PersonBuilder(ALICE).build();
+        assertTrue(ALICE.hashCode() == aliceCopy.hashCode());
+
+        // different person -> returns false
+        assertFalse(ALICE.hashCode() == BOB.hashCode());
+
+        // different name -> returns false
+        Person editedAlice = new PersonBuilder(ALICE).withName(VALID_NAME_BOB).build();
+        assertFalse(ALICE.hashCode() == editedAlice.hashCode());
+
+        // different phone -> returns false
+        editedAlice = new PersonBuilder(ALICE).withPhone(VALID_PHONE_BOB).build();
+        assertFalse(ALICE.hashCode() == editedAlice.hashCode());
+
+        // different email -> returns false
+        editedAlice = new PersonBuilder(ALICE).withEmail(VALID_EMAIL_BOB).build();
+        assertFalse(ALICE.hashCode() == editedAlice.hashCode());
+
+        // different address -> returns false
+        editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).build();
+        assertFalse(ALICE.hashCode() == editedAlice.hashCode());
+
+        // different tags -> returns false
+        editedAlice = new PersonBuilder(ALICE).withTags(VALID_TAG_HUSBAND).build();
+        assertFalse(ALICE.hashCode() == editedAlice.hashCode());
+
+        //different pets ->returns false
+        editedAlice = new PersonBuilder(editedAlice).withPet(DOGGY).build();
+        assertFalse(ALICE.hashCode() == editedAlice.hashCode());
+    }
+
+    @Test
+    public void removePet_existingPet_removesPet() {
+        Person editedAlice = new PersonBuilder(ALICE).withPet(SNOOPY).build();
+        Person aliceWithNoPet = editedAlice.removePet(SNOOPY);
+        Person expectedPerson = new PersonBuilder(ALICE).build(); // without pets
+        assertTrue(aliceWithNoPet.equals(expectedPerson));
+    }
+
+    @Test
+    public void removePet_nonExistingPet_noChange() {
+        Person personWithPet = new PersonBuilder(ALICE).withPet(SNOOPY).build();
+        Person aliceWithRemovedPet = personWithPet.removePet(DOGGY);
+        Person expectedPerson = new PersonBuilder(ALICE).withPet(SNOOPY).build();
+        assertTrue(aliceWithRemovedPet.equals(expectedPerson));
     }
 }
