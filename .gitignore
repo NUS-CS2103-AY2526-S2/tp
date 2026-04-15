@@ -21,3 +21,9 @@ src/test/data/sandbox/
 # MacOS custom attributes files created by Finder
 .DS_Store
 docs/_site/
+docs/_markbind/logs/
+
+# Ignore all bin directories anywhere in the project
+**/bin/
+
+*.pdf

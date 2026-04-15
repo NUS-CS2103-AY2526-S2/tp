@@ -8,15 +8,22 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import seedu.address.commons.core.LogsCenter;
-import seedu.address.logic.commands.AddCommand;
+import seedu.address.logic.commands.AddApptCommand;
+import seedu.address.logic.commands.AddDocCommand;
+import seedu.address.logic.commands.AddPatCommand;
 import seedu.address.logic.commands.ClearCommand;
 import seedu.address.logic.commands.Command;
-import seedu.address.logic.commands.DeleteCommand;
-import seedu.address.logic.commands.EditCommand;
+import seedu.address.logic.commands.DeleteApptCommand;
+import seedu.address.logic.commands.DeleteDocCommand;
+import seedu.address.logic.commands.DeletePatCommand;
+import seedu.address.logic.commands.EditApptCommand;
+import seedu.address.logic.commands.EditDocCommand;
+import seedu.address.logic.commands.EditPatCommand;
 import seedu.address.logic.commands.ExitCommand;
 import seedu.address.logic.commands.FindCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.ViewSchedCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 
 /**
@@ -53,14 +60,26 @@ public class AddressBookParser {
 
         switch (commandWord) {
 
-        case AddCommand.COMMAND_WORD:
-            return new AddCommandParser().parse(arguments);
+        case AddDocCommand.COMMAND_WORD:
+            return new AddDocCommandParser().parse(arguments);
 
-        case EditCommand.COMMAND_WORD:
-            return new EditCommandParser().parse(arguments);
+        case AddPatCommand.COMMAND_WORD:
+            return new AddPatCommandParser().parse(arguments);
 
-        case DeleteCommand.COMMAND_WORD:
-            return new DeleteCommandParser().parse(arguments);
+        case EditDocCommand.COMMAND_WORD:
+            return new EditDocCommandParser().parse(arguments);
+
+        case EditPatCommand.COMMAND_WORD:
+            return new EditPatCommandParser().parse(arguments);
+
+        case DeleteDocCommand.COMMAND_WORD:
+            return new DeleteDocCommandParser().parse(arguments);
+
+        case DeletePatCommand.COMMAND_WORD:
+            return new DeletePatCommandParser().parse(arguments);
+
+        case DeleteApptCommand.COMMAND_WORD:
+            return new DeleteApptCommandParser().parse(arguments);
 
         case ClearCommand.COMMAND_WORD:
             return new ClearCommand();
@@ -76,6 +95,15 @@ public class AddressBookParser {
 
         case HelpCommand.COMMAND_WORD:
             return new HelpCommand();
+
+        case ViewSchedCommand.COMMAND_WORD:
+            return new ViewSchedCommandParser().parse(arguments);
+
+        case AddApptCommand.COMMAND_WORD:
+            return new AddApptCommandParser().parse(arguments);
+
+        case EditApptCommand.COMMAND_WORD:
+            return new EditApptCommandParser().parse(arguments);
 
         default:
             logger.finer("This user input caused a ParseException: " + userInput);

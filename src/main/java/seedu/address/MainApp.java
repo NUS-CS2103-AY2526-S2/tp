@@ -15,13 +15,16 @@ import seedu.address.commons.util.ConfigUtil;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.Logic;
 import seedu.address.logic.LogicManager;
+import seedu.address.logic.ScheduleInitialiser;
 import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
 import seedu.address.model.UserPrefs;
-import seedu.address.model.util.SampleDataUtil;
+import seedu.address.model.person.Doctor;
+import seedu.address.model.person.Patient;
+import seedu.address.model.person.Person;
 import seedu.address.storage.AddressBookStorage;
 import seedu.address.storage.JsonAddressBookStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
@@ -58,9 +61,14 @@ public class MainApp extends Application {
         UserPrefsStorage userPrefsStorage = new JsonUserPrefsStorage(config.getUserPrefsFilePath());
         UserPrefs userPrefs = initPrefs(userPrefsStorage);
         AddressBookStorage addressBookStorage = new JsonAddressBookStorage(userPrefs.getAddressBookFilePath());
-        storage = new StorageManager(addressBookStorage, userPrefsStorage);
+        AddressBookStorage patientDataStorage = new JsonAddressBookStorage(userPrefs.getPatientsFilePath());
+        AddressBookStorage doctorDataStorage = new JsonAddressBookStorage(userPrefs.getDoctorsFilePath());
+        AddressBookStorage scheduleDataStorage = new JsonAddressBookStorage(userPrefs.getScheduleFilePath());
+        storage = new StorageManager(patientDataStorage, doctorDataStorage,
+                scheduleDataStorage, userPrefsStorage);
 
         model = initModelManager(storage, userPrefs);
+        ScheduleInitialiser.initialize(model);
 
         logic = new LogicManager(model, storage);
 
@@ -73,24 +81,77 @@ public class MainApp extends Application {
      * or an empty address book will be used instead if errors occur when reading {@code storage}'s address book.
      */
     private Model initModelManager(Storage storage, ReadOnlyUserPrefs userPrefs) {
-        logger.info("Using data file : " + storage.getAddressBookFilePath());
+        logger.info(String.format("Using data files : %s, %s, %s",
+                storage.getPatientsFilePath(),
+                storage.getDoctorsFilePath(),
+                storage.getScheduleFilePath()));
 
-        Optional<ReadOnlyAddressBook> addressBookOptional;
-        ReadOnlyAddressBook initialData;
+        ReadOnlyAddressBook initialData = new AddressBook();
+        ReadOnlyAddressBook patientData = loadPatientData(storage);
+        ReadOnlyAddressBook doctorData = loadDoctorData(storage);
+
+        initializePatientIdTracker(patientData);
+        initializeDoctorIdTracker(doctorData);
+
+        return new ModelManager(initialData, patientData, doctorData, userPrefs);
+    }
+
+    /**
+     * Loads patient data from storage, returning an empty AddressBook if the file is missing or corrupted.
+     */
+    private ReadOnlyAddressBook loadPatientData(Storage storage) {
         try {
-            addressBookOptional = storage.readAddressBook();
-            if (!addressBookOptional.isPresent()) {
-                logger.info("Creating a new data file " + storage.getAddressBookFilePath()
-                        + " populated with a sample AddressBook.");
+            Optional<ReadOnlyAddressBook> patientDataOptional = storage.readPatientData();
+            if (!patientDataOptional.isPresent()) {
+                logger.info("Patient data file not found. Starting with empty patient data.");
             }
-            initialData = addressBookOptional.orElseGet(SampleDataUtil::getSampleAddressBook);
+            return patientDataOptional.orElse(new AddressBook());
         } catch (DataLoadingException e) {
-            logger.warning("Data file at " + storage.getAddressBookFilePath() + " could not be loaded."
-                    + " Will be starting with an empty AddressBook.");
-            initialData = new AddressBook();
+            logger.warning("Patient data could not be loaded. Starting with empty patient data.");
+            return new AddressBook();
         }
+    }
 
-        return new ModelManager(initialData, userPrefs);
+    /**
+     * Loads doctor data from storage, returning an empty AddressBook if the file is missing or corrupted.
+     */
+    private ReadOnlyAddressBook loadDoctorData(Storage storage) {
+        try {
+            Optional<ReadOnlyAddressBook> doctorDataOptional = storage.readDoctorData();
+            if (!doctorDataOptional.isPresent()) {
+                logger.info("Doctor data file not found. Starting with empty doctor data.");
+            }
+            return doctorDataOptional.orElse(new AddressBook());
+        } catch (DataLoadingException e) {
+            logger.warning("Doctor data could not be loaded. Starting with empty doctor data.");
+            return new AddressBook();
+        }
+    }
+
+    /**
+     * Sets the Doctor ID tracker to one past the highest existing doctor ID.
+     */
+    private void initializeDoctorIdTracker(ReadOnlyAddressBook doctorData) {
+        int maxId = 0;
+        for (Person p : doctorData.getPersonList()) {
+            if (p instanceof Doctor && ((Doctor) p).getDocId() > maxId) {
+                maxId = ((Doctor) p).getDocId();
+            }
+        }
+        Doctor.setIdTracker(maxId + 1);
+    }
+
+    /**
+     * Sets the Patient ID tracker to one past the highest existing patient ID.
+     */
+    private void initializePatientIdTracker(ReadOnlyAddressBook patientData) {
+        int maxId = 0;
+        for (Person p : patientData.getPersonList()) {
+            if (p instanceof Patient && ((Patient) p).getPatientId() > maxId) {
+                maxId = ((Patient) p).getPatientId();
+            }
+        }
+        Patient.setIdTracker(maxId + 1);
     }
 
     private void initLogging(Config config) {

@@ -6,6 +6,8 @@ import java.util.List;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.util.ToStringBuilder;
+import seedu.address.model.person.Doctor;
+import seedu.address.model.person.Patient;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.UniquePersonList;
 
@@ -76,6 +78,20 @@ public class AddressBook implements ReadOnlyAddressBook {
     }
 
     /**
+     * Adds a patient to the address book.
+     */
+    public void addPatient(Patient pat) {
+        persons.add(pat);
+    }
+
+    /**
+     * Adds a doctor to the address book.
+     */
+    public void addDoctor(Doctor doc) {
+        persons.add(doc);
+    }
+
+    /**
      * Replaces the given person {@code target} in the list with {@code editedPerson}.
      * {@code target} must exist in the address book.
      * The person identity of {@code editedPerson} must not be the same as another existing person in the address book.
@@ -87,11 +103,39 @@ public class AddressBook implements ReadOnlyAddressBook {
     }
 
     /**
-     * Removes {@code key} from this {@code AddressBook}.
-     * {@code key} must exist in the address book.
+     * Replaces the given doctor {@code target} in the list with {@code editedDoctor}.
+     * {@code target} must exist in the address book.
      */
-    public void removePerson(Person key) {
-        persons.remove(key);
+    public void setDoctor(Doctor target, Doctor editedDoctor) {
+        requireNonNull(editedDoctor);
+
+        persons.setPerson(target, editedDoctor);
+    }
+
+    /**
+     * Replaces the given patient {@code target} in the list with {@code editedPatient}.
+     * {@code target} must exist in the address book.
+     */
+    public void setPatient(Patient target, Patient editedPatient) {
+        requireNonNull(editedPatient);
+
+        persons.setPerson(target, editedPatient);
+    }
+
+    /**
+     * Removes {@code doc} from this {@code AddressBook}.
+     * {@code doc} must exist in the address book.
+     */
+    public void removeDoctor(Doctor doc) {
+        persons.remove(doc);
+    }
+
+    /**
+     * Removes {@code pat} from this {@code AddressBook}.
+     * {@code pat} must exist in the address book.
+     */
+    public void removePatient(Patient pat) {
+        persons.remove(pat);
     }
 
     //// util methods
