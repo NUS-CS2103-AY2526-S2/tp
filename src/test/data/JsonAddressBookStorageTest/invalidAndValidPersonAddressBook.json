@@ -1,13 +1,17 @@
 {
   "persons": [ {
     "name": "Valid Person",
-    "phone": "9482424",
-    "email": "hans@example.com",
-    "address": "4th street"
+    "studentId": "A0123456X",
+    "email": "hans@u.nus.edu",
+    "phone": "94824240",
+    "teleHandle": "@valid_person",
+    "tutorialGroup": "T01"
   }, {
     "name": "Person With Invalid Phone Field",
+    "studentId": "A0123456Y",
+    "email": "hans@u.nus.edu",
     "phone": "948asdf2424",
-    "email": "hans@example.com",
-    "address": "4th street"
+    "teleHandle": "@invalid_phone",
+    "tutorialGroup": "T02"
   } ]
 }

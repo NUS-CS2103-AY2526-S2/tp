@@ -5,24 +5,27 @@ import static java.util.Objects.requireNonNull;
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
 import seedu.address.model.Model;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.NameAndTutorialGroupPredicate;
 
 /**
- * Finds and lists all persons in address book whose name contains any of the argument keywords.
- * Keyword matching is case insensitive.
+ * Finds and lists all persons in the address book whose name matches the given name prefixes,
+ * and/or whose tutorial group, email, or Telegram handle matches the specified filters.
+ * Name matching is case-insensitive word-prefix matching; multiple words after {@code n\} are combined with AND.
  */
 public class FindCommand extends Command {
 
     public static final String COMMAND_WORD = "find";
 
-    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Finds all persons whose names contain any of "
-            + "the specified keywords (case-insensitive) and displays them as a list with index numbers.\n"
-            + "Parameters: KEYWORD [MORE_KEYWORDS]...\n"
-            + "Example: " + COMMAND_WORD + " alice bob charlie";
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Finds all students whose names match the given "
+            + "name prefixes (case-insensitive), and/or match tutorial group, email, or Telegram handle filters, "
+            + "and displays them as a list with index numbers.\n"
+            + "Parameters: [n\\NAME] [t\\TUTORIAL_GROUP]... [e\\EMAIL]... [th\\TELE_HANDLE]...\n"
+            + "At least one of n\\, t\\, e\\, or th\\ must be present.\n"
+            + "Example: " + COMMAND_WORD + " n\\alice t\\T01 e\\alice@u.nus.edu th\\@alice";
 
-    private final NameContainsKeywordsPredicate predicate;
+    private final NameAndTutorialGroupPredicate predicate;
 
-    public FindCommand(NameContainsKeywordsPredicate predicate) {
+    public FindCommand(NameAndTutorialGroupPredicate predicate) {
         this.predicate = predicate;
     }
 
@@ -31,7 +34,7 @@ public class FindCommand extends Command {
         requireNonNull(model);
         model.updateFilteredPersonList(predicate);
         return new CommandResult(
-                String.format(Messages.MESSAGE_PERSONS_LISTED_OVERVIEW, model.getFilteredPersonList().size()));
+                Messages.getPersonsListedOverview(model.getFilteredPersonList().size()));
     }
 
     @Override

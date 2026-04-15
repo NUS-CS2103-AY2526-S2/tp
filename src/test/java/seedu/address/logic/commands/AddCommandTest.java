@@ -22,7 +22,10 @@ import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
+import seedu.address.model.person.Email;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Phone;
+import seedu.address.model.person.TeleHandle;
 import seedu.address.testutil.PersonBuilder;
 
 public class AddCommandTest {
@@ -51,6 +54,40 @@ public class AddCommandTest {
         ModelStub modelStub = new ModelStubWithPerson(validPerson);
 
         assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, () -> addCommand.execute(modelStub));
+    }
+
+    @Test
+    public void execute_duplicatePerson_diffCaseStudentId() {
+        Person existing = new PersonBuilder().withName("Amy").withStudentId("A0123456X").build();
+        Person newPerson = new PersonBuilder().withName("Other Name").withStudentId("a0123456x").build();
+        AddCommand addCommand = new AddCommand(newPerson);
+        ModelStub modelStub = new ModelStubWithPerson(existing);
+
+        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, () -> addCommand.execute(modelStub));
+    }
+
+    @Test
+    public void execute_duplicateEmail_throwsCommandException() {
+        Person existing = new PersonBuilder().withName("Amy").withStudentId("A0123456X")
+                .withEmail("amy@u.nus.edu").build();
+        Person newPerson = new PersonBuilder().withName("Other Name").withStudentId("A9999999X")
+                .withEmail("amy@u.nus.edu").build();
+        AddCommand addCommand = new AddCommand(newPerson);
+        ModelStub modelStub = new ModelStubWithPerson(existing);
+
+        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_EMAIL, () -> addCommand.execute(modelStub));
+    }
+
+    @Test
+    public void execute_duplicatePhone_throwsCommandException() {
+        Person existing = new PersonBuilder().withName("Amy").withStudentId("A0123456X")
+                .withEmail("amy@u.nus.edu").withPhone("91234567").build();
+        Person newPerson = new PersonBuilder().withName("Other Name").withStudentId("A9999999X")
+                .withEmail("other@u.nus.edu").withPhone("91234567").build();
+        AddCommand addCommand = new AddCommand(newPerson);
+        ModelStub modelStub = new ModelStubWithPerson(existing);
+
+        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PHONE, () -> addCommand.execute(modelStub));
     }
 
     @Test
@@ -139,6 +176,21 @@ public class AddCommandTest {
         }
 
         @Override
+        public boolean hasPersonWithEmail(Email email, Person excludePerson) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean hasPersonWithPhone(Phone phone, Person excludePerson) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean hasPersonWithTeleHandle(TeleHandle teleHandle, Person excludePerson) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
         public void deletePerson(Person target) {
             throw new AssertionError("This method should not be called.");
         }
@@ -175,6 +227,21 @@ public class AddCommandTest {
             requireNonNull(person);
             return this.person.isSamePerson(person);
         }
+
+        @Override
+        public boolean hasPersonWithEmail(Email email, Person excludePerson) {
+            return !this.person.equals(excludePerson) && this.person.getEmail().equals(email);
+        }
+
+        @Override
+        public boolean hasPersonWithPhone(Phone phone, Person excludePerson) {
+            return !this.person.equals(excludePerson) && this.person.getPhone().equals(phone);
+        }
+
+        @Override
+        public boolean hasPersonWithTeleHandle(TeleHandle teleHandle, Person excludePerson) {
+            return !this.person.equals(excludePerson) && this.person.getTeleHandle().isPresent();
+        }
     }
 
     /**
@@ -187,6 +254,25 @@ public class AddCommandTest {
         public boolean hasPerson(Person person) {
             requireNonNull(person);
             return personsAdded.stream().anyMatch(person::isSamePerson);
+        }
+
+        @Override
+        public boolean hasPersonWithEmail(Email email, Person excludePerson) {
+            return personsAdded.stream()
+                    .filter(p -> !p.equals(excludePerson))
+                    .anyMatch(p -> p.getEmail().equals(email));
+        }
+
+        @Override
+        public boolean hasPersonWithPhone(Phone phone, Person excludePerson) {
+            return personsAdded.stream()
+                    .filter(p -> !p.equals(excludePerson))
+                    .anyMatch(p -> p.getPhone().equals(phone));
+        }
+
+        @Override
+        public boolean hasPersonWithTeleHandle(TeleHandle teleHandle, Person excludePerson) {
+            return false;
         }
 
         @Override

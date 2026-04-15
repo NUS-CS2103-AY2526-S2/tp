@@ -29,6 +29,8 @@ public class NameTest {
         assertFalse(Name.isValidName(" ")); // spaces only
         assertFalse(Name.isValidName("^")); // only non-alphanumeric characters
         assertFalse(Name.isValidName("peter*")); // contains non-alphanumeric characters
+        assertFalse(Name.isValidName("-peter")); // starts with a hyphen
+        assertFalse(Name.isValidName("a".repeat(55))); // too long
 
         // valid name
         assertTrue(Name.isValidName("peter jack")); // alphabets only
@@ -36,6 +38,11 @@ public class NameTest {
         assertTrue(Name.isValidName("peter the 2nd")); // alphanumeric characters
         assertTrue(Name.isValidName("Capital Tan")); // with capital letters
         assertTrue(Name.isValidName("David Roger Jackson Ray Jr 2nd")); // long names
+        assertTrue(Name.isValidName("Mary-Jane")); // name with hyphen
+        assertTrue(Name.isValidName("O'Brien")); // name with apostrophe
+        assertTrue(Name.isValidName("Lim, Junior")); // name with comma
+        assertTrue(Name.isValidName("Roy S/O Balakrishnan")); // name with slash
+        assertTrue(Name.isValidName("a".repeat(54))); // max length
     }
 
     @Test

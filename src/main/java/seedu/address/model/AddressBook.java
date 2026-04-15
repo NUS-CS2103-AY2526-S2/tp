@@ -6,7 +6,10 @@ import java.util.List;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.util.ToStringBuilder;
+import seedu.address.model.person.Email;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Phone;
+import seedu.address.model.person.TeleHandle;
 import seedu.address.model.person.UniquePersonList;
 
 /**
@@ -65,6 +68,33 @@ public class AddressBook implements ReadOnlyAddressBook {
     public boolean hasPerson(Person person) {
         requireNonNull(person);
         return persons.contains(person);
+    }
+
+    /**
+     * Returns true if any person in the address book has the given {@code email}, excluding {@code excludePerson}.
+     */
+    public boolean hasPersonWithEmail(Email email, Person excludePerson) {
+        requireNonNull(email);
+        return persons.asUnmodifiableObservableList().stream()
+                .filter(p -> !p.equals(excludePerson))
+                .anyMatch(p -> p.getEmail().equals(email));
+    }
+
+    /**
+     * Returns true if any person in the address book has the given {@code phone}, excluding {@code excludePerson}.
+     */
+    public boolean hasPersonWithPhone(Phone phone, Person excludePerson) {
+        requireNonNull(phone);
+        return persons.asUnmodifiableObservableList().stream()
+                .filter(p -> !p.equals(excludePerson))
+                .anyMatch(p -> p.getPhone().equals(phone));
+    }
+
+    /** Checks if any person (excluding {@code excludePerson}) has the given {@code teleHandle}. */
+    public boolean hasPersonWithTeleHandle(TeleHandle teleHandle, Person excludePerson) {
+        requireNonNull(teleHandle);
+        return persons.asUnmodifiableObservableList().stream().filter(p -> !p.equals(excludePerson))
+                .anyMatch(p -> p.getTeleHandle().map(th -> th.equals(teleHandle)).orElse(false));
     }
 
     /**

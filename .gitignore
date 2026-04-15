@@ -3,13 +3,18 @@
 /build/
 src/main/resources/docs/
 
+# IntelliJ IDEA compiled output
+/bin/
+
 # IDEA files
 /.idea/
 /out/
 /*.iml
 
 # Storage/log files
-/data/
+/data/*
+!/data/addressbook.sample.json
+/export.csv
 /config.json
 /preferences.json
 /*.log.*
@@ -21,3 +26,7 @@ src/test/data/sandbox/
 # MacOS custom attributes files created by Finder
 .DS_Store
 docs/_site/
+
+
+# vscode files
+.vscode/

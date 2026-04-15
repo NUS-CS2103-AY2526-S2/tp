@@ -11,7 +11,10 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.model.person.Email;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Phone;
+import seedu.address.model.person.TeleHandle;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -91,6 +94,23 @@ public class ModelManager implements Model {
     public boolean hasPerson(Person person) {
         requireNonNull(person);
         return addressBook.hasPerson(person);
+    }
+
+    @Override
+    public boolean hasPersonWithEmail(Email email, Person excludePerson) {
+        requireNonNull(email);
+        return addressBook.hasPersonWithEmail(email, excludePerson);
+    }
+
+    @Override
+    public boolean hasPersonWithPhone(Phone phone, Person excludePerson) {
+        requireNonNull(phone);
+        return addressBook.hasPersonWithPhone(phone, excludePerson);
+    }
+
+    @Override
+    public boolean hasPersonWithTeleHandle(TeleHandle teleHandle, Person excludePerson) {
+        return addressBook.hasPersonWithTeleHandle(teleHandle, excludePerson);
     }
 
     @Override
