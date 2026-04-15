@@ -6,11 +6,13 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
 import java.io.PrintWriter;
 import java.io.StringWriter;
 import java.util.Arrays;
+import java.util.Locale;
 
 /**
  * Helper functions for handling strings.
  */
 public class StringUtil {
+    private static final String WHITESPACE_REGEX = "\\s+";
 
     /**
      * Returns true if the {@code sentence} contains the {@code word}.
@@ -39,6 +41,23 @@ public class StringUtil {
     }
 
     /**
+     * Returns {@code input} with leading/trailing whitespace removed and all consecutive whitespace
+     * collapsed into a single space.
+     */
+    public static String normalizeWhitespace(String input) {
+        requireNonNull(input);
+        return input.trim().replaceAll(WHITESPACE_REGEX, " ");
+    }
+
+    /**
+     * Returns a canonical representation suitable for case-insensitive comparison.
+     */
+    public static String normalizeForComparison(String input) {
+        requireNonNull(input);
+        return normalizeWhitespace(input).toLowerCase(Locale.ROOT);
+    }
+
+    /**
      * Returns a detailed message of the t, including the stack trace.
      */
     public static String getDetails(Throwable t) {
@@ -49,13 +68,13 @@ public class StringUtil {
     }
 
     /**
-     * Returns true if {@code s} represents a non-zero unsigned integer
+     * Returns true if {@code s} is a valid one-based integer string.
      * e.g. 1, 2, 3, ..., {@code Integer.MAX_VALUE} <br>
      * Will return false for any other non-null string input
      * e.g. empty string, "-1", "0", "+1", and " 2 " (untrimmed), "3 0" (contains whitespace), "1 a" (contains letters)
      * @throws NullPointerException if {@code s} is null.
      */
-    public static boolean isNonZeroUnsignedInteger(String s) {
+    public static boolean isValidOneBasedInt(String s) {
         requireNonNull(s);
 
         try {

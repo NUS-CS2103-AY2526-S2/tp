@@ -4,14 +4,21 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.model.person.Person;
+import seedu.address.model.pet.Pet;
+import seedu.address.model.service.Service;
+import seedu.address.model.session.Session;
+import seedu.address.model.session.SessionEntry;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -22,6 +29,9 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final ObservableList<SessionEntry> displayedSessions = FXCollections.observableArrayList();
+    private final ObservableList<SessionEntry> unmodifiableDisplayedSessions =
+            FXCollections.unmodifiableObservableList(displayedSessions);
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -34,8 +44,12 @@ public class ModelManager implements Model {
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        updateDisplayedSessions(this.addressBook.getPersonList());
     }
 
+    /**
+     * Initializes an empty ModelManager.
+     */
     public ModelManager() {
         this(new AddressBook(), new UserPrefs());
     }
@@ -109,6 +123,78 @@ public class ModelManager implements Model {
         requireAllNonNull(target, editedPerson);
 
         addressBook.setPerson(target, editedPerson);
+    }
+
+    @Override
+    public boolean hasService(Service service) {
+        requireNonNull(service);
+        return addressBook.hasService(service);
+    }
+
+    @Override
+    public void deleteService(Service target) {
+        addressBook.removeService(target);
+    }
+
+    @Override
+    public void addService(Service service) {
+        addressBook.addService(service);
+    }
+
+    @Override
+    public ObservableList<Service> getServiceList() {
+        return addressBook.getServiceList();
+    }
+
+    //=========== Session Display =============================================================
+
+    @Override
+    public void updateDisplayedSessions(List<Person> persons) {
+        requireNonNull(persons);
+        List<SessionEntry> entries = new ArrayList<>();
+        for (int ownerIndex = 0; ownerIndex < persons.size(); ownerIndex++) {
+            Person owner = persons.get(ownerIndex);
+            entries.addAll(getSessionEntriesForOwner(owner, ownerIndex));
+        }
+        displayedSessions.setAll(entries);
+    }
+
+    private List<SessionEntry> getSessionEntriesForOwner(Person owner, int zeroBasedOwnerIndex) {
+        List<SessionEntry> entries = new ArrayList<>();
+        List<Pet> pets = owner.getPetList();
+        for (int petIndex = 0; petIndex < pets.size(); petIndex++) {
+            Pet pet = pets.get(petIndex);
+            entries.addAll(getSessionEntriesForPet(owner, pet, zeroBasedOwnerIndex, petIndex));
+        }
+        return entries;
+    }
+
+    private List<SessionEntry> getSessionEntriesForPet(
+            Person owner, Pet pet, int zeroBasedOwnerIndex, int zeroBasedPetIndex) {
+        List<SessionEntry> entries = new ArrayList<>();
+        List<Session> sessions = pet.getSessions();
+        for (int i = 0; i < sessions.size(); i++) {
+            entries.add(createSessionEntry(owner, pet, sessions.get(i), zeroBasedOwnerIndex, zeroBasedPetIndex, i));
+        }
+        return entries;
+    }
+
+    private SessionEntry createSessionEntry(
+            Person owner, Pet pet, Session session, int zeroBasedOwnerIndex, int zeroBasedPetIndex,
+            int zeroBasedSessionIndex) {
+        return new SessionEntry(
+                session,
+                owner.getName().fullName,
+                pet.getName().value,
+                zeroBasedOwnerIndex + 1,
+                zeroBasedPetIndex + 1,
+                zeroBasedSessionIndex + 1
+        );
+    }
+
+    @Override
+    public ObservableList<SessionEntry> getSessionList() {
+        return unmodifiableDisplayedSessions;
     }
 
     //=========== Filtered Person List Accessors =============================================================

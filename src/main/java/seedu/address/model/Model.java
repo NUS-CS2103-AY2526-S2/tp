@@ -1,11 +1,14 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.List;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.model.person.Person;
+import seedu.address.model.service.Service;
+import seedu.address.model.session.SessionEntry;
 
 /**
  * The API of the Model component.
@@ -75,6 +78,36 @@ public interface Model {
      * The person identity of {@code editedPerson} must not be the same as another existing person in the address book.
      */
     void setPerson(Person target, Person editedPerson);
+
+    /**
+     * Returns true if a service with the same identity as {@code service} exists in the address book.
+     */
+    boolean hasService(Service service);
+
+    /**
+     * Deletes the given service.
+     * The service must exist in the address book.
+     */
+    void deleteService(Service target);
+
+    /**
+     * Adds the given service.
+     * {@code service} must not already exist in the address book.
+     */
+    void addService(Service service);
+
+    /** Returns an unmodifiable view of the services list */
+    ObservableList<Service> getServiceList();
+
+    /**
+     * Rebuilds the displayed session list from the given persons and their pets.
+     * Call with {@code getFilteredPersonList()} to show sessions for currently visible owners,
+     * or with the full person list to show all sessions.
+     */
+    void updateDisplayedSessions(List<Person> persons);
+
+    /** Returns an unmodifiable observable view of the currently displayed sessions. */
+    ObservableList<SessionEntry> getSessionList();
 
     /** Returns an unmodifiable view of the filtered person list */
     ObservableList<Person> getFilteredPersonList();

@@ -1,0 +1,48 @@
+package seedu.address.logic.parser;
+
+import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_OWNER_INDEX;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PET_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PET_REMARK;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_SPECIES;
+
+import seedu.address.commons.core.index.Index;
+import seedu.address.logic.commands.AddPetCommand;
+import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.pet.Pet;
+import seedu.address.model.pet.PetName;
+import seedu.address.model.pet.PetRemark;
+import seedu.address.model.pet.Species;
+
+/**
+ * Parses input arguments and creates a new AddPetCommand object
+ */
+public class AddPetCommandParser implements Parser<AddPetCommand> {
+    /**
+     * Parses the given {@code String} of arguments in the context of the AddPetCommand
+     * and returns an AddPetCommand object for execution.
+     * @throws ParseException if the user input does not conform the expected format
+     */
+    public AddPetCommand parse(String args) throws ParseException {
+        ArgumentMultimap argMultimap =
+                ArgumentTokenizer.tokenize(args, PREFIX_OWNER_INDEX,
+                        PREFIX_PET_NAME, PREFIX_SPECIES, PREFIX_PET_REMARK);
+
+        if (!ParserUtil.arePrefixesPresent(argMultimap, PREFIX_OWNER_INDEX, PREFIX_PET_NAME, PREFIX_SPECIES)
+                || !argMultimap.getPreamble().isEmpty()) {
+            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, AddPetCommand.MESSAGE_USAGE));
+        }
+
+        argMultimap.verifyNoDuplicatePrefixesFor(PREFIX_OWNER_INDEX, PREFIX_PET_NAME,
+                PREFIX_SPECIES, PREFIX_PET_REMARK);
+        Index ownerIndex = ParserUtil.parseIndex(argMultimap.getValue(PREFIX_OWNER_INDEX).get());
+        PetName petName = ParserUtil.parsePetName(argMultimap.getValue(PREFIX_PET_NAME).get());
+        Species species = ParserUtil.parseSpecies(argMultimap.getValue(PREFIX_SPECIES).get());
+        PetRemark petRemark = new PetRemark("");
+        if (ParserUtil.arePrefixesPresent(argMultimap, PREFIX_PET_REMARK)) {
+            petRemark = ParserUtil.parsePetRemark(argMultimap.getValue(PREFIX_PET_REMARK).get());
+        }
+        Pet newPet = new Pet(petName, species, petRemark);
+        return new AddPetCommand(ownerIndex, newPet);
+    }
+}

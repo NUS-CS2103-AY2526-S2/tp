@@ -1,10 +1,12 @@
 @startuml
 !include style.puml
+skinparam linetype ortho
+skinparam sequenceMessageAlign right
 skinparam arrowThickness 1.1
 skinparam arrowColor MODEL_COLOR
 skinparam classBackgroundColor MODEL_COLOR
 
-Package Model as ModelPackage <<Rectangle>>{
+Package Model as ModelPackage <<Rectangle>> {
 Class "<<interface>>\nReadOnlyAddressBook" as ReadOnlyAddressBook
 Class "<<interface>>\nReadOnlyUserPrefs" as ReadOnlyUserPrefs
 Class "<<interface>>\nModel" as Model
@@ -13,42 +15,44 @@ Class ModelManager
 Class UserPrefs
 
 Class UniquePersonList
+Class UniqueServiceList
 Class Person
-Class Address
-Class Email
-Class Name
-Class Phone
-Class Tag
-
-Class I #FFFFFF
+Class Pet
+Class Session
+Class SessionEntry
+Class Service
 }
 
 Class HiddenOutside #FFFFFF
 HiddenOutside ..> Model
 
 AddressBook .up.|> ReadOnlyAddressBook
-
 ModelManager .up.|> Model
-Model .right.> ReadOnlyUserPrefs
-Model .left.> ReadOnlyAddressBook
-ModelManager -left-> "1" AddressBook
-ModelManager -right-> "1" UserPrefs
 UserPrefs .up.|> ReadOnlyUserPrefs
 
+Model .left.> ReadOnlyAddressBook
+Model .right.> ReadOnlyUserPrefs
+ModelManager -left-> "1" AddressBook
+ModelManager -right-> "1" UserPrefs
+
 AddressBook *--> "1" UniquePersonList
-UniquePersonList --> "~* all" Person
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
-Person *--> "*" Tag
+AddressBook *-down-> "1" UniqueServiceList
+UniquePersonList -down-> "~*" Person
+UniqueServiceList -down-> "~*" Service
 
-Person -[hidden]up--> I
-UniquePersonList -[hidden]right-> I
+Person *-down-> "*" Pet
+Pet *-down-> "*" Session
+Session -down-> "*" Service
 
-Name -[hidden]right-> Phone
-Phone -[hidden]right-> Address
-Address -[hidden]right-> Email
+ModelManager -down-> "~*"Person
+ModelManager -down-> "~*"Service
+ModelManager -down-> "~*"Pet
+ModelManager -down-> "~*"SessionEntry
+SessionEntry -up-> "1" Session
 
-ModelManager --> "~* filtered" Person
+ReadOnlyAddressBook -[hidden]right-> Model
+AddressBook -[hidden]right-> ModelManager
+SessionEntry -[hidden]down-> Service
+
+
 @enduml

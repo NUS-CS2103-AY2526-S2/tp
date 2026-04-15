@@ -1,5 +1,6 @@
 @startuml
 !include style.puml
+skinparam direction left to right
 skinparam arrowThickness 1.1
 skinparam arrowColor STORAGE_COLOR
 skinparam classBackgroundColor STORAGE_COLOR
@@ -18,7 +19,10 @@ package "AddressBook Storage" #F4F6F6{
 Class "<<interface>>\nAddressBookStorage" as AddressBookStorage
 Class JsonAddressBookStorage
 Class JsonSerializableAddressBook
+Class JsonAdaptedService
 Class JsonAdaptedPerson
+Class JsonAdaptedPet
+Class JsonAdaptedSession
 Class JsonAdaptedTag
 }
 
@@ -38,6 +42,10 @@ JsonUserPrefsStorage .up.|> UserPrefsStorage
 JsonAddressBookStorage .up.|> AddressBookStorage
 JsonAddressBookStorage ..> JsonSerializableAddressBook
 JsonSerializableAddressBook --> "*" JsonAdaptedPerson
+JsonSerializableAddressBook --> "*" JsonAdaptedService
 JsonAdaptedPerson --> "*" JsonAdaptedTag
+JsonAdaptedPerson --> "*" JsonAdaptedPet
+JsonAdaptedPet --> "*" JsonAdaptedSession
+JsonAdaptedSession --> "*" JsonAdaptedService
 
 @enduml

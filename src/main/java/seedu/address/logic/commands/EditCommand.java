@@ -2,11 +2,13 @@ package seedu.address.logic.commands;
 
 import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ADD_TAG;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_OWNER_INDEX;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_OWNER_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_REMOVE_TAG;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
-import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -26,31 +28,38 @@ import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.pet.Pet;
 import seedu.address.model.tag.Tag;
 
 /**
- * Edits the details of an existing person in the address book.
+ * Edits the details of an existing owner in PetLog.
+ * Copies the pet list.
+ * Change pet list with delete or add pet instead.
  */
 public class EditCommand extends Command {
 
-    public static final String COMMAND_WORD = "edit";
+    public static final String COMMAND_WORD = "editowner";
 
-    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Edits the details of the person identified "
-            + "by the index number used in the displayed person list. "
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Edits the details of the owner identified "
+            + "by the owner index number used in the displayed owner list. "
             + "Existing values will be overwritten by the input values.\n"
-            + "Parameters: INDEX (must be a positive integer) "
-            + "[" + PREFIX_NAME + "NAME] "
-            + "[" + PREFIX_PHONE + "PHONE] "
+            + "Parameters: " + PREFIX_OWNER_INDEX + "OWNER_INDEX "
+            + "[" + PREFIX_OWNER_NAME + "OWNER_NAME] "
+            + "[" + PREFIX_PHONE + "PHONE_NUMBER] "
             + "[" + PREFIX_EMAIL + "EMAIL] "
             + "[" + PREFIX_ADDRESS + "ADDRESS] "
-            + "[" + PREFIX_TAG + "TAG]...\n"
-            + "Example: " + COMMAND_WORD + " 1 "
+            + "[" + PREFIX_TAG + "OVERWRITE_TAG]..."
+            + "[" + PREFIX_ADD_TAG + "ADD_TAG]..."
+            + "[" + PREFIX_REMOVE_TAG + "REMOVE_TAG]...\n"
+            + "Example: " + COMMAND_WORD + " " + PREFIX_OWNER_INDEX + "1 "
             + PREFIX_PHONE + "91234567 "
             + PREFIX_EMAIL + "johndoe@example.com";
 
-    public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited Person: %1$s";
-    public static final String MESSAGE_NOT_EDITED = "At least one field to edit must be provided.";
-    public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book.";
+    public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited owner: %1$s";
+    public static final String EDIT_SUCCESS_WARNING = "Edited owner: %1$s\nWarning: Phone has non-numeric characters.";
+    public static final String MESSAGE_NOT_EDITED = "No fields provided to edit.";
+    public static final String MESSAGE_DUPLICATE_PERSON = "Owner already exists.";
+    public static final String MESSAGE_TAG_NOT_FOUND = "Tag not found for this owner: %1$s";
 
     private final Index index;
     private final EditPersonDescriptor editPersonDescriptor;
@@ -73,10 +82,11 @@ public class EditCommand extends Command {
         List<Person> lastShownList = model.getFilteredPersonList();
 
         if (index.getZeroBased() >= lastShownList.size()) {
-            throw new CommandException(Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+            throw new CommandException(Messages.MESSAGE_INVALID_OWNER_DISPLAYED_INDEX);
         }
 
         Person personToEdit = lastShownList.get(index.getZeroBased());
+        validateTagsToRemoveExist(personToEdit, editPersonDescriptor);
         Person editedPerson = createEditedPerson(personToEdit, editPersonDescriptor);
 
         if (!personToEdit.isSamePerson(editedPerson) && model.hasPerson(editedPerson)) {
@@ -84,8 +94,32 @@ public class EditCommand extends Command {
         }
 
         model.setPerson(personToEdit, editedPerson);
-        model.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
-        return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson)));
+        model.updateDisplayedSessions(model.getFilteredPersonList());
+        String messageTemplate = editedPerson.getPhone().hasOnlyDigits()
+            ? MESSAGE_EDIT_PERSON_SUCCESS
+            : EDIT_SUCCESS_WARNING;
+        return new CommandResult(String.format(messageTemplate, Messages.format(editedPerson)));
+    }
+
+    /**
+     * Validates that every requested tag to remove currently exists on the owner.
+     */
+    private static void validateTagsToRemoveExist(Person personToEdit, EditPersonDescriptor descriptor)
+            throws CommandException {
+        Optional<Set<Tag>> tagsToRemoveOptional = descriptor.getTagsToRemove();
+        if (tagsToRemoveOptional.isEmpty()) {
+            return;
+        }
+
+        Set<Tag> ownerTags = personToEdit.getTags();
+        Optional<Tag> missingTag = tagsToRemoveOptional.get().stream()
+                .filter(tag -> !ownerTags.contains(tag))
+                .sorted((tag1, tag2) -> tag1.tagName.compareToIgnoreCase(tag2.tagName))
+                .findFirst();
+
+        if (missingTag.isPresent()) {
+            throw new CommandException(String.format(MESSAGE_TAG_NOT_FOUND, missingTag.get().tagName));
+        }
     }
 
     /**
@@ -99,9 +133,20 @@ public class EditCommand extends Command {
         Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
         Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
         Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
-        Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
+        Set<Pet> updatedPets = personToEdit.getPets();
+        Set<Tag> updatedTags;
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        if (editPersonDescriptor.getTags().isPresent()) {
+            // full replacement: existing behaviour
+            updatedTags = new HashSet<>(editPersonDescriptor.getTags().get());
+        } else {
+            // increment update
+            updatedTags = new HashSet<>(personToEdit.getTags());
+            editPersonDescriptor.getTagsToAdd().ifPresent(updatedTags::addAll);
+            editPersonDescriptor.getTagsToRemove().ifPresent(updatedTags::removeAll);
+        }
+
+        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags, updatedPets);
     }
 
     @Override
@@ -138,6 +183,8 @@ public class EditCommand extends Command {
         private Email email;
         private Address address;
         private Set<Tag> tags;
+        private Set<Tag> tagsToAdd;
+        private Set<Tag> tagsToRemove;
 
         public EditPersonDescriptor() {}
 
@@ -151,13 +198,16 @@ public class EditCommand extends Command {
             setEmail(toCopy.email);
             setAddress(toCopy.address);
             setTags(toCopy.tags);
+            setTagsToAdd(toCopy.tagsToAdd);
+            setTagsToRemove(toCopy.tagsToRemove);
         }
 
         /**
          * Returns true if at least one field is edited.
          */
         public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags,
+                    tagsToAdd, tagsToRemove);
         }
 
         public void setName(Name name) {
@@ -209,6 +259,44 @@ public class EditCommand extends Command {
             return (tags != null) ? Optional.of(Collections.unmodifiableSet(tags)) : Optional.empty();
         }
 
+        /**
+         * Sets the tags to be added, replaces many existing tagsToAdd with a copy of provided set.
+         *
+         * @param tags A set of tags to be added, or {@code null} if none are to be added.
+         */
+        public void setTagsToAdd(Set<Tag> tags) {
+            this.tagsToAdd = (tags != null) ? new HashSet<>(tags) : null;
+        }
+
+        /**
+         * Returns and unmodifiable view of the tags to be added (if present).
+         *
+         * @return An {@code Optional} containing the set of tags to add,
+         *         or {@code Optional.empty()} if no tags set.
+         */
+        public Optional<Set<Tag>> getTagsToAdd() {
+            return (tagsToAdd != null) ? Optional.of(Collections.unmodifiableSet(tagsToAdd)) : Optional.empty();
+        }
+
+        /**
+         * Sets tags to be removed, replaces any existing tagsToRemove with copy of provided set.
+         *
+         * @param tags A set of tags to remove, or {@code null} if no tags are to be removed.
+         */
+        public void setTagsToRemove(Set<Tag> tags) {
+            this.tagsToRemove = (tags != null) ? new HashSet<>(tags) : null;
+        }
+
+        /**
+         * Returns an unmodifiable view of tags to be removed (if present).
+         *
+         * @return An {@code Optional} containing set of tags to remove,
+         *         or {@code Optional.empty()} if no tags set.
+         */
+        public Optional<Set<Tag>> getTagsToRemove() {
+            return (tagsToRemove != null) ? Optional.of(Collections.unmodifiableSet(tagsToRemove)) : Optional.empty();
+        }
+
         @Override
         public boolean equals(Object other) {
             if (other == this) {
@@ -225,7 +313,9 @@ public class EditCommand extends Command {
                     && Objects.equals(phone, otherEditPersonDescriptor.phone)
                     && Objects.equals(email, otherEditPersonDescriptor.email)
                     && Objects.equals(address, otherEditPersonDescriptor.address)
-                    && Objects.equals(tags, otherEditPersonDescriptor.tags);
+                    && Objects.equals(tags, otherEditPersonDescriptor.tags)
+                    && Objects.equals(tagsToAdd, otherEditPersonDescriptor.tagsToAdd)
+                    && Objects.equals(tagsToRemove, otherEditPersonDescriptor.tagsToRemove);
         }
 
         @Override
@@ -236,6 +326,8 @@ public class EditCommand extends Command {
                     .add("email", email)
                     .add("address", address)
                     .add("tags", tags)
+                    .add("tagsToAdd", tagsToAdd)
+                    .add("tagsToRemove", tagsToRemove)
                     .toString();
         }
     }

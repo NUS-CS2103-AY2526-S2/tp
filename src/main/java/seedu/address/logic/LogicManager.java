@@ -16,16 +16,18 @@ import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.person.Person;
+import seedu.address.model.service.Service;
+import seedu.address.model.session.SessionEntry;
 import seedu.address.storage.Storage;
 
 /**
  * The main LogicManager of the app.
  */
 public class LogicManager implements Logic {
-    public static final String FILE_OPS_ERROR_FORMAT = "Could not save data due to the following error: %s";
+    public static final String FILE_OPS_ERROR_FORMAT = "Unable to save data: %s.";
 
     public static final String FILE_OPS_PERMISSION_ERROR_FORMAT =
-            "Could not save data to file %s due to insufficient permissions to write to the file or the folder.";
+            "Unable to save data to '%s' due to insufficient write permissions.";
 
     private final Logger logger = LogsCenter.getLogger(LogicManager.class);
 
@@ -49,6 +51,7 @@ public class LogicManager implements Logic {
         CommandResult commandResult;
         Command command = addressBookParser.parseCommand(commandText);
         commandResult = command.execute(model);
+        model.updateDisplayedSessions(model.getFilteredPersonList());
 
         try {
             storage.saveAddressBook(model.getAddressBook());
@@ -69,6 +72,16 @@ public class LogicManager implements Logic {
     @Override
     public ObservableList<Person> getFilteredPersonList() {
         return model.getFilteredPersonList();
+    }
+
+    @Override
+    public ObservableList<Service> getServiceList() {
+        return model.getServiceList();
+    }
+
+    @Override
+    public ObservableList<SessionEntry> getSessionList() {
+        return model.getSessionList();
     }
 
     @Override

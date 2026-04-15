@@ -1,6 +1,6 @@
 ---
 layout: page
-title: AddressBook Level-3
+title: PetLog
 ---
 
 [![CI Status](https://github.com/se-edu/addressbook-level3/workflows/Java%20CI/badge.svg)](https://github.com/se-edu/addressbook-level3/actions)
@@ -8,10 +8,17 @@ title: AddressBook Level-3
 
 ![Ui](images/Ui.png)
 
-**AddressBook is a desktop application for managing your contact details.** While it has a GUI, most of the user interactions happen using a CLI (Command Line Interface).
+**PetLog** is a desktop application for **independent pet day care and boarding managers** who need to operate with
+**owners, pets, services, and sessions** quickly from a single system.
 
-* If you are interested in using AddressBook, head over to the [_Quick Start_ section of the **User Guide**](UserGuide.html#quick-start).
-* If you are interested about developing AddressBook, the [**Developer Guide**](DeveloperGuide.html) is a good place to start.
+Track **owner contacts**, maintain each **pet's profile**, define your **service catalogue**, and create
+**time-bounded sessions** with linked services and total fees. With a **typing-first CLI workflow** backed by a GUI,
+PetLog keeps day-to-day operations fast and structured.
+
+* If you are interested in using PetLog,
+  head over to the [_Quick Start_ section of the **User Guide**](UserGuide.html#quick-start).
+* If you are interested about developing PetLog,
+  the [**Developer Guide**](DeveloperGuide.html) is a good place to start.
 
 
 **Acknowledgements**
