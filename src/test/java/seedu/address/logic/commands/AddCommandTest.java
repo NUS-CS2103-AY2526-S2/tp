@@ -9,7 +9,8 @@ import static seedu.address.testutil.TypicalPersons.ALICE;
 
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.Collections;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
@@ -22,7 +23,18 @@ import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.ReadOnlyUserPrefs;
+import seedu.address.model.assignment.Assignment;
+import seedu.address.model.assignment.AssignmentId;
+import seedu.address.model.group.Group;
+import seedu.address.model.group.GroupName;
+import seedu.address.model.group.exceptions.AlreadyInGroupException;
+import seedu.address.model.milestone.CompletedAt;
+import seedu.address.model.milestone.MilestoneRecord;
+import seedu.address.model.milestone.MilestoneStatus;
+import seedu.address.model.milestone.StudentMilestoneView;
+import seedu.address.model.milestone.StudentMilestones;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.StudentId;
 import seedu.address.testutil.PersonBuilder;
 
 public class AddCommandTest {
@@ -41,7 +53,11 @@ public class AddCommandTest {
 
         assertEquals(String.format(AddCommand.MESSAGE_SUCCESS, Messages.format(validPerson)),
                 commandResult.getFeedbackToUser());
-        assertEquals(Arrays.asList(validPerson), modelStub.personsAdded);
+        Person addedPerson = modelStub.personsAdded.get(0);
+        assertEquals(validPerson.getStudentId(), addedPerson.getStudentId());
+        assertEquals(validPerson.getName(), addedPerson.getName());
+        assertEquals(validPerson.getPhone(), addedPerson.getPhone());
+        assertEquals(validPerson.getEmail(), addedPerson.getEmail());
     }
 
     @Test
@@ -50,7 +66,29 @@ public class AddCommandTest {
         AddCommand addCommand = new AddCommand(validPerson);
         ModelStub modelStub = new ModelStubWithPerson(validPerson);
 
-        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PERSON, () -> addCommand.execute(modelStub));
+        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PHONE, () -> addCommand.execute(modelStub));
+    }
+
+    @Test
+    public void execute_duplicatePhone_throwsCommandException() {
+        Person validPerson = new PersonBuilder().build();
+        Person editedPerson = new PersonBuilder(ALICE)
+                .withPhone(validPerson.getPhone().value).build();
+        AddCommand addCommand = new AddCommand(editedPerson);
+        ModelStub modelStub = new ModelStubWithPerson(validPerson);
+
+        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_PHONE, () -> addCommand.execute(modelStub));
+    }
+
+    @Test
+    public void execute_duplicateEmail_throwsCommandException() {
+        Person validPerson = new PersonBuilder().build();
+        Person editedPerson = new PersonBuilder(ALICE)
+                .withEmail(validPerson.getEmail().value).build();
+        AddCommand addCommand = new AddCommand(editedPerson);
+        ModelStub modelStub = new ModelStubWithPerson(validPerson);
+
+        assertThrows(CommandException.class, AddCommand.MESSAGE_DUPLICATE_EMAIL, () -> addCommand.execute(modelStub));
     }
 
     @Test
@@ -89,8 +127,52 @@ public class AddCommandTest {
      */
     private class ModelStub implements Model {
         @Override
+        public boolean hasAssignment(seedu.address.model.assignment.Assignment assignment) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addAssignment(seedu.address.model.assignment.Assignment assignment) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
         public void setUserPrefs(ReadOnlyUserPrefs userPrefs) {
             throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public StudentMilestones getMilestones(StudentId studentId) {
+            // AddCommand does not use milestones; return empty for test compilation.
+            return new StudentMilestones();
+        }
+
+        @Override
+        public void setMilestone(StudentId studentId, AssignmentId assignmentId,
+                                 MilestoneStatus status, CompletedAt completedAt) {
+            // AddCommand does not use milestones; no-op for tests.
+        }
+
+        @Override
+        public MilestoneRecord getMilestone(StudentId studentId, AssignmentId assignmentId) {
+            // AddCommand does not use milestones; return empty.
+            return null;
+        }
+
+        @Override
+        public void removeAllMilestonesForStudent(StudentId studentId) {
+            // no-op for tests
+        }
+
+        @Override
+        public void removeAllMilestonesForAssignment(AssignmentId assignmentId) {
+            // no-op for tests
+        }
+
+        @Override
+        public StudentMilestoneView getResolvedMilestones(StudentId studentId) {
+            // AddCommand does not use resolved milestones; return empty for test compilation.
+            return new StudentMilestoneView(studentId, Collections.emptyList());
         }
 
         @Override
@@ -139,6 +221,16 @@ public class AddCommandTest {
         }
 
         @Override
+        public boolean hasSamePhone(Person person) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public boolean hasSameEmail(Person person) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
         public void deletePerson(Person target) {
             throw new AssertionError("This method should not be called.");
         }
@@ -149,12 +241,86 @@ public class AddCommandTest {
         }
 
         @Override
+        public StudentId getNextStudentId() {
+            return new StudentId(PersonBuilder.DEFAULT_STUDENT_ID);
+        }
+
+        @Override
         public ObservableList<Person> getFilteredPersonList() {
             throw new AssertionError("This method should not be called.");
         }
 
         @Override
         public void updateFilteredPersonList(Predicate<Person> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public ObservableList<Assignment> getFilteredAssignmentList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public ObservableList<Assignment> getAssignmentList() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public Optional<Assignment> getAssignmentById(AssignmentId assignmentId) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public AssignmentId getNextAssignmentId() {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void updateFilteredAssignmentList(Predicate<Assignment> predicate) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void deleteAssignment(Assignment assignment) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void setAssignment(Assignment target, Assignment editedAssignment) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addStudentToGroup(Group group, StudentId id) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void removeStudentFromGroup(Group group, StudentId id) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addGroup(Group group) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void removeGroup(Group group) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void addAssignmentToGroup(Group group, AssignmentId id) {
+            throw new AssertionError("This method should not be called.");
+        }
+
+        @Override
+        public void removeAssignmentFromGroup(Group group, AssignmentId id) {
+            throw new AssertionError("This method should not be called.");
+        }
+        @Override
+        public void setFilteredPersonsAndAssignmentsByGroups(GroupName name) {
             throw new AssertionError("This method should not be called.");
         }
     }
@@ -175,6 +341,18 @@ public class AddCommandTest {
             requireNonNull(person);
             return this.person.isSamePerson(person);
         }
+
+        @Override
+        public boolean hasSamePhone(Person person) {
+            requireNonNull(person);
+            return this.person.hasSamePhone(person);
+        }
+
+        @Override
+        public boolean hasSameEmail(Person person) {
+            requireNonNull(person);
+            return this.person.hasSameEmail(person);
+        }
     }
 
     /**
@@ -182,11 +360,24 @@ public class AddCommandTest {
      */
     private class ModelStubAcceptingPersonAdded extends ModelStub {
         final ArrayList<Person> personsAdded = new ArrayList<>();
+        final ArrayList<Group> groupsAdded = new ArrayList<>();
 
         @Override
         public boolean hasPerson(Person person) {
             requireNonNull(person);
             return personsAdded.stream().anyMatch(person::isSamePerson);
+        }
+
+        @Override
+        public boolean hasSamePhone(Person person) {
+            requireNonNull(person);
+            return personsAdded.stream().anyMatch(person::hasSamePhone);
+        }
+
+        @Override
+        public boolean hasSameEmail(Person person) {
+            requireNonNull(person);
+            return personsAdded.stream().anyMatch(person::hasSameEmail);
         }
 
         @Override
@@ -199,6 +390,28 @@ public class AddCommandTest {
         public ReadOnlyAddressBook getAddressBook() {
             return new AddressBook();
         }
+
+        @Override
+        public void addGroup(Group group) {
+            requireNonNull(group);
+            if (!groupsAdded.stream().anyMatch(group::isSameGroup)) {
+                groupsAdded.add(group);
+            }
+        }
+
+        @Override
+        public void addStudentToGroup(Group g, StudentId id) {
+            for (Group group : groupsAdded) {
+                try {
+                    if (g.getGroupName().equals(group.getGroupName())) {
+                        group.addStudent(id);
+                    }
+                } catch (AlreadyInGroupException e) {
+                    // do nothing
+                }
+            }
+        }
     }
+
 
 }

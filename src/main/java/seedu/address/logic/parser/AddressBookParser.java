@@ -1,7 +1,13 @@
 package seedu.address.logic.parser;
 
+import static seedu.address.logic.Messages.ADD_MESSAGE_USAGE;
+import static seedu.address.logic.Messages.DELETE_MESSAGE_USAGE;
+import static seedu.address.logic.Messages.EDIT_MESSAGE_USAGE;
+import static seedu.address.logic.Messages.FIND_MESSAGE_USAGE;
+import static seedu.address.logic.Messages.GET_MESSAGE_USAGE;
 import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
+import static seedu.address.logic.Messages.SET_MESSAGE_USAGE;
 
 import java.util.logging.Logger;
 import java.util.regex.Matcher;
@@ -15,8 +21,10 @@ import seedu.address.logic.commands.DeleteCommand;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.ExitCommand;
 import seedu.address.logic.commands.FindCommand;
+import seedu.address.logic.commands.GetStudentCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.SetMilestoneCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 
 /**
@@ -54,19 +62,61 @@ public class AddressBookParser {
         switch (commandWord) {
 
         case AddCommand.COMMAND_WORD:
-            return new AddCommandParser().parse(arguments);
+            if (arguments.trim().startsWith("/assignments")) {
+                return new AddAssignmentCommandParser().parse(arguments);
+            }
+            if (arguments.trim().startsWith("/students")) {
+                return new AddCommandParser().parse(arguments);
+            }
+            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, ADD_MESSAGE_USAGE));
 
         case EditCommand.COMMAND_WORD:
-            return new EditCommandParser().parse(arguments);
+            if (arguments.trim().startsWith("/assignments")) {
+                return new EditAssignmentCommandParser().parse(arguments);
+            }
+            if (arguments.trim().startsWith("/students")) {
+                return new EditCommandParser().parse(arguments);
+            }
+            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, EDIT_MESSAGE_USAGE));
 
         case DeleteCommand.COMMAND_WORD:
-            return new DeleteCommandParser().parse(arguments);
+            if (arguments.trim().startsWith("/assignments")) {
+                return new DeleteAssignmentCommandParser().parse(arguments);
+            }
+            if (arguments.trim().startsWith("/students")) {
+                return new DeleteCommandParser().parse(arguments);
+            }
+            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, DELETE_MESSAGE_USAGE));
 
         case ClearCommand.COMMAND_WORD:
             return new ClearCommand();
 
         case FindCommand.COMMAND_WORD:
-            return new FindCommandParser().parse(arguments);
+            if (arguments.trim().startsWith("/students")) {
+                return new FindCommandParser().parse(arguments);
+            }
+            if (arguments.trim().startsWith("/groups")) {
+                return new FindGroupCommandParser().parse(arguments);
+            }
+            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, FIND_MESSAGE_USAGE));
+
+        case GetStudentCommand.COMMAND_WORD:
+            if (arguments.trim().startsWith("/students") && arguments.trim().endsWith("/milestones")) {
+                return new GetStudentMilestonesCommandParser().parse(arguments);
+            }
+            if (arguments.trim().startsWith("/students")) {
+                return new GetStudentCommandParser().parse(arguments);
+            }
+            if (arguments.trim().startsWith("/assignments")) {
+                return new GetAssignmentCommandParser().parse(arguments);
+            }
+            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, GET_MESSAGE_USAGE));
+
+        case SetMilestoneCommand.COMMAND_WORD:
+            if (arguments.trim().startsWith("/students") && arguments.contains("/milestones")) {
+                return new SetMilestoneCommandParser().parse(arguments);
+            }
+            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, SET_MESSAGE_USAGE));
 
         case ListCommand.COMMAND_WORD:
             return new ListCommand();

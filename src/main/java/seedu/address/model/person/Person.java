@@ -6,9 +6,11 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import seedu.address.commons.util.ToStringBuilder;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.group.Group;
+import seedu.address.model.group.GroupName;
 
 /**
  * Represents a Person in the address book.
@@ -17,24 +19,26 @@ import seedu.address.model.tag.Tag;
 public class Person {
 
     // Identity fields
+    private final StudentId studentId;
     private final Name name;
     private final Phone phone;
     private final Email email;
-
-    // Data fields
-    private final Address address;
-    private final Set<Tag> tags = new HashSet<>();
+    private final Set<Group> groups;
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
-        requireAllNonNull(name, phone, email, address, tags);
+    public Person(StudentId studentId, Name name, Phone phone, Email email, Set<Group> groups) {
+        requireAllNonNull(studentId, name, phone, email, groups);
+        this.studentId = studentId;
         this.name = name;
         this.phone = phone;
         this.email = email;
-        this.address = address;
-        this.tags.addAll(tags);
+        this.groups = new HashSet<>(groups);
+    }
+
+    public StudentId getStudentId() {
+        return studentId;
     }
 
     public Name getName() {
@@ -48,17 +52,18 @@ public class Person {
     public Email getEmail() {
         return email;
     }
-
-    public Address getAddress() {
-        return address;
+    public Set<Group> getGroups() {
+        return Collections.unmodifiableSet(groups);
     }
 
     /**
-     * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
-     * if modification is attempted.
+     * Getter that find the {@Code GroupName} of all Groups
+     * @return the GroupName of all the groups
      */
-    public Set<Tag> getTags() {
-        return Collections.unmodifiableSet(tags);
+    private Set<GroupName> getGroupNames() {
+        return groups.stream()
+                .map(Group::getGroupName)
+                .collect(Collectors.toSet());
     }
 
     /**
@@ -73,6 +78,20 @@ public class Person {
         return otherPerson != null
                 && otherPerson.getName().equals(getName());
     }
+    /**
+     * Returns true if both persons have the same phone.
+     */
+    public boolean hasSamePhone(Person otherPerson) {
+        return otherPerson != null
+                && otherPerson.getPhone().equals(getPhone());
+    }
+    /**
+     * Returns true if both persons have the same email.
+     */
+    public boolean hasSameEmail(Person otherPerson) {
+        return otherPerson != null
+                && otherPerson.getEmail().equals(getEmail());
+    }
 
     /**
      * Returns true if both persons have the same identity and data fields.
@@ -83,35 +102,33 @@ public class Person {
         if (other == this) {
             return true;
         }
-
-        // instanceof handles nulls
         if (!(other instanceof Person)) {
             return false;
         }
-
         Person otherPerson = (Person) other;
-        return name.equals(otherPerson.name)
+        Set<GroupName> thisNames = getGroupNames();
+        Set<GroupName> otherNames = otherPerson.getGroupNames();
+        return studentId.equals(otherPerson.studentId)
+                && name.equals(otherPerson.name)
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
-                && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && thisNames.equals(otherNames);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(studentId, name, phone, email, groups);
     }
 
     @Override
     public String toString() {
+        // StudentId is backend-only; keep it out of user-facing strings.
         return new ToStringBuilder(this)
                 .add("name", name)
                 .add("phone", phone)
                 .add("email", email)
-                .add("address", address)
-                .add("tags", tags)
+                .add("group", groups)
                 .toString();
     }
-
 }
