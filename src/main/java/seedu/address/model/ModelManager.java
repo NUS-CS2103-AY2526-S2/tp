@@ -4,17 +4,25 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
+import javafx.collections.transformation.SortedList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.commons.core.index.Index;
+import seedu.address.logic.commands.SortCommand;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.Reminder;
 
 /**
- * Represents the in-memory model of the address book data.
+ * Represents the in-memory model of the CrimeWatch data.
  */
 public class ModelManager implements Model {
     private static final Logger logger = LogsCenter.getLogger(ModelManager.class);
@@ -22,22 +30,44 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final SortedList<Person> sortedPersons;
+    private final boolean addressBookDataCorrupted;
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
      */
     public ModelManager(ReadOnlyAddressBook addressBook, ReadOnlyUserPrefs userPrefs) {
+        this(addressBook, userPrefs, false);
+    }
+
+    /**
+     * Initializes a ModelManager with the given addressBook, userPrefs, and load corruption flag.
+     *
+     * @param addressBookDataCorrupted if true, the address book file was present but failed to load; disk must not be
+     *                                 overwritten with this in-memory state until the user fixes the file.
+     */
+    public ModelManager(ReadOnlyAddressBook addressBook, ReadOnlyUserPrefs userPrefs,
+            boolean addressBookDataCorrupted) {
         requireAllNonNull(addressBook, userPrefs);
 
-        logger.fine("Initializing with address book: " + addressBook + " and user prefs " + userPrefs);
+        logger.fine("Initializing with CrimeWatch data: " + addressBook + " and user prefs " + userPrefs);
 
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
+        this.addressBookDataCorrupted = addressBookDataCorrupted;
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        sortedPersons = new SortedList<>(filteredPersons);
+        SortCommand.SortCriterion.fromString(this.userPrefs.getSortCriterion())
+                .ifPresent(c -> sortedPersons.setComparator(c.getComparator()));
     }
 
     public ModelManager() {
         this(new AddressBook(), new UserPrefs());
+    }
+
+    @Override
+    public boolean isAddressBookDataCorrupted() {
+        return addressBookDataCorrupted;
     }
 
     //=========== UserPrefs ==================================================================================
@@ -111,6 +141,32 @@ public class ModelManager implements Model {
         addressBook.setPerson(target, editedPerson);
     }
 
+    @Override
+    public void addReminderToContact(Index index, Reminder reminder) {
+        requireAllNonNull(index, reminder);
+
+        // Index-based commands operate on the currently displayed (sorted/filtered) list.
+        Person target = sortedPersons.get(index.getZeroBased());
+        List<Reminder> updatedReminders = new ArrayList<>(target.getReminders());
+        updatedReminders.add(reminder);
+        Collections.sort(updatedReminders);
+
+        Person updatedPerson = new Person(
+                target.getName(),
+                target.getPhone(),
+                target.getEmail(),
+                target.getAddress(),
+                target.getStage(),
+                target.getAliases(),
+                target.getNotes(),
+                target.getRisk(),
+                target.getTags(),
+                target.getEncounters(),
+                updatedReminders,
+                target.getPassword());
+        setPerson(target, updatedPerson);
+    }
+
     //=========== Filtered Person List Accessors =============================================================
 
     /**
@@ -119,7 +175,24 @@ public class ModelManager implements Model {
      */
     @Override
     public ObservableList<Person> getFilteredPersonList() {
-        return filteredPersons;
+        return sortedPersons;
+    }
+
+    @Override
+    public void setPersonSortComparator(Comparator<Person> comparator) {
+        requireNonNull(comparator);
+        sortedPersons.setComparator(comparator);
+    }
+
+    @Override
+    public void clearPersonSortComparator() {
+        sortedPersons.setComparator(null);
+        userPrefs.setSortCriterion("");
+    }
+
+    @Override
+    public void saveSortCriterion(String criterion) {
+        userPrefs.setSortCriterion(criterion);
     }
 
     @Override
@@ -142,7 +215,9 @@ public class ModelManager implements Model {
         ModelManager otherModelManager = (ModelManager) other;
         return addressBook.equals(otherModelManager.addressBook)
                 && userPrefs.equals(otherModelManager.userPrefs)
-                && filteredPersons.equals(otherModelManager.filteredPersons);
+                && filteredPersons.equals(otherModelManager.filteredPersons)
+                && sortedPersons.equals(otherModelManager.sortedPersons)
+                && addressBookDataCorrupted == otherModelManager.addressBookDataCorrupted;
     }
 
 }

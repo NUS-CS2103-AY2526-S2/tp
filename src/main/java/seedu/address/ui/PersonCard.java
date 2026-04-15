@@ -35,9 +35,17 @@ public class PersonCard extends UiPart<Region> {
     @FXML
     private Label phone;
     @FXML
+    private Label email;
+    @FXML
     private Label address;
     @FXML
-    private Label email;
+    private Label stage;
+    @FXML
+    private Label aliases;
+    @FXML
+    private Label notes;
+    @FXML
+    private Label risk;
     @FXML
     private FlowPane tags;
 
@@ -49,9 +57,13 @@ public class PersonCard extends UiPart<Region> {
         this.person = person;
         id.setText(displayedIndex + ". ");
         name.setText(person.getName().fullName);
-        phone.setText(person.getPhone().value);
-        address.setText(person.getAddress().value);
-        email.setText(person.getEmail().value);
+        phone.setText("Phone: " + person.getPhone().value);
+        email.setText("Email: " + person.getEmail().value);
+        address.setText("Address: " + person.getAddress().value);
+        stage.setText("Stage: " + person.getStage().toString());
+        aliases.setText("Aliases: " + String.join(", ", person.getAliases().stream().map(a -> a.value).toList()));
+        notes.setText("Notes: " + person.getNotes().value);
+        risk.setText("Risk: " + person.getRisk().toString());
         person.getTags().stream()
                 .sorted(Comparator.comparing(tag -> tag.tagName))
                 .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
