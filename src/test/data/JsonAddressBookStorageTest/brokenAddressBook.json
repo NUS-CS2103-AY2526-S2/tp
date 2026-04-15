@@ -1,0 +1,10 @@
+{
+  "persons": [
+    {
+      "name": "Broken Json"
+    }
+  ],
+  "groups": [
+    {
+      "name": "T01",
+      "assignments": []

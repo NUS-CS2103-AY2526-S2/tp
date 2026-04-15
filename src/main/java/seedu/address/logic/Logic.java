@@ -1,13 +1,18 @@
 package seedu.address.logic;
 
 import java.nio.file.Path;
+import java.time.LocalDate;
 
+import javafx.beans.property.ReadOnlyBooleanProperty;
+import javafx.beans.property.ReadOnlyObjectProperty;
+import javafx.beans.property.ReadOnlyStringProperty;
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.group.GroupName;
 import seedu.address.model.person.Person;
 
 /**
@@ -32,6 +37,24 @@ public interface Logic {
 
     /** Returns an unmodifiable view of the filtered list of persons */
     ObservableList<Person> getFilteredPersonList();
+
+    /** Returns the current view label property. */
+    ReadOnlyStringProperty currentViewProperty();
+
+    /** Returns the active group property. */
+    ReadOnlyObjectProperty<GroupName> activeGroupNameProperty();
+
+    /** Returns the active session date property. */
+    ReadOnlyObjectProperty<LocalDate> activeSessionDateProperty();
+
+    /** Returns the attendance view mode property. */
+    ReadOnlyBooleanProperty attendanceViewActiveProperty();
+
+    /** Returns the visible session range start property. */
+    ReadOnlyObjectProperty<LocalDate> visibleSessionRangeStartProperty();
+
+    /** Returns the visible session range end property. */
+    ReadOnlyObjectProperty<LocalDate> visibleSessionRangeEndProperty();
 
     /**
      * Returns the user prefs' address book file path.

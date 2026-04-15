@@ -1,0 +1,32 @@
+{
+  "persons" : [ {
+    "name" : "David Li",
+    "phone" : "91031282",
+    "email" : "lidavid@example.com",
+    "matricNumber" : "A0408987E",
+    "tags" : [ "family" ],
+    "groups" : [ ],
+    "groupSessions" : { },
+    "assignmentGrades" : { }
+  } ],
+  "groups" : [ {
+    "name" : "T01",
+    "assignments" : [ ]
+  } ],
+  "preservedSkippedPersons" : [ {
+    "name" : "Alex Yeoh",
+    "phone" : "87438807",
+    "email" : "alexyeoh@example.com",
+    "matricNumber" : "A0102035A",
+    "tags" : [ "friends" ],
+    "groups" : [ "T01" ],
+    "groupSessions" : { },
+    "assignmentGrades" : {
+      "T01" : {
+        "FakeAssignment" : 50
+      }
+    }
+  } ],
+  "preservedSkippedGroups" : [ ],
+  "loadWarnings" : [ ]
+}

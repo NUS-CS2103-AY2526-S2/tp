@@ -1,59 +1,58 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
+
+You can reach us at the email `ay2526s2-cs2103t-f14-1@nusu.onmicrosoft.com`
 
 ## Project team
 
-### John Doe
+### Cheng Ka Wai
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/ch3ngk.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/Ch3ngK)]
 
-* Role: Project Advisor
+* Role: Documentation
+* Responsibilities: Responsible for the quality of various project documents.
 
-### Jane Doe
+### Ong Russell
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/ongrussell.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/ongrussell)]
 
-* Role: Team Lead
-* Responsibilities: UI
+* Role: Deliverables & Deadlines
+* Responsibilities: Ensure project deliverables are done on time and in the right format.
+Integration: In charge of versioning of the code, maintaining the code repository, integrating various parts of the software to create a whole.
 
-### Johnny Doe
+### Ryan Ang Jun Wen
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/sinnez1.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](https://github.com/Sinnez1)]
 
-* Role: Developer
-* Responsibilities: Data
+* Role: Ensuring Code Quality
+* Responsibilities: Looks after code quality, ensures adherence to coding standards
 
-### Jean Doe
+### Wesley Pribadi
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/wesley-pribadi.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/wesley-pribadi)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Role: Scheduling and Tracking
+* Responsibilities: In charge of defining, assigning, and tracking project tasks.
 
-### James Doe
+### Wong Paul-Jin Lucas
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/coding4nus.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/Coding4NUS)]
 
-* Role: Developer
-* Responsibilities: UI
+* Role: Testing
+* Responsibilities: Ensures the testing of the project is done properly and on time.
