@@ -1,18 +1,26 @@
 package seedu.address.logic.parser;
 
 import static java.util.Objects.requireNonNull;
+import static seedu.address.logic.Messages.MESSAGE_INVALID_COMMAND_FORMAT;
 
+import java.math.BigDecimal;
+import java.time.Clock;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 
 import seedu.address.commons.core.index.Index;
+import seedu.address.commons.util.DateTimeUtil;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
+import seedu.address.model.recurrence.Recurrence;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -21,7 +29,17 @@ import seedu.address.model.tag.Tag;
 public class ParserUtil {
 
     public static final String MESSAGE_INVALID_INDEX = "Index is not a non-zero unsigned integer.";
-
+    public static final String MESSAGE_INVALID_DATE =
+            "Date must be in ISO 8601 local date format, e.g. 2026-01-13";
+    public static final String MESSAGE_INVALID_DATE_AFTER_TODAY =
+            "Date cannot be later than today.";
+    public static final String MESSAGE_INVALID_DATE_TIME =
+            "Date-time must be in ISO 8601 local format, e.g. 2026-01-13T08:00:00";
+    public static final String MESSAGE_INVALID_AMOUNT = "Amount must be a non-negative number.";
+    public static final String MESSAGE_INVALID_AMOUNT_PRECISION =
+            "Amount is too large to be saved accurately. Please enter a smaller amount.";
+    public static final String MESSAGE_INVALID_RECURRENCE =
+            "Recurrence must be one of: WEEKLY, BIWEEKLY, MONTHLY, NONE";
     /**
      * Parses {@code oneBasedIndex} into an {@code Index} and returns it. Leading and trailing whitespaces will be
      * trimmed.
@@ -33,6 +51,19 @@ public class ParserUtil {
             throw new ParseException(MESSAGE_INVALID_INDEX);
         }
         return Index.fromOneBased(Integer.parseInt(trimmedIndex));
+    }
+
+    /**
+     * Parses {@code oneBasedIndex} into an {@code Index}.
+     * Wraps invalid-index errors using the command's usage message.
+     */
+    public static Index parseIndex(String oneBasedIndex, String commandUsage) throws ParseException {
+        requireNonNull(commandUsage);
+        try {
+            return parseIndex(oneBasedIndex);
+        } catch (ParseException pe) {
+            throw new ParseException(String.format(MESSAGE_INVALID_COMMAND_FORMAT, commandUsage), pe);
+        }
     }
 
     /**
@@ -49,6 +80,7 @@ public class ParserUtil {
         }
         return new Name(trimmedName);
     }
+
 
     /**
      * Parses a {@code String phone} into a {@code Phone}.
@@ -93,6 +125,95 @@ public class ParserUtil {
             throw new ParseException(Email.MESSAGE_CONSTRAINTS);
         }
         return new Email(trimmedEmail);
+    }
+
+    /**
+     * Parses a {@code String dateTime} into a {@code LocalDateTime}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code dateTime} is invalid.
+     */
+    public static LocalDateTime parseIsoDateTime(String dateTime) throws ParseException {
+        requireNonNull(dateTime);
+        String trimmedDateTime = dateTime.trim();
+        try {
+            return LocalDateTime.parse(trimmedDateTime, DateTimeUtil.ISO_LOCAL_DATE_TIME_STRICT_FORMATTER);
+        } catch (DateTimeParseException e) {
+            throw new ParseException(MESSAGE_INVALID_DATE_TIME);
+        }
+    }
+
+    /**
+     * Parses a {@code String date} into a {@code LocalDate}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code date} is invalid.
+     */
+    public static LocalDate parseIsoDate(String date) throws ParseException {
+        requireNonNull(date);
+        String trimmedDate = date.trim();
+        try {
+            return LocalDate.parse(trimmedDate, DateTimeUtil.ISO_LOCAL_DATE_STRICT_FORMATTER);
+        } catch (DateTimeParseException e) {
+            throw new ParseException(MESSAGE_INVALID_DATE);
+        }
+    }
+
+    /**
+     * Parses a {@code String amount} into a non-negative {@code double}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * Rejects values that would change when converted to {@code double} for storage.
+     *
+     * @throws ParseException if the given {@code amount} is invalid, negative, or would
+     *         change value when stored.
+     */
+    public static double parseAmount(String amount) throws ParseException {
+        requireNonNull(amount);
+        String trimmedAmount = amount.trim();
+        try {
+            BigDecimal parsedAmountDecimal = new BigDecimal(trimmedAmount);
+            double parsedAmount = parsedAmountDecimal.doubleValue();
+            if (!Double.isFinite(parsedAmount) || parsedAmount < 0) {
+                throw new ParseException(MESSAGE_INVALID_AMOUNT);
+            }
+
+            if (parsedAmountDecimal.compareTo(BigDecimal.valueOf(parsedAmount)) != 0) {
+                throw new ParseException(MESSAGE_INVALID_AMOUNT_PRECISION);
+            }
+            return parsedAmount;
+        } catch (NumberFormatException e) {
+            throw new ParseException(MESSAGE_INVALID_AMOUNT);
+        }
+    }
+
+    /**
+     * Parses a {@code String recurrence} into a {@code Recurrence}.
+     */
+    public static Recurrence parseRecurrence(String recurrence) throws ParseException {
+        requireNonNull(recurrence);
+        String trimmedRecurrence = recurrence.trim();
+        try {
+            return Recurrence.valueOf(trimmedRecurrence.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new ParseException(MESSAGE_INVALID_RECURRENCE);
+        }
+    }
+
+    /**
+     * Parses a {@code String date} into a {@code LocalDate} and validates that it
+     * does not occur after today in the provided {@code clock}'s local date.
+     *
+     * @throws ParseException if the given {@code date} is invalid or after today.
+     */
+    public static LocalDate parseIsoDateNotAfterToday(String date, Clock clock) throws ParseException {
+        requireNonNull(clock);
+        LocalDate parsedDate = parseIsoDate(date);
+        LocalDate today = LocalDate.now(clock);
+        if (parsedDate.isAfter(today)) {
+            throw new ParseException(MESSAGE_INVALID_DATE_AFTER_TODAY);
+        }
+        return parsedDate;
     }
 
     /**

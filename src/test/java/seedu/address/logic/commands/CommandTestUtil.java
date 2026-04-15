@@ -3,9 +3,14 @@ package seedu.address.logic.commands;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_DATE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_DESCRIPTION;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_LEVEL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_RECURRENCE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_SUBJECT;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 import static seedu.address.testutil.Assert.assertThrows;
 
@@ -36,6 +41,24 @@ public class CommandTestUtil {
     public static final String VALID_ADDRESS_BOB = "Block 123, Bobby Street 3";
     public static final String VALID_TAG_HUSBAND = "husband";
     public static final String VALID_TAG_FRIEND = "friend";
+    public static final String VALID_PARENT_NAME_AMY = "Alice Tan";
+    public static final String VALID_PARENT_NAME_BOB = "Sam Lim";
+    public static final String VALID_TAG_JC = "JC";
+    public static final String VALID_TAG_GROUP1 = "Group1";
+    public static final String VALID_SUBJECT_MATH = "Math";
+    public static final String VALID_SUBJECT_SCIENCE = "Science";
+    public static final String VALID_LEVEL_STRONG = "Strong";
+    public static final String VALID_LEVEL_BASIC = "Basic";
+    public static final String VALID_SUBJECT_MATH_STRONG = "Math:strong";
+    public static final String VALID_SUBJECT_SCIENCE_BASIC = "Science:basic";
+    public static final String VALID_APPOINTMENT_START = "2026-01-13T08:00:00";
+    public static final String VALID_APPOINTMENT_DESCRIPTION = "Weekly algebra practice";
+    public static final String VALID_APPOINTMENT_RECURRENCE = "WEEKLY";
+    public static final String VALID_PAYMENT_DATE = "2026-02-03";
+    public static final String VALID_PAYMENT_AMOUNT = "25";
+    public static final String VALID_LAST_ATTENDANCE = "2026-01-29T08:00:00";
+    public static final String VALID_ATTENDANCE_DATE = "2026-01-29";
+    public static final String VALID_ATTENDANCE_DATE_TIME = "2026-01-29T08:30:00";
 
     public static final String NAME_DESC_AMY = " " + PREFIX_NAME + VALID_NAME_AMY;
     public static final String NAME_DESC_BOB = " " + PREFIX_NAME + VALID_NAME_BOB;
@@ -47,26 +70,62 @@ public class CommandTestUtil {
     public static final String ADDRESS_DESC_BOB = " " + PREFIX_ADDRESS + VALID_ADDRESS_BOB;
     public static final String TAG_DESC_FRIEND = " " + PREFIX_TAG + VALID_TAG_FRIEND;
     public static final String TAG_DESC_HUSBAND = " " + PREFIX_TAG + VALID_TAG_HUSBAND;
+    public static final String PARENT_NAME_DESC_AMY = " " + PREFIX_NAME + VALID_PARENT_NAME_AMY;
+    public static final String PARENT_NAME_DESC_BOB = " " + PREFIX_NAME + VALID_PARENT_NAME_BOB;
+    public static final String TAG_DESC_JC = " " + PREFIX_TAG + VALID_TAG_JC;
+    public static final String TAG_DESC_GROUP1 = " " + PREFIX_TAG + VALID_TAG_GROUP1;
+    public static final String SUBJECT_DESC_MATH_STRONG =
+            " " + PREFIX_SUBJECT + VALID_SUBJECT_MATH
+                    + " " + PREFIX_LEVEL + VALID_LEVEL_STRONG;
+    public static final String SUBJECT_DESC_SCIENCE_BASIC =
+            " " + PREFIX_SUBJECT + VALID_SUBJECT_SCIENCE
+                    + " " + PREFIX_LEVEL + VALID_LEVEL_BASIC;
+    public static final String SUBJECT_DESC_MATH_STRONG_SCIENCE_BASIC =
+            " " + PREFIX_SUBJECT + VALID_SUBJECT_MATH
+                    + " " + PREFIX_LEVEL + VALID_LEVEL_STRONG
+                    + " " + PREFIX_SUBJECT + VALID_SUBJECT_SCIENCE
+                    + " " + PREFIX_LEVEL + VALID_LEVEL_BASIC;
+    public static final String APPOINTMENT_START_DESC = " " + PREFIX_DATE + VALID_APPOINTMENT_START;
+    public static final String APPOINTMENT_DESCRIPTION_DESC = " " + PREFIX_DESCRIPTION + VALID_APPOINTMENT_DESCRIPTION;
+    public static final String APPOINTMENT_RECURRENCE_DESC = " " + PREFIX_RECURRENCE + VALID_APPOINTMENT_RECURRENCE;
+    public static final String LAST_ATTENDANCE_DESC = " " + PREFIX_DATE + VALID_LAST_ATTENDANCE;
+    public static final String ATTENDANCE_DATE_DESC = " " + PREFIX_DATE + VALID_ATTENDANCE_DATE;
+    public static final String ATTENDANCE_DATE_TIME_DESC = " " + PREFIX_DATE + VALID_ATTENDANCE_DATE_TIME;
 
     public static final String INVALID_NAME_DESC = " " + PREFIX_NAME + "James&"; // '&' not allowed in names
     public static final String INVALID_PHONE_DESC = " " + PREFIX_PHONE + "911a"; // 'a' not allowed in phones
     public static final String INVALID_EMAIL_DESC = " " + PREFIX_EMAIL + "bob!yahoo"; // missing '@' symbol
     public static final String INVALID_ADDRESS_DESC = " " + PREFIX_ADDRESS; // empty string not allowed for addresses
-    public static final String INVALID_TAG_DESC = " " + PREFIX_TAG + "hubby*"; // '*' not allowed in tags
+    public static final String INVALID_TAG_DESC = " " + PREFIX_TAG + "@Group2"; // '@' not allowed in tags
+    public static final String INVALID_LEVEL_WITHOUT_SUBJECT =
+            " " + PREFIX_LEVEL + VALID_LEVEL_STRONG;
+    public static final String INVALID_LEVEL_BEFORE_SUBJECT =
+            " " + PREFIX_LEVEL + VALID_LEVEL_STRONG
+                    + " " + PREFIX_SUBJECT + VALID_SUBJECT_MATH;
+    public static final String INVALID_DUPLICATE_LEVEL =
+            " " + PREFIX_SUBJECT + VALID_SUBJECT_MATH
+                    + " " + PREFIX_LEVEL + VALID_LEVEL_STRONG
+                    + " " + PREFIX_LEVEL + VALID_LEVEL_BASIC;
+    public static final String INVALID_SUBJECT_DESC = " s/@@@";
+    public static final String INVALID_APPOINTMENT_START_DESC = " " + PREFIX_DATE + "not-a-date";
+    public static final String INVALID_APPOINTMENT_RECURRENCE_DESC = " " + PREFIX_RECURRENCE + "YEARLY";
+    public static final String INVALID_APPOINTMENT_DESCRIPTION_DESC = " " + PREFIX_DESCRIPTION;
+    public static final String INVALID_LAST_ATTENDANCE_DESC = " " + PREFIX_DATE + "invalid-attendance";
+    public static final String INVALID_ATTENDANCE_DATE_DESC = " " + PREFIX_DATE + "invalid-date";
 
     public static final String PREAMBLE_WHITESPACE = "\t  \r  \n";
     public static final String PREAMBLE_NON_EMPTY = "NonEmptyPreamble";
 
-    public static final EditCommand.EditPersonDescriptor DESC_AMY;
-    public static final EditCommand.EditPersonDescriptor DESC_BOB;
+    public static final EditPersonCommand.EditPersonDescriptor DESC_AMY;
+    public static final EditPersonCommand.EditPersonDescriptor DESC_BOB;
 
     static {
         DESC_AMY = new EditPersonDescriptorBuilder().withName(VALID_NAME_AMY)
-                .withPhone(VALID_PHONE_AMY).withEmail(VALID_EMAIL_AMY).withAddress(VALID_ADDRESS_AMY)
-                .withTags(VALID_TAG_FRIEND).build();
+                .withPhone(VALID_PHONE_AMY).withEmail(VALID_EMAIL_AMY)
+                .withAddress(VALID_ADDRESS_AMY).build();
         DESC_BOB = new EditPersonDescriptorBuilder().withName(VALID_NAME_BOB)
-                .withPhone(VALID_PHONE_BOB).withEmail(VALID_EMAIL_BOB).withAddress(VALID_ADDRESS_BOB)
-                .withTags(VALID_TAG_HUSBAND, VALID_TAG_FRIEND).build();
+                .withPhone(VALID_PHONE_BOB).withEmail(VALID_EMAIL_BOB)
+                .withAddress(VALID_ADDRESS_BOB).build();
     }
 
     /**

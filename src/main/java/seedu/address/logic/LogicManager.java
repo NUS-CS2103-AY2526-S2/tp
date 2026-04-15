@@ -13,6 +13,7 @@ import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.AddressBookParser;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.person.Person;
@@ -46,16 +47,40 @@ public class LogicManager implements Logic {
     public CommandResult execute(String commandText) throws CommandException, ParseException {
         logger.info("----------------[USER COMMAND][" + commandText + "]");
 
-        CommandResult commandResult;
-        Command command = addressBookParser.parseCommand(commandText);
-        commandResult = command.execute(model);
-
+        Command command;
         try {
-            storage.saveAddressBook(model.getAddressBook());
-        } catch (AccessDeniedException e) {
-            throw new CommandException(String.format(FILE_OPS_PERMISSION_ERROR_FORMAT, e.getMessage()), e);
-        } catch (IOException ioe) {
-            throw new CommandException(String.format(FILE_OPS_ERROR_FORMAT, ioe.getMessage()), ioe);
+            command = addressBookParser.parseCommand(commandText);
+        } catch (ParseException pe) {
+            logger.warning("Failed to parse command: " + commandText);
+            throw pe;
+        }
+
+        ReadOnlyAddressBook beforeSnapshot = new AddressBook(model.getAddressBook());
+
+        CommandResult commandResult;
+        try {
+            commandResult = command.execute(model);
+        } catch (CommandException ce) {
+            logger.warning("Command " + command.getClass().getSimpleName() + " failed: " + ce.getMessage());
+            throw ce;
+        }
+
+        logger.info("Command " + command.getClass().getSimpleName()
+                + " completed: " + commandResult.getFeedbackToUser());
+
+        if (!model.getAddressBook().equals(beforeSnapshot)) {
+            logger.info("Detected address book changes after " + command.getClass().getSimpleName()
+                    + "; saving to " + storage.getAddressBookFilePath());
+            try {
+                storage.saveAddressBook(model.getAddressBook());
+            } catch (AccessDeniedException e) {
+                logger.warning("Unable to save address book due to insufficient permissions at "
+                        + storage.getAddressBookFilePath());
+                throw new CommandException(String.format(FILE_OPS_PERMISSION_ERROR_FORMAT, e.getMessage()), e);
+            } catch (IOException ioe) {
+                logger.warning("Unable to save address book: " + ioe.getMessage());
+                throw new CommandException(String.format(FILE_OPS_ERROR_FORMAT, ioe.getMessage()), ioe);
+            }
         }
 
         return commandResult;
@@ -85,4 +110,5 @@ public class LogicManager implements Logic {
     public void setGuiSettings(GuiSettings guiSettings) {
         model.setGuiSettings(guiSettings);
     }
+
 }

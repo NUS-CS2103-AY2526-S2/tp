@@ -7,93 +7,275 @@ import static seedu.address.logic.commands.CommandTestUtil.VALID_ADDRESS_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_EMAIL_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_NAME_BOB;
 import static seedu.address.logic.commands.CommandTestUtil.VALID_PHONE_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_JC;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
 import static seedu.address.testutil.TypicalPersons.BOB;
+import static seedu.address.testutil.TypicalPersons.getPersonBuilder;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
-import seedu.address.testutil.PersonBuilder;
+import seedu.address.model.academic.Academics;
+import seedu.address.model.attendance.Attendance;
+import seedu.address.model.attendance.AttendanceHistory;
+import seedu.address.model.billing.Billing;
+import seedu.address.model.billing.PaymentHistory;
+import seedu.address.model.recurrence.Recurrence;
+import seedu.address.model.session.Appointment;
+import seedu.address.model.tag.Tag;
 
 public class PersonTest {
 
     @Test
+    public void constructor_directCall_fieldsInitializedCorrectly() {
+        Set<Tag> tags = new HashSet<>();
+        tags.add(new Tag("friend"));
+
+        Person person = new Person(
+                ALICE.getName(),
+                ALICE.getPhone(),
+                ALICE.getEmail(),
+                ALICE.getAddress(),
+                tags,
+                new Academics(),
+                Optional.empty(),
+                Appointment.defaultAppointment(),
+                Billing.defaultBilling()
+        );
+
+        // basic fields
+        assertEquals(ALICE.getName(), person.getName());
+        assertEquals(ALICE.getPhone(), person.getPhone());
+        assertEquals(ALICE.getEmail(), person.getEmail());
+        assertEquals(ALICE.getAddress(), person.getAddress());
+
+        // tags copied
+        assertEquals(tags, person.getTags());
+
+        // academics default
+        assertTrue(person.getAcademics().getSubjects().isEmpty());
+        assertTrue(person.getAcademics().getDescription().isEmpty());
+
+        // optionals default
+        assertTrue(person.getGuardian().isEmpty());
+        assertTrue(person.getNextAppointment().isEmpty());
+    }
+
+    @Test
+    public void constructor_nullFields_throwsNullPointerException() {
+        Set<Tag> tags = new HashSet<>();
+
+        assertThrows(NullPointerException.class, () -> {
+            new Person(
+                    null,
+                    ALICE.getPhone(),
+                    ALICE.getEmail(),
+                    ALICE.getAddress(),
+                    tags,
+                    new Academics(), Optional.empty(),
+                    Appointment.defaultAppointment(), Billing.defaultBilling());
+        });
+
+        assertThrows(NullPointerException.class, () -> {
+            new Person(
+                    ALICE.getName(),
+                    null,
+                    ALICE.getEmail(),
+                    ALICE.getAddress(),
+                    tags,
+                    new Academics(), Optional.empty(), Appointment.defaultAppointment(), Billing.defaultBilling());
+        });
+
+        assertThrows(NullPointerException.class, () -> {
+            new Person(
+                    ALICE.getName(),
+                    ALICE.getPhone(),
+                    null,
+                    ALICE.getAddress(),
+                    tags,
+                    new Academics(), Optional.empty(), Appointment.defaultAppointment(), Billing.defaultBilling());
+        });
+
+        assertThrows(NullPointerException.class, () -> {
+            new Person(
+                    ALICE.getName(),
+                    ALICE.getPhone(),
+                    ALICE.getEmail(),
+                    null,
+                    tags,
+                    new Academics(), Optional.empty(), Appointment.defaultAppointment(), Billing.defaultBilling());
+        });
+
+        assertThrows(NullPointerException.class, () -> {
+            new Person(
+                    ALICE.getName(),
+                    ALICE.getPhone(),
+                    ALICE.getEmail(),
+                    ALICE.getAddress(),
+                    null,
+                    new Academics(), Optional.empty(),
+                    Appointment.defaultAppointment(), Billing.defaultBilling());
+        });
+    }
+
+    @Test
+    public void constructor_tagsDefensiveCopy() {
+        Set<Tag> tags = new HashSet<>();
+        tags.add(new Tag("friend"));
+
+        Person person = new Person(
+                ALICE.getName(),
+                ALICE.getPhone(),
+                ALICE.getEmail(),
+                ALICE.getAddress(),
+                tags,
+                new Academics(),
+                Optional.empty(),
+                Appointment.defaultAppointment(),
+                Billing.defaultBilling()
+        );
+
+        tags.clear();
+
+        assertFalse(person.getTags().isEmpty());
+    }
+
+    @Test
     public void asObservableList_modifyList_throwsUnsupportedOperationException() {
-        Person person = new PersonBuilder().build();
-        assertThrows(UnsupportedOperationException.class, () -> person.getTags().remove(0));
+        Person person = getPersonBuilder().withTags(Set.of(new Tag("friend"))).build();
+        assertThrows(UnsupportedOperationException.class, () -> {
+            person.getTags().stream().findAny().ifPresent(person.getTags()::remove);
+        });
+    }
+
+    @Test
+    public void getAppointment_present_returnsStoredAppointment() {
+        Person person = getPersonBuilder()
+                .withAppointment(Appointment.of(
+                        "2026-01-13T08:00:00", "Algebra", Recurrence.NONE))
+                .build();
+        assertEquals(LocalDateTime.parse("2026-01-13T08:00:00"), person.getNextAppointment().orElseThrow().getStart());
+        assertEquals(LocalDateTime.parse("2026-01-13T08:00:00"), person.getNextAppointment().orElseThrow().getNext());
+        assertEquals("Algebra", person.getNextAppointment().orElseThrow().getDescription());
+    }
+
+    @Test
+    public void getAttendance_withAppointment_returnsAppointmentAttendance() {
+        Person person = new PersonBuilder(ALICE)
+                .withAppointment(new Appointment(List.of(
+                        Appointment.of("2026-01-13T08:00:00", "Algebra", Recurrence.NONE).getSessions().get(0)
+                                .withAttendance(AttendanceHistory.EMPTY.addAttendance(
+                                        new Attendance(true, LocalDateTime.parse("2026-01-29T08:00:00")))))))
+                .build();
+        assertEquals(LocalDateTime.parse("2026-01-29T08:00:00"),
+                person.getNextAppointment()
+                        .orElseThrow()
+                        .getAttendanceHistory()
+                        .getLastRecord()
+                        .orElseThrow()
+                        .getRecordedAt()
+        );
     }
 
     @Test
     public void isSamePerson() {
-        // same object -> returns true
         assertTrue(ALICE.isSamePerson(ALICE));
-
-        // null -> returns false
         assertFalse(ALICE.isSamePerson(null));
 
-        // same name, all other attributes different -> returns true
-        Person editedAlice = new PersonBuilder(ALICE).withPhone(VALID_PHONE_BOB).withEmail(VALID_EMAIL_BOB)
-                .withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND).build();
+        Person editedAlice = new PersonBuilder(ALICE)
+                .withPhone(new Phone(VALID_PHONE_BOB))
+                .withAddress(new Address(VALID_ADDRESS_BOB))
+                .withTags(Set.of(new Tag(VALID_TAG_JC)))
+                .build();
         assertTrue(ALICE.isSamePerson(editedAlice));
 
-        // different name, all other attributes same -> returns false
-        editedAlice = new PersonBuilder(ALICE).withName(VALID_NAME_BOB).build();
+        editedAlice = new PersonBuilder(ALICE).withEmail(new Email(VALID_EMAIL_BOB)).build();
         assertFalse(ALICE.isSamePerson(editedAlice));
 
-        // name differs in case, all other attributes same -> returns false
-        Person editedBob = new PersonBuilder(BOB).withName(VALID_NAME_BOB.toLowerCase()).build();
+        editedAlice = new PersonBuilder(ALICE).withName(new Name(VALID_NAME_BOB)).build();
+        assertFalse(ALICE.isSamePerson(editedAlice));
+
+        Person editedBob = new PersonBuilder(BOB)
+                .withName(new Name(VALID_NAME_BOB.toLowerCase()))
+                .build();
         assertFalse(BOB.isSamePerson(editedBob));
 
-        // name has trailing spaces, all other attributes same -> returns false
-        String nameWithTrailingSpaces = VALID_NAME_BOB + " ";
-        editedBob = new PersonBuilder(BOB).withName(nameWithTrailingSpaces).build();
+        String nameWithPunctuation = VALID_NAME_BOB + ".";
+        editedBob = new PersonBuilder(BOB).withName(new Name(nameWithPunctuation)).build();
         assertFalse(BOB.isSamePerson(editedBob));
     }
 
     @Test
     public void equals() {
-        // same values -> returns true
         Person aliceCopy = new PersonBuilder(ALICE).build();
         assertTrue(ALICE.equals(aliceCopy));
 
-        // same object -> returns true
         assertTrue(ALICE.equals(ALICE));
-
-        // null -> returns false
         assertFalse(ALICE.equals(null));
-
-        // different type -> returns false
         assertFalse(ALICE.equals(5));
-
-        // different person -> returns false
         assertFalse(ALICE.equals(BOB));
 
-        // different name -> returns false
-        Person editedAlice = new PersonBuilder(ALICE).withName(VALID_NAME_BOB).build();
+        Person editedAlice = new PersonBuilder(ALICE).withName(new Name(VALID_NAME_BOB)).build();
         assertFalse(ALICE.equals(editedAlice));
 
-        // different phone -> returns false
-        editedAlice = new PersonBuilder(ALICE).withPhone(VALID_PHONE_BOB).build();
+        editedAlice = new PersonBuilder(ALICE).withPhone(new Phone(VALID_PHONE_BOB)).build();
         assertFalse(ALICE.equals(editedAlice));
 
-        // different email -> returns false
-        editedAlice = new PersonBuilder(ALICE).withEmail(VALID_EMAIL_BOB).build();
+        editedAlice = new PersonBuilder(ALICE).withEmail(new Email(VALID_EMAIL_BOB)).build();
         assertFalse(ALICE.equals(editedAlice));
 
-        // different address -> returns false
-        editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).build();
+        editedAlice = new PersonBuilder(ALICE).withAddress(new Address(VALID_ADDRESS_BOB)).build();
         assertFalse(ALICE.equals(editedAlice));
 
-        // different tags -> returns false
-        editedAlice = new PersonBuilder(ALICE).withTags(VALID_TAG_HUSBAND).build();
+        editedAlice = new PersonBuilder(ALICE).withTags(Set.of(new Tag(VALID_TAG_JC))).build();
+        assertFalse(ALICE.equals(editedAlice));
+
+        editedAlice = new PersonBuilder(ALICE)
+                .withAppointment(Appointment.of(
+                        "2026-01-13T08:00:00", "Algebra", Recurrence.NONE))
+                .build();
+        assertFalse(ALICE.equals(editedAlice));
+
+        LocalDate differentPaymentDate = LocalDate.parse("2026-01-13");
+        PaymentHistory differentPaymentHistory = new PaymentHistory(differentPaymentDate);
+        Billing updatedBilling = new Billing(
+                ALICE.getBilling().getRecurrence(),
+                differentPaymentDate,
+                ALICE.getBilling().getTuitionFee(),
+                differentPaymentHistory);
+        editedAlice = new PersonBuilder(ALICE).withBilling(updatedBilling).build();
+        assertFalse(ALICE.equals(editedAlice));
+
+        editedAlice = new PersonBuilder(ALICE)
+                .withAppointment(new Appointment(List.of(
+                        Appointment.of("2026-01-13T08:00:00", "Algebra", Recurrence.NONE).getSessions().get(0)
+                                .withAttendance(AttendanceHistory.EMPTY.addAttendance(
+                                        new Attendance(true, LocalDateTime.parse("2026-01-29T08:00:00")))))))
+                .build();
         assertFalse(ALICE.equals(editedAlice));
     }
 
     @Test
     public void toStringMethod() {
-        String expected = Person.class.getCanonicalName() + "{name=" + ALICE.getName() + ", phone=" + ALICE.getPhone()
-                + ", email=" + ALICE.getEmail() + ", address=" + ALICE.getAddress() + ", tags=" + ALICE.getTags() + "}";
+        String expected = Person.class.getCanonicalName()
+                + "{name=" + ALICE.getName()
+                + ", phone=" + ALICE.getPhone()
+                + ", email=" + ALICE.getEmail()
+                + ", address=" + ALICE.getAddress()
+                + ", tags=" + ALICE.getTags()
+                + ", academics=" + ALICE.getAcademics()
+                + ", guardian=" + ALICE.getGuardian().orElse(null)
+                + ", appointment=" + ALICE.getAppointment()
+                + ", billing=" + ALICE.getBilling()
+                + "}";
+
         assertEquals(expected, ALICE.toString());
     }
 }

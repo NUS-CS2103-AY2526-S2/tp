@@ -9,8 +9,9 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  */
 public class Tag {
 
-    public static final String MESSAGE_CONSTRAINTS = "Tags names should be alphanumeric";
-    public static final String VALIDATION_REGEX = "\\p{Alnum}+";
+    public static final String MESSAGE_CONSTRAINTS =
+            "Tag names should be alphanumeric and may contain spaces between words";
+    public static final String VALIDATION_REGEX = "[\\p{Alnum}]+( [\\p{Alnum}]+)*";
 
     public final String tagName;
 
@@ -21,15 +22,28 @@ public class Tag {
      */
     public Tag(String tagName) {
         requireNonNull(tagName);
-        checkArgument(isValidTagName(tagName), MESSAGE_CONSTRAINTS);
-        this.tagName = tagName;
+
+        String trimmed = tagName.trim();
+        checkArgument(!trimmed.isEmpty(), MESSAGE_CONSTRAINTS);
+
+        checkArgument(isValidTagName(trimmed), MESSAGE_CONSTRAINTS);
+
+        this.tagName = trimmed;
     }
 
     /**
      * Returns true if a given string is a valid tag name.
      */
     public static boolean isValidTagName(String test) {
-        return test.matches(VALIDATION_REGEX);
+        requireNonNull(test);
+
+        String trimmed = test.trim();
+        if (trimmed.isEmpty()) {
+            return false;
+        }
+
+        String normalized = trimmed.toLowerCase();
+        return normalized.matches(VALIDATION_REGEX);
     }
 
     @Override
@@ -44,19 +58,20 @@ public class Tag {
         }
 
         Tag otherTag = (Tag) other;
-        return tagName.equals(otherTag.tagName);
+        return tagName.equalsIgnoreCase(otherTag.tagName);
     }
 
     @Override
     public int hashCode() {
-        return tagName.hashCode();
+        return tagName.toLowerCase().hashCode();
     }
 
     /**
      * Format state as text for viewing.
      */
+    @Override
     public String toString() {
-        return '[' + tagName + ']';
+        return tagName;
     }
 
 }

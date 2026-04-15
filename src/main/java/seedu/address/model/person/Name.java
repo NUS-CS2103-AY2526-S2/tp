@@ -10,13 +10,18 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
 public class Name {
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Names should only contain alphanumeric characters and spaces, and it should not be blank";
+            "Names should contain at least one alphabetic character, use only letters, numbers, spaces, "
+                    + "apostrophes ('), hyphens (-), and periods (.), and not be blank";
 
     /*
-     * The first character of the address must not be a whitespace,
+     * The first character of the name must not be a whitespace,
      * otherwise " " (a blank string) becomes a valid input.
+     * The name must also contain at least one alphabetic character.
+     * Common name punctuation such as apostrophes, hyphens, and periods are allowed within each token.
      */
-    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
+    private static final String NAME_TOKEN_REGEX = "[\\p{Alnum}]+(?:[.'-][\\p{Alnum}]+)*\\.?";
+    public static final String VALIDATION_REGEX = "(?=.*\\p{Alpha})"
+            + NAME_TOKEN_REGEX + "(?: +" + NAME_TOKEN_REGEX + ")*";
 
     public final String fullName;
 

@@ -4,6 +4,8 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
@@ -22,7 +24,8 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
-
+    private Predicate<Person> currentFilterPredicate;
+    private final Set<Person> preservedPersons;
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
      */
@@ -34,6 +37,8 @@ public class ModelManager implements Model {
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        currentFilterPredicate = PREDICATE_SHOW_ALL_PERSONS;
+        preservedPersons = new HashSet<>();
     }
 
     public ModelManager() {
@@ -79,7 +84,10 @@ public class ModelManager implements Model {
 
     @Override
     public void setAddressBook(ReadOnlyAddressBook addressBook) {
+        logger.info("Resetting address book data.");
         this.addressBook.resetData(addressBook);
+        preservedPersons.clear();
+        applyEffectiveFilterPredicate();
     }
 
     @Override
@@ -95,11 +103,14 @@ public class ModelManager implements Model {
 
     @Override
     public void deletePerson(Person target) {
+        logger.info("Deleting person from model: " + target.getName());
         addressBook.removePerson(target);
+        preservedPersons.remove(target);
     }
 
     @Override
     public void addPerson(Person person) {
+        logger.info("Adding person to model: " + person.getName());
         addressBook.addPerson(person);
         updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
     }
@@ -108,7 +119,13 @@ public class ModelManager implements Model {
     public void setPerson(Person target, Person editedPerson) {
         requireAllNonNull(target, editedPerson);
 
+        logger.info("Updating person in model: " + target.getName() + " -> " + editedPerson.getName());
+        preservedPersons.remove(target);
+        if (hasActiveFilter()) {
+            preservedPersons.add(editedPerson);
+        }
         addressBook.setPerson(target, editedPerson);
+        applyEffectiveFilterPredicate();
     }
 
     //=========== Filtered Person List Accessors =============================================================
@@ -125,7 +142,32 @@ public class ModelManager implements Model {
     @Override
     public void updateFilteredPersonList(Predicate<Person> predicate) {
         requireNonNull(predicate);
-        filteredPersons.setPredicate(predicate);
+        logger.info("Updating filtered person list.");
+        preservedPersons.clear();
+        currentFilterPredicate = predicate;
+        applyEffectiveFilterPredicate();
+    }
+
+    @Override
+    public void updateFilteredPersonListWithAnd(Predicate<Person> predicate) {
+        requireNonNull(predicate);
+        logger.info("Applying an additional filter to the filtered person list.");
+
+        Predicate<? super Person> previousDisplayedPredicate = filteredPersons.getPredicate();
+
+        // If there is no previous filter, allow everyone; otherwise, keep the current displayed set.
+        Predicate<Person> displayedPredicate = person -> previousDisplayedPredicate == null
+                || previousDisplayedPredicate.test(person);
+
+        // Edited persons are preserved only until the next find command.
+        preservedPersons.clear();
+
+        if (currentFilterPredicate == PREDICATE_SHOW_ALL_PERSONS) {
+            currentFilterPredicate = predicate;
+        } else {
+            currentFilterPredicate = displayedPredicate.and(predicate);
+        }
+        applyEffectiveFilterPredicate();
     }
 
     @Override
@@ -143,6 +185,31 @@ public class ModelManager implements Model {
         return addressBook.equals(otherModelManager.addressBook)
                 && userPrefs.equals(otherModelManager.userPrefs)
                 && filteredPersons.equals(otherModelManager.filteredPersons);
+    }
+
+    @Override
+    public int hashCode() {
+        return java.util.Objects.hash(addressBook, userPrefs, filteredPersons);
+    }
+
+    private boolean hasActiveFilter() {
+        return currentFilterPredicate != PREDICATE_SHOW_ALL_PERSONS;
+    }
+
+    private void applyEffectiveFilterPredicate() {
+        if (preservedPersons.isEmpty()) {
+            filteredPersons.setPredicate(currentFilterPredicate);
+            logger.info("Filtered person list now shows " + filteredPersons.size() + " persons.");
+            return;
+        }
+
+        Set<Person> pinnedSnapshot = new HashSet<>(preservedPersons);
+        Predicate<Person> basePredicateSnapshot = currentFilterPredicate;
+        Predicate<Person> effectivePredicate = person -> pinnedSnapshot.contains(person)
+                || basePredicateSnapshot.test(person);
+        filteredPersons.setPredicate(effectivePredicate);
+        logger.info("Filtered person list now shows " + filteredPersons.size()
+                + " persons with " + preservedPersons.size() + " preserved persons.");
     }
 
 }

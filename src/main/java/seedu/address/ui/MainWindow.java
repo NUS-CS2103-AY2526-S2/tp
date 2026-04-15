@@ -32,6 +32,7 @@ public class MainWindow extends UiPart<Stage> {
 
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
+    private PersonDetailPanel personDetailPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
 
@@ -43,6 +44,9 @@ public class MainWindow extends UiPart<Stage> {
 
     @FXML
     private StackPane personListPanelPlaceholder;
+
+    @FXML
+    private StackPane personDetailPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -113,6 +117,9 @@ public class MainWindow extends UiPart<Stage> {
         personListPanel = new PersonListPanel(logic.getFilteredPersonList());
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
 
+        personDetailPanel = new PersonDetailPanel();
+        personDetailPanelPlaceholder.getChildren().add(personDetailPanel.getRoot());
+
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
 
@@ -121,6 +128,10 @@ public class MainWindow extends UiPart<Stage> {
 
         CommandBox commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        personListPanel.selectedPersonProperty().addListener((observable, oldValue, newValue)
+                -> personDetailPanel.displayPerson(newValue));
+        personListPanel.selectFirstPerson();
     }
 
     /**
@@ -167,6 +178,7 @@ public class MainWindow extends UiPart<Stage> {
         return personListPanel;
     }
 
+
     /**
      * Executes the command and returns the result.
      *
@@ -177,6 +189,15 @@ public class MainWindow extends UiPart<Stage> {
             CommandResult commandResult = logic.execute(commandText);
             logger.info("Result: " + commandResult.getFeedbackToUser());
             resultDisplay.setFeedbackToUser(commandResult.getFeedbackToUser());
+
+            if (commandResult.getViewIndex() != null) {
+                personListPanel.selectIndex(commandResult.getViewIndex().getZeroBased());
+            } else if (commandResult.getViewPerson() != null) {
+                int index = logic.getFilteredPersonList().indexOf(commandResult.getViewPerson());
+                if (index >= 0) {
+                    personListPanel.selectIndex(index);
+                }
+            }
 
             if (commandResult.isShowHelp()) {
                 handleHelp();
