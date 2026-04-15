@@ -14,8 +14,10 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.circle.Circle;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.FollowUpDate;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
 import seedu.address.model.tag.Tag;
@@ -26,6 +28,7 @@ public class ParserUtilTest {
     private static final String INVALID_ADDRESS = " ";
     private static final String INVALID_EMAIL = "example.com";
     private static final String INVALID_TAG = "#friend";
+    private static final String INVALID_CIRCLE = "enemy";
 
     private static final String VALID_NAME = "Rachel Walker";
     private static final String VALID_PHONE = "123456";
@@ -33,6 +36,7 @@ public class ParserUtilTest {
     private static final String VALID_EMAIL = "rachel@example.com";
     private static final String VALID_TAG_1 = "friend";
     private static final String VALID_TAG_2 = "neighbour";
+    private static final String VALID_CIRCLE = "client";
 
     private static final String WHITESPACE = " \t\r\n";
 
@@ -44,15 +48,12 @@ public class ParserUtilTest {
     @Test
     public void parseIndex_outOfRangeInput_throwsParseException() {
         assertThrows(ParseException.class, MESSAGE_INVALID_INDEX, ()
-            -> ParserUtil.parseIndex(Long.toString(Integer.MAX_VALUE + 1)));
+                -> ParserUtil.parseIndex(Long.toString(Integer.MAX_VALUE + 1)));
     }
 
     @Test
     public void parseIndex_validInput_success() throws Exception {
-        // No whitespaces
         assertEquals(INDEX_FIRST_PERSON, ParserUtil.parseIndex("1"));
-
-        // Leading and trailing whitespaces
         assertEquals(INDEX_FIRST_PERSON, ParserUtil.parseIndex("  1  "));
     }
 
@@ -189,8 +190,55 @@ public class ParserUtilTest {
     @Test
     public void parseTags_collectionWithValidTags_returnsTagSet() throws Exception {
         Set<Tag> actualTagSet = ParserUtil.parseTags(Arrays.asList(VALID_TAG_1, VALID_TAG_2));
-        Set<Tag> expectedTagSet = new HashSet<Tag>(Arrays.asList(new Tag(VALID_TAG_1), new Tag(VALID_TAG_2)));
+        Set<Tag> expectedTagSet = new HashSet<>(Arrays.asList(new Tag(VALID_TAG_1), new Tag(VALID_TAG_2)));
 
         assertEquals(expectedTagSet, actualTagSet);
+    }
+
+    @Test
+    public void parseFollowUpDate_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseFollowUpDate(null));
+    }
+
+    @Test
+    public void parseFollowUpDate_validValue_returnsFollowUpDate() throws Exception {
+        assertEquals(new FollowUpDate("2099-12-31"), ParserUtil.parseFollowUpDate("2099-12-31"));
+        assertEquals(new FollowUpDate("2099-12-31"), ParserUtil.parseFollowUpDate(" 2099-12-31 "));
+    }
+
+    @Test
+    public void parseFollowUpDate_invalidValue_throwsParseException() {
+        String expectedMessage = FollowUpDate.MESSAGE_CONSTRAINTS;
+        assertThrows(ParseException.class, expectedMessage, () -> {
+            ParserUtil.parseFollowUpDate("abc");
+        });
+    }
+
+    @Test
+    public void parseFollowUpDate_pastDate_returnsFollowUpDate() throws Exception {
+        assertEquals(new FollowUpDate("2020-01-01"), ParserUtil.parseFollowUpDate("2020-01-01"));
+    }
+
+    @Test
+    public void parseCircle_null_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> ParserUtil.parseCircle(null));
+    }
+
+    @Test
+    public void parseCircle_invalidValue_throwsParseException() {
+        assertThrows(ParseException.class, () -> ParserUtil.parseCircle(INVALID_CIRCLE));
+    }
+
+    @Test
+    public void parseCircle_validValueWithoutWhitespace_returnsCircle() throws Exception {
+        Circle expectedCircle = new Circle(VALID_CIRCLE);
+        assertEquals(expectedCircle, ParserUtil.parseCircle(VALID_CIRCLE));
+    }
+
+    @Test
+    public void parseCircle_validValueWithWhitespace_returnsTrimmedCircle() throws Exception {
+        String circleWithWhitespace = WHITESPACE + VALID_CIRCLE + WHITESPACE;
+        Circle expectedCircle = new Circle(VALID_CIRCLE);
+        assertEquals(expectedCircle, ParserUtil.parseCircle(circleWithWhitespace));
     }
 }

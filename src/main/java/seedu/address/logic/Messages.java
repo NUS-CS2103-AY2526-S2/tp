@@ -12,9 +12,10 @@ import seedu.address.model.person.Person;
  */
 public class Messages {
 
-    public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command";
+    public static final String MESSAGE_UNKNOWN_COMMAND = "Unknown command, please type 'help' "
+        + "for available commands from the user guide";
     public static final String MESSAGE_INVALID_COMMAND_FORMAT = "Invalid command format! \n%1$s";
-    public static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX = "The person index provided is invalid";
+    public static final String MESSAGE_OOR_INDEX = "The person index provided is out of range";
     public static final String MESSAGE_PERSONS_LISTED_OVERVIEW = "%1$d persons listed!";
     public static final String MESSAGE_DUPLICATE_FIELDS =
                 "Multiple values specified for the following single-valued field(s): ";
@@ -40,11 +41,21 @@ public class Messages {
                 .append("; Phone: ")
                 .append(person.getPhone())
                 .append("; Email: ")
-                .append(person.getEmail())
+                .append(person.isDefaultEmail() ? "-" : person.getEmail())
                 .append("; Address: ")
-                .append(person.getAddress())
+                .append(person.isDefaultAddress() ? "-" : person.getAddress())
+                .append("; FollowUpDate: ")
+                .append(person.getFollowUpDate().isPresent() ? person.getFollowUpDate().get() : "-")
+                .append("; Circle: ")
+                .append(person.getCircle().isPresent() ? person.getCircle().get() : "-")
                 .append("; Tags: ");
-        person.getTags().forEach(builder::append);
+        if (person.getTags().isEmpty()) {
+            builder.append("-");
+        } else {
+            person.getTags().forEach(builder::append);
+        }
+        builder.append(";");
+
         return builder.toString();
     }
 

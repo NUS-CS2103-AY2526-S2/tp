@@ -9,14 +9,25 @@ import java.util.regex.Pattern;
 
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.logic.commands.AddCommand;
+import seedu.address.logic.commands.CircleAddCommand;
+import seedu.address.logic.commands.CircleFilterCommand;
+import seedu.address.logic.commands.CircleRemoveCommand;
 import seedu.address.logic.commands.ClearCommand;
 import seedu.address.logic.commands.Command;
 import seedu.address.logic.commands.DeleteCommand;
 import seedu.address.logic.commands.EditCommand;
 import seedu.address.logic.commands.ExitCommand;
 import seedu.address.logic.commands.FindCommand;
+import seedu.address.logic.commands.FollowUpClearCommand;
 import seedu.address.logic.commands.HelpCommand;
 import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.NoteAddCommand;
+import seedu.address.logic.commands.NoteClearCommand;
+import seedu.address.logic.commands.RemindCommand;
+import seedu.address.logic.commands.SetFollowUpCommand;
+import seedu.address.logic.commands.TagAddCommand;
+import seedu.address.logic.commands.TagRemoveCommand;
+import seedu.address.logic.commands.ViewCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 
 /**
@@ -31,11 +42,12 @@ public class AddressBookParser {
     private static final Logger logger = LogsCenter.getLogger(AddressBookParser.class);
 
     /**
-     * Parses user input into command for execution.
+     * Parses user input into a command for execution.
      *
-     * @param userInput full user input string
-     * @return the command based on the user input
-     * @throws ParseException if the user input does not conform the expected format
+     * @param userInput Full user input string.
+     * @return The command based on the user input.
+     * @throws ParseException If the user input does not conform to the expected format or contains an unknown command.
+     *         For unknown commands, the message may include a suggested command word if user added extra whitespaces.
      */
     public Command parseCommand(String userInput) throws ParseException {
         final Matcher matcher = BASIC_COMMAND_FORMAT.matcher(userInput.trim());
@@ -77,9 +89,47 @@ public class AddressBookParser {
         case HelpCommand.COMMAND_WORD:
             return new HelpCommand();
 
+        case TagAddCommand.COMMAND_WORD:
+            return new TagAddCommandParser().parse(arguments);
+
+        case TagRemoveCommand.COMMAND_WORD:
+            return new TagRemoveCommandParser().parse(arguments);
+
+        case ViewCommand.COMMAND_WORD:
+            return new ViewCommandParser().parse(arguments);
+
+        case SetFollowUpCommand.COMMAND_WORD:
+            return new SetFollowUpCommandParser().parse(arguments);
+
+        case RemindCommand.COMMAND_WORD:
+            return new RemindCommandParser().parse(arguments);
+
+        case NoteAddCommand.COMMAND_WORD:
+            return new NoteAddCommandParser().parse(arguments);
+
+        case NoteClearCommand.COMMAND_WORD:
+            return new NoteClearCommandParser().parse(arguments);
+
+        case CircleAddCommand.COMMAND_WORD:
+            return new CircleAddCommandParser().parse(arguments);
+
+        case CircleRemoveCommand.COMMAND_WORD:
+            return new CircleRemoveCommandParser().parse(arguments);
+
+        case CircleFilterCommand.COMMAND_WORD:
+            return new CircleFilterCommandParser().parse(arguments);
+
+        case FollowUpClearCommand.COMMAND_WORD:
+            return new FollowUpClearCommandParser().parse(arguments);
+
         default:
             logger.finer("This user input caused a ParseException: " + userInput);
-            throw new ParseException(MESSAGE_UNKNOWN_COMMAND);
+            // new
+            String message = CommandSuggestionUtil.getSuggestion(commandWord, arguments)
+                .map(suggestion -> MESSAGE_UNKNOWN_COMMAND + "\nDid you mean: " + suggestion + "?")
+                .orElse(MESSAGE_UNKNOWN_COMMAND);
+            // new
+            throw new ParseException(message);
         }
     }
 

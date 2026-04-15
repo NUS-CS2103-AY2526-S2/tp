@@ -5,9 +5,11 @@ import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 import seedu.address.commons.util.ToStringBuilder;
+import seedu.address.model.circle.Circle;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -24,17 +26,25 @@ public class Person {
     // Data fields
     private final Address address;
     private final Set<Tag> tags = new HashSet<>();
+    private final Optional<FollowUpDate> followUpDate;
+    private final Optional<Note> notes;
+    private final Optional<Circle> circle;
 
     /**
      * Every field must be present and not null.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
+    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags,
+                  Optional<FollowUpDate> followUpDate,
+                  Optional<Note> notes, Optional<Circle> circle) {
         requireAllNonNull(name, phone, email, address, tags);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
         this.tags.addAll(tags);
+        this.followUpDate = Objects.requireNonNullElse(followUpDate, Optional.empty());
+        this.notes = Objects.requireNonNullElse(notes, Optional.empty());
+        this.circle = Objects.requireNonNullElse(circle, Optional.empty());
     }
 
     public Name getName() {
@@ -53,12 +63,105 @@ public class Person {
         return address;
     }
 
+    public Optional<FollowUpDate> getFollowUpDate() {
+        return followUpDate;
+    }
+
+    public Optional<Note> getNotes() {
+        return notes;
+    }
+
+    public Optional<Circle> getCircle() {
+        return circle;
+    }
+
+    /**
+     * Check if Email is DEFAULT_EMAIL
+     */
+    public boolean isDefaultEmail() {
+        return this.email.value.equals(Email.DEFAULT_EMAIL);
+    }
+
+    /**
+     * Check if Address is DEFAULT_ADDRESS
+     */
+    public boolean isDefaultAddress() {
+        return this.address.value.equals(Address.DEFAULT_ADDRESS);
+    }
+
     /**
      * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
      * if modification is attempted.
      */
     public Set<Tag> getTags() {
         return Collections.unmodifiableSet(tags);
+    }
+
+    /**
+     * Returns a new {@code Person} with the specified {@code tag} added.
+     *
+     * @param tag the {@code Tag} to add
+     * @return a new {@code Person} instance with the added tag
+     */
+    public Person addTag(Tag tag) {
+        Set<Tag> newTags = new HashSet<>(tags);
+        newTags.add(tag);
+        return new Person(name, phone, email, address, newTags, followUpDate, notes, circle);
+    }
+
+    /**
+     * Returns a new {@code Person} with the specified {@code tag} removed.
+     *
+     * @param tag the {@code Tag} to remove
+     * @return a new {@code Person} instance with the tag removed
+     */
+    public Person removeTag(Tag tag) {
+        Set<Tag> newTags = new HashSet<>(tags);
+        newTags.remove(tag);
+        return new Person(name, phone, email, address, newTags, followUpDate, notes, circle);
+    }
+
+    public boolean hasTag(Tag tag) {
+        return tags.contains(tag);
+    }
+
+    public Person addCircle(Circle circle) {
+        return new Person(name, phone, email, address, tags, followUpDate, notes, Optional.ofNullable(circle));
+    }
+
+    public Person removeCircle() {
+        return new Person(name, phone, email, address, tags, followUpDate, notes, Optional.empty());
+    }
+
+    public boolean hasCircle() {
+        return circle.isPresent();
+    }
+
+    /**
+     * Returns a new {@code Person} with the specified {@code note} added.
+     * If a note already exists, the new note is appended with " | " as separator.
+     *
+     * @param note the {@code Note} to add
+     * @return a new {@code Person} instance with the added note
+     */
+    public Person addNote(Note note) {
+        String base = notes.map(Note::toString).orElse("");
+        String incoming = note.toString().trim();
+        String updated = base.isEmpty() ? incoming : base + " | " + incoming;
+        Note combinedNote = new Note(updated);
+        return new Person(name, phone, email, address, tags, followUpDate, Optional.of(combinedNote), circle);
+    }
+
+    public Person clearNote() {
+        return new Person(name, phone, email, address, tags, followUpDate, Optional.empty(), circle);
+    }
+
+    public Person setFollowUpDate(FollowUpDate followUpDate) {
+        return new Person(name, phone, email, address, tags, Optional.of(followUpDate), notes, circle);
+    }
+
+    public Person clearFollowUpDate() {
+        return new Person(name, phone, email, address, tags, Optional.empty(), notes, circle);
     }
 
     /**
@@ -70,8 +173,18 @@ public class Person {
             return true;
         }
 
-        return otherPerson != null
-                && otherPerson.getName().equals(getName());
+        if (otherPerson == null) {
+            return false;
+        }
+        //reject same email except placeholder email
+        boolean samePhone = otherPerson.getPhone().equals(getPhone());
+        boolean thisEmailIsPlaceholder = getEmail().toString().equals("missing@email.empty");
+        boolean otherEmailIsPlaceholder = otherPerson.getEmail().toString().equals("missing@email.empty");
+        boolean sameRealEmail = !thisEmailIsPlaceholder
+                && !otherEmailIsPlaceholder
+                && otherPerson.getEmail().toString().equalsIgnoreCase(getEmail().toString());
+
+        return samePhone || sameRealEmail;
     }
 
     /**
@@ -94,13 +207,15 @@ public class Person {
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && tags.equals(otherPerson.tags)
+                && followUpDate.equals(otherPerson.followUpDate)
+                && notes.equals(otherPerson.notes)
+                && circle.equals(otherPerson.circle);
     }
 
     @Override
     public int hashCode() {
-        // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, address, tags, followUpDate, notes, circle);
     }
 
     @Override
@@ -111,6 +226,9 @@ public class Person {
                 .add("email", email)
                 .add("address", address)
                 .add("tags", tags)
+                .add("followUpDate", followUpDate)
+                .add("notes", notes)
+                .add("circle", circle)
                 .toString();
     }
 

@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox xmlns="http://javafx.com/javafx/17"
+      xmlns:fx="http://javafx.com/fxml/1"
+      spacing="10">
+    <padding><Insets top="15" right="15" bottom="15" left="15"/></padding>
+
+    <HBox spacing="8">
+        <Label fx:id="name" styleClass="view-name-label"/>
+        <Label fx:id = "circle"
+               text = "client"
+               styleClass= "circle-badge"
+               visible="false" managed="false"/>
+    </HBox>
+
+    <HBox spacing="8">
+        <Label text="Phone:" styleClass="view-title" minWidth="70"/>
+        <Label fx:id="phone" styleClass="view-text"/>
+    </HBox>
+
+    <HBox spacing="8">
+        <Label text="Email:" styleClass="view-title" minWidth="70"/>
+        <Label fx:id="email" styleClass="view-email-text"/>
+    </HBox>
+
+    <HBox spacing="8">
+        <Label text="Address:" styleClass="view-title" minWidth="70"/>
+        <Label fx:id="address" styleClass="view-text" wrapText="true"/>
+    </HBox>
+
+    <HBox fx:id="notesRow" spacing="8">
+        <Label text="Notes:" styleClass="view-title" minWidth="70"/>
+        <Label fx:id="notes" wrapText="true"/>
+    </HBox>
+
+    <HBox fx:id="followUpRow" spacing="8">
+        <Label text="Follow Up:" styleClass="view-title" minWidth="70"/>
+        <Label fx:id="followUpDate" styleClass="view-text"/>
+    </HBox>
+
+    <HBox>
+        <Label text="Tags:" styleClass="view-title" minWidth="70"/>
+        <FlowPane fx:id="tags" alignment="TOP_LEFT" hgap="10" vgap="10" prefWrapLength="220" prefWidth="220" />
+    </HBox>
+
+</VBox>

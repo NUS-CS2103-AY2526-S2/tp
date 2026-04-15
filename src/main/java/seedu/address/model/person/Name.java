@@ -10,13 +10,15 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
 public class Name {
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Names should only contain alphanumeric characters and spaces, and it should not be blank";
+            "Names must start with a letter or digit, contain at least one letter, and may only include "
+                    + "letters, digits, spaces, hyphens, apostrophes, slashes, and periods. It should not be blank.";
 
     /*
-     * The first character of the address must not be a whitespace,
-     * otherwise " " (a blank string) becomes a valid input.
+     * Must start with a letter or digit.
+     * Must contain at least one letter (a-z, A-Z).
+     * Remaining characters may include letters, digits, spaces, hyphens, apostrophes, slashes, periods, brackets.
      */
-    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
+    public static final String VALIDATION_REGEX = "(?=.*[a-zA-Z])[a-zA-Z0-9][a-zA-Z0-9 '\\-./()]*";
 
     public final String fullName;
 
@@ -27,8 +29,25 @@ public class Name {
      */
     public Name(String name) {
         requireNonNull(name);
-        checkArgument(isValidName(name), MESSAGE_CONSTRAINTS);
-        fullName = name;
+        String capitalizedName = capitalizeName(name);
+        checkArgument(isValidName(capitalizedName), MESSAGE_CONSTRAINTS);
+        fullName = capitalizedName;
+    }
+
+    /**
+     * Capitalizes the first letter of each word in the name and lowercases the rest.
+     */
+    private static String capitalizeName(String name) {
+        String[] words = name.split(" ");
+        StringBuilder sb = new StringBuilder();
+        for (String word : words) {
+            if (!word.isEmpty()) {
+                sb.append(word.substring(0, 1).toUpperCase())
+                        .append(word.substring(1).toLowerCase())
+                        .append(" ");
+            }
+        }
+        return sb.toString().trim();
     }
 
     /**
@@ -50,7 +69,6 @@ public class Name {
             return true;
         }
 
-        // instanceof handles nulls
         if (!(other instanceof Name)) {
             return false;
         }
@@ -63,5 +81,4 @@ public class Name {
     public int hashCode() {
         return fullName.hashCode();
     }
-
 }

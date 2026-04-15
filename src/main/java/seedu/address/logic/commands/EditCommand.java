@@ -2,11 +2,12 @@ package seedu.address.logic.commands;
 
 import static java.util.Objects.requireNonNull;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_CIRCLE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_FOLLOW_UP_DATE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
-import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -21,8 +22,10 @@ import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
+import seedu.address.model.circle.Circle;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.FollowUpDate;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
@@ -43,14 +46,18 @@ public class EditCommand extends Command {
             + "[" + PREFIX_PHONE + "PHONE] "
             + "[" + PREFIX_EMAIL + "EMAIL] "
             + "[" + PREFIX_ADDRESS + "ADDRESS] "
-            + "[" + PREFIX_TAG + "TAG]...\n"
+            + "[" + PREFIX_TAG + "TAG] "
+            + "[" + PREFIX_FOLLOW_UP_DATE + "FOLLOW_UP_DATE] "
+            + "[" + PREFIX_CIRCLE + "CIRCLE]\n"
             + "Example: " + COMMAND_WORD + " 1 "
             + PREFIX_PHONE + "91234567 "
             + PREFIX_EMAIL + "johndoe@example.com";
 
     public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited Person: %1$s";
-    public static final String MESSAGE_NOT_EDITED = "At least one field to edit must be provided.";
-    public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book.";
+    public static final String MESSAGE_NOT_EDITED = "No changes to contact detected. Please edit at least one field.";
+    public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists.";
+    public static final String MESSAGE_TAG_LIMIT_EXCEEDED = "A contact can have at most "
+            + Tag.MAX_TAGS_PER_PERSON + " tags.";
 
     private final Index index;
     private final EditPersonDescriptor editPersonDescriptor;
@@ -71,21 +78,40 @@ public class EditCommand extends Command {
     public CommandResult execute(Model model) throws CommandException {
         requireNonNull(model);
         List<Person> lastShownList = model.getFilteredPersonList();
+        int zeroBasedIndex = index.getZeroBased();
 
-        if (index.getZeroBased() >= lastShownList.size()) {
-            throw new CommandException(Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        if (zeroBasedIndex >= lastShownList.size()) {
+            throw new CommandException(Messages.MESSAGE_OOR_INDEX);
         }
 
-        Person personToEdit = lastShownList.get(index.getZeroBased());
+        Person personToEdit = lastShownList.get(zeroBasedIndex);
         Person editedPerson = createEditedPerson(personToEdit, editPersonDescriptor);
 
-        if (!personToEdit.isSamePerson(editedPerson) && model.hasPerson(editedPerson)) {
+        if (personToEdit.equals(editedPerson)) {
+            throw new CommandException(MESSAGE_NOT_EDITED);
+        }
+
+        // Validate tag limit
+        if (editedPerson.getTags().size() > Tag.MAX_TAGS_PER_PERSON) {
+            throw new CommandException(MESSAGE_TAG_LIMIT_EXCEEDED);
+        }
+
+        //Check for duplicate person
+        if (model.hasPersonExcluding(editedPerson, personToEdit)) {
             throw new CommandException(MESSAGE_DUPLICATE_PERSON);
         }
 
+        StringBuilder feedback = new StringBuilder(
+                String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson)));
+
+        editedPerson.getFollowUpDate()
+                .ifPresent(date -> feedback.append(date.getWarnings()));
+
         model.setPerson(personToEdit, editedPerson);
-        model.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
-        return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson)));
+        model.updateFilteredPersonList(Model.PREDICATE_SHOW_ALL_PERSONS);
+
+        return new CommandResult(feedback.toString(), false, false,
+                false, true);
     }
 
     /**
@@ -100,8 +126,13 @@ public class EditCommand extends Command {
         Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
         Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
         Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
+        Optional<FollowUpDate> updatedFollowUpDate = editPersonDescriptor.getFollowUpDate()
+                .or(personToEdit::getFollowUpDate);
+        Optional<Circle> updatedCircle = editPersonDescriptor.getCircle()
+                .or(personToEdit::getCircle);
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags, updatedFollowUpDate,
+                personToEdit.getNotes(), updatedCircle);
     }
 
     @Override
@@ -138,6 +169,8 @@ public class EditCommand extends Command {
         private Email email;
         private Address address;
         private Set<Tag> tags;
+        private Optional<FollowUpDate> followUpDate = Optional.empty();
+        private Optional<Circle> circle = Optional.empty();
 
         public EditPersonDescriptor() {}
 
@@ -146,18 +179,23 @@ public class EditCommand extends Command {
          * A defensive copy of {@code tags} is used internally.
          */
         public EditPersonDescriptor(EditPersonDescriptor toCopy) {
+            requireNonNull(toCopy);
             setName(toCopy.name);
             setPhone(toCopy.phone);
             setEmail(toCopy.email);
             setAddress(toCopy.address);
             setTags(toCopy.tags);
+            setFollowUpDate(toCopy.followUpDate);
+            setCircle(toCopy.circle);
         }
 
         /**
          * Returns true if at least one field is edited.
          */
         public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags)
+                    || followUpDate.isPresent()
+                    || circle.isPresent();
         }
 
         public void setName(Name name) {
@@ -209,6 +247,22 @@ public class EditCommand extends Command {
             return (tags != null) ? Optional.of(Collections.unmodifiableSet(tags)) : Optional.empty();
         }
 
+        public void setFollowUpDate(Optional<FollowUpDate> followUpDate) {
+            this.followUpDate = followUpDate;
+        }
+
+        public Optional<FollowUpDate> getFollowUpDate() {
+            return followUpDate;
+        }
+
+        public void setCircle(Optional<Circle> circle) {
+            this.circle = circle;
+        }
+
+        public Optional<Circle> getCircle() {
+            return circle;
+        }
+
         @Override
         public boolean equals(Object other) {
             if (other == this) {
@@ -225,7 +279,9 @@ public class EditCommand extends Command {
                     && Objects.equals(phone, otherEditPersonDescriptor.phone)
                     && Objects.equals(email, otherEditPersonDescriptor.email)
                     && Objects.equals(address, otherEditPersonDescriptor.address)
-                    && Objects.equals(tags, otherEditPersonDescriptor.tags);
+                    && Objects.equals(tags, otherEditPersonDescriptor.tags)
+                    && Objects.equals(followUpDate, otherEditPersonDescriptor.followUpDate)
+                    && Objects.equals(circle, otherEditPersonDescriptor.circle);
         }
 
         @Override
@@ -236,6 +292,8 @@ public class EditCommand extends Command {
                     .add("email", email)
                     .add("address", address)
                     .add("tags", tags)
+                    .add("followUpDate", followUpDate)
+                    .add("circle", circle)
                     .toString();
         }
     }

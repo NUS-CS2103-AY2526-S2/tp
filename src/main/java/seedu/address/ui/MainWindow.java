@@ -16,6 +16,7 @@ import seedu.address.logic.Logic;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.person.Person;
 
 /**
  * The Main Window. Provides the basic application layout containing
@@ -34,6 +35,7 @@ public class MainWindow extends UiPart<Stage> {
     private PersonListPanel personListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
+    private boolean isInViewMode = false;
 
     @FXML
     private StackPane commandBoxPlaceholder;
@@ -43,6 +45,9 @@ public class MainWindow extends UiPart<Stage> {
 
     @FXML
     private StackPane personListPanelPlaceholder;
+
+    @FXML
+    private StackPane detailPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -56,13 +61,10 @@ public class MainWindow extends UiPart<Stage> {
     public MainWindow(Stage primaryStage, Logic logic) {
         super(FXML, primaryStage);
 
-        // Set dependencies
         this.primaryStage = primaryStage;
         this.logic = logic;
 
-        // Configure the UI
         setWindowDefaultSize(logic.getGuiSettings());
-
         setAccelerators();
 
         helpWindow = new HelpWindow();
@@ -83,21 +85,6 @@ public class MainWindow extends UiPart<Stage> {
     private void setAccelerator(MenuItem menuItem, KeyCombination keyCombination) {
         menuItem.setAccelerator(keyCombination);
 
-        /*
-         * TODO: the code below can be removed once the bug reported here
-         * https://bugs.openjdk.java.net/browse/JDK-8131666
-         * is fixed in later version of SDK.
-         *
-         * According to the bug report, TextInputControl (TextField, TextArea) will
-         * consume function-key events. Because CommandBox contains a TextField, and
-         * ResultDisplay contains a TextArea, thus some accelerators (e.g F1) will
-         * not work when the focus is in them because the key event is consumed by
-         * the TextInputControl(s).
-         *
-         * For now, we add following event filter to capture such key events and open
-         * help window purposely so to support accelerators even when focus is
-         * in CommandBox or ResultDisplay.
-         */
         getRoot().addEventFilter(KeyEvent.KEY_PRESSED, event -> {
             if (event.getTarget() instanceof TextInputControl && keyCombination.match(event)) {
                 menuItem.getOnAction().handle(new ActionEvent());
@@ -121,6 +108,17 @@ public class MainWindow extends UiPart<Stage> {
 
         CommandBox commandBox = new CommandBox(this::executeCommand);
         commandBoxPlaceholder.getChildren().add(commandBox.getRoot());
+
+        detailPanelPlaceholder.setMouseTransparent(true);
+        detailPanelPlaceholder.setPickOnBounds(false);
+
+    }
+
+    /**
+     * Returns the {@code ResultDisplay} of this window.
+     */
+    public ResultDisplay getResultDisplay() {
+        return resultDisplay;
     }
 
     /**
@@ -163,6 +161,36 @@ public class MainWindow extends UiPart<Stage> {
         primaryStage.hide();
     }
 
+    private void handleViewPerson() {
+        if (logic.getFilteredPersonList().isEmpty()) {
+            clearDetailPanel();
+            return;
+        }
+
+        Person person = logic.getFilteredPersonList().get(0);
+        detailPanelPlaceholder.getChildren().clear();
+        PersonDetailPanel detailPanel = new PersonDetailPanel(person);
+        detailPanelPlaceholder.getChildren().add(detailPanel.getRoot());
+
+        personListPanelPlaceholder.setVisible(false);
+        personListPanelPlaceholder.setManaged(false);
+        detailPanelPlaceholder.setVisible(true);
+        detailPanelPlaceholder.setManaged(true);
+
+        isInViewMode = true;
+    }
+
+    private void clearDetailPanel() {
+        detailPanelPlaceholder.getChildren().clear();
+
+        personListPanelPlaceholder.setVisible(true);
+        personListPanelPlaceholder.setManaged(true);
+        detailPanelPlaceholder.setVisible(false);
+        detailPanelPlaceholder.setManaged(false);
+
+        isInViewMode = false;
+    }
+
     public PersonListPanel getPersonListPanel() {
         return personListPanel;
     }
@@ -186,6 +214,20 @@ public class MainWindow extends UiPart<Stage> {
                 handleExit();
             }
 
+            if (isInViewMode) {
+                if (commandResult.isExitView()) {
+                    clearDetailPanel();
+                } else {
+                    handleViewPerson();
+                }
+            } else {
+                if (commandResult.isShowView()) {
+                    isInViewMode = true;
+                    handleViewPerson();
+                } else {
+                    clearDetailPanel();
+                }
+            }
             return commandResult;
         } catch (CommandException | ParseException e) {
             logger.info("An error occurred while executing command: " + commandText);

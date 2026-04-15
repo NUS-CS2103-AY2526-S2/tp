@@ -1,11 +1,15 @@
 package seedu.address.testutil;
 
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 
+import seedu.address.model.circle.Circle;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.FollowUpDate;
 import seedu.address.model.person.Name;
+import seedu.address.model.person.Note;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
 import seedu.address.model.tag.Tag;
@@ -26,6 +30,9 @@ public class PersonBuilder {
     private Email email;
     private Address address;
     private Set<Tag> tags;
+    private Optional<FollowUpDate> followUpDate;
+    private Optional<Note> notes;
+    private Optional<Circle> circle;
 
     /**
      * Creates a {@code PersonBuilder} with the default details.
@@ -36,6 +43,9 @@ public class PersonBuilder {
         email = new Email(DEFAULT_EMAIL);
         address = new Address(DEFAULT_ADDRESS);
         tags = new HashSet<>();
+        followUpDate = Optional.empty();
+        notes = Optional.empty();
+        circle = Optional.empty();
     }
 
     /**
@@ -47,6 +57,9 @@ public class PersonBuilder {
         email = personToCopy.getEmail();
         address = personToCopy.getAddress();
         tags = new HashSet<>(personToCopy.getTags());
+        followUpDate = personToCopy.getFollowUpDate();
+        notes = personToCopy.getNotes();
+        circle = personToCopy.getCircle();
     }
 
     /**
@@ -89,8 +102,38 @@ public class PersonBuilder {
         return this;
     }
 
+    /**
+     * Sets the {@code FollowUpDate} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withFollowUpDate(String followUpDate) {
+        this.followUpDate = Optional.of(new FollowUpDate(followUpDate));
+        return this;
+    }
+
+    /**
+     * Sets the {@code Note} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withNotes(String note) {
+        this.notes = Optional.of(new Note(note));
+        return this;
+    }
+
+    /**
+     * Sets the {@code Circle} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withCircle(String circle) {
+        this.circle = Optional.of(new Circle(circle));
+        return this;
+    }
+
+    /**
+     * Builds and returns a {@code Person} with the current fields.
+     *
+     * @return a {@code Person} with the specified fields
+     */
     public Person build() {
-        return new Person(name, phone, email, address, tags);
+        return new Person(name, phone, email, address, tags,
+                followUpDate, notes, circle);
     }
 
 }

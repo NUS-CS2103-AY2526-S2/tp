@@ -8,9 +8,12 @@ import java.util.Set;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
+import seedu.address.logic.Messages;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.circle.Circle;
 import seedu.address.model.person.Address;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.FollowUpDate;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
 import seedu.address.model.tag.Tag;
@@ -21,6 +24,28 @@ import seedu.address.model.tag.Tag;
 public class ParserUtil {
 
     public static final String MESSAGE_INVALID_INDEX = "Index is not a non-zero unsigned integer.";
+
+    /**
+     * Parses {@code oneBasedIndex} into an {@link Index}.
+     * Throws a format error (wrapping {@code usageMessage}) if the input is not an integer,
+     * or an OOR error if the integer is non-positive / overflows.
+     */
+    public static Index parseIndex(String oneBasedIndex, String usageMessage) throws ParseException {
+        String trimmed = oneBasedIndex.trim();
+
+        boolean isNumericFormat = trimmed.matches("^[+-]?\\d+$");
+
+        if (!isNumericFormat) {
+            throw new ParseException(String.format(Messages.MESSAGE_INVALID_COMMAND_FORMAT, usageMessage));
+        }
+
+        if (!StringUtil.isNonZeroUnsignedInteger(trimmed)) {
+            // Valid number but out of range (0, negative, or overflow)
+            throw new ParseException(Messages.MESSAGE_OOR_INDEX);
+        }
+
+        return Index.fromOneBased(Integer.parseInt(trimmed));
+    }
 
     /**
      * Parses {@code oneBasedIndex} into an {@code Index} and returns it. Leading and trailing whitespaces will be
@@ -120,5 +145,41 @@ public class ParserUtil {
             tagSet.add(parseTag(tagName));
         }
         return tagSet;
+    }
+
+    /**
+     * Parses a {@code String followupdate} into a {@code FollowUpDate}.
+     *
+     * @throws ParseException if the given {@code String} is invalid.
+     */
+    public static FollowUpDate parseFollowUpDate(String date) throws ParseException {
+        requireNonNull(date);
+        String trimmedDate = date.trim();
+
+        if (!FollowUpDate.isValidDateFormat(trimmedDate)) {
+            throw new ParseException(FollowUpDate.MESSAGE_CONSTRAINTS);
+        }
+        if (!FollowUpDate.isValidFollowUpDate(trimmedDate)) {
+            throw new ParseException(FollowUpDate.MESSAGE_INVALID_DATE);
+        }
+
+        return new FollowUpDate(trimmedDate);
+    }
+
+    /**
+     * Parses a {@code String circle} into a {@code Circle}.
+     *
+     * @throws ParseException if the given {@code String} is invalid.
+     */
+    public static Circle parseCircle(String circle) throws ParseException {
+        requireNonNull(circle);
+        String trimmedCircle = circle.trim();
+        if (!Circle.isValidCircleName(trimmedCircle)) {
+            throw new ParseException(Circle.MESSAGE_CONSTRAINTS);
+        }
+
+        Circle circleObject = new Circle(trimmedCircle);
+
+        return circleObject;
     }
 }
