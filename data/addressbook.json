@@ -1,0 +1,98 @@
+{
+  "persons" : [ {
+    "name" : "Alex Yeoh",
+    "studentId" : "a1234567a",
+    "phone" : "87438807",
+    "email" : "alexyeoh@u.nus.edu",
+    "tags" : [ ]
+  }, {
+    "name" : "Bernice Yu",
+    "studentId" : "a2345678b",
+    "phone" : "99272758",
+    "email" : "berniceyu@u.nus.edu",
+    "tags" : [ ]
+  }, {
+    "name" : "Charlotte Oliveiro",
+    "studentId" : "a3456789c",
+    "phone" : "93210283",
+    "email" : "charlotte@u.nus.edu",
+    "tags" : [ ]
+  }, {
+    "name" : "David Li",
+    "studentId" : "a4567890d",
+    "phone" : "91031282",
+    "email" : "lidavid@u.nus.edu",
+    "tags" : [ ]
+  }, {
+    "name" : "Irfan Ibrahim",
+    "studentId" : "a5678901e",
+    "phone" : "92492021",
+    "email" : "irfan@u.nus.edu",
+    "tags" : [ ]
+  }, {
+    "name" : "Roy Balakrishnan",
+    "studentId" : "a6789012f",
+    "phone" : "92624417",
+    "email" : "royb@u.nus.edu",
+    "tags" : [ ]
+  } ],
+  "rooms" : [ {
+    "name" : "Sports-Hall-1",
+    "location" : "University-Town",
+    "status" : "Available",
+    "tags" : [ ]
+  }, {
+    "name" : "Tennis-Court",
+    "location" : "Utown",
+    "status" : "Available",
+    "tags" : [ ]
+  }, {
+    "name" : "Music-Room-1",
+    "location" : "Yih",
+    "status" : "Available",
+    "tags" : [ ]
+  }, {
+    "name" : "Mpsh-2",
+    "location" : "Sports-Centre",
+    "status" : "Available",
+    "tags" : [ ]
+  }, {
+    "name" : "Mpsh-3",
+    "location" : "Sports-Centre",
+    "status" : "Available",
+    "tags" : [ ]
+  }, {
+    "name" : "Badminton-Court",
+    "location" : "Sports-Centre",
+    "status" : "Available",
+    "tags" : [ ]
+  }, {
+    "name" : "Mpsh-1",
+    "location" : "Sports-Centre",
+    "status" : "Available",
+    "tags" : [ ]
+  } ],
+  "reservations" : [ ],
+  "issueRecords" : [ {
+    "itemId" : "MX-VOLLEYBALL",
+    "studentId" : "a3456789c",
+    "dueDateTime" : "2027-03-31 1300"
+  } ],
+  "aliasMappings" : [ ],
+  "equipments" : [ {
+    "name" : "Wilson-Evolution",
+    "category" : "Basketball",
+    "status" : "Available",
+    "tags" : [ ]
+  }, {
+    "name" : "Mx-Volleyball",
+    "category" : "Volleyball",
+    "status" : "Booked",
+    "tags" : [ ]
+  }, {
+    "name" : "Track-Stand",
+    "category" : "Track-And-Field",
+    "status" : "Available",
+    "tags" : [ "IHG" ]
+  } ]
+}

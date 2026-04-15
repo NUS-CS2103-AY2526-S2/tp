@@ -32,6 +32,8 @@ public class MainWindow extends UiPart<Stage> {
 
     // Independent Ui parts residing in this Ui container
     private PersonListPanel personListPanel;
+    private RoomListPanel roomListPanel;
+    private EquipmentListPanel equipmentListPanel;
     private ResultDisplay resultDisplay;
     private HelpWindow helpWindow;
 
@@ -43,6 +45,12 @@ public class MainWindow extends UiPart<Stage> {
 
     @FXML
     private StackPane personListPanelPlaceholder;
+
+    @FXML
+    private StackPane roomListPanelPlaceholder;
+
+    @FXML
+    private StackPane equipmentListPanelPlaceholder;
 
     @FXML
     private StackPane resultDisplayPlaceholder;
@@ -110,8 +118,21 @@ public class MainWindow extends UiPart<Stage> {
      * Fills up all the placeholders of this window.
      */
     void fillInnerParts() {
-        personListPanel = new PersonListPanel(logic.getFilteredPersonList());
+        personListPanel = new PersonListPanel(logic.getFilteredPersonList(), logic.getIssueRecordList(),
+                                                logic.getReservationList());
         personListPanelPlaceholder.getChildren().add(personListPanel.getRoot());
+
+        roomListPanel = new RoomListPanel(logic.getFilteredRoomList());
+        roomListPanelPlaceholder.getChildren().add(roomListPanel.getRoot());
+
+        //roomListPanelPlaceholder.setVisible(false);
+        //roomListPanelPlaceholder.setManaged(false);
+
+        equipmentListPanel = new EquipmentListPanel(logic.getFilteredEquipmentList());
+        equipmentListPanelPlaceholder.getChildren().add(equipmentListPanel.getRoot());
+
+        //equipmentListPanelPlaceholder.setVisible(false);
+        //equipmentListPanelPlaceholder.setManaged(false);
 
         resultDisplay = new ResultDisplay();
         resultDisplayPlaceholder.getChildren().add(resultDisplay.getRoot());
@@ -127,8 +148,19 @@ public class MainWindow extends UiPart<Stage> {
      * Sets the default size based on {@code guiSettings}.
      */
     private void setWindowDefaultSize(GuiSettings guiSettings) {
+        primaryStage.setMinWidth(1200);
+        primaryStage.setMinHeight(800);
+
         primaryStage.setHeight(guiSettings.getWindowHeight());
         primaryStage.setWidth(guiSettings.getWindowWidth());
+
+        if (guiSettings.getWindowWidth() < 1200) {
+            primaryStage.setWidth(1200);
+        }
+        if (guiSettings.getWindowHeight() < 800) {
+            primaryStage.setHeight(800);
+        }
+
         if (guiSettings.getWindowCoordinates() != null) {
             primaryStage.setX(guiSettings.getWindowCoordinates().getX());
             primaryStage.setY(guiSettings.getWindowCoordinates().getY());
@@ -165,6 +197,50 @@ public class MainWindow extends UiPart<Stage> {
 
     public PersonListPanel getPersonListPanel() {
         return personListPanel;
+    }
+
+    /**
+     * Shows the Room List and hides the Person List.
+     */
+    private void handleShowEquipmentList() {
+        personListPanelPlaceholder.setVisible(false);
+        personListPanelPlaceholder.setManaged(false);
+        roomListPanelPlaceholder.setVisible(false);
+        roomListPanelPlaceholder.setManaged(false);
+        equipmentListPanelPlaceholder.setVisible(true);
+        equipmentListPanelPlaceholder.setManaged(true);
+    }
+
+    /**
+     * Shows the Room List and hides the Person List.
+     */
+    private void handleShowRoomList() {
+        personListPanelPlaceholder.setVisible(false);
+        personListPanelPlaceholder.setManaged(false);
+        roomListPanelPlaceholder.setVisible(true);
+        roomListPanelPlaceholder.setManaged(true);
+        equipmentListPanelPlaceholder.setVisible(false);
+        equipmentListPanelPlaceholder.setManaged(false);
+    }
+
+    /**
+     * Shows the Person List and hides the Room List.
+     */
+    private void handleShowPersonList() {
+        roomListPanelPlaceholder.setVisible(false);
+        roomListPanelPlaceholder.setManaged(false);
+        personListPanelPlaceholder.setVisible(true);
+        personListPanelPlaceholder.setManaged(true);
+        equipmentListPanelPlaceholder.setVisible(false);
+        equipmentListPanelPlaceholder.setManaged(false);
+    }
+
+    /**
+     * Returns the room list panel placeholder.
+     * This is package-private for testing purposes to hit Codecov targets.
+     */
+    StackPane getRoomListPanelPlaceholder() {
+        return roomListPanelPlaceholder;
     }
 
     /**

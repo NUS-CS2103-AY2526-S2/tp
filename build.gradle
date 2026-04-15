@@ -17,7 +17,8 @@ repositories {
 }
 
 checkstyle {
-    toolVersion = '11.0.0'
+    toolVersion = '11.0.1'
+    //checkstyleTest.enabled = false
 }
 
 test {
@@ -66,7 +67,11 @@ dependencies {
 }
 
 shadowJar {
-    archiveFileName = 'addressbook.jar'
+    archiveFileName = 'TrackMasterPro.jar'
+}
+
+run {
+    enableAssertions = true
 }
 
 defaultTasks 'clean', 'test'

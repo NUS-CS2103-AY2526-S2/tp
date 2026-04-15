@@ -4,6 +4,8 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.HashSet;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
@@ -11,7 +13,17 @@ import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.model.alias.AliasMapping;
+import seedu.address.model.equipment.Equipment;
+import seedu.address.model.equipment.EquipmentStatus;
+import seedu.address.model.issue.IssueRecord;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.StudentId;
+import seedu.address.model.reservation.Reservation;
+import seedu.address.model.room.Room;
+import seedu.address.model.room.Status;
+import seedu.address.model.tag.Tag;
+import seedu.address.model.tag.Taggable;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -22,6 +34,9 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final FilteredList<Room> filteredRooms;
+    private final FilteredList<Equipment> filteredEquipments;
+
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -34,13 +49,16 @@ public class ModelManager implements Model {
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        filteredRooms = new FilteredList<>(this.addressBook.getRoomList());
+        filteredEquipments = new FilteredList<>(this.addressBook.getEquipmentList());
     }
 
     public ModelManager() {
         this(new AddressBook(), new UserPrefs());
     }
 
-    //=========== UserPrefs ==================================================================================
+    // =========== UserPrefs
+    // ==================================================================================
 
     @Override
     public void setUserPrefs(ReadOnlyUserPrefs userPrefs) {
@@ -75,7 +93,8 @@ public class ModelManager implements Model {
         userPrefs.setAddressBookFilePath(addressBookFilePath);
     }
 
-    //=========== AddressBook ================================================================================
+    // =========== AddressBook
+    // ================================================================================
 
     @Override
     public void setAddressBook(ReadOnlyAddressBook addressBook) {
@@ -107,16 +126,224 @@ public class ModelManager implements Model {
     @Override
     public void setPerson(Person target, Person editedPerson) {
         requireAllNonNull(target, editedPerson);
-
         addressBook.setPerson(target, editedPerson);
     }
 
-    //=========== Filtered Person List Accessors =============================================================
+    @Override
+    public void updatePersonDisplay(StudentId studentId) {
+        getFilteredPersonList().stream()
+                .filter(p -> p.getStudentId().equals(studentId))
+                .findFirst()
+                .ifPresent(p -> setPerson(p, p));
+    }
 
-    /**
-     * Returns an unmodifiable view of the list of {@code Person} backed by the internal list of
-     * {@code versionedAddressBook}
-     */
+    //=========== Room ================================================================================
+
+    @Override
+    public boolean hasRoom(Room room) {
+        requireNonNull(room);
+        return addressBook.hasRoom(room);
+    }
+
+    @Override
+    public void addRoom(Room room) {
+        addressBook.addRoom(room);
+        updateFilteredRoomList(PREDICATE_SHOW_ALL_ROOMS);
+    }
+
+    @Override
+    public void setRoom(Room target, Room editedRoom) {
+        requireNonNull(target);
+        addressBook.setRoom(target, editedRoom);
+        updateFilteredRoomList(PREDICATE_SHOW_ALL_ROOMS);
+    }
+
+    @Override
+    public void deleteRoom(Room target) {
+        target.onDelete();
+        addressBook.removeRoom(target);
+    }
+
+    //=========== Reservation ================================================================================
+
+    @Override
+    public boolean hasStudentId(StudentId studentId) {
+        requireNonNull(studentId);
+        return addressBook.getPersonList().stream()
+                .anyMatch(person -> person.getStudentId().equals(studentId));
+    }
+
+    @Override
+    public boolean hasReservableItem(String resourceId) {
+        requireNonNull(resourceId);
+        String resolvedResourceId = resolveAlias(resourceId);
+
+        boolean availableRoomExists = addressBook.getRoomList().stream()
+                .anyMatch(room -> room.getName().fullName.equalsIgnoreCase(resolvedResourceId)
+                        && room.getStatus() == Status.AVAILABLE);
+
+        boolean availableEquipmentExists = addressBook.getEquipmentList().stream()
+                .anyMatch(equipment -> equipment.getName().fullName.equalsIgnoreCase(resolvedResourceId)
+                        && equipment.getStatus() == EquipmentStatus.AVAILABLE);
+
+        return availableRoomExists || availableEquipmentExists;
+    }
+
+    @Override
+    public Optional<String> getReservableItemError(String resourceId) {
+        requireNonNull(resourceId);
+        String resolvedResourceId = resolveAlias(resourceId);
+
+        Optional<Room> matchingRoom = addressBook.getRoomList().stream()
+                .filter(room -> room.getName().fullName.equalsIgnoreCase(resolvedResourceId))
+                .findFirst();
+
+        if (matchingRoom.isPresent()) {
+            Status status = matchingRoom.get().getStatus();
+
+            if (status == Status.BOOKED) {
+                return Optional.of(String.format("Error:%n%s is already booked and cannot be reserved.",
+                        resolvedResourceId));
+            }
+
+            if (status == Status.MAINTENANCE) {
+                return Optional.of(String.format("Error:%n%s is under maintenance and cannot be reserved.",
+                        resolvedResourceId));
+            }
+
+            return Optional.empty();
+        }
+
+        Optional<Equipment> matchingEquipment = addressBook.getEquipmentList().stream()
+                .filter(equipment -> equipment.getName().fullName.equalsIgnoreCase(resolvedResourceId))
+                .findFirst();
+
+        if (matchingEquipment.isPresent()) {
+            EquipmentStatus status = matchingEquipment.get().getStatus();
+
+            if (status == EquipmentStatus.BOOKED) {
+                return Optional.of(String.format("Error:%n%s is already booked and cannot be reserved.",
+                        resolvedResourceId));
+            }
+
+            if (status == EquipmentStatus.MAINTENANCE) {
+                return Optional.of(String.format("Error:%n%s is under maintenance and cannot be reserved.",
+                        resolvedResourceId));
+            }
+
+            return Optional.empty();
+        }
+
+        return Optional.of(String.format("Error:%n%s is not a valid registered room/item.", resolvedResourceId));
+    }
+
+    @Override
+    public boolean hasConflictingReservation(Reservation reservation) {
+        requireNonNull(reservation);
+        return addressBook.hasConflictingReservation(reservation);
+    }
+
+    @Override
+    public Optional<Reservation> getConflictingReservation(Reservation reservation) {
+        requireNonNull(reservation);
+        return addressBook.getConflictingReservation(reservation);
+    }
+
+    @Override
+    public void addReservation(Reservation reservation) {
+        requireNonNull(reservation);
+        addressBook.addReservation(reservation);
+        refreshResourceBookingStatus(reservation.getResourceId());
+    }
+
+    @Override
+    public ObservableList<Reservation> getReservationList() {
+        return addressBook.getReservationList();
+    }
+
+
+    @Override
+    public boolean hasIssuableItem(String itemId) {
+        requireNonNull(itemId);
+        String resolvedItemId = resolveAlias(itemId);
+
+        return addressBook.getEquipmentList().stream()
+                .anyMatch(equipment -> equipment.getName().fullName.equalsIgnoreCase(resolvedItemId)
+                        && equipment.getStatus() == EquipmentStatus.AVAILABLE);
+    }
+
+    @Override
+    public boolean hasIssuedItem(String itemId) {
+        requireNonNull(itemId);
+        return addressBook.hasIssuedItem(itemId);
+    }
+
+    @Override
+    public Optional<IssueRecord> getIssueRecordByItemId(String itemId) {
+        requireNonNull(itemId);
+        return addressBook.getIssueRecordByItemId(itemId);
+    }
+
+    @Override
+    public void addIssueRecord(IssueRecord issueRecord) {
+        requireNonNull(issueRecord);
+        addressBook.addIssueRecord(issueRecord);
+        refreshResourceBookingStatus(issueRecord.getItemId());
+    }
+
+    @Override
+    public ObservableList<IssueRecord> getIssueRecordList() {
+        return addressBook.getIssueRecordList();
+    }
+
+    //=========== Equipment ================================================================================
+
+    @Override
+    public boolean hasEquipment(Equipment equipment) {
+        requireNonNull(equipment);
+        return addressBook.hasEquipment(equipment);
+    }
+
+    @Override
+    public boolean hasEquipmentName(Equipment equipment) {
+        requireNonNull(equipment);
+        return addressBook.hasEquipmentName(equipment);
+    }
+
+    @Override
+    public void addEquipment(Equipment equipment) {
+        addressBook.addEquipment(equipment);
+        updateFilteredEquipmentList(PREDICATE_SHOW_ALL_EQUIPMENTS);
+    }
+
+    @Override
+    public void setEquipment(Equipment target, Equipment editedEquipment) {
+        requireNonNull(target);
+        addressBook.setEquipment(target, editedEquipment);
+        updateFilteredEquipmentList(PREDICATE_SHOW_ALL_EQUIPMENTS);
+    }
+
+    @Override
+    public void deleteEquipment(Equipment target) {
+        target.onDelete();
+        addressBook.removeEquipment(target);
+        updateFilteredEquipmentList(PREDICATE_SHOW_ALL_EQUIPMENTS);
+    }
+
+    @Override
+    public ObservableList<Equipment> getFilteredEquipmentList() {
+        return filteredEquipments;
+    }
+
+    @Override
+    public void updateFilteredEquipmentList(Predicate<Equipment> predicate) {
+        requireNonNull(predicate);
+        filteredEquipments.setPredicate(predicate);
+    }
+
+    // =========== Filtered Person List Accessors
+    // =============================================================
+
     @Override
     public ObservableList<Person> getFilteredPersonList() {
         return filteredPersons;
@@ -129,12 +356,185 @@ public class ModelManager implements Model {
     }
 
     @Override
+    public boolean hasAliasableTarget(String targetId) {
+        requireNonNull(targetId);
+        String normalizedTargetId = AliasMapping.normalizeTargetId(targetId);
+
+        boolean roomExists = addressBook.getRoomList().stream()
+                .anyMatch(room -> room.getName().fullName.equalsIgnoreCase(normalizedTargetId));
+
+        boolean equipmentExists = addressBook.getEquipmentList().stream()
+                .anyMatch(equipment -> equipment.getName().fullName.equalsIgnoreCase(normalizedTargetId));
+
+        return roomExists || equipmentExists;
+    }
+
+    @Override
+    public boolean hasAliasName(String aliasName) {
+        requireNonNull(aliasName);
+        return addressBook.hasAliasName(aliasName);
+    }
+
+    @Override
+    public Optional<AliasMapping> getAliasMappingByName(String aliasName) {
+        requireNonNull(aliasName);
+        return addressBook.getAliasMappingByName(aliasName);
+    }
+
+    @Override
+    public void addAliasMapping(AliasMapping aliasMapping) {
+        requireNonNull(aliasMapping);
+        addressBook.addAliasMapping(aliasMapping);
+    }
+
+    @Override
+    public ObservableList<AliasMapping> getAliasMappingList() {
+        return addressBook.getAliasMappingList();
+    }
+
+    @Override
+    public String resolveAlias(String input) {
+        requireNonNull(input);
+        return getAliasMappingByName(input)
+                .map(AliasMapping::getTargetId)
+                .orElse(input);
+    }
+
+    @Override
+    public Optional<Reservation> getMatchingReservation(Reservation reservation) {
+        requireNonNull(reservation);
+        return addressBook.getMatchingReservation(reservation);
+    }
+
+    @Override
+    public void removeReservation(Reservation reservation) {
+        requireNonNull(reservation);
+        addressBook.removeReservation(reservation);
+        refreshResourceBookingStatus(reservation.getResourceId());
+    }
+
+    @Override
+    public void removeIssueRecord(IssueRecord issueRecord) {
+        requireNonNull(issueRecord);
+        addressBook.removeIssueRecord(issueRecord);
+        refreshResourceBookingStatus(issueRecord.getItemId());
+    }
+
+    /**
+     * Refreshes the booking status of a resource after reservation/issue changes.
+     * If the resource has any reservation or issue record, it becomes Booked.
+     * Otherwise, if it was previously Booked, it becomes Available.
+     */
+    private void refreshResourceBookingStatus(String resourceId) {
+        requireNonNull(resourceId);
+
+        String normalizedResourceId = Reservation.normalizeResourceId(resolveAlias(resourceId));
+
+        updateEquipmentBookingStatus(normalizedResourceId);
+        updateRoomBookingStatus(normalizedResourceId);
+    }
+
+    /**
+     * Returns true if the resource currently has any reservation or issue record.
+     */
+    private boolean hasActiveBooking(String normalizedResourceId) {
+        boolean hasReservation = addressBook.getReservationList().stream()
+                .anyMatch(reservation -> reservation.getResourceId().equals(normalizedResourceId));
+
+        boolean hasIssueRecord = addressBook.getIssueRecordList().stream()
+                .anyMatch(issueRecord -> issueRecord.getItemId().equals(normalizedResourceId));
+
+        return hasReservation || hasIssueRecord;
+    }
+
+    /**
+     * Updates the booking status of an equipment if it matches the given resource id.
+     */
+    private void updateEquipmentBookingStatus(String normalizedResourceId) {
+        addressBook.getEquipmentList().stream()
+                .filter(equipment -> IssueRecord.normalizeItemId(equipment.getName().fullName)
+                        .equals(normalizedResourceId))
+                .findFirst()
+                .ifPresent(equipment -> {
+                    EquipmentStatus newStatus = determineEquipmentStatus(equipment, normalizedResourceId);
+
+                    if (equipment.getStatus() != newStatus) {
+                        Equipment updatedEquipment = new Equipment(
+                                equipment.getName(),
+                                equipment.getCategory(),
+                                newStatus,
+                                new HashSet<>(equipment.getTags()));
+
+                        addressBook.setEquipment(equipment, updatedEquipment);
+                        updateFilteredEquipmentList(PREDICATE_SHOW_ALL_EQUIPMENTS);
+                    }
+                });
+    }
+
+    /**
+     * Computes the correct equipment status after reservation/issue changes.
+     */
+    private EquipmentStatus determineEquipmentStatus(Equipment equipment, String normalizedResourceId) {
+        boolean isBooked = hasActiveBooking(normalizedResourceId);
+
+        if (isBooked) {
+            return EquipmentStatus.BOOKED;
+        }
+
+        if (equipment.getStatus() == EquipmentStatus.BOOKED) {
+            return EquipmentStatus.AVAILABLE;
+        }
+
+        return equipment.getStatus();
+    }
+
+    /**
+     * Updates the booking status of a room if it matches the given resource id.
+     */
+    private void updateRoomBookingStatus(String normalizedResourceId) {
+        addressBook.getRoomList().stream()
+                .filter(room -> Reservation.normalizeResourceId(room.getName().fullName)
+                        .equals(normalizedResourceId))
+                .findFirst()
+                .ifPresent(room -> {
+                    Status newStatus = determineRoomStatus(room, normalizedResourceId);
+
+                    if (!room.getStatus().equals(newStatus)) {
+                        Room updatedRoom = new Room(
+                                room.getName(),
+                                room.getLocation(),
+                                newStatus,
+                                new HashSet<>(room.getTags()));
+
+                        addressBook.setRoom(room, updatedRoom);
+                        updateFilteredRoomList(PREDICATE_SHOW_ALL_ROOMS);
+                    }
+                });
+    }
+
+    /**
+     * Computes the correct room status after reservation changes.
+     */
+    private Status determineRoomStatus(Room room, String normalizedResourceId) {
+        boolean isBooked = hasActiveBooking(normalizedResourceId);
+
+        if (isBooked) {
+            return Status.BOOKED;
+        }
+
+        if (room.getStatus().isBooked()) {
+            return Status.AVAILABLE;
+        }
+
+        return room.getStatus();
+    }
+
+    @Override
     public boolean equals(Object other) {
         if (other == this) {
             return true;
         }
 
-        // instanceof handles nulls
         if (!(other instanceof ModelManager)) {
             return false;
         }
@@ -145,4 +545,56 @@ public class ModelManager implements Model {
                 && filteredPersons.equals(otherModelManager.filteredPersons);
     }
 
+    //=========== Filtered Room List Accessors =============================================================
+
+    @Override
+    public ObservableList<Room> getFilteredRoomList() {
+        return filteredRooms;
+    }
+
+    @Override
+    public void updateFilteredRoomList(Predicate<Room> predicate) {
+        requireNonNull(predicate);
+        filteredRooms.setPredicate(predicate);
+    }
+
+    //============ Add tags ================================================================================
+    @Override
+    public boolean hasTaggable(Taggable target) {
+        if (target instanceof Room targetRoom) {
+            return hasRoom(targetRoom);
+        } else if (target instanceof Equipment targetEquipment) {
+            return hasEquipmentName(targetEquipment);
+        } else {
+            return false;
+        }
+    }
+
+    @Override
+    public void addTag(Taggable target, Tag tag) {
+        requireAllNonNull(target, tag);
+        if (target instanceof Room room) {
+            addressBook.addRoomTag(room, tag.tagName);
+            updateFilteredRoomList(PREDICATE_SHOW_ALL_ROOMS);
+        } else if (target instanceof Equipment equipment) {
+            addressBook.addEquipmentTag(equipment, tag.tagName);
+            updateFilteredEquipmentList(PREDICATE_SHOW_ALL_EQUIPMENTS);
+        } else {
+            throw new AssertionError("Invalid arguments" + target.getClass());
+        }
+    }
+
+    @Override
+    public void deleteTag(Taggable target, Tag tag) {
+        requireAllNonNull(target, tag);
+        if (target instanceof Room room) {
+            addressBook.deleteRoomTag(room, tag.tagName);
+            updateFilteredRoomList(PREDICATE_SHOW_ALL_ROOMS);
+        } else if (target instanceof Equipment equipment) {
+            addressBook.deleteEquipmentTag(equipment, tag.tagName);
+            updateFilteredEquipmentList(PREDICATE_SHOW_ALL_EQUIPMENTS);
+        } else {
+            throw new AssertionError("Unknown Taggable type: " + target.getClass());
+        }
+    }
 }
