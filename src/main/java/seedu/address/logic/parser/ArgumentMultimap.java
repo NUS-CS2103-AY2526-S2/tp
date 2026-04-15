@@ -63,6 +63,15 @@ public class ArgumentMultimap {
     }
 
     /**
+     * Returns true if the given prefix is present but its value (the last value) is blank when trimmed.
+     */
+    public boolean isValueBlank(Prefix prefix) {
+        return getValue(prefix)
+                .map(v -> v.trim().isEmpty())
+                .orElse(false);
+    }
+
+    /**
      * Throws a {@code ParseException} if any of the prefixes given in {@code prefixes} appeared more than
      * once among the arguments.
      */
@@ -74,5 +83,13 @@ public class ArgumentMultimap {
         if (duplicatedPrefixes.length > 0) {
             throw new ParseException(Messages.getErrorMessageForDuplicatePrefixes(duplicatedPrefixes));
         }
+    }
+
+    /**
+     * Returns true if all the specified prefixes are present in this argument multimap.
+     * A prefix is considered present if it has at least one value.
+     */
+    public boolean arePrefixesPresent(Prefix... prefixes) {
+        return Stream.of(prefixes).allMatch(prefix -> getValue(prefix).isPresent());
     }
 }

@@ -2,7 +2,10 @@ package seedu.address.model;
 
 import static java.util.Objects.requireNonNull;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.util.ToStringBuilder;
@@ -11,12 +14,12 @@ import seedu.address.model.person.UniquePersonList;
 
 /**
  * Wraps all data at the address-book level
- * Duplicates are not allowed (by .isSamePerson comparison)
+ * Duplicates are not allowed (by .equals comparison)
  */
 public class AddressBook implements ReadOnlyAddressBook {
 
     private final UniquePersonList persons;
-
+    private final Map<String, Set<Integer>> cancelledWeeksMap = new HashMap<>();
     /*
      * The 'unusual' code block below is a non-static initialization block, sometimes used to avoid duplication
      * between constructors. See https://docs.oracle.com/javase/tutorial/java/javaOO/initial.html
@@ -55,7 +58,25 @@ public class AddressBook implements ReadOnlyAddressBook {
         requireNonNull(newData);
 
         setPersons(newData.getPersonList());
+        setCancelledWeeksMap(newData.getCancelledWeeksMap());
     }
+
+    /**
+     * Getter method
+     * @return Map of (CourseID-Tut) to weeks, of cancelled weeks
+     */
+    public Map<String, Set<Integer>> getCancelledWeeksMap() {
+        return cancelledWeeksMap;
+    }
+
+    /**
+     * Setter method to set the Map of (CourseID-Tut) to weeks, of cancelled weeks
+     */
+    public void setCancelledWeeksMap(Map<String, Set<Integer>> freshCanceledWeekMap) {
+        cancelledWeeksMap.clear();
+        cancelledWeeksMap.putAll(freshCanceledWeekMap);
+    }
+
 
     //// person-level operations
 

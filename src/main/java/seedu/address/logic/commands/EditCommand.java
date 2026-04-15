@@ -1,32 +1,30 @@
 package seedu.address.logic.commands;
 
 import static java.util.Objects.requireNonNull;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_COURSEID;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
-import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
-import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_STUDENTID;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TELE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TGROUP;
 
-import java.util.Collections;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
-import java.util.Set;
 
 import seedu.address.commons.core.index.Index;
-import seedu.address.commons.util.CollectionUtil;
 import seedu.address.commons.util.ToStringBuilder;
 import seedu.address.logic.Messages;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.Model;
-import seedu.address.model.person.Address;
+import seedu.address.model.person.CourseId;
 import seedu.address.model.person.Email;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
-import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.person.Remark;
+import seedu.address.model.person.StudentId;
+import seedu.address.model.person.TGroup;
+import seedu.address.model.person.Tele;
 
 /**
  * Edits the details of an existing person in the address book.
@@ -40,17 +38,19 @@ public class EditCommand extends Command {
             + "Existing values will be overwritten by the input values.\n"
             + "Parameters: INDEX (must be a positive integer) "
             + "[" + PREFIX_NAME + "NAME] "
-            + "[" + PREFIX_PHONE + "PHONE] "
+            + "[" + PREFIX_STUDENTID + "STUDENT_ID] "
+            + "[" + PREFIX_COURSEID + "COURSE_ID] "
+            + "[" + PREFIX_TGROUP + "TUTORIAL_GROUP] "
             + "[" + PREFIX_EMAIL + "EMAIL] "
-            + "[" + PREFIX_ADDRESS + "ADDRESS] "
-            + "[" + PREFIX_TAG + "TAG]...\n"
+            + "[" + PREFIX_TELE + "TELEGRAM_USERNAME]...\n"
             + "Example: " + COMMAND_WORD + " 1 "
-            + PREFIX_PHONE + "91234567 "
-            + PREFIX_EMAIL + "johndoe@example.com";
+            + PREFIX_STUDENTID + "A0123456X "
+            + PREFIX_EMAIL + "johndoe@u.nus.edu";
 
     public static final String MESSAGE_EDIT_PERSON_SUCCESS = "Edited Person: %1$s";
     public static final String MESSAGE_NOT_EDITED = "At least one field to edit must be provided.";
-    public static final String MESSAGE_DUPLICATE_PERSON = "This person already exists in the address book.";
+    public static final String MESSAGE_EDITED_STRING_SAME = "Edited field values must be"
+            + " different from the existing values.";
 
     private final Index index;
     private final EditPersonDescriptor editPersonDescriptor;
@@ -72,19 +72,14 @@ public class EditCommand extends Command {
         requireNonNull(model);
         List<Person> lastShownList = model.getFilteredPersonList();
 
-        if (index.getZeroBased() >= lastShownList.size()) {
-            throw new CommandException(Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
-        }
-
         Person personToEdit = lastShownList.get(index.getZeroBased());
         Person editedPerson = createEditedPerson(personToEdit, editPersonDescriptor);
 
-        if (!personToEdit.isSamePerson(editedPerson) && model.hasPerson(editedPerson)) {
-            throw new CommandException(MESSAGE_DUPLICATE_PERSON);
+        if (editPersonDescriptor.isFieldChanged(personToEdit)) {
+            throw new CommandException(MESSAGE_EDITED_STRING_SAME);
         }
 
         model.setPerson(personToEdit, editedPerson);
-        model.updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
         return new CommandResult(String.format(MESSAGE_EDIT_PERSON_SUCCESS, Messages.format(editedPerson)));
     }
 
@@ -96,12 +91,19 @@ public class EditCommand extends Command {
         assert personToEdit != null;
 
         Name updatedName = editPersonDescriptor.getName().orElse(personToEdit.getName());
-        Phone updatedPhone = editPersonDescriptor.getPhone().orElse(personToEdit.getPhone());
+        StudentId updatedStudentId = editPersonDescriptor.getStudentId().orElse(personToEdit.getStudentId());
         Email updatedEmail = editPersonDescriptor.getEmail().orElse(personToEdit.getEmail());
-        Address updatedAddress = editPersonDescriptor.getAddress().orElse(personToEdit.getAddress());
-        Set<Tag> updatedTags = editPersonDescriptor.getTags().orElse(personToEdit.getTags());
+        CourseId updatedCourseId = editPersonDescriptor.getCourseId().orElse(personToEdit.getCourseId());
+        TGroup updatedTGroup = editPersonDescriptor.getTGroup().orElse(personToEdit.getTGroup());
+        Tele updatedTele = editPersonDescriptor.getTele().orElse(personToEdit.getTele());
 
-        return new Person(updatedName, updatedPhone, updatedEmail, updatedAddress, updatedTags);
+        Person editedPerson = new Person(updatedName, updatedCourseId, updatedEmail, updatedStudentId,
+                updatedTGroup, updatedTele, personToEdit.getWeekList(), personToEdit.getProgress());
+
+        for (Remark remark : personToEdit.getRemarks()) {
+            editedPerson.addRemark(remark);
+        }
+        return editedPerson;
     }
 
     @Override
@@ -134,10 +136,11 @@ public class EditCommand extends Command {
      */
     public static class EditPersonDescriptor {
         private Name name;
-        private Phone phone;
+        private StudentId studentId;
         private Email email;
-        private Address address;
-        private Set<Tag> tags;
+        private CourseId courseId;
+        private TGroup tGroup;
+        private Tele tele;
 
         public EditPersonDescriptor() {}
 
@@ -147,17 +150,23 @@ public class EditCommand extends Command {
          */
         public EditPersonDescriptor(EditPersonDescriptor toCopy) {
             setName(toCopy.name);
-            setPhone(toCopy.phone);
+            setStudentId(toCopy.studentId);
             setEmail(toCopy.email);
-            setAddress(toCopy.address);
-            setTags(toCopy.tags);
+            setCourseId(toCopy.courseId);
+            setTGroup(toCopy.tGroup);
+            setTele(toCopy.tele);
         }
 
         /**
-         * Returns true if at least one field is edited.
+         * Returns true if at least one field is different from the corresponding field value in the given person.
          */
-        public boolean isAnyFieldEdited() {
-            return CollectionUtil.isAnyNonNull(name, phone, email, address, tags);
+        public boolean isFieldChanged(Person personToEdit) {
+            return (Objects.equals(name, personToEdit.getName()))
+                    || (Objects.equals(studentId, personToEdit.getStudentId()))
+                    || (Objects.equals(email, personToEdit.getEmail()))
+                    || (Objects.equals(courseId, personToEdit.getCourseId()))
+                    || (Objects.equals(tGroup, personToEdit.getTGroup()))
+                    || (Objects.equals(tele, personToEdit.getTele()));
         }
 
         public void setName(Name name) {
@@ -168,12 +177,12 @@ public class EditCommand extends Command {
             return Optional.ofNullable(name);
         }
 
-        public void setPhone(Phone phone) {
-            this.phone = phone;
+        public void setStudentId(StudentId studentId) {
+            this.studentId = studentId;
         }
 
-        public Optional<Phone> getPhone() {
-            return Optional.ofNullable(phone);
+        public Optional<StudentId> getStudentId() {
+            return Optional.ofNullable(studentId);
         }
 
         public void setEmail(Email email) {
@@ -184,29 +193,28 @@ public class EditCommand extends Command {
             return Optional.ofNullable(email);
         }
 
-        public void setAddress(Address address) {
-            this.address = address;
+        public void setCourseId(CourseId courseId) {
+            this.courseId = courseId;
         }
 
-        public Optional<Address> getAddress() {
-            return Optional.ofNullable(address);
+        public Optional<CourseId> getCourseId() {
+            return Optional.ofNullable(courseId);
         }
 
-        /**
-         * Sets {@code tags} to this object's {@code tags}.
-         * A defensive copy of {@code tags} is used internally.
-         */
-        public void setTags(Set<Tag> tags) {
-            this.tags = (tags != null) ? new HashSet<>(tags) : null;
+        public void setTGroup(TGroup tGroup) {
+            this.tGroup = tGroup;
         }
 
-        /**
-         * Returns an unmodifiable tag set, which throws {@code UnsupportedOperationException}
-         * if modification is attempted.
-         * Returns {@code Optional#empty()} if {@code tags} is null.
-         */
-        public Optional<Set<Tag>> getTags() {
-            return (tags != null) ? Optional.of(Collections.unmodifiableSet(tags)) : Optional.empty();
+        public Optional<TGroup> getTGroup() {
+            return Optional.ofNullable(tGroup);
+        }
+
+        public void setTele(Tele tele) {
+            this.tele = tele;
+        }
+
+        public Optional<Tele> getTele() {
+            return Optional.ofNullable(tele);
         }
 
         @Override
@@ -222,20 +230,22 @@ public class EditCommand extends Command {
 
             EditPersonDescriptor otherEditPersonDescriptor = (EditPersonDescriptor) other;
             return Objects.equals(name, otherEditPersonDescriptor.name)
-                    && Objects.equals(phone, otherEditPersonDescriptor.phone)
+                    && Objects.equals(studentId, otherEditPersonDescriptor.studentId)
                     && Objects.equals(email, otherEditPersonDescriptor.email)
-                    && Objects.equals(address, otherEditPersonDescriptor.address)
-                    && Objects.equals(tags, otherEditPersonDescriptor.tags);
+                    && Objects.equals(courseId, otherEditPersonDescriptor.courseId)
+                    && Objects.equals(tGroup, otherEditPersonDescriptor.tGroup)
+                    && Objects.equals(tele, otherEditPersonDescriptor.tele);
         }
 
         @Override
         public String toString() {
             return new ToStringBuilder(this)
                     .add("name", name)
-                    .add("phone", phone)
+                    .add("studentId", studentId)
                     .add("email", email)
-                    .add("address", address)
-                    .add("tags", tags)
+                    .add("courseId", courseId)
+                    .add("tGroup", tGroup)
+                    .add("tele", tele)
                     .toString();
         }
     }

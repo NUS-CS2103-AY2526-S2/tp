@@ -25,8 +25,16 @@ public class PersonListPanel extends UiPart<Region> {
      */
     public PersonListPanel(ObservableList<Person> personList) {
         super(FXML);
+        logger.info("Initializing PersonListPanel with " + personList.size() + " persons.");
         personListView.setItems(personList);
         personListView.setCellFactory(listView -> new PersonListViewCell());
+    }
+
+    /**
+     * Exposes the underlying ListView so callers may attach listeners (e.g., click handlers).
+     */
+    public ListView<Person> getPersonListView() {
+        return personListView;
     }
 
     /**

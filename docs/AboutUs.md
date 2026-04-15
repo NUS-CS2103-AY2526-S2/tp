@@ -1,59 +1,58 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Isha Sovasaria
+<img src="images/isha-sovasaria.png" width="200px">
 
-<img src="images/johndoe.png" width="200px">
+[[github](https://github.com/Isha-Sovasaria)]
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
 
-* Role: Project Advisor
+* Role: Team lead, Developer
 
-### Jane Doe
+* Responsibilities:In-charge of Deliverables and Deadlines , Git expert, in-charge of Model component, Testing,
 
-<img src="images/johndoe.png" width="200px">
+### Chen Guanyou
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+<img src="images/guanyouu.png" width="200px">
 
-* Role: Team Lead
-* Responsibilities: UI
-
-### Johnny Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](https://github.com/guanyouu)]
 
 * Role: Developer
-* Responsibilities: Data
+* Responsibilities:Code Quality / Integration Supervisor
 
-### Jean Doe
+### Hyder
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/amir-hyder.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
-
-### James Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/amir-hyder)]
 
 * Role: Developer
-* Responsibilities: UI
+* Responsibilities: Storage, Developer Guide
+
+### Ashutosh Menon Rajeev
+
+<img src="images/poaoaooa.png" width="200px">
+
+[[github](https://github.com/poaoaooa)]
+
+* Role: Developer
+* Responsibilities: In-charge of UI component 
+
+### Ariel Chua
+
+<img src="images/arielchua.png" width="200px">
+
+[[github](http://github.com/arielchua)]
+
+* Role: Developer
+* Responsibilities: User Guide, In-charge of Logic component, Scheduling and Tracking

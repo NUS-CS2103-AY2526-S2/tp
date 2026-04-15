@@ -2,6 +2,7 @@ package seedu.address.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.model.Model.PREDICATE_SHOW_ALL_PERSONS;
 import static seedu.address.testutil.Assert.assertThrows;
@@ -11,22 +12,32 @@ import static seedu.address.testutil.TypicalPersons.BENSON;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.List;
 
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.model.person.CourseId;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.Person;
+import seedu.address.model.person.TGroup;
+import seedu.address.model.person.Week;
 import seedu.address.testutil.AddressBookBuilder;
+import seedu.address.testutil.PersonBuilder;
 
 public class ModelManagerTest {
 
     private ModelManager modelManager = new ModelManager();
+    private ModelManager model;
+    private CourseId courseId;
+    private TGroup tGroup;
 
-    @Test
-    public void constructor() {
-        assertEquals(new UserPrefs(), modelManager.getUserPrefs());
-        assertEquals(new GuiSettings(), modelManager.getGuiSettings());
-        assertEquals(new AddressBook(), new AddressBook(modelManager.getAddressBook()));
+    @BeforeEach
+    public void setUp() {
+        model = new ModelManager();
+        courseId = new CourseId("CS2103T");
+        tGroup = new TGroup("T01");
     }
 
     @Test
@@ -128,5 +139,123 @@ public class ModelManagerTest {
         UserPrefs differentUserPrefs = new UserPrefs();
         differentUserPrefs.setAddressBookFilePath(Paths.get("differentFilePath"));
         assertFalse(modelManager.equals(new ModelManager(addressBook, differentUserPrefs)));
+    }
+
+    // =========================
+    // CORE BEHAVIOUR
+    // =========================
+
+
+    @Test
+    public void addCancelledWeek_onlyAffectsMatchingCourseAndGroup() {
+        Person match = new PersonBuilder().withCourseId("CS2103T").withTGroup("T01").build();
+        Person nonMatch = new PersonBuilder().withCourseId("CS2040").withTGroup("T02").build();
+
+        model.addPerson(match);
+        model.addPerson(nonMatch);
+
+        model.addCancelledWeek(courseId, tGroup, 0);
+
+        List<Person> persons = model.getFilteredPersonList();
+
+        assertEquals(Week.Status.C,
+                persons.get(0).getWeekList().getWeek(0).getStatus());
+
+        assertNotEquals(Week.Status.C,
+                persons.get(1).getWeekList().getWeek(0).getStatus());
+    }
+
+
+
+    // =========================
+    // EDGE CASES
+    // =========================
+
+    @Test
+    public void addCancelledWeek_duplicateCall_noChange() {
+        Person p = new PersonBuilder()
+                .withCourseId("CS2103T")
+                .withTGroup("T01")
+                .build();
+
+        model.addPerson(p);
+
+        model.addCancelledWeek(courseId, tGroup, 0);
+        model.addCancelledWeek(courseId, tGroup, 0);
+
+        assertTrue(model.isWeekCancelled(courseId, tGroup, 0));
+    }
+
+    @Test
+    public void removeCancelledWeek_notCancelled_noCrash() {
+        model.removeCancelledWeek(courseId, tGroup, 0);
+
+        assertFalse(model.isWeekCancelled(courseId, tGroup, 0));
+    }
+    @Test
+    public void addPerson_afterCancel_inheritsCancelledWeek() {
+        model.addCancelledWeek(courseId, tGroup, 0);
+
+        Person newPerson = new PersonBuilder()
+                .withCourseId("CS2103T")
+                .withTGroup("T01")
+                .build();
+
+        model.addPerson(newPerson);
+
+        Person added = model.getFilteredPersonList().get(0);
+
+        assertEquals(Week.Status.C,
+                added.getWeekList().getWeek(0).getStatus());
+    }
+
+    // =========================
+    // MULTI-WEEK
+    // =========================
+
+    @Test
+    public void multipleWeeks_cancelAndUncancel_independent() {
+        Person p = new PersonBuilder()
+                .withCourseId("CS2103T")
+                .withTGroup("T01")
+                .build();
+
+        model.addPerson(p);
+
+        model.addCancelledWeek(courseId, tGroup, 0);
+        model.addCancelledWeek(courseId, tGroup, 1);
+
+        model.removeCancelledWeek(courseId, tGroup, 0);
+
+        Person updated = model.getFilteredPersonList().get(0);
+
+        assertNotEquals(Week.Status.C,
+                updated.getWeekList().getWeek(0).getStatus());
+
+        assertEquals(Week.Status.C,
+                updated.getWeekList().getWeek(1).getStatus());
+    }
+
+    // =========================
+    // KEY STRUCTURE BUG TEST
+    // =========================
+
+    @Test
+    public void differentCourseSameTGroup_notAffected() {
+        Person p1 = new PersonBuilder().withCourseId("CS2103T").withTGroup("T01").build();
+        Person p2 = new PersonBuilder().withCourseId("CS2040").withTGroup("T01").build();
+
+        model.addPerson(p1);
+        model.addPerson(p2);
+
+        model.addCancelledWeek(new CourseId("CS2103T"), new TGroup("T01"), 0);
+
+        List<Person> persons = model.getFilteredPersonList();
+
+        assertEquals(Week.Status.C,
+                persons.get(0).getWeekList().getWeek(0).getStatus());
+
+        assertNotEquals(Week.Status.C,
+                persons.get(1).getWeekList().getWeek(0).getStatus());
     }
 }

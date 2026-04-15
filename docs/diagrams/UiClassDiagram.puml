@@ -15,10 +15,11 @@ Class PersonListPanel
 Class PersonCard
 Class StatusBarFooter
 Class CommandBox
+Class ViewWindow
 }
 
 package Model <<Rectangle>> {
-Class HiddenModel #FFFFFF
+Class Person
 }
 
 package Logic <<Rectangle>> {
@@ -35,11 +36,12 @@ MainWindow *-down-> "1" ResultDisplay
 MainWindow *-down-> "1" PersonListPanel
 MainWindow *-down-> "1" StatusBarFooter
 MainWindow --> "0..1" HelpWindow
+MainWindow *-down-> "1" ViewWindow
 
 PersonListPanel -down-> "*" PersonCard
 
 MainWindow -left-|> UiPart
-
+ViewWindow --|> UiPart
 ResultDisplay --|> UiPart
 CommandBox --|> UiPart
 PersonListPanel --|> UiPart
@@ -47,7 +49,10 @@ PersonCard --|> UiPart
 StatusBarFooter --|> UiPart
 HelpWindow --|> UiPart
 
-PersonCard ..> Model
+ViewWindow -down-> Person
+PersonCard --> Person
+
+
 UiManager -right-> Logic
 MainWindow -left-> Logic
 
