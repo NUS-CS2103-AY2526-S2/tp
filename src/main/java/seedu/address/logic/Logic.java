@@ -8,6 +8,7 @@ import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.interview.InterviewDatabase;
 import seedu.address.model.person.Person;
 
 /**
@@ -30,6 +31,11 @@ public interface Logic {
      */
     ReadOnlyAddressBook getAddressBook();
 
+    /**
+     * Returns the interview database.
+     */
+    InterviewDatabase getInterviewDatabase();
+
     /** Returns an unmodifiable view of the filtered list of persons */
     ObservableList<Person> getFilteredPersonList();
 
@@ -47,4 +53,14 @@ public interface Logic {
      * Set the user prefs' GUI settings.
      */
     void setGuiSettings(GuiSettings guiSettings);
+
+    /**
+     * Saves interview notes for the given person.
+     * If the person already has an interview record, it is replaced.
+     * If not, a new record is created and linked to the person.
+     *
+     * @param person The person whose interview notes are being saved.
+     * @param notes  The notes text to save.
+     */
+    void saveInterviewNotes(Person person, String notes);
 }

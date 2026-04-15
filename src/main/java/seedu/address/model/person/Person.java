@@ -20,6 +20,7 @@ public class Person {
     private final Name name;
     private final Phone phone;
     private final Email email;
+    private final String interviewId;
 
     // Data fields
     private final Address address;
@@ -29,12 +30,22 @@ public class Person {
      * Every field must be present and not null.
      */
     public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
+        this(name, phone, email, address, tags, null);
+    }
+
+    /**
+     * Every field must be present and not null. New constructor that adds the interviewId field.
+     */
+    public Person(Name name, Phone phone, Email email, Address address,
+                  Set<Tag> tags, String interviewId) {
         requireAllNonNull(name, phone, email, address, tags);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
+
         this.tags.addAll(tags);
+        this.interviewId = interviewId;
     }
 
     public Name getName() {
@@ -62,7 +73,28 @@ public class Person {
     }
 
     /**
-     * Returns true if both persons have the same name.
+     * Returns the interview ID, or null if there is no interview record.
+     */
+    public String getInterviewId() {
+        return interviewId;
+    }
+
+    /**
+     * Returns a new Person with the given interview record set.
+     */
+    public Person setInterviewId(String interviewId) {
+        return new Person(name, phone, email, address, tags, interviewId);
+    }
+
+    /**
+     * Returns a new Person with the interview record removed.
+     */
+    public Person clearInterviewRecord() {
+        return new Person(name, phone, email, address, tags, null);
+    }
+
+    /**
+     * Returns true if both persons have the same phone number.
      * This defines a weaker notion of equality between two persons.
      */
     public boolean isSamePerson(Person otherPerson) {
@@ -71,7 +103,7 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && otherPerson.getPhone().equals(getPhone());
     }
 
     /**
@@ -94,13 +126,14 @@ public class Person {
                 && phone.equals(otherPerson.phone)
                 && email.equals(otherPerson.email)
                 && address.equals(otherPerson.address)
-                && tags.equals(otherPerson.tags);
+                && tags.equals(otherPerson.tags)
+                && Objects.equals(interviewId, otherPerson.interviewId);
     }
 
     @Override
     public int hashCode() {
         // use this method for custom fields hashing instead of implementing your own
-        return Objects.hash(name, phone, email, address, tags);
+        return Objects.hash(name, phone, email, address, tags, interviewId);
     }
 
     @Override
@@ -111,6 +144,7 @@ public class Person {
                 .add("email", email)
                 .add("address", address)
                 .add("tags", tags)
+                .add("interviewId", interviewId)
                 .toString();
     }
 
