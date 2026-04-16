@@ -1,59 +1,57 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
+
+You can reach us at the email `e1459283@u.nus.edu`
 
 ## Project team
 
-### John Doe
+### Anugrah Bagla
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/baglaanugrah.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/baglaanugrah)]
+* Worked on `checkin`, `enter event`, and `leave event` features.
+* Worked on the onboarding tutorial.
+* Worked on the documentation and other deliverables.
 
-* Role: Project Advisor
+### Zhou Jinhao
 
-### Jane Doe
+<img src="images/chulan142857.png" width="200px">
 
-<img src="images/johndoe.png" width="200px">
+[[github](http://github.com/chulan142857)]
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+* Worked on `assign`, `import`, and `export` features.
+* Worked on the documentation and other deliverables.
 
-* Role: Team Lead
-* Responsibilities: UI
+### Debopam Roy
 
-### Johnny Doe
+<img src="images/debopamroy1.png" width="200px">
 
-<img src="images/johndoe.png" width="200px">
+[[github](https://github.com/DebopamRoy1)]
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+* Worked on `add`, `edit`, and `addevent` features.
+* Worked on the documentation and other deliverables.
 
-* Role: Developer
-* Responsibilities: Data
+### Han Shangda
+<img src="images/shangda777.png" width="200px">
 
-### Jean Doe
+[[github](http://github.com/Shangda777)]
 
-<img src="images/johndoe.png" width="200px">
+* Worked on `search`, `editevent`,`deleteevent` and `switchtheme` features.
+* Worked on the documentation and other deliverables.
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+### Manya Agarwal
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+<img src="images/15-manya.png" width="200px">
 
-### James Doe
+[[github](https://github.com/15-Manya)]
 
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: UI
+* Worked on `view`, `filter`, and `statistics` features.
+* Enhanced the UI of the App.
+* Worked on the documentation and other deliverables.

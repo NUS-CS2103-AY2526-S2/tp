@@ -4,19 +4,25 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_GITHUB;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_RSVP;
 import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
 import static seedu.address.testutil.Assert.assertThrows;
 
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Optional;
 
 import seedu.address.commons.core.index.Index;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.Model;
+import seedu.address.model.event.Event;
+import seedu.address.model.event.EventDate;
+import seedu.address.model.event.EventName;
 import seedu.address.model.person.NameContainsKeywordsPredicate;
 import seedu.address.model.person.Person;
 import seedu.address.testutil.EditPersonDescriptorBuilder;
@@ -36,6 +42,19 @@ public class CommandTestUtil {
     public static final String VALID_ADDRESS_BOB = "Block 123, Bobby Street 3";
     public static final String VALID_TAG_HUSBAND = "husband";
     public static final String VALID_TAG_FRIEND = "friend";
+
+    public static final String VALID_GITHUB_AMY = "amybee";
+    public static final String VALID_GITHUB_BOB = "bobchoo";
+    public static final String VALID_RSVP_AMY = "yes";
+    public static final String VALID_RSVP_BOB = "no";
+
+    public static final String GITHUB_DESC_AMY = " " + PREFIX_GITHUB + VALID_GITHUB_AMY;
+    public static final String GITHUB_DESC_BOB = " " + PREFIX_GITHUB + VALID_GITHUB_BOB;
+    public static final String RSVP_DESC_AMY = " " + PREFIX_RSVP + VALID_RSVP_AMY;
+    public static final String RSVP_DESC_BOB = " " + PREFIX_RSVP + VALID_RSVP_BOB;
+
+    public static final String INVALID_GITHUB_DESC = " " + PREFIX_GITHUB + "-invalid";
+    public static final String INVALID_RSVP_DESC = " " + PREFIX_RSVP + "maybe";
 
     public static final String NAME_DESC_AMY = " " + PREFIX_NAME + VALID_NAME_AMY;
     public static final String NAME_DESC_BOB = " " + PREFIX_NAME + VALID_NAME_BOB;
@@ -123,6 +142,20 @@ public class CommandTestUtil {
         model.updateFilteredPersonList(new NameContainsKeywordsPredicate(Arrays.asList(splitName[0])));
 
         assertEquals(1, model.getFilteredPersonList().size());
+    }
+
+    /**
+     * Puts the model into "event participants" mode using a dummy event whose participants are
+     * initialized from the model's current address book.
+     */
+    public static void enterDefaultEvent(Model model) {
+        Event event = new Event(
+                new EventName("Default Event"),
+                new EventDate("2026-01-01"),
+                Optional.empty(),
+                Optional.empty());
+        event.setParticipants(model.getAddressBook());
+        model.enterEvent(event);
     }
 
 }

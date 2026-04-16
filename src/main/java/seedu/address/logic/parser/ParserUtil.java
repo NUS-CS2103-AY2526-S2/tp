@@ -9,10 +9,16 @@ import java.util.Set;
 import seedu.address.commons.core.index.Index;
 import seedu.address.commons.util.StringUtil;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.event.EventDate;
+import seedu.address.model.event.EventName;
 import seedu.address.model.person.Address;
+import seedu.address.model.person.Attendance;
 import seedu.address.model.person.Email;
+import seedu.address.model.person.GitHub;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.RsvpStatus;
+import seedu.address.model.person.Team;
 import seedu.address.model.tag.Tag;
 
 /**
@@ -120,5 +126,148 @@ public class ParserUtil {
             tagSet.add(parseTag(tagName));
         }
         return tagSet;
+    }
+
+    /**
+     * Parses a delimited string of tags into a {@code Set<Tag>}.
+     * Leading and trailing whitespaces around each tag will be trimmed.
+     * Empty tokens are ignored.
+     *
+     * @param tagsString The string containing delimited tags (can be null or empty).
+     * @param delimiter The delimiter separating tags (e.g., ";", ",").
+     * @return A set of parsed Tag objects, or an empty set if input is null/blank.
+     * @throws ParseException if any tag name is invalid.
+     */
+    public static Set<Tag> parseDelimitedTags(String tagsString, String delimiter) throws ParseException {
+        if (tagsString == null || tagsString.isBlank()) {
+            return new HashSet<>();
+        }
+
+        Collection<String> tagNames = new HashSet<>();
+        String[] tokens = tagsString.split(delimiter);
+        for (String token : tokens) {
+            String trimmed = token.trim();
+            if (!trimmed.isEmpty()) {
+                tagNames.add(trimmed);
+            }
+        }
+
+        return parseTags(tagNames);
+    }
+
+    /**
+     * Parses a {@code String team} into a {@code Team}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code team} is invalid.
+     */
+    public static Team parseTeam(String team) throws ParseException {
+        requireNonNull(team);
+        String trimmedTeam = team.trim();
+        if (!Team.isValidTeam(trimmedTeam)) {
+            throw new ParseException(Team.MESSAGE_CONSTRAINTS);
+        }
+        return new Team(trimmedTeam);
+    }
+
+    /**
+     * Parses a {@code String github} into a {@code GitHub}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code github} is invalid.
+     */
+    public static GitHub parseGitHub(String github) throws ParseException {
+        requireNonNull(github);
+        String trimmed = github.trim();
+        if (!GitHub.isValidGitHub(trimmed)) {
+            throw new ParseException(GitHub.MESSAGE_CONSTRAINTS);
+        }
+        return new GitHub(trimmed);
+    }
+
+    /**
+     * Parses a {@code String rsvp} into a {@code RsvpStatus}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code rsvp} is invalid.
+     */
+    public static RsvpStatus parseRsvpStatus(String rsvp) throws ParseException {
+        requireNonNull(rsvp);
+        String trimmed = rsvp.trim();
+        if (!RsvpStatus.isValidRsvpStatus(trimmed)) {
+            throw new ParseException(RsvpStatus.MESSAGE_CONSTRAINTS);
+        }
+        return new RsvpStatus(trimmed);
+    }
+
+    /**
+     * Parses a {@code String name} into an {@code EventName}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code name} is invalid.
+     */
+    public static EventName parseEventName(String name) throws ParseException {
+        requireNonNull(name);
+        String trimmed = name.trim();
+        if (!EventName.isValidEventName(trimmed)) {
+            throw new ParseException(EventName.MESSAGE_CONSTRAINTS);
+        }
+        return new EventName(trimmed);
+    }
+
+    /**
+     * Parses a {@code String date} into an {@code EventDate}.
+     * Leading and trailing whitespaces will be trimmed.
+     *
+     * @throws ParseException if the given {@code date} is invalid.
+     */
+    public static EventDate parseEventDate(String date) throws ParseException {
+        requireNonNull(date);
+        String trimmed = date.trim();
+        if (!EventDate.isValidEventDate(trimmed)) {
+            throw new ParseException(EventDate.MESSAGE_CONSTRAINTS);
+        }
+        return new EventDate(trimmed);
+    }
+
+    /**
+     * Parses a {@code String attendance} into a {@code Attendance}.
+     * Leading and trailing whitespaces will be trimmed.
+     * Accepts various formats: "yes", "checked-in", "true" for checked in,
+     * and "no", "not checked-in", "false" for not checked in.
+     *
+     * @throws ParseException if the given {@code attendance} is invalid.
+     */
+    public static Attendance parseAttendance(String attendance) throws ParseException {
+        requireNonNull(attendance);
+        String trimmed = attendance.trim().toLowerCase();
+
+        if (trimmed.equals("yes") || trimmed.equals("checked-in") || trimmed.equals("true")) {
+            return new Attendance(true);
+        } else if (trimmed.equals("no") || trimmed.equals("not checked-in") || trimmed.equals("false")) {
+            return new Attendance(false);
+        } else {
+            throw new ParseException(Attendance.MESSAGE_CONSTRAINTS);
+        }
+    }
+
+    /**
+     * Parses check-in status for the {@code filter} command.
+     * Leading and trailing whitespaces are trimmed.
+     * Accepts only "yes" or "no" (case-insensitive).
+     *
+     * @throws ParseException if the given {@code attendance} is invalid.
+     */
+    public static Attendance parseFilterCheckinStatus(String attendance) throws ParseException {
+        requireNonNull(attendance);
+        String trimmed = attendance.trim().toLowerCase();
+
+        if (trimmed.equals("yes")) {
+            return new Attendance(true);
+        } else if (trimmed.equals("no")) {
+            return new Attendance(false);
+        } else {
+            throw new ParseException(Attendance.MESSAGE_CONSTRAINTS);
+        }
     }
 }

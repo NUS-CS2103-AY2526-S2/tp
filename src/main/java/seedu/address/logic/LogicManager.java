@@ -3,11 +3,15 @@ package seedu.address.logic;
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.Path;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Optional;
 import java.util.logging.Logger;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.commons.core.ThemeMode;
 import seedu.address.logic.commands.Command;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
@@ -15,6 +19,10 @@ import seedu.address.logic.parser.AddressBookParser;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
+import seedu.address.model.UserPrefs;
+import seedu.address.model.event.Event;
+import seedu.address.model.event.EventMatchesKeywordsPredicate;
+import seedu.address.model.person.NameContainsKeywordsPredicate;
 import seedu.address.model.person.Person;
 import seedu.address.storage.Storage;
 
@@ -49,9 +57,12 @@ public class LogicManager implements Logic {
         CommandResult commandResult;
         Command command = addressBookParser.parseCommand(commandText);
         commandResult = command.execute(model);
+        if (commandResult.canClearPersonToView()) {
+            model.setPersonToView(Optional.empty());
+        }
 
         try {
-            storage.saveAddressBook(model.getAddressBook());
+            storage.saveEventBook(model.getEventBook());
         } catch (AccessDeniedException e) {
             throw new CommandException(String.format(FILE_OPS_PERMISSION_ERROR_FORMAT, e.getMessage()), e);
         } catch (IOException ioe) {
@@ -64,6 +75,28 @@ public class LogicManager implements Logic {
     @Override
     public ReadOnlyAddressBook getAddressBook() {
         return model.getAddressBook();
+    }
+
+    @Override
+    public void updateLiveSearch(String queryText) {
+        List<String> keywords = Arrays.stream(queryText.trim().split("\\s+"))
+                .filter(keyword -> !keyword.isBlank())
+                .toList();
+
+        if (keywords.isEmpty()) {
+            if (model.isInEventParticipantsMode()) {
+                model.updateFilteredPersonList(Model.PREDICATE_SHOW_ALL_PERSONS);
+            } else {
+                model.updateFilteredEventList(Model.PREDICATE_SHOW_ALL_EVENTS);
+            }
+            return;
+        }
+
+        if (model.isInEventParticipantsMode()) {
+            model.updateFilteredPersonList(new NameContainsKeywordsPredicate(keywords));
+        } else {
+            model.updateFilteredEventList(new EventMatchesKeywordsPredicate(keywords));
+        }
     }
 
     @Override
@@ -84,5 +117,63 @@ public class LogicManager implements Logic {
     @Override
     public void setGuiSettings(GuiSettings guiSettings) {
         model.setGuiSettings(guiSettings);
+    }
+
+    @Override
+    public boolean isOnboardingCompleted() {
+        return model.getUserPrefs().isOnboardingCompleted();
+    }
+
+    @Override
+    public void setOnboardingCompleted(boolean completed) {
+        UserPrefs prefs = new UserPrefs(model.getUserPrefs());
+        prefs.setOnboardingCompleted(completed);
+        model.setUserPrefs(prefs);
+        try {
+            storage.saveUserPrefs(prefs);
+        } catch (IOException e) {
+            logger.warning("Could not save onboarding preference: " + e.getMessage());
+        }
+    }
+
+    public int getOnboardingTutorialStep() {
+        return model.getUserPrefs().getOnboardingTutorialStep();
+    }
+
+    @Override
+    public void setOnboardingTutorialStep(int onboardingTutorialStep) {
+        UserPrefs prefs = new UserPrefs(model.getUserPrefs());
+        prefs.setOnboardingTutorialStep(onboardingTutorialStep);
+        model.setUserPrefs(prefs);
+        try {
+            storage.saveUserPrefs(prefs);
+        } catch (IOException e) {
+            logger.warning("Could not save onboarding step: " + e.getMessage());
+        }
+    }
+
+    @Override
+    public ThemeMode getThemeMode() {
+        return model.getThemeMode();
+    }
+
+    @Override
+    public void setThemeMode(ThemeMode themeMode) {
+        model.setThemeMode(themeMode);
+    }
+
+    @Override
+    public ObservableList<Event> getFilteredEventList() {
+        return model.getFilteredEventList();
+    }
+
+    @Override
+    public boolean isInEventParticipantsMode() {
+        return model.isInEventParticipantsMode();
+    }
+
+    @Override
+    public Optional<Person> getPersonToView() {
+        return model.getPersonToView();
     }
 }

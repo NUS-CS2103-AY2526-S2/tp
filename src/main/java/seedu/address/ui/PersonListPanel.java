@@ -1,5 +1,6 @@
 package seedu.address.ui;
 
+import java.util.List;
 import java.util.logging.Logger;
 
 import javafx.collections.ObservableList;
@@ -19,6 +20,8 @@ public class PersonListPanel extends UiPart<Region> {
 
     @FXML
     private ListView<Person> personListView;
+    private List<String> highlightKeywords = List.of();
+    private boolean compactMode;
 
     /**
      * Creates a {@code PersonListPanel} with the given {@code ObservableList}.
@@ -27,6 +30,30 @@ public class PersonListPanel extends UiPart<Region> {
         super(FXML);
         personListView.setItems(personList);
         personListView.setCellFactory(listView -> new PersonListViewCell());
+    }
+
+    void setHighlightKeywords(List<String> keywords) {
+        List<String> normalizedKeywords = List.copyOf(keywords);
+        if (highlightKeywords.equals(normalizedKeywords)) {
+            return;
+        }
+        highlightKeywords = normalizedKeywords;
+        personListView.refresh();
+    }
+
+    /**
+     * Replaces the data backing this list view.
+     */
+    public void setPersonList(ObservableList<Person> personList) {
+        personListView.setItems(personList);
+    }
+
+    /**
+     * Enables compact cards for participants mode where full details are shown in the detail pane.
+     */
+    public void setCompactMode(boolean compactMode) {
+        this.compactMode = compactMode;
+        personListView.refresh();
     }
 
     /**
@@ -41,7 +68,7 @@ public class PersonListPanel extends UiPart<Region> {
                 setGraphic(null);
                 setText(null);
             } else {
-                setGraphic(new PersonCard(person, getIndex() + 1).getRoot());
+                setGraphic(new PersonCard(person, getIndex() + 1, highlightKeywords, compactMode).getRoot());
             }
         }
     }
