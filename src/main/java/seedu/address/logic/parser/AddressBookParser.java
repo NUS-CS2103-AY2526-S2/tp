@@ -8,15 +8,31 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import seedu.address.commons.core.LogsCenter;
-import seedu.address.logic.commands.AddCommand;
-import seedu.address.logic.commands.ClearCommand;
 import seedu.address.logic.commands.Command;
-import seedu.address.logic.commands.DeleteCommand;
-import seedu.address.logic.commands.EditCommand;
-import seedu.address.logic.commands.ExitCommand;
-import seedu.address.logic.commands.FindCommand;
-import seedu.address.logic.commands.HelpCommand;
-import seedu.address.logic.commands.ListCommand;
+import seedu.address.logic.commands.contact.AddCommand;
+import seedu.address.logic.commands.contact.DeleteCommand;
+import seedu.address.logic.commands.contact.EditCommand;
+import seedu.address.logic.commands.contact.FindCommand;
+import seedu.address.logic.commands.contact.ListCommand;
+import seedu.address.logic.commands.favourite.FavouriteAddCommand;
+import seedu.address.logic.commands.favourite.FavouriteRemoveCommand;
+import seedu.address.logic.commands.favourite.FavouriteViewCommand;
+import seedu.address.logic.commands.favourite.TourFavouriteAddCommand;
+import seedu.address.logic.commands.favourite.TourFavouriteRemoveCommand;
+import seedu.address.logic.commands.favourite.TourFavouriteViewCommand;
+import seedu.address.logic.commands.general.ClearCommand;
+import seedu.address.logic.commands.general.ExitCommand;
+import seedu.address.logic.commands.general.HelpCommand;
+import seedu.address.logic.commands.general.RedoCommand;
+import seedu.address.logic.commands.general.UndoCommand;
+import seedu.address.logic.commands.tour.TourAddCommand;
+import seedu.address.logic.commands.tour.TourAssignCommand;
+import seedu.address.logic.commands.tour.TourDeleteCommand;
+import seedu.address.logic.commands.tour.TourDuplicateCommand;
+import seedu.address.logic.commands.tour.TourFindCommand;
+import seedu.address.logic.commands.tour.TourListCommand;
+import seedu.address.logic.commands.tour.TourUnassignCommand;
+import seedu.address.logic.commands.tour.TourViewCommand;
 import seedu.address.logic.parser.exceptions.ParseException;
 
 /**
@@ -76,6 +92,54 @@ public class AddressBookParser {
 
         case HelpCommand.COMMAND_WORD:
             return new HelpCommand();
+
+        case FavouriteViewCommand.COMMAND_WORD:
+            return new FavouriteViewCommand();
+
+        case FavouriteAddCommand.COMMAND_WORD:
+            return new FavouriteAddCommandParser().parse(arguments);
+
+        case FavouriteRemoveCommand.COMMAND_WORD:
+            return new FavouriteRemoveCommandParser().parse(arguments);
+
+        case TourListCommand.COMMAND_WORD:
+            return new TourListCommand();
+
+        case TourAddCommand.COMMAND_WORD:
+            return new TourAddCommandParser().parse(arguments);
+
+        case TourDeleteCommand.COMMAND_WORD:
+            return new TourDeleteCommandParser().parse(arguments);
+
+        case TourViewCommand.COMMAND_WORD:
+            return new TourViewCommandParser().parse(arguments);
+
+        case TourAssignCommand.COMMAND_WORD:
+            return new TourAssignCommandParser().parse(arguments);
+
+        case TourUnassignCommand.COMMAND_WORD:
+            return new TourUnassignCommandParser().parse(arguments);
+
+        case TourFindCommand.COMMAND_WORD:
+            return new TourFindCommandParser().parse(arguments);
+
+        case TourDuplicateCommand.COMMAND_WORD:
+            return new TourDuplicateCommandParser().parse(arguments);
+
+        case TourFavouriteAddCommand.COMMAND_WORD:
+            return new TourFavouriteAddCommandParser().parse(arguments);
+
+        case TourFavouriteRemoveCommand.COMMAND_WORD:
+            return new TourFavouriteRemoveCommandParser().parse(arguments);
+
+        case TourFavouriteViewCommand.COMMAND_WORD:
+            return new TourFavouriteViewCommand();
+
+        case UndoCommand.COMMAND_WORD:
+            return new UndoCommand();
+
+        case RedoCommand.COMMAND_WORD:
+            return new RedoCommand();
 
         default:
             logger.finer("This user input caused a ParseException: " + userInput);

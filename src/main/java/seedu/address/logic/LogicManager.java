@@ -15,7 +15,8 @@ import seedu.address.logic.parser.AddressBookParser;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.Model;
 import seedu.address.model.ReadOnlyAddressBook;
-import seedu.address.model.person.Person;
+import seedu.address.model.contact.Contact;
+import seedu.address.model.tour.Tour;
 import seedu.address.storage.Storage;
 
 /**
@@ -32,6 +33,7 @@ public class LogicManager implements Logic {
     private final Model model;
     private final Storage storage;
     private final AddressBookParser addressBookParser;
+    private String startupMessage = null;
 
     /**
      * Constructs a {@code LogicManager} with the given {@code Model} and {@code Storage}.
@@ -67,8 +69,16 @@ public class LogicManager implements Logic {
     }
 
     @Override
-    public ObservableList<Person> getFilteredPersonList() {
-        return model.getFilteredPersonList();
+    public ObservableList<Contact> getFilteredContactList() {
+        return model.getFilteredContactList();
+    }
+
+    /**
+     * Returns an unmodifiable view of the filtered list of {@code Tour}s.
+     */
+    @Override
+    public ObservableList<Tour> getFilteredTourList() {
+        return model.getFilteredTourList();
     }
 
     @Override
@@ -84,5 +94,15 @@ public class LogicManager implements Logic {
     @Override
     public void setGuiSettings(GuiSettings guiSettings) {
         model.setGuiSettings(guiSettings);
+    }
+
+    @Override
+    public String getStartupMessage() {
+        return startupMessage;
+    }
+
+    @Override
+    public void setStartupMessage(String message) {
+        this.startupMessage = message;
     }
 }

@@ -8,7 +8,8 @@ import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
 import seedu.address.model.ReadOnlyAddressBook;
-import seedu.address.model.person.Person;
+import seedu.address.model.contact.Contact;
+import seedu.address.model.tour.Tour;
 
 /**
  * API of the Logic component
@@ -30,8 +31,11 @@ public interface Logic {
      */
     ReadOnlyAddressBook getAddressBook();
 
-    /** Returns an unmodifiable view of the filtered list of persons */
-    ObservableList<Person> getFilteredPersonList();
+    /** Returns an unmodifiable view of the filtered list of contacts */
+    ObservableList<Contact> getFilteredContactList();
+
+    /** Returns an unmodifiable view of the filtered list of tours */
+    ObservableList<Tour> getFilteredTourList();
 
     /**
      * Returns the user prefs' address book file path.
@@ -47,4 +51,14 @@ public interface Logic {
      * Set the user prefs' GUI settings.
      */
     void setGuiSettings(GuiSettings guiSettings);
+
+    /**
+     * Returns the startup message to display on launch, or null if none.
+     */
+    String getStartupMessage();
+
+    /**
+     * Sets the startup message to display on launch.
+     */
+    void setStartupMessage(String message);
 }

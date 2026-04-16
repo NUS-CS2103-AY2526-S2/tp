@@ -5,14 +5,16 @@ import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
-import seedu.address.model.person.Person;
+import seedu.address.model.contact.Contact;
+import seedu.address.model.tour.Tour;
 
 /**
  * The API of the Model component.
  */
 public interface Model {
     /** {@code Predicate} that always evaluate to true */
-    Predicate<Person> PREDICATE_SHOW_ALL_PERSONS = unused -> true;
+    Predicate<Contact> PREDICATE_SHOW_ALL_CONTACTS = unused -> true;
+    Predicate<Tour> PREDICATE_SHOW_ALL_TOURS = unused -> true;
 
     /**
      * Replaces user prefs data with the data in {@code userPrefs}.
@@ -53,35 +55,107 @@ public interface Model {
     ReadOnlyAddressBook getAddressBook();
 
     /**
-     * Returns true if a person with the same identity as {@code person} exists in the address book.
+     * Saves the address book to history.
      */
-    boolean hasPerson(Person person);
+    void commitAddressBook();
 
     /**
-     * Deletes the given person.
-     * The person must exist in the address book.
+     * Restores the previous address book from history.
      */
-    void deletePerson(Person target);
+    void undoAddressBook();
 
     /**
-     * Adds the given person.
-     * {@code person} must not already exist in the address book.
+     * Returns true if there is an address book to undo.
      */
-    void addPerson(Person person);
+    boolean canUndoAddressBook();
 
     /**
-     * Replaces the given person {@code target} with {@code editedPerson}.
+     * Restores a previously undone address book from history.
+     */
+    void redoAddressBook();
+
+    /**
+    * Returns true if there is an address book to redo.
+    */
+    boolean canRedoAddressBook();
+
+    /**
+     * Returns true if a contact with the same identity as {@code contact} exists in the address book.
+     */
+    boolean hasContact(Contact contact);
+
+    /**
+     * Deletes the given contact.
+     * The contact must exist in the address book.
+     */
+    void deleteContact(Contact target);
+
+    /**
+     * Adds the given contact.
+     * {@code contact} must not already exist in the address book.
+     */
+    void addContact(Contact contact);
+
+    /**
+     * Replaces the given contact {@code target} with {@code editedContact}.
      * {@code target} must exist in the address book.
-     * The person identity of {@code editedPerson} must not be the same as another existing person in the address book.
+     * The contact identity of {@code editedContact} must not be the same as another
+     * existing contact in the address book.
      */
-    void setPerson(Person target, Person editedPerson);
-
-    /** Returns an unmodifiable view of the filtered person list */
-    ObservableList<Person> getFilteredPersonList();
+    void setContact(Contact target, Contact editedContact);
 
     /**
-     * Updates the filter of the filtered person list to filter by the given {@code predicate}.
+     * Returns true if a tour with the same identity as {@code tour} exists in the address book.
+     */
+    boolean hasTour(Tour tour);
+
+    /**
+     * Deletes the given tour.
+     * The tour must exist in the address book.
+     */
+    void deleteTour(Tour target);
+
+    /**
+     * Adds the given tour.
+     * {@code tour} must not already exist in the address book.
+     */
+    void addTour(Tour tour);
+
+    /**
+     * Assigns the given tour to the given contact.
+     * {@code contact} and {@code tour} must exist in the address book.
+     */
+    void assignTour(Contact contact, Tour tour);
+
+    /**
+     * Unassigns the given tour from the given contact.
+     * {@code contact} and {@code tour} must exist in the address book.
+     */
+    void unassignTour(Contact contact, Tour tour);
+
+    /**
+     * Replaces the given tour {@code target} with {@code editedTour}.
+     * {@code target} must exist in the address book.
+     * The tour identity of {@code editedTour} must not be the same as another
+     * existing tour in the address book.
+     */
+    void setTour(Tour target, Tour editedContact);
+
+    /** Returns an unmodifiable view of the filtered contact list */
+    ObservableList<Contact> getFilteredContactList();
+
+    /**
+     * Updates the filter of the filtered contact list to filter by the given {@code predicate}.
      * @throws NullPointerException if {@code predicate} is null.
      */
-    void updateFilteredPersonList(Predicate<Person> predicate);
+    void updateFilteredContactList(Predicate<Contact> predicate);
+
+    /** Returns an unmodifiable view of the filtered tour list */
+    ObservableList<Tour> getFilteredTourList();
+
+    /**
+     * Updates the filter of the filtered tour list to filter by the given {@code predicate}.
+     * @throws NullPointerException if {@code predicate} is null.
+     */
+    void updateFilteredTourList(Predicate<Tour> predicate);
 }

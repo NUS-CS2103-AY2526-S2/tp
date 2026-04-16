@@ -2,7 +2,6 @@ package seedu.address.storage;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
@@ -11,7 +10,8 @@ import com.fasterxml.jackson.annotation.JsonRootName;
 import seedu.address.commons.exceptions.IllegalValueException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.ReadOnlyAddressBook;
-import seedu.address.model.person.Person;
+import seedu.address.model.contact.Contact;
+import seedu.address.model.tour.Tour;
 
 /**
  * An Immutable AddressBook that is serializable to JSON format.
@@ -19,16 +19,21 @@ import seedu.address.model.person.Person;
 @JsonRootName(value = "addressbook")
 class JsonSerializableAddressBook {
 
-    public static final String MESSAGE_DUPLICATE_PERSON = "Persons list contains duplicate person(s).";
+    public static final String MESSAGE_DUPLICATE_CONTACT = "Contacts list contains duplicate contact(s).";
+    public static final String MESSAGE_DUPLICATE_TOUR = "Tours list contains duplicate tour(s).";
+    public static final String MESSAGE_TOUR_NOT_FOUND = "Contact references a tour that does not exist: %s";
 
-    private final List<JsonAdaptedPerson> persons = new ArrayList<>();
+    private final List<JsonAdaptedContact> contacts = new ArrayList<>();
+    private final List<JsonAdaptedTour> tours = new ArrayList<>();
 
     /**
-     * Constructs a {@code JsonSerializableAddressBook} with the given persons.
+     * Constructs a {@code JsonSerializableAddressBook} with the given contacts and tours.
      */
     @JsonCreator
-    public JsonSerializableAddressBook(@JsonProperty("persons") List<JsonAdaptedPerson> persons) {
-        this.persons.addAll(persons);
+    public JsonSerializableAddressBook(@JsonProperty("contacts") List<JsonAdaptedContact> contacts,
+                                       @JsonProperty("tours") List<JsonAdaptedTour> tours) {
+        this.contacts.addAll(contacts);
+        this.tours.addAll(tours);
     }
 
     /**
@@ -37,7 +42,8 @@ class JsonSerializableAddressBook {
      * @param source future changes to this will not affect the created {@code JsonSerializableAddressBook}.
      */
     public JsonSerializableAddressBook(ReadOnlyAddressBook source) {
-        persons.addAll(source.getPersonList().stream().map(JsonAdaptedPerson::new).collect(Collectors.toList()));
+        contacts.addAll(source.getContactList().stream().map(JsonAdaptedContact::new).toList());
+        tours.addAll(source.getTourList().stream().map(JsonAdaptedTour::new).toList());
     }
 
     /**
@@ -47,12 +53,26 @@ class JsonSerializableAddressBook {
      */
     public AddressBook toModelType() throws IllegalValueException {
         AddressBook addressBook = new AddressBook();
-        for (JsonAdaptedPerson jsonAdaptedPerson : persons) {
-            Person person = jsonAdaptedPerson.toModelType();
-            if (addressBook.hasPerson(person)) {
-                throw new IllegalValueException(MESSAGE_DUPLICATE_PERSON);
+        for (JsonAdaptedContact jsonAdaptedContact : contacts) {
+            Contact contact = jsonAdaptedContact.toModelType();
+            if (addressBook.hasContact(contact)) {
+                throw new IllegalValueException(MESSAGE_DUPLICATE_CONTACT);
             }
-            addressBook.addPerson(person);
+            addressBook.addContact(contact);
+        }
+        for (JsonAdaptedTour jsonAdaptedTour : tours) {
+            Tour tour = jsonAdaptedTour.toModelType();
+            if (addressBook.hasTour(tour)) {
+                throw new IllegalValueException(MESSAGE_DUPLICATE_TOUR);
+            }
+            addressBook.addTour(tour);
+        }
+        for (Contact contact : addressBook.getContactList()) {
+            for (Tour tour : contact.getTours()) {
+                if (!addressBook.hasTour(tour)) {
+                    throw new IllegalValueException(String.format(MESSAGE_TOUR_NOT_FOUND, tour.tourName));
+                }
+            }
         }
         return addressBook;
     }

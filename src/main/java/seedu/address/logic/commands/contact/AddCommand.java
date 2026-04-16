@@ -1,0 +1,118 @@
+package seedu.address.logic.commands.contact;
+
+import static java.util.Objects.requireNonNull;
+import static seedu.address.commons.util.StringUtil.containsAlphabet;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_ADDRESS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_CLOSING_HOUR;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_EMAIL;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_HALAL_STATUS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_NAME;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_OPENING_HOUR;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_PHONE;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_STARS;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TAG;
+import static seedu.address.logic.parser.CliSyntax.PREFIX_TYPE;
+
+import java.util.logging.Logger;
+
+import seedu.address.commons.core.LogsCenter;
+import seedu.address.commons.util.ToStringBuilder;
+import seedu.address.logic.Messages;
+import seedu.address.logic.commands.Command;
+import seedu.address.logic.commands.CommandResult;
+import seedu.address.logic.commands.exceptions.CommandException;
+import seedu.address.model.Model;
+import seedu.address.model.contact.Contact;
+
+/**
+ * Adds a contact to the address book.
+ */
+public class AddCommand extends Command {
+
+    public static final String COMMAND_WORD = "add";
+
+    public static final String MESSAGE_USAGE = COMMAND_WORD + ": Adds a contact to the address book. \n"
+            + "Parameters: "
+            + PREFIX_TYPE + "TYPE "
+            + PREFIX_NAME + "NAME "
+            + PREFIX_PHONE + "PHONE "
+            + PREFIX_EMAIL + "EMAIL "
+            + PREFIX_ADDRESS + "ADDRESS \n"
+            + "[" + PREFIX_HALAL_STATUS + "HALAL STATUS (for FnB contacts)]... "
+            + "[" + PREFIX_OPENING_HOUR + "OPENING HOUR (for Attraction contacts)] \n"
+            + "[" + PREFIX_CLOSING_HOUR + "CLOSING HOUR (for Attraction contacts)] "
+            + "[" + PREFIX_STARS + "STARS (for Accommodations)] "
+            + "[" + PREFIX_TAG + "TAG]... \n"
+            + "Example: " + COMMAND_WORD + " "
+            + PREFIX_TYPE + "person "
+            + PREFIX_NAME + "John Doe "
+            + PREFIX_PHONE + "98765432 "
+            + PREFIX_EMAIL + "johnd@example.com "
+            + PREFIX_ADDRESS + "311, Clementi Ave 2, #02-25 "
+            + PREFIX_TAG + "friends "
+            + PREFIX_TAG + "owesMoney";
+
+    public static final String MESSAGE_SUCCESS = "New contact added: %1$s";
+    public static final String MESSAGE_DUPLICATE_CONTACT = "This contact already exists in the address book";
+    public static final String MESSAGE_NO_ALPHABET_NAME_WARNING = "WARNING:"
+            + " The contact name does not contain any alphabets.\n";
+
+    private static final Logger logger = LogsCenter.getLogger(AddCommand.class);
+
+    private final Contact contactToAdd;
+
+    /**
+     * Creates an AddCommand to add the specified {@code Contact}
+     */
+    public AddCommand(Contact contact) {
+        requireNonNull(contact);
+        contactToAdd = contact;
+    }
+
+    @Override
+    public CommandResult execute(Model model) throws CommandException {
+        requireNonNull(model);
+
+        if (model.hasContact(contactToAdd)) {
+            logger.info("Contact already exists");
+            throw new CommandException(MESSAGE_DUPLICATE_CONTACT);
+        }
+
+        model.addContact(contactToAdd);
+        model.commitAddressBook();
+
+        assert model.hasContact(contactToAdd) : "Contact should have been added";
+        logger.fine(String.format("Added contact: %s", contactToAdd));
+
+        String prefix = "";
+        if (!containsAlphabet(contactToAdd.getName().fullName)) {
+            prefix += MESSAGE_NO_ALPHABET_NAME_WARNING;
+        }
+        String overlapWarning = Messages.getFieldOverlapWarning(model, contactToAdd, null);
+        return new CommandResult(prefix
+                + String.format(MESSAGE_SUCCESS, Messages.format(contactToAdd))
+                + overlapWarning);
+    }
+
+    @Override
+    public boolean equals(Object other) {
+        if (other == this) {
+            return true;
+        }
+
+        // instanceof handles nulls
+        if (!(other instanceof AddCommand)) {
+            return false;
+        }
+
+        AddCommand otherAddCommand = (AddCommand) other;
+        return contactToAdd.equals(otherAddCommand.contactToAdd);
+    }
+
+    @Override
+    public String toString() {
+        return new ToStringBuilder(this)
+                .add("toAdd", contactToAdd)
+                .toString();
+    }
+}
