@@ -15,6 +15,7 @@ public class CommandBox extends UiPart<Region> {
 
     public static final String ERROR_STYLE_CLASS = "error";
     private static final String FXML = "CommandBox.fxml";
+    private static final int CLEAR_IF_FEWER_THAN_LETTERS = 7;
 
     private final CommandExecutor commandExecutor;
 
@@ -50,12 +51,53 @@ public class CommandBox extends UiPart<Region> {
     }
 
     /**
+     * Inserts custom text into the command box at the cursor location.
+     * @param command The text to be inserted.
+     */
+    public void insertCommand(String command) {
+        String updated = getUpdatedCommandText(commandTextField.getText(), command);
+        commandTextField.setText(updated);
+
+        commandTextField.requestFocus();
+        commandTextField.positionCaret(commandTextField.getText().length());
+    }
+    /**
+     * Counts the number of words in the text
+     * @param text The text to be inserted.
+     */
+    private static int countWords(String text) {
+        String trimmed = text.trim();
+        return trimmed.isEmpty() ? 0 : trimmed.split("\\s+").length;
+    }
+    /**
+     * Returns the updated command box text after inserting {@code toInsert}.
+     * <p>
+     * If the current text has fewer than {@code CLEAR_IF_FEWER_THAN_LETTERS} words,
+     * the text is replaced; otherwise, the new text is appended.
+     */
+    static String getUpdatedCommandText(String existing, String command) {
+        String current = existing == null ? "" : existing;
+        int words = countWords(current);
+
+        if (words < CLEAR_IF_FEWER_THAN_LETTERS) {
+            return command;
+        }
+        return current + command;
+    }
+    /**
+     * Runs command immediately.
+     * @param command The text to be run.
+     */
+    public void runCommand(String command) {
+        commandTextField.setText(command);
+        handleCommandEntered();
+    }
+    /**
      * Sets the command box style to use the default style.
      */
     private void setStyleToDefault() {
         commandTextField.getStyleClass().remove(ERROR_STYLE_CLASS);
     }
-
     /**
      * Sets the command box style to indicate a failed command.
      */
@@ -68,7 +110,6 @@ public class CommandBox extends UiPart<Region> {
 
         styleClass.add(ERROR_STYLE_CLASS);
     }
-
     /**
      * Represents a function that can execute commands.
      */
@@ -81,5 +122,4 @@ public class CommandBox extends UiPart<Region> {
          */
         CommandResult execute(String commandText) throws CommandException, ParseException;
     }
-
 }

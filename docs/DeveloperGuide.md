@@ -1,382 +1,584 @@
 ---
-layout: page
-title: Developer Guide
+layout: default.md
+title: "Developer Guide"
+pageNav: 3
 ---
-* Table of Contents
-{:toc}
+
+# MALAdress Developer Guide
+
+<page-nav-print />
 
 --------------------------------------------------------------------------------------------------------------------
 
-## **Acknowledgements**
+## Acknowledgements
 
-* {list here sources of all reused/adapted ideas, code, documentation, and third-party libraries -- include links to the original source as well}
+This project is based on AddressBook-Level3 by the SE-EDU initiative: https://se-education.org
+
+MALAdress continues to use the following key technologies adapted from AB3:
+- Java 17
+- JavaFX
+- Jackson
+- MarkBind
 
 --------------------------------------------------------------------------------------------------------------------
 
-## **Setting up, getting started**
+## Setting up and getting started
 
-Refer to the guide [_Setting up and getting started_](SettingUp.md).
+1. Ensure Java 17 is installed on your machine.
+2. Clone the repository to your local machine.
+3. Open the project in IntelliJ IDEA.
+4. Allow Gradle to import the project and download dependencies.
+5. Run `seedu.address.Main` or use `./gradlew run` to launch the application.
+6. Run `./gradlew check` to verify that the project compiles, tests pass, and code style checks succeed.
+
+For more detailed environment setup instructions, refer to `SettingUp.md`.
 
 --------------------------------------------------------------------------------------------------------------------
 
-## **Design**
-
-<div markdown="span" class="alert alert-primary">
-
-:bulb: **Tip:** The `.puml` files used to create diagrams are in this document `docs/diagrams` folder. Refer to the [_PlantUML Tutorial_ at se-edu/guides](https://se-education.org/guides/tutorials/plantUml.html) to learn how to create and edit diagrams.
-</div>
+## Design
 
 ### Architecture
 
-<img src="images/ArchitectureDiagram.png" width="280" />
+<puml src="diagrams/ArchitectureDiagram.puml" width="280" />
 
-The ***Architecture Diagram*** given above explains the high-level design of the App.
+The Architecture Diagram above illustrates the high-level design of MALAdress.
 
-Given below is a quick overview of main components and how they interact with each other.
+MALAdress follows a modular layered architecture adapted from AB3.  
+This separation of concerns improves maintainability, testability, and extensibility.
 
 **Main components of the architecture**
 
-**`Main`** (consisting of classes [`Main`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/Main.java) and [`MainApp`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/MainApp.java)) is in charge of the app launch and shut down.
-* At app launch, it initializes the other components in the correct sequence, and connects them up with each other.
-* At shut down, it shuts down the other components and invokes cleanup methods where necessary.
+**`Main`** (classes `Main` and `MainApp`) is responsible for app launch and shutdown.
+- At app launch, it initializes the other components in the correct sequence and connects them.
+- At shutdown, it shuts down components and invokes cleanup where necessary.
 
-The bulk of the app's work is done by the following four components:
+The bulk of the app’s work is done by the following four components:
+- **UI**: the GUI of the app
+- **Logic**: command parsing and execution
+- **Model**: in-memory data
+- **Storage**: reading and writing data to disk
 
-* [**`UI`**](#ui-component): The UI of the App.
-* [**`Logic`**](#logic-component): The command executor.
-* [**`Model`**](#model-component): Holds the data of the App in memory.
-* [**`Storage`**](#storage-component): Reads data from, and writes data to, the hard disk.
+**How the architecture components interact**
 
-[**`Commons`**](#common-classes) represents a collection of classes used by multiple other components.
+The sequence diagram below shows how the components interact when the user enters `delete 1`.
 
-**How the architecture components interact with each other**
+<puml src="diagrams/ArchitectureSequenceDiagram.puml" width="574" />
 
-The *Sequence Diagram* below shows how the components interact with each other for the scenario where the user issues the command `delete 1`.
+Each component:
+- defines its API in an interface with the same name
+- implements its functionality using a `{ComponentName}Manager` class
 
-<img src="images/ArchitectureSequenceDiagram.png" width="574" />
+<puml src="diagrams/ComponentManagers.puml" width="300" />
 
-Each of the four main components (also shown in the diagram above),
-
-* defines its *API* in an `interface` with the same name as the Component.
-* implements its functionality using a concrete `{Component Name}Manager` class (which follows the corresponding API `interface` mentioned in the previous point.
-
-For example, the `Logic` component defines its API in the `Logic.java` interface and implements its functionality using the `LogicManager.java` class which follows the `Logic` interface. Other components interact with a given component through its interface rather than the concrete class (reason: to prevent outside component's being coupled to the implementation of a component), as illustrated in the (partial) class diagram below.
-
-<img src="images/ComponentManagers.png" width="300" />
-
-The sections below give more details of each component.
+The sections below describe each component in more detail.
 
 ### UI component
 
-The **API** of this component is specified in [`Ui.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/Ui.java)
+The UI consists of a `MainWindow` made up of components such as `CommandBox`, `ResultDisplay`, and `PersonListPanel`.  
+All UI parts inherit from the abstract `UiPart` class.
 
-![Structure of the UI Component](images/UiClassDiagram.png)
-
-The UI consists of a `MainWindow` that is made up of parts e.g.`CommandBox`, `ResultDisplay`, `PersonListPanel`, `StatusBarFooter` etc. All these, including the `MainWindow`, inherit from the abstract `UiPart` class which captures the commonalities between classes that represent parts of the visible GUI.
-
-The `UI` component uses the JavaFx UI framework. The layout of these UI parts are defined in matching `.fxml` files that are in the `src/main/resources/view` folder. For example, the layout of the [`MainWindow`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/ui/MainWindow.java) is specified in [`MainWindow.fxml`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/resources/view/MainWindow.fxml)
-
-The `UI` component,
-
-* executes user commands using the `Logic` component.
-* listens for changes to `Model` data so that the UI can be updated with the modified data.
-* keeps a reference to the `Logic` component, because the `UI` relies on the `Logic` to execute commands.
-* depends on some classes in the `Model` component, as it displays `Person` object residing in the `Model`.
+The UI component:
+- passes user commands to the Logic component
+- listens for changes in the filtered person list so the display updates automatically
+- displays `Person` objects from the Model
 
 ### Logic component
 
-**API** : [`Logic.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/logic/Logic.java)
+The Logic component parses user input into commands and executes them.
 
-Here's a (partial) class diagram of the `Logic` component:
+<puml src="diagrams/LogicClassDiagram.puml" />
 
-<img src="images/LogicClassDiagram.png" width="550"/>
+The sequence diagram below illustrates interactions within Logic for the command `delete 1`.
 
-The sequence diagram below illustrates the interactions within the `Logic` component, taking `execute("delete 1")` API call as an example.
+<puml src="diagrams/DeleteSequenceDiagram.puml" alt="Interactions inside Logic for delete 1" />
 
-![Interactions Inside the Logic Component for the `delete 1` Command](images/DeleteSequenceDiagram.png)
+How the Logic component works:
+1. The UI passes a command string to `LogicManager`.
+2. `LogicManager` passes the string to `AddressBookParser`.
+3. `AddressBookParser` selects the correct parser and creates a `Command`.
+4. `LogicManager` executes the `Command`.
+5. The result is returned as a `CommandResult` to the UI.
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `DeleteCommandParser` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline continues till the end of diagram.
-</div>
+Parser-related classes are shown below:
 
-How the `Logic` component works:
-
-1. When `Logic` is called upon to execute a command, it is passed to an `AddressBookParser` object which in turn creates a parser that matches the command (e.g., `DeleteCommandParser`) and uses it to parse the command.
-1. This results in a `Command` object (more precisely, an object of one of its subclasses e.g., `DeleteCommand`) which is executed by the `LogicManager`.
-1. The command can communicate with the `Model` when it is executed (e.g. to delete a person).<br>
-   Note that although this is shown as a single step in the diagram above (for simplicity), in the code it can take several interactions (between the command object and the `Model`) to achieve.
-1. The result of the command execution is encapsulated as a `CommandResult` object which is returned back from `Logic`.
-
-Here are the other classes in `Logic` (omitted from the class diagram above) that are used for parsing a user command:
-
-<img src="images/ParserClasses.png" width="600"/>
-
-How the parsing works:
-* When called upon to parse a user command, the `AddressBookParser` class creates an `XYZCommandParser` (`XYZ` is a placeholder for the specific command name e.g., `AddCommandParser`) which uses the other classes shown above to parse the user command and create a `XYZCommand` object (e.g., `AddCommand`) which the `AddressBookParser` returns back as a `Command` object.
-* All `XYZCommandParser` classes (e.g., `AddCommandParser`, `DeleteCommandParser`, ...) inherit from the `Parser` interface so that they can be treated similarly where possible e.g, during testing.
+<puml src="diagrams/ParserClasses.puml" width="600" />
 
 ### Model component
-**API** : [`Model.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/model/Model.java)
 
-<img src="images/ModelClassDiagram.png" width="450" />
+The Model component:
+- stores all contacts as `Person` objects
+- stores a filtered list of contacts for UI display
+- stores user preferences
+- exposes operations such as add, delete, edit, tag, favourite, undo, and redo through the `Model` interface
 
+<puml src="diagrams/ModelClassDiagram.puml" width="450" />
 
-The `Model` component,
-
-* stores the address book data i.e., all `Person` objects (which are contained in a `UniquePersonList` object).
-* stores the currently 'selected' `Person` objects (e.g., results of a search query) as a separate _filtered_ list which is exposed to outsiders as an unmodifiable `ObservableList<Person>` that can be 'observed' e.g. the UI can be bound to this list so that the UI automatically updates when the data in the list change.
-* stores a `UserPref` object that represents the user’s preferences. This is exposed to the outside as a `ReadOnlyUserPref` objects.
-* does not depend on any of the other three components (as the `Model` represents data entities of the domain, they should make sense on their own without depending on other components)
-
-<div markdown="span" class="alert alert-info">:information_source: **Note:** An alternative (arguably, a more OOP) model is given below. It has a `Tag` list in the `AddressBook`, which `Person` references. This allows `AddressBook` to only require one `Tag` object per unique tag, instead of each `Person` needing their own `Tag` objects.<br>
-
-<img src="images/BetterModelClassDiagram.png" width="450" />
-
-</div>
-
+**Note:** If the model diagram does not render, the corresponding `ModelClassDiagram.puml` file must be corrected.
 
 ### Storage component
 
-**API** : [`Storage.java`](https://github.com/se-edu/addressbook-level3/tree/master/src/main/java/seedu/address/storage/Storage.java)
+The Storage component:
+- saves and loads address book data and user preferences in JSON format
+- converts JSON-friendly representations into Model objects and vice versa
+- depends on Model classes because it stores Model data
 
-<img src="images/StorageClassDiagram.png" width="550" />
-
-The `Storage` component,
-* can save both address book data and user preference data in JSON format, and read them back into corresponding objects.
-* inherits from both `AddressBookStorage` and `UserPrefStorage`, which means it can be treated as either one (if only the functionality of only one is needed).
-* depends on some classes in the `Model` component (because the `Storage` component's job is to save/retrieve objects that belong to the `Model`)
+<puml src="diagrams/StorageClassDiagram.puml" width="550" />
 
 ### Common classes
 
-Classes used by multiple components are in the `seedu.address.commons` package.
+Common utility classes used by multiple components are located in `seedu.address.commons`.
 
 --------------------------------------------------------------------------------------------------------------------
 
-## **Implementation**
+## Implementation
 
-This section describes some noteworthy details on how certain features are implemented.
+This section describes notable implementation details of MALAdress features.
 
-### \[Proposed\] Undo/redo feature
+### Add and adds features
 
-#### Proposed Implementation
+MALAdress supports two add-related commands:
 
-The proposed undo/redo mechanism is facilitated by `VersionedAddressBook`. It extends `AddressBook` with an undo/redo history, stored internally as an `addressBookStateList` and `currentStatePointer`. Additionally, it implements the following operations:
+- `add` adds a general operational contact
+- `adds` adds a supplier contact with opening hours
 
-* `VersionedAddressBook#commit()` — Saves the current address book state in its history.
-* `VersionedAddressBook#undo()` — Restores the previous address book state from its history.
-* `VersionedAddressBook#redo()` — Restores a previously undone address book state from its history.
+The `add` command is kept because hawker stall operations may involve useful contacts that are not suppliers, such as delivery runners, stall assistants, cleaners, maintenance contacts, or landlord-related contacts. These contacts still need to be stored, but they should not appear in supplier-specific views such as `open`.
 
-These operations are exposed in the `Model` interface as `Model#commitAddressBook()`, `Model#undoAddressBook()` and `Model#redoAddressBook()` respectively.
+The `adds` command is specifically for supplier contacts and supports opening hours so that the `open` command can filter suppliers who are currently available.
 
-Given below is an example usage scenario and how the undo/redo mechanism behaves at each step.
+Names should not be blank or more than 49 Characters, and it can only contain alphanumeric characters, spaces, and the following special characters: `@`, `/`, `&`, `.`, `-`, `(`, `)`, `'`, `,`, `;`, `[`, `]`, `~`, `!`, `^`, `_`, `*`, `#`, `$`, `+`, `|`, `{`, `}`, `<`, `>`, `?`, `\`, `:`, `=`
 
-Step 1. The user launches the application for the first time. The `VersionedAddressBook` will be initialized with the initial address book state, and the `currentStatePointer` pointing to that single address book state.
+Note: Although adding `/` is allowed in names, putting prefixes between spaces like ` p/ ` can result in multiple value error
 
-![UndoRedoState0](images/UndoRedoState0.png)
+### Tag feature
 
-Step 2. The user executes `delete 5` command to delete the 5th person in the address book. The `delete` command calls `Model#commitAddressBook()`, causing the modified state of the address book after the `delete 5` command executes to be saved in the `addressBookStateList`, and the `currentStatePointer` is shifted to the newly inserted address book state.
+The `tag` command modifies the tags of a contact identified by index.
 
-![UndoRedoState1](images/UndoRedoState1.png)
+MALAdress supports three tag actions:
+- `at/` adds tag(s)
+- `dt/` deletes tag(s)
+- `ct/` clears all tags
 
-Step 3. The user executes `add n/David …​` to add a new person. The `add` command also calls `Model#commitAddressBook()`, causing another modified address book state to be saved into the `addressBookStateList`.
+High-level behaviour:
+1. The parser extracts the target index and tag action prefixes.
+2. The command retrieves the target contact from the filtered list.
+3. The command computes the updated tag set:
+    - `at/` adds new tags to the existing set
+    - `dt/` removes specified tags from the existing set
+    - `ct/` clears all tags
+4. A new `Person` or `Supplier` object is created with identical fields except for the updated tags.
+5. The model updates the contact via `Model#setPerson(...)`.
+6. The filtered list refreshes and the UI updates.
+7. Each Tag has a letter limit of 20
+8. 'ct/' cannot be used on Supplier at all
+9. 'dt/' cannot be used on Supplier with one tag remaining
+10. Each Supplier needs to have a Tag
 
-![UndoRedoState2](images/UndoRedoState2.png)
+Design notes:
+- Tag modification is intentionally separated from `edit`.
+- This keeps `edit` focused on core contact details while keeping tag operations explicit.
+- `ct/` cannot be combined with `at/` or `dt/`.
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If a command fails its execution, it will not call `Model#commitAddressBook()`, so the address book state will not be saved into the `addressBookStateList`.
+### Open suppliers feature
 
-</div>
+The `open` command filters the displayed contact list to show suppliers that are currently open.
 
-Step 4. The user now decides that adding the person was a mistake, and decides to undo that action by executing the `undo` command. The `undo` command will call `Model#undoAddressBook()`, which will shift the `currentStatePointer` once to the left, pointing it to the previous address book state, and restores the address book to that state.
+High-level behaviour:
+1. `OpenCommand` applies `Model.PREDICATE_SHOW_ALL_OPEN`.
+2. The predicate checks `person.isOpen()`.
+3. The UI updates because the filtered list predicate changes.
 
-![UndoRedoState3](images/UndoRedoState3.png)
+Design notes:
+- `open` does not mutate stored data.
+- It only changes the current filtered view.
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index 0, pointing to the initial AddressBook state, then there are no previous AddressBook states to restore. The `undo` command uses `Model#canUndoAddressBook()` to check if this is the case. If so, it will return an error to the user rather
-than attempting to perform the undo.
+### Remarks feature
 
-</div>
+The `remarks` command replaces the remarks of a contact identified by index.
 
-The following sequence diagram shows how an undo operation goes through the `Logic` component:
+High-level behaviour:
+1. The parser extracts the target index and `r/...` value.
+2. A new `Person` or `Supplier` object is created with identical fields except for remarks.
+3. The model updates the contact.
+4. The UI refreshes.
 
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Logic.png)
+### Favourite and unfavourite features
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** The lifeline for `UndoCommand` should end at the destroy marker (X) but due to a limitation of PlantUML, the lifeline reaches the end of diagram.
+MALAdress supports two separate commands for favourite status:
+- `fav` marks a contact as favourite
+- `unfav` removes the favourite status from a contact
 
-</div>
+#### Favourite feature
 
-Similarly, how an undo operation goes through the `Model` component is shown below:
+The `fav` command marks a contact identified by index as favourite.
 
-![UndoSequenceDiagram](images/UndoSequenceDiagram-Model.png)
+High-level behaviour:
+1. The command retrieves the target contact by index.
+2. The command creates a new contact object with favourite status set to true.
+3. The model updates the contact.
+4. The UI refreshes.
 
-The `redo` command does the opposite — it calls `Model#redoAddressBook()`, which shifts the `currentStatePointer` once to the right, pointing to the previously undone state, and restores the address book to that state.
+Design note:
+- `fav` is a one-way command that marks a contact as favourite.
+- It does not toggle the state.
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** If the `currentStatePointer` is at index `addressBookStateList.size() - 1`, pointing to the latest address book state, then there are no undone AddressBook states to restore. The `redo` command uses `Model#canRedoAddressBook()` to check if this is the case. If so, it will return an error to the user rather than attempting to perform the redo.
+#### Unfavourite feature
 
-</div>
+The `unfav` command removes the favourite status of a contact identified by index.
 
-Step 5. The user then decides to execute the command `list`. Commands that do not modify the address book, such as `list`, will usually not call `Model#commitAddressBook()`, `Model#undoAddressBook()` or `Model#redoAddressBook()`. Thus, the `addressBookStateList` remains unchanged.
+High-level behaviour:
+1. The command retrieves the target contact by index.
+2. The command creates a new contact object with favourite status set to false.
+3. The model updates the contact.
+4. The UI refreshes.
 
-![UndoRedoState4](images/UndoRedoState4.png)
+Design note:
+- `unfav` is a separate one-way command that removes favourite status.
 
-Step 6. The user executes `clear`, which calls `Model#commitAddressBook()`. Since the `currentStatePointer` is not pointing at the end of the `addressBookStateList`, all address book states after the `currentStatePointer` will be purged. Reason: It no longer makes sense to redo the `add n/David …​` command. This is the behavior that most modern desktop applications follow.
+### Undo/redo feature
 
-![UndoRedoState5](images/UndoRedoState5.png)
+MALAdress supports undo/redo for data-changing commands within the current app session.
 
-The following activity diagram summarizes what happens when a user executes a new command:
+High-level behaviour:
+- When a data-changing command executes successfully, the previous in-memory state is saved into undo history.
+- When `undo` is executed, the current state is replaced with the most recent saved state.
+- When `redo` is executed, the most recently undone state is re-applied.
 
-<img src="images/CommitActivityDiagram.png" width="250" />
+Supported data-changing commands include:
+- `add`
+- `adds`
+- `edit`
+- `delete`
+- `clear`
+- `tag`
+- `remarks`
+- `fav`
+- `unfav`
 
-#### Design considerations:
-
-**Aspect: How undo & redo executes:**
-
-* **Alternative 1 (current choice):** Saves the entire address book.
-  * Pros: Easy to implement.
-  * Cons: May have performance issues in terms of memory usage.
-
-* **Alternative 2:** Individual command knows how to undo/redo by
-  itself.
-  * Pros: Will use less memory (e.g. for `delete`, just save the person being deleted).
-  * Cons: We must ensure that the implementation of each individual command are correct.
-
-_{more aspects and alternatives to be added}_
-
-### \[Proposed\] Data archiving
-
-_{Explain here how the data archiving feature will be implemented}_
-
+Design notes:
+- Undo/redo history is session-based only.
+- Undo/redo history is not persisted across app restarts.
+- If the user closes and reopens the application, previously undoable and redoable states are lost.
+- Only successful data-changing commands are stored in history.
+- View-only commands such as `list`, `find`, and `open` do not create undo/redo history entries.
 
 --------------------------------------------------------------------------------------------------------------------
 
-## **Documentation, logging, testing, configuration, dev-ops**
+## Documentation, logging, testing, configuration, dev-ops
 
-* [Documentation guide](Documentation.md)
-* [Testing guide](Testing.md)
-* [Logging guide](Logging.md)
-* [Configuration guide](Configuration.md)
-* [DevOps guide](DevOps.md)
+- Documentation guide: `Documentation.md`
+- Testing guide: `Testing.md`
+- Logging guide: `Logging.md`
+- Configuration guide: `Configuration.md`
+- DevOps guide: `DevOps.md`
 
 --------------------------------------------------------------------------------------------------------------------
 
-## **Appendix: Requirements**
+## Appendix: Requirements
 
 ### Product scope
 
-**Target user profile**:
+#### Target user profile
 
-* has a need to manage a significant number of contacts
-* prefer desktop apps over other types
-* can type fast
-* prefers typing to mouse interactions
-* is reasonably comfortable using CLI apps
+MALAdress is designed for hawker stall owners and stall assistants who need to manage supplier and operational contacts efficiently during daily operations.
 
-**Value proposition**: manage contacts faster than a typical mouse/GUI driven app
+These users typically:
+- prefer fast keyboard-based workflows
+- need quick access to supplier availability
+- coordinate with multiple suppliers during peak hours
+- need to record short operational notes about contacts
 
+#### Value proposition
+
+MALAdress helps users manage supplier contacts efficiently during daily operations by enabling quick keyboard-based access to contact details, checking supplier availability before contacting them, and reducing the risk of stock shortages through faster and more reliable contact management.
 
 ### User stories
 
 Priorities: High (must have) - `* * *`, Medium (nice to have) - `* *`, Low (unlikely to have) - `*`
 
-| Priority | As a …​                                    | I want to …​                     | So that I can…​                                                        |
-| -------- | ------------------------------------------ | ------------------------------ | ---------------------------------------------------------------------- |
-| `* * *`  | new user                                   | see usage instructions         | refer to instructions when I forget how to use the App                 |
-| `* * *`  | user                                       | add a new person               |                                                                        |
-| `* * *`  | user                                       | delete a person                | remove entries that I no longer need                                   |
-| `* * *`  | user                                       | find a person by name          | locate details of persons without having to go through the entire list |
-| `* *`    | user                                       | hide private contact details   | minimize chance of someone else seeing them by accident                |
-| `*`      | user with many persons in the address book | sort persons by name           | locate a person easily                                                 |
-
-*{More to be added}*
+| Priority | As a ... | I want to ... | So that I can ... |
+|----------|----------|---------------|-------------------|
+| `* * *` | hawker stall staff | add supplier contacts quickly | store contact details for daily operations |
+| `* * *` | hawker stall staff | add non-supplier operational contacts | keep useful business contacts in one place |
+| `* * *` | hawker stall staff | find contacts using keywords, not just names | locate the correct contact quickly during peak hours |
+| `* * *` | hawker stall staff | tag suppliers with ingredient categories | remember who supplies what |
+| `* * *` | hawker stall staff | check which suppliers are open now | contact only suppliers who are currently available |
+| `* * *` | hawker stall staff | edit contact information | keep stored details accurate |
+| `* * *` | hawker stall staff | delete outdated contacts | remove contacts that are no longer relevant |
+| `* *` | hawker stall staff | add remarks to contacts | store operational notes such as reliability or delivery preferences |
+| `* *` | hawker stall staff | favourite important contacts | identify key contacts quickly |
+| `* *` | hawker stall staff | undo my last change | recover from accidental mistakes |
+| `* *` | hawker stall staff | redo my last undone change | recover if I undo something by mistake |
+| `* *` | hawker stall staff | see time left before a supplier closes | decide quickly whether I should contact them now |
+| `*` | hawker stall staff | use UI helper buttons to autofill command formats | reduce typing and format mistakes |
+| `*` | hawker stall staff | track order history | refer to previous supplier interactions if needed |
 
 ### Use cases
 
-(For all use cases below, the **System** is the `AddressBook` and the **Actor** is the `user`, unless specified otherwise)
+For all use cases below, the system is `MALAdress`.
 
-**Use case: Delete a person**
+#### Use case: Add a supplier contact (`adds`)
 
-**MSS**
+**Actor:** hawker stall staff
 
-1.  User requests to list persons
-2.  AddressBook shows a list of persons
-3.  User requests to delete a specific person in the list
-4.  AddressBook deletes the person
+**Preconditions:** App is running and the command box is available.
 
-    Use case ends.
+**Guarantees:** A supplier contact is stored if the input is valid and not a duplicate.
+
+**Main Success Scenario**
+1. User enters the `adds` command with the required supplier fields.
+2. System validates the input.
+3. System stores the supplier contact.
+4. System displays a success message.
+5. System updates the contact list.
 
 **Extensions**
+- 2a. Opening hours format is invalid.
+    - 2a1. System shows an error message with an example of the correct format.
+- 2b. The contact duplicates an existing contact.
+    - 2b1. System rejects the command and shows a duplicate-contact error.
 
-* 2a. The list is empty.
+**Use case ends.**
 
-  Use case ends.
+#### Use case: Add a general operational contact (`add`)
 
-* 3a. The given index is invalid.
+**Actor:** hawker stall staff
 
-    * 3a1. AddressBook shows an error message.
+**Preconditions:** App is running and the command box is available.
 
-      Use case resumes at step 2.
+**Guarantees:** A non-supplier operational contact is stored if the input is valid and not a duplicate.
 
-*{More to be added}*
+**Main Success Scenario**
+1. User enters the `add` command with the required fields.
+2. System validates the input.
+3. System stores the contact.
+4. System displays a success message.
+5. System updates the contact list.
+
+**Extensions**
+- 2a. Required fields are missing or malformed.
+    - 2a1. System shows an invalid-format error.
+- 2b. The contact duplicates an existing contact.
+    - 2b1. System rejects the command and shows a duplicate-contact error.
+
+**Use case ends.**
+
+#### Use case: Modify tags of a contact (`tag`)
+
+**Actor:** hawker stall staff
+
+**Preconditions:** Target contact exists in the current displayed list.
+
+**Guarantees:** The selected contact’s tags are modified if the input is valid.
+
+**Main Success Scenario**
+1. User enters `tag INDEX` with one or more tag actions.
+2. System validates the index and tag inputs.
+3. System updates the contact’s tags according to the action:
+    - adds tags for `at/`
+    - deletes tags for `dt/`
+    - clears all tags for `ct/`
+4. System displays a success message.
+5. System updates the displayed list.
+
+**Extensions**
+- 2a. Index is invalid.
+    - 2a1. System shows an invalid-index error.
+- 2b. No tag action is provided.
+    - 2b1. System shows an invalid-format error.
+- 2c. `ct/` is used together with `at/` or `dt/`.
+    - 2c1. System shows an error indicating the combination is not allowed.
+- 2d. A tag specified with `dt/` does not exist on the contact.
+    - 2d1. System shows an error indicating that the tag cannot be deleted.
+
+**Use case ends.**
+
+#### Use case: List open suppliers (`open`)
+
+**Actor:** hawker stall staff
+
+**Preconditions:** Supplier contacts with valid opening hours exist.
+
+**Guarantees:** The displayed list is filtered to show currently open suppliers.
+
+**Main Success Scenario**
+1. User enters `open`.
+2. System filters the list to contacts whose `isOpen()` returns true.
+3. System updates the displayed contact list.
+
+**Extensions**
+- 2a. No suppliers are currently open.
+    - 2a1. System displays an empty filtered list.
+
+**Use case ends.**
+
+#### Use case: Mark a contact as favourite (`fav`)
+
+**Actor:** hawker stall staff
+
+**Preconditions:** Target contact exists in the current displayed list.
+
+**Guarantees:** The selected contact is marked as favourite.
+
+**Main Success Scenario**
+1. User enters `fav INDEX`.
+2. System validates the index.
+3. System marks the contact as favourite.
+4. System displays a success message.
+5. System updates the contact list.
+
+**Extensions**
+- 2a. Index is invalid.
+    - 2a1. System shows an invalid-index error.
+
+**Use case ends.**
+
+#### Use case: Remove favourite status from a contact (`unfav`)
+
+**Actor:** hawker stall staff
+
+**Preconditions:** Target contact exists in the current displayed list.
+
+**Guarantees:** The selected contact is no longer marked as favourite.
+
+**Main Success Scenario**
+1. User enters `unfav INDEX`.
+2. System validates the index.
+3. System removes the contact’s favourite status.
+4. System displays a success message.
+5. System updates the contact list.
+
+**Extensions**
+- 2a. Index is invalid.
+    - 2a1. System shows an invalid-index error.
+
+**Use case ends.**
+
+#### Use case: Undo a previous data-changing command (`undo`)
+
+**Actor:** hawker stall staff
+
+**Preconditions:** There is at least one undoable state in history.
+
+**Guarantees:** The most recent data-changing command is reverted.
+
+**Main Success Scenario**
+1. User enters `undo`.
+2. System restores the previous saved state.
+3. System displays a success message.
+4. System updates the contact list.
+
+**Extensions**
+- 2a. There is no undoable state.
+    - 2a1. System shows an error message indicating that there is nothing to undo.
+
+**Use case ends.**
 
 ### Non-Functional Requirements
 
-1.  Should work on any _mainstream OS_ as long as it has Java `17` or above installed.
-2.  Should be able to hold up to 1000 persons without a noticeable sluggishness in performance for typical usage.
-3.  A user with above average typing speed for regular English text (i.e. not code, not system admin commands) should be able to accomplish most of the tasks faster using commands than using the mouse.
-
-*{More to be added}*
+1. The app should work on Windows, macOS, and Linux systems with Java 17 installed.
+2. The app should be able to handle at least 1000 contacts without noticeable delay for common commands such as `add`, `adds`, `find`, `tag`, and `open`.
+3. Common tasks such as `adds`, `find`, `tag`, and `open` should be completable in a single command without requiring extra UI screens.
+4. On invalid input, the app must not modify stored data.
+5. For invalid user input, the app must display an error message that identifies at least one specific cause of failure
+   (e.g. invalid index, duplicate contact, missing required prefix, or invalid time format).  
+   If the error is caused by malformed command syntax, the message must also include the expected command format or an example.
+6. Stored data should persist correctly across app restarts as long as the JSON file is not manually corrupted.
+7. The app should remain usable in a terminal-and-window workflow without requiring mouse interaction for core tasks.
 
 ### Glossary
 
-* **Mainstream OS**: Windows, Linux, Unix, MacOS
-* **Private contact detail**: A contact detail that is not meant to be shared with others
+- **Mainstream OS**: Windows, Linux, Unix, macOS
+- **Hawker stall**: A small food business operating from a stall in a hawker centre or food court
+- **Supplier**: A contact that provides ingredients or services to the stall
+- **Tag**: A short label used to classify contacts
+- **Remarks**: A short note attached to a contact for operational information
+- **Opening hours**: Supplier availability window in the format `HHmm - HHmm`
+- **Open supplier**: A supplier whose opening hours include the current time
+- **Favourite**: A contact marked as important
+- **Undo/Redo**: Commands that revert or re-apply the most recent data-changing action
 
 --------------------------------------------------------------------------------------------------------------------
 
-## **Appendix: Instructions for manual testing**
+## Appendix: Instructions for manual testing
 
-Given below are instructions to test the app manually.
+<box type="info" seamless>
 
-<div markdown="span" class="alert alert-info">:information_source: **Note:** These instructions only provide a starting point for testers to work on;
-testers are expected to do more *exploratory* testing.
+These instructions provide a starting point for testers. Testers are expected to do more exploratory testing.
 
-</div>
+</box>
 
 ### Launch and shutdown
 
-1. Initial launch
+1. Download the jar file and copy it into an empty folder.
+2. Run `java -jar maladress.jar`.
+   Expected: The GUI appears with sample data if no data file exists yet.
 
-   1. Download the jar file and copy into an empty folder
+### Adding a supplier
 
-   1. Double-click the jar file Expected: Shows the GUI with a set of sample contacts. The window size may not be optimum.
+1. Test case:  
+   `adds n/Ah Seng p/91234567 e/a@b.com a/Yishun o/0900 - 1800 t/vegetable`  
+   Expected: Supplier appears in the list and a success message is shown.
 
-1. Saving window preferences
+2. Test case with invalid opening hours:
+   `adds n/Test p/91234567 e/t@t.com a/Yishun o/0900-1800 t/veg`  
+   Expected: Command fails with an error message showing the correct format example.
 
-   1. Resize the window to an optimum size. Move the window to a different location. Close the window.
+### Tagging a contact
 
-   1. Re-launch the app by double-clicking the jar file.<br>
-       Expected: The most recent window size and location is retained.
+1. Prerequisite: list contacts.
+2. Test case:
+   `tag 1 at/vegetable at/fruits`  
+   Expected: both tags are added to contact 1.
+3. Test case:  
+   `tag 1 dt/fruits`  
+   Expected: the `fruits` tag is removed from contact 1.
+4. Test case:
+   `tag 1 ct/`
+   Expected: all tags are removed from contact 1.
+5. Test case:
+   `tag 1 ct/ at/fish`
+   Expected: command fails because `ct/` cannot be combined with `at/`.
 
-1. _{ more test cases …​ }_
+### Open suppliers
 
-### Deleting a person
+1. Prerequisite: suppliers have valid opening hours.
+2. Test case:
+   `open`  
+   Expected: The list shows only suppliers that are open now.
 
-1. Deleting a person while all persons are being shown
+### Favourite
 
-   1. Prerequisites: List all persons using the `list` command. Multiple persons in the list.
+1. Prerequisite: list contacts.
+2. Test case: run `fav 1`
+   Expected: the first contact is marked as favourite.
 
-   1. Test case: `delete 1`<br>
-      Expected: First contact is deleted from the list. Details of the deleted contact shown in the status message. Timestamp in the status bar is updated.
+### Unfavourite
 
-   1. Test case: `delete 0`<br>
-      Expected: No person is deleted. Error details shown in the status message. Status bar remains the same.
+1. Prerequisite: at least one contact is already favourited.
+2. Test case: run `unfav 1`
+   Expected: the first contact is no longer marked as favourite.
 
-   1. Other incorrect delete commands to try: `delete`, `delete x`, `...` (where x is larger than the list size)<br>
-      Expected: Similar to previous.
+### Delete
 
-1. _{ more test cases …​ }_
+1. Prerequisite: list contacts.
+2. Test case:
+   `delete 1`
+   Expected: The first contact is removed and a success message is shown.
 
-### Saving data
+### Clear
+1. Test case:
+   `clear`
+   Expected: List becomes empty; success message shown.
 
-1. Dealing with missing/corrupted data files
+### Undo and Redo
+1. Prerequisite: at least one contact exists.
+2. Test case: run `delete 1` then `undo`
+   Expected: deleted contact reappears; success message shown.
+3. Test case: run `undo` then `redo`
+   Expected: deletion is re-applied; contact removed again.
+4. Test case: run `undo` with nothing to undo
+   Expected: error message shown; data unchanged.
 
-   1. _{explain how to simulate a missing/corrupted file, and the expected behavior}_
-
-1. _{ more test cases …​ }_
+## Appendix: Planned Enhancement
+1. Allow closing hours to be set beyond midnight
+2. Implement data backup and restoration options

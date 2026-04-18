@@ -1,200 +1,496 @@
----
-layout: page
-title: User Guide
+
 ---
 
-AddressBook Level 3 (AB3) is a **desktop app for managing contacts, optimized for use via a Command Line Interface** (CLI) while still having the benefits of a Graphical User Interface (GUI). If you can type fast, AB3 can get your contact management tasks done faster than traditional GUI apps.
+layout: default.md
+title: "User Guide"
+pageNav: 3
 
-* Table of Contents
-{:toc}
+---
 
---------------------------------------------------------------------------------------------------------------------
+# MALAdress User Guide
 
-## Quick start
+<!-- * Table of Contents -->
 
-1. Ensure you have Java `17` or above installed in your Computer.<br>
-   **Mac users:** Ensure you have the precise JDK version prescribed [here](https://se-education.org/guides/tutorials/javaInstallationMac.html).
+<page-nav-print />
 
-1. Download the latest `.jar` file from [here](https://github.com/se-edu/addressbook-level3/releases).
+---
 
-1. Copy the file to the folder you want to use as the _home folder_ for your AddressBook.
+<div style="page-break-after: always;"></div>
 
-1. Open a command terminal, `cd` into the folder you put the jar file in, and use the `java -jar addressbook.jar` command to run the application.<br>
-   A GUI similar to the below should appear in a few seconds. Note how the app contains some sample data.<br>
-   ![Ui](images/Ui.png)
+## 1. Introduction
 
-1. Type the command in the command box and press Enter to execute it. e.g. typing **`help`** and pressing Enter will open the help window.<br>
-   Some example commands you can try:
+MALAdress is a desktop address book application for hawker stall owners and stall assistants, optimized for fast Command Line Interface (CLI) workflows while still providing the benefits of a Graphical User Interface (GUI).
+It helps users manage supplier contacts efficiently during daily operations by enabling quick keyboard-based access to contact details, checking supplier availability before contacting to prevent disturbances during off working hours, and reducing the risk of stock shortages through faster, more reliable contact management.
 
-   * `list` : Lists all contacts.
+---
 
-   * `add n/John Doe p/98765432 e/johnd@example.com a/John street, block 123, #01-01` : Adds a contact named `John Doe` to the Address Book.
+## 2. Quick Start
 
-   * `delete 3` : Deletes the 3rd contact shown in the current list.
+### Step 1: Installation
 
-   * `clear` : Deletes all contacts.
+1. Ensure Java 17 or above is installed on your computer.
+* Go to https://www.oracle.com/java/technologies/javase/jdk17-archive-downloads.html and install the appropriate version depending on your OS (macOS x64 DMG Installer, or Windows x64 Installer). Run the downloaded file and follow the installation instructions
+* If you are on Linux, run `sudo apt update` followed by `sudo apt install openjdk-17-jdk`
+* Open the terminal for macOS/Linux, or the CMD for Windows by pressing the Windows button and typing `cmd`. Type `java -version` into the terminal/cmd, and ensure that Java 17 is indeed installed successfully (Output should say `openjdk version "17.0.x"...` or `java version "17.0.x"...`)
+2. Download the latest `.jar` file from your team’s GitHub Releases page.
+3. Copy the `.jar` file to a folder you want to use as the home directory of MALAdress.
 
-   * `exit` : Exits the app.
+Note:
 
-1. Refer to the [Features](#features) below for details of each command.
+* Double-clicking the jar might not work on some systems. Use the terminal command below instead.
+* Do not place the jar in a write-protected folder (the app needs permission to write the data file).
 
---------------------------------------------------------------------------------------------------------------------
+### Step 2: Launching the Application
 
-## Features
+1. Open a terminal in the MALAdress folder. For macOs and Linux, right click the folder and select "Open in terminal". For Windows, type `cmd` in the address bar and enter.
+2. Run:
+`java -jar maladress.jar`
 
-<div markdown="block" class="alert alert-info">
+A GUI similar to the following should appear:
+![Alt text](./images/UI_screenshot.png)
 
-**:information_source: Notes about the command format:**<br>
+### Step 3: Understanding the Interface
 
-* Words in `UPPER_CASE` are the parameters to be supplied by the user.<br>
-  e.g. in `add n/NAME`, `NAME` is a parameter which can be used as `add n/John Doe`.
+* Command Box: enter commands here.
+* Contact List Panel: shows stored contacts.
+* Result Display: shows feedback after each command.
 
-* Items in square brackets are optional.<br>
-  e.g `n/NAME [t/TAG]` can be used as `n/John Doe t/friend` or as `n/John Doe`.
+### Step 4: Try Your First Task
 
-* Items with `…`​ after them can be used multiple times including zero times.<br>
-  e.g. `[t/TAG]…​` can be used as ` ` (i.e. 0 times), `t/friend`, `t/friend t/family` etc.
+1. Type: `list`
+2. Add a supplier:
+`adds n/Ah Seng p/91234567 e/a@b.com a/Yishun o/0900 - 1800 t/vegetable`
+3. Check open suppliers:
+`open`
 
-* Parameters can be in any order.<br>
-  e.g. if the command specifies `n/NAME p/PHONE_NUMBER`, `p/PHONE_NUMBER n/NAME` is also acceptable.
+![Alt text](./images/UI_supplier.png)
 
-* Extraneous parameters for commands that do not take in parameters (such as `help`, `list`, `exit` and `clear`) will be ignored.<br>
-  e.g. if the command specifies `help 123`, it will be interpreted as `help`.
+<div style="page-break-after: always;"></div>
 
-* If you are using a PDF version of this document, be careful when copying and pasting commands that span multiple lines as space characters surrounding line-breaks may be omitted when copied over to the application.
-</div>
+![Alt text](./images/open_command.png)
 
-### Viewing help : `help`
+---
 
-Shows a message explaining how to access the help page.
+## 3. Common Tasks
 
-![help message](images/helpMessage.png)
+### Adding a New Supplier
 
-Format: `help`
+Use `adds` to store supplier details (including opening hours) so the supplier can appear in `open`.
 
+### Finding a Contact Quickly
 
-### Adding a person: `add`
+Use `find` to search by keywords across name, phone, email, address, tags, and remarks.
 
-Adds a person to the address book.
+### Checking Which Suppliers Are Open
 
-Format: `add n/NAME p/PHONE_NUMBER e/EMAIL a/ADDRESS [t/TAG]…​`
+Use `open` to filter to suppliers that are currently available (“open now”).
 
-<div markdown="span" class="alert alert-primary">:bulb: **Tip:**
-A person can have any number of tags (including 0)
-</div>
+---
 
-Examples:
-* `add n/John Doe p/98765432 e/johnd@example.com a/John street, block 123, #01-01`
-* `add n/Betsy Crowe t/friend e/betsycrowe@example.com a/Newgate Prison p/1234567 t/criminal`
+## 4. Features
 
-### Listing all persons : `list`
+### 4.1 Notes about Command Format
+- Words in UPPER_CASE are parameters you supply.
+  Example: `adds n/NAME p/PHONE ...`
+- Items in square brackets are optional.
+- Items with `...` can appear multiple times (including zero times).
+- Parameters can be in any order unless stated otherwise.
+- Extra parameters for commands that do not take parameters (e.g., `help`, `list`, `open`, `clear`) will be ignored.
+- Commands are case-sensitive by default for command words (type them as shown). 
+- For commands that use `INDEX`, the index refers to the contact number shown in the **currently displayed list**, not the full contact list.
+- As a result, commands such as `edit`, `delete`, `tag`, `remarks`, `fav`, and `unfav` operate on the current displayed list window.
 
-Shows a list of all persons in the address book.
+<div style="page-break-after: always;"></div>
 
-Format: `list`
+---
 
-### Editing a person : `edit`
+### 4.2 Viewing Help: `help`
 
-Edits an existing person in the address book.
+Use this command to view available commands and their formats.
 
-Format: `edit INDEX [n/NAME] [p/PHONE] [e/EMAIL] [a/ADDRESS] [t/TAG]…​`
+Format:
+`help`
 
-* Edits the person at the specified `INDEX`. The index refers to the index number shown in the displayed person list. The index **must be a positive integer** 1, 2, 3, …​
-* At least one of the optional fields must be provided.
-* Existing values will be updated to the input values.
-* When editing tags, the existing tags of the person will be removed i.e adding of tags is not cumulative.
-* You can remove all the person’s tags by typing `t/` without
-    specifying any tags after it.
+Expected Output:
+A help window is displayed with a list of commands and formats.
 
-Examples:
-*  `edit 1 p/91234567 e/johndoe@example.com` Edits the phone number and email address of the 1st person to be `91234567` and `johndoe@example.com` respectively.
-*  `edit 2 n/Betsy Crower t/` Edits the name of the 2nd person to be `Betsy Crower` and clears all existing tags.
+![Alt text](./images/help_command.png)
 
-### Locating persons by name: `find`
+---
 
-Finds persons whose names contain any of the given keywords.
+### 4.3 Adding a Contact: `add`
 
-Format: `find KEYWORD [MORE_KEYWORDS]`
+Use this command to add a general contact.
 
-* The search is case-insensitive. e.g `hans` will match `Hans`
-* The order of the keywords does not matter. e.g. `Hans Bo` will match `Bo Hans`
-* Only the name is searched.
-* Only full words will be matched e.g. `Han` will not match `Hans`
-* Persons matching at least one keyword will be returned (i.e. `OR` search).
-  e.g. `Hans Bo` will return `Hans Gruber`, `Bo Yang`
+Format:
+`add n/NAME p/PHONE e/EMAIL a/ADDRESS [t/TAG]...`
 
-Examples:
-* `find John` returns `john` and `John Doe`
-* `find alex david` returns `Alex Yeoh`, `David Li`<br>
-  ![result for 'find alex david'](images/findAlexDavidResult.png)
+Notes:
+- Remarks are **not** included in `add`.
+- This is intentional, so that `add` does not become too lengthy to input.
+- If you want to attach a remark, add the supplier first, then use the `remarks` command.
+- Names must not be blank or exceed 49 characters.
+- Names may contain alphanumeric characters, spaces, and the following special characters: `@ / & . - ( ) ' , ; [ ] ~ ! ^ _ * # $ + | { } < > ? \ : = `
+- Although adding `/` is allowed in names, putting prefixes between spaces like ` p/ ` can result in multiple value error
 
-### Deleting a person : `delete`
+Warning:
+Duplicate names will cause an error regardless of their case.
 
-Deletes the specified person from the address book.
+Expected Output:
+The contact list updates with the new contact.
 
-Format: `delete INDEX`
+Example:
+`add n/John Doe p/98765432 e/johnd@example.com a/311, Clementi Ave 2, #02-25 t/friends t/owesMoney`
 
-* Deletes the person at the specified `INDEX`.
-* The index refers to the index number shown in the displayed person list.
-* The index **must be a positive integer** 1, 2, 3, …​
+---
 
-Examples:
-* `list` followed by `delete 2` deletes the 2nd person in the address book.
-* `find Betsy` followed by `delete 1` deletes the 1st person in the results of the `find` command.
+<div style="page-break-after: always;"></div>
 
-### Clearing all entries : `clear`
+### 4.4 Adding a Supplier: `adds`
 
-Clears all entries from the address book.
+Use this command to add a supplier contact with opening hours, so that `open` can work correctly.
 
-Format: `clear`
+Format:
+`adds n/NAME p/PHONE e/EMAIL a/ADDRESS o/OPENING_HOURS t/TAG [t/TAG]...`
 
-### Exiting the program : `exit`
+Notes:
+- Opening hours must be in the format `HHmm - HHmm` (example: `0900 - 1800`).
+- Opening time must be before closing time, i.e. (0000 <= opening time < closing time <= 2359)
+- Suppliers must have at least one tag.
+- Remarks are **not** included in `adds`.
+- This is intentional, so that `adds` does not become too lengthy to input.
+- If you want to attach a remark, add the supplier first, then use the `remarks` command.
+- Although adding `/` is allowed in names, putting prefixes between spaces like ` p/ ` can result in multiple value error 
+- Names must not be blank or exceed 49 characters.
+- Names may contain alphanumeric characters, spaces, and the following special characters: `@ / & . - ( ) ' , ; [ ] ~ ! ^ _ * # $ + | { } < > ? \ : =`
 
-Exits the program.
+Warning:
+Duplicate names will cause an error regardless of their case.
 
-Format: `exit`
+Expected Output:
+The supplier appears in the contact list with opening hours and tags shown.
 
-### Saving the data
+![Alt text](./images/add_supplier_UI.png)
 
-AddressBook data are saved in the hard disk automatically after any command that changes the data. There is no need to save manually.
+Example:
+`adds n/Ah Seng p/91234567 e/a@b.com a/Yishun o/0900 - 2200 t/vegetable`
 
-### Editing the data file
+---
 
-AddressBook data are saved automatically as a JSON file `[JAR file location]/data/addressbook.json`. Advanced users are welcome to update data directly by editing that data file.
+### 4.5 Listing Contacts: `list`
 
-<div markdown="span" class="alert alert-warning">:exclamation: **Caution:**
-If your changes to the data file makes its format invalid, AddressBook will discard all data and start with an empty data file at the next run. Hence, it is recommended to take a backup of the file before editing it.<br>
-Furthermore, certain edits can cause the AddressBook to behave in unexpected ways (e.g., if a value entered is outside of the acceptable range). Therefore, edit the data file only if you are confident that you can update it correctly.
-</div>
+Use this command to show all contacts.
 
-### Archiving data files `[coming in v2.0]`
+Format:
+`list`
 
-_Details coming soon ..._
+Expected Output:
+All contacts are displayed in the contact list panel.
 
---------------------------------------------------------------------------------------------------------------------
+---
 
-## FAQ
+<div style="page-break-after: always;"></div>
 
-**Q**: How do I transfer my data to another Computer?<br>
-**A**: Install the app in the other computer and overwrite the empty data file it creates with the file that contains the data of your previous AddressBook home folder.
+### 4.6 Finding Contacts: `find`
 
---------------------------------------------------------------------------------------------------------------------
+Use this command to locate contacts quickly using keywords.
 
-## Known issues
+Format:
+`find KEYWORD [MORE_KEYWORDS]`
 
-1. **When using multiple screens**, if you move the application to a secondary screen, and later switch to using only the primary screen, the GUI will open off-screen. The remedy is to delete the `preferences.json` file created by the application before running the application again.
-2. **If you minimize the Help Window** and then run the `help` command (or use the `Help` menu, or the keyboard shortcut `F1`) again, the original Help Window will remain minimized, and no new Help Window will appear. The remedy is to manually restore the minimized Help Window.
+Search behaviour:
 
---------------------------------------------------------------------------------------------------------------------
+* Case-insensitive.
+* Matches if any keyword appears in any of:
+name, phone, email, address, tags, remarks.
 
-## Command summary
+Expected Output:
+Only matching contacts are displayed.
 
-Action | Format, Examples
---------|------------------
-**Add** | `add n/NAME p/PHONE_NUMBER e/EMAIL a/ADDRESS [t/TAG]…​` <br> e.g., `add n/James Ho p/22224444 e/jamesho@example.com a/123, Clementi Rd, 1234665 t/friend t/colleague`
-**Clear** | `clear`
-**Delete** | `delete INDEX`<br> e.g., `delete 3`
-**Edit** | `edit INDEX [n/NAME] [p/PHONE_NUMBER] [e/EMAIL] [a/ADDRESS] [t/TAG]…​`<br> e.g.,`edit 2 n/James Lee e/jameslee@example.com`
-**Find** | `find KEYWORD [MORE_KEYWORDS]`<br> e.g., `find James Jake`
-**List** | `list`
-**Help** | `help`
+Example:
+`find vegetable`
+
+![Alt text](./images/find_command.png)
+
+---
+
+### 4.7 Editing a Contact: `edit`
+
+Use this command to update contact details.
+
+Format:
+`edit INDEX [n/NAME] [p/PHONE] [e/EMAIL] [a/ADDRESS] [o/OPENING_HOURS]`
+
+Notes:
+
+* INDEX refers to the number shown in the current list.
+* Editing Opening hours should only be used on Suppliers.
+* Tags cannot be edited using `edit`. Use `tag` instead.
+
+Expected Output:
+The selected contact’s details are updated.
+
+Example:
+`edit 1 p/98765432 e/new@email.com`
+
+Example (supplier opening hours):
+`edit 1 o/1000 - 1900`
+
+---
+
+<div style="page-break-after: always;"></div>
+
+### 4.8 Tagging a Contact: `tag`
+
+Use this command to modify the tags of a contact.
+
+Format:  
+`tag INDEX [at/TAG]... [dt/TAG]... [ct/]`
+
+What it does:
+
+* `at/` adds one or more tags to the contact
+* `dt/` deletes one or more existing tags from the contact
+* `ct/` clears all tags from the contact
+
+Rules:
+
+* `INDEX` refers to the number shown in the current displayed list
+* At least one of `at/`, `dt/`, or `ct/` must be provided
+* `ct/` cannot be used together with `at/` or `dt/`
+* `ct/` cannot be used on Supplier at all
+* `dt/`cannot be used on Supplier with 1 tag remaining
+* `edit` does not modify tags; use `tag` instead
+* Each tag has a letter limit of at most 20
+
+Expected Output:
+The selected contact’s tags are updated and shown in the contact card/list.
+
+Examples:  
+`tag 2 at/fish at/seafood`  
+`tag 2 dt/fish`  
+`tag 2 ct/`
+
+* Step 1:
+Run `list` (or `find ...`) so you can see the correct INDEX.
+* Step 2:
+Run `tag INDEX t/...` to replace the tags.
+
+![Alt text](./images/tag_command.png)
+
+---
+
+<div style="page-break-after: always;"></div>
+
+### 4.9 Listing Open Suppliers: `open`
+
+Use this command to see all suppliers that are available at the current time.
+
+Format:
+`open`
+
+Warning:
+Suppliers without correctly formatted opening hours may not appear.
+
+Expected Output:
+The contact list updates to show only currently available/open suppliers.
+
+Example:
+`open`
+
+* Step 1:
+Add suppliers using `adds` with valid opening hours.
+* Step 2:
+Run `open` to filter suppliers that are open now.
+
+![Alt text](./images/open_command.png)
+
+---
+
+<div style="page-break-after: always;"></div>
+
+### 4.10 Updating Remarks: `remarks`
+
+Use this command to replace the remarks of a contact.
+This command is used after `add` or `adds` if you want to attach remarks to the added contacts.
+
+Format:
+`remarks INDEX r/REMARKS`
+
+Expected Output:
+The selected contact’s remarks are updated.
+
+Example:
+`remarks 2 r/very expensive`
+
+Example (clearing remarks):
+`remarks 2 r/`
+
+![Alt text](./images/remark_command.png)
+
+---
+
+<div style="page-break-after: always;"></div>
+
+### 4.11 Favourites: `fav`, `unfav`
+
+Use these commands to set a contact as a favourite, where a heart shape shows up, or not.
+
+Format:
+`fav INDEX`
+`unfav INDEX`
+
+Note:
+- When a contact is marked as favourite, it is moved to the **favourites list**, above the normal contact list.
+- When a contact is marked as not favourite, it is moved back to the contact list.
+- This may change the displayed index numbers of other contacts.
+- Removing a contact’s favourite status may cause the contact list order to change again.
+- As a result, displayed index numbers may change.
+
+Expected Output:
+The contact is toggled as favourite (favourite indicator updates),  and it is moved to the correct list.
+
+Example:
+
+1. `fav 2` (set contact as a favourite)
+2. `unfav 2` (set contact as not a favourite)
+
+![Alt text](./images/fav_command.png)
+
+---
+
+<div style="page-break-after: always;"></div>
+
+### 4.12 Undo and Redo: `undo`, `redo`
+
+Use these commands to undo or redo your most recent changes in the current app session.
+
+Format:  
+`undo`  
+`redo`
+
+What it does:
+
+* `undo` restores the address book to the previous state.
+* `redo` re-applies the last undone change.
+
+Notes:
+
+* Undo/redo history is only kept for the current session.
+* If you close and reopen the app, previous undo/redo history will not be available.
+* Performing a new data-changing command after `undo` clears the redo history.
+
+Expected Output:  
+The contact list updates to reflect the restored or re-applied state.
+
+Example:
+
+1. `delete 2`
+2. `undo` (restores the deleted contact)
+3. `redo` (deletes it again)
+
+---
+
+### 4.13 Deleting a Contact: `delete`
+
+Format:
+`delete INDEX`
+
+Deletes the person at the specified INDEX.
+The index refers to the index number shown in the displayed person list.
+The index must be a positive integer 1, 2, 3, …
+
+Expected Output:
+The selected contact is removed from the list.
+
+Example:
+
+1. `list` followed by `delete 2` deletes the 2nd person in the address book.
+
+---
+
+### 4.14 Clearing All Contacts: `clear`
+
+Clears all contacts from the address book. This removes every contact currently stored and resets the displayed list to empty.
+
+Format:
+`clear`
+
+Expected Output:
+The contact list becomes empty.
+
+Example:
+`clear`
+
+---
+
+## 5. Data Management
+
+### Saving Data
+
+All changes are saved automatically. No manual saving is required.
+
+### Editing the Data File
+
+Data is stored at:
+`[JAR file location]/data/maladress-data.json`
+
+Warning:
+Invalid edits may cause data loss.
+
+---
+
+<div style="page-break-after: always;"></div>
+
+## 6. FAQ
+
+Q: How do I transfer my data to another computer?
+
+A: Install the app in the other computer and overwrite the empty data file it creates with the file that contains the data of your previous MALAdress home folder.
+
+---
+
+## 7. Known Issues
+
+1. When using multiple screens, the GUI may open off-screen after changing monitor setup.
+Remedy: delete `preferences.json` and restart.
+2. Mac users using fullscreen mode for secondary dialogs (e.g., Help) may encounter unexpected behaviour.
+Remedy: exit fullscreen before opening the dialog.
+
+---
+
+## 8. Command Summary
+
+|Action|Format, Examples|
+|-|-|
+|Help|`help`|
+|Add|`add n/NAME p/PHONE e/EMAIL a/ADDRESS [t/TAG]...`|
+|Add Supplier|`adds n/NAME p/PHONE e/EMAIL a/ADDRESS o/HHmm - HHmm t/TAG [t/TAG]...`|
+|List|`list`|
+|Find|`find KEYWORD [MORE_KEYWORDS]`|
+|Edit|`edit INDEX [n/NAME] [p/PHONE] [e/EMAIL] [a/ADDRESS] [o/HHmm - HHmm]`|
+|Tag|`tag INDEX [at/TAG]... [dt/TAG]... [ct/]`|
+|Open|`open`|
+|Remarks|`remarks INDEX r/REMARKS`|
+|Favourite|`fav INDEX`|
+|Unfavourite|`unfav INDEX`|
+|Undo|`undo`|
+|Redo|`redo`|
+|Delete|`delete INDEX`|
+|Clear|`clear`|
+
+---
+
+<div style="page-break-after: always;"></div>
+
+## 9. Glossary
+
+|Term|Definition|
+|-|-|
+|Hawker stall|A small food business operating from a stall in a hawker centre/food court, common in Singapore/Malaysia.|
+|Supplier|A contact that provides ingredients/services to the stall.|
+|Tag|A short label used to classify contacts (e.g., vegetable, seafood, friend).|
+|Remarks|A short note attached to a contact (e.g., “always late”, “deliver before 10am”).|
+|Opening hours|Supplier availability window in the format `HHmm - HHmm` (e.g., `0900 - 1800`).|
+|Open supplier|A supplier whose opening hours include the current time.|
+|Favourite|A contact marked as important (shown with a favourite indicator).|

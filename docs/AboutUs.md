@@ -1,59 +1,62 @@
 ---
-layout: page
-title: About Us
+  layout: default.md
+  title: "About Us"
 ---
 
-We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
+# About Us
+
+We are a team based in the [School of Computing, National University of Singapore](http://www.comp.nus.edu.sg).
 
 You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Cheneil Gallardo Lee
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/gallardo166.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/Gallardo166)]
+[[portfolio](team/gallardo.md)]
 
-* Role: Project Advisor
+* Role: Repo Manager, Developer
 
-### Jane Doe
+### Louis Christopher Yu
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/louisc-yu.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/louisc-yu)]
+[[portfolio](team/louis.md)]
 
 * Role: Team Lead
 * Responsibilities: UI
 
-### Johnny Doe
+### Ong Jia Cheng
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/ongjiacheng.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
-
-* Role: Developer
-* Responsibilities: Data
-
-### Jean Doe
-
-<img src="images/johndoe.png" width="200px">
-
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[homepage](https://www.tinyurl.com/ongjiacheng)]
+[[github](http://github.com/ongjiacheng)]
+[[portfolio](team/jiacheng.md)]
 
 * Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Responsibilities: Data Science
 
-### James Doe
+### Toh Yi Sheng
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/yishengt.png" width="200px">
 
-[[github](http://github.com/johndoe)]
+[[github](http://github.com/yishengt)]
 [[portfolio](team/johndoe.md)]
 
 * Role: Developer
 * Responsibilities: UI
+
+### Wong Li Ren
+
+<img src="images/oofyneril.png" width="200px">
+
+[[github](http://github.com/oofyneril)]
+[[portfolio](team/liren.md)]
+
+* Role: Developer
+* Responsibilities: Dev Ops + Threading

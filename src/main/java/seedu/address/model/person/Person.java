@@ -21,20 +21,47 @@ public class Person {
     private final Phone phone;
     private final Email email;
 
-    // Data fields
+    // Data field
     private final Address address;
     private final Set<Tag> tags = new HashSet<>();
+    private final String remarks;
+
+    private final boolean isFavourite;
 
     /**
-     * Every field must be present and not null.
+     * Constructs a {@code Person} with the given details.
+     * Person is not favourite by default.
      */
-    public Person(Name name, Phone phone, Email email, Address address, Set<Tag> tags) {
+    public Person(Name name, Phone phone, Email email, Address address,
+                  String remarks, Set<Tag> tags) {
+        requireAllNonNull(name, phone, email, address, remarks, tags);
+        this.name = name;
+        this.phone = phone;
+        this.email = email;
+        this.address = address;
+        this.tags.addAll(tags);
+        this.remarks = remarks;
+        this.isFavourite = false;
+    }
+
+    /**
+     * Constructs a {@code Person} with the given details.
+     * Specifies whether person is favourite or not.
+     */
+    public Person(Name name, Phone phone, Email email, Address address,
+                  String remarks, Set<Tag> tags, boolean isFavourite) {
         requireAllNonNull(name, phone, email, address, tags);
         this.name = name;
         this.phone = phone;
         this.email = email;
         this.address = address;
         this.tags.addAll(tags);
+        this.remarks = remarks;
+        this.isFavourite = isFavourite;
+    }
+
+    public String getPersonType() {
+        return "Person";
     }
 
     public Name getName() {
@@ -53,6 +80,34 @@ public class Person {
         return address;
     }
 
+    public String getRemarks() {
+        return remarks;
+    }
+
+    public boolean isOpen() {
+        return false;
+    }
+
+    public boolean isFavourite() {
+        return isFavourite;
+    }
+
+    /**
+     * Returns a {@code Person} with identical information, but is favourite.
+     */
+    public Person createFavouritePerson() {
+        boolean isFavourite = true;
+        return new Person(this.name, this.phone, this.email, this.address, this.remarks, this.tags, isFavourite);
+    }
+
+    /**
+     * Return a {@code Person} with identical information, but is not favourite.
+     */
+    public Person createNotFavouritePerson() {
+        boolean isFavourite = false;
+        return new Person(this.name, this.phone, this.email, this.address, this.remarks, this.tags, isFavourite);
+    }
+
     /**
      * Returns an immutable tag set, which throws {@code UnsupportedOperationException}
      * if modification is attempted.
@@ -61,8 +116,12 @@ public class Person {
         return Collections.unmodifiableSet(tags);
     }
 
+    public String getOpeningHours() {
+        return "";
+    }
+
     /**
-     * Returns true if both persons have the same name.
+     * Returns true if both persons have the same name and phone.
      * This defines a weaker notion of equality between two persons.
      */
     public boolean isSamePerson(Person otherPerson) {
@@ -71,7 +130,8 @@ public class Person {
         }
 
         return otherPerson != null
-                && otherPerson.getName().equals(getName());
+                && otherPerson.getName().toString().equalsIgnoreCase(getName().toString())
+                && otherPerson.getPhone().toString().equalsIgnoreCase(getPhone().toString());
     }
 
     /**

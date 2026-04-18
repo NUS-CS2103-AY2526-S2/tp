@@ -1,0 +1,86 @@
+package seedu.address.ui;
+
+import java.util.Comparator;
+
+import javafx.fxml.FXML;
+import javafx.scene.control.Label;
+import javafx.scene.image.ImageView;
+import javafx.scene.layout.FlowPane;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Region;
+import javafx.scene.layout.VBox;
+import seedu.address.model.person.Supplier;
+
+
+/**
+ * An UI component that displays information of a {@code Person}.
+ */
+public class SupplierCard extends UiPart<Region> {
+
+    private static final String FXML = "SupplierListCard.fxml";
+
+    /**
+     * Note: Certain keywords such as "location" and "resources" are reserved keywords in JavaFX.
+     * As a consequence, UI elements' variable names cannot be set to such keywords
+     * or an exception will be thrown by JavaFX during runtime.
+     *
+     * @see <a href="https://github.com/se-edu/addressbook-level4/issues/336">The issue on AddressBook level 4</a>
+     */
+
+    public final Supplier supplier;
+
+    @FXML
+    private HBox cardPane;
+    @FXML
+    private Label name;
+    @FXML
+    private Label id;
+    @FXML
+    private Label phone;
+    @FXML
+    private Label address;
+    @FXML
+    private Label email;
+    @FXML
+    private Label openingHours;
+    @FXML
+    private Label remarks;
+    @FXML
+    private VBox typeBadge;
+    @FXML
+    private Label type;
+    @FXML
+    private VBox closingTimeBadge;
+    @FXML
+    private Label closingTimeLabel;
+    @FXML
+    private ImageView favouriteIcon;
+    @FXML
+    private FlowPane tags;
+
+    /**
+     * Creates a {@code PersonCode} with the given {@code Person} and index to display.
+     */
+    public SupplierCard(Supplier supplier, int displayedIndex) {
+        super(FXML);
+        this.supplier = supplier;
+
+        id.setText(displayedIndex + ". ");
+        name.setText(supplier.getName().fullName);
+        phone.setText(supplier.getPhone().value);
+        address.setText(supplier.getAddress().value);
+        email.setText(supplier.getEmail().value);
+        remarks.setText("Remarks: " + supplier.getRemarks());
+        openingHours.setText("Opening Hours: " + supplier.getOpeningHours());
+        typeBadge.setVisible(true);
+        typeBadge.setManaged(true);
+        favouriteIcon.setVisible(supplier.isFavourite());
+        type.setText(supplier.getPersonType());
+        closingTimeLabel.setVisible(true);
+        closingTimeLabel.setManaged(true);
+        closingTimeLabel.setText(supplier.getTimeLeft());
+        supplier.getTags().stream()
+                .sorted(Comparator.comparing(tag -> tag.tagName))
+                .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+    }
+}

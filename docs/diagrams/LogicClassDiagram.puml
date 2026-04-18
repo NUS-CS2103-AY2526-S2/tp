@@ -6,19 +6,20 @@ skinparam classBackgroundColor LOGIC_COLOR
 
 package Logic as LogicPackage {
 
-package "Parser Classes" as ParserClasses{
-}
-Class XYZCommand
-Class CommandResult
-Class "{abstract}\nCommand" as Command
+  package "Parser Classes" as ParserClasses {
+  }
 
+  Class CommandResult
+  Class "{abstract}\nCommand" as Command
 
-Class "<<interface>>\nLogic" as Logic
-Class LogicManager
+  Class XYZCommand
+
+  Class "<<interface>>\nLogic" as Logic
+  Class LogicManager
 }
 
 package Model {
-Class HiddenModel #FFFFFF
+  Class HiddenModel #FFFFFF
 }
 
 package Storage {
@@ -29,9 +30,13 @@ HiddenOutside ..> Logic
 
 LogicManager .right.|> Logic
 LogicManager -right->"1" ParserClasses
+
+' Parser creates commands
 ParserClasses ..> XYZCommand : <<create>>
 
+' Commands extend Command
 XYZCommand -up-|> Command
+
 LogicManager .left.> Command : <<call>>
 
 LogicManager --> Model
@@ -39,9 +44,15 @@ LogicManager --> Storage
 Storage --[hidden] Model
 Command .[hidden]up.> Storage
 Command .right.> Model
-note right of XYZCommand: XYZCommand = AddCommand, \nFindCommand, etc
 
 Logic ..> CommandResult
 LogicManager .down.> CommandResult
 Command .up.> CommandResult : <<create>>
+
+note right of Command
+Command implementations include:
+AddCommand, AddSupplierCommand, DeleteCommand, EditCommand, FindCommand
+TagCommand, OpenCommand, UndoCommand, RedoCommand, RemarkCommand, FavCommand
+end note
+
 @enduml

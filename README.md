@@ -1,14 +1,20 @@
-[![CI Status](https://github.com/se-edu/addressbook-level3/workflows/Java%20CI/badge.svg)](https://github.com/se-edu/addressbook-level3/actions)
+[![CI Status](https://codecov.io/github/AY2526S2-CS2103T-T08-2/tp/graph/badge.svg?token=N794INWDP7)](https://codecov.io/github/AY2526S2-CS2103T-T08-2/tp)
 
 ![Ui](docs/images/Ui.png)
 
-* This is **a sample project for Software Engineering (SE) students**.<br>
-  Example usages:
-  * as a starting point of a course project (as opposed to writing everything from scratch)
-  * as a case study
-* The project simulates an ongoing software project for a desktop application (called _AddressBook_) used for managing contact details.
-  * It is **written in OOP fashion**. It provides a **reasonably well-written** code base **bigger** (around 6 KLoC) than what students usually write in beginner-level SE modules, without being overwhelmingly big.
-  * It comes with a **reasonable level of user and developer documentation**.
-* It is named `AddressBook Level 3` (`AB3` for short) because it was initially created as a part of a series of `AddressBook` projects (`Level 1`, `Level 2`, `Level 3` ...).
-* For the detailed documentation of this project, see the **[Address Book Product Website](https://se-education.org/addressbook-level3)**.
-* This project is a **part of the se-education.org** initiative. If you would like to contribute code to this project, see [se-education.org](https://se-education.org/#contributing-to-se-edu) for more info.
+* MALAdress helps hawker stall owners quickly store, update and retrieve supplier and regular-customer contacts in one place, optimized for fast CLI workflows during busy service hours. Reduce missed calls, supplier mix-ups, and time wasted digging through chat apps or paper notes.<br>
+
+* Features:
+  * Add customers / suppliers
+  * Clear all contacts
+  * Delete contacts
+  * Edit contacts
+  * Favourite / unfavourite contacts
+  * Find contacts
+  * List contacts
+  * List all currently available suppliers
+  * Undo / redo actions
+  * Set remarks / tags to contacts
+
+* Acknowledgement:
+This project is based on the AddressBook-Level3 project created by the [SE-EDU initiative](https://se-education.org).
