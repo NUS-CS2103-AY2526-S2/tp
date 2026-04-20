@@ -1,60 +1,125 @@
 package seedu.address.model.util;
 
-import java.util.Arrays;
-import java.util.Set;
-import java.util.stream.Collectors;
-
+import seedu.address.commons.exceptions.DataLoadingException;
 import seedu.address.model.AddressBook;
 import seedu.address.model.ReadOnlyAddressBook;
-import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
-import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
-import seedu.address.model.person.Phone;
-import seedu.address.model.tag.Tag;
+import seedu.address.model.tag.TagType;
 
 /**
  * Contains utility methods for populating {@code AddressBook} with sample data.
  */
 public class SampleDataUtil {
-    public static Person[] getSamplePersons() {
+
+    /**
+     * Returns an array of sample {@code Person} objects with realistic data,
+     * including tags (year, gender, major) and demerit incidents.
+     */
+    private static Person[] getSamplePersons() {
         return new Person[] {
-            new Person(new Name("Alex Yeoh"), new Phone("87438807"), new Email("alexyeoh@example.com"),
-                new Address("Blk 30 Geylang Street 29, #06-40"),
-                getTagSet("friends")),
-            new Person(new Name("Bernice Yu"), new Phone("99272758"), new Email("berniceyu@example.com"),
-                new Address("Blk 30 Lorong 3 Serangoon Gardens, #07-18"),
-                getTagSet("colleagues", "friends")),
-            new Person(new Name("Charlotte Oliveiro"), new Phone("93210283"), new Email("charlotte@example.com"),
-                new Address("Blk 11 Ang Mo Kio Street 74, #11-04"),
-                getTagSet("neighbours")),
-            new Person(new Name("David Li"), new Phone("91031282"), new Email("lidavid@example.com"),
-                new Address("Blk 436 Serangoon Gardens Street 26, #16-43"),
-                getTagSet("family")),
-            new Person(new Name("Irfan Ibrahim"), new Phone("92492021"), new Email("irfan@example.com"),
-                new Address("Blk 47 Tampines Street 20, #17-35"),
-                getTagSet("classmates")),
-            new Person(new Name("Roy Balakrishnan"), new Phone("92624417"), new Email("royb@example.com"),
-                new Address("Blk 45 Aljunied Street 85, #11-31"),
-                getTagSet("colleagues"))
+                new PersonBuilder()
+                        .withName("Alex Yeoh")
+                        .withPhone("+65 87438807")
+                        .withEmail("alexyeoh@example.com")
+                        .withStudentId("A0485321Y")
+                        .withRoomNumber("4A")
+                        .withEmergencyContact("+65 98765432")
+                        .withRemark("My best friend")
+                        .withTags(
+                                new Object[] {TagType.YEAR, "2"},
+                                new Object[] {TagType.GENDER, "he/him"},
+                                new Object[] {TagType.MAJOR, "Computer Science"})
+                        .withDemeritIncidents(
+                                new Object[] {31, 1, "Left fan on overnight"},
+                                new Object[] {28, 1, "Common area left untidy"})
+                        .build(),
+                new PersonBuilder()
+                        .withName("Bernice Yu")
+                        .withPhone("+65 99272758")
+                        .withEmail("berniceyu@example.com")
+                        .withStudentId("A1123456Z")
+                        .withRoomNumber("15R")
+                        .withEmergencyContact("+1 912345671")
+                        .withTags(
+                                new Object[] {TagType.YEAR, "1"},
+                                new Object[] {TagType.GENDER, "she/her"},
+                                new Object[] {TagType.MAJOR, "Business"})
+                        .build(),
+                new PersonBuilder()
+                        .withName("Charlotte Oliveiro")
+                        .withPhone("+65 93210283")
+                        .withEmail("charlotte@example.com")
+                        .withStudentId("A1246354T")
+                        .withRoomNumber("3D")
+                        .withEmergencyContact("+65 87654321")
+                        .withRemark("Really funny person")
+                        .withTags(
+                                new Object[] {TagType.YEAR, "4"},
+                                new Object[] {TagType.GENDER, "they/them"},
+                                new Object[] {TagType.MAJOR, "Psychology"})
+                        .withDemeritIncidents(
+                                new Object[] {18, 1, "Quiet-hours visitor warning"})
+                        .build(),
+                new PersonBuilder()
+                        .withName("David Li")
+                        .withPhone("+65 91031282")
+                        .withEmail("lidavid@example.com")
+                        .withStudentId("A0148321W")
+                        .withRoomNumber("10C")
+                        .withEmergencyContact("+65 12345678")
+                        .withTags(
+                                new Object[] {TagType.YEAR, "3"},
+                                new Object[] {TagType.GENDER, "he/him"},
+                                new Object[] {TagType.MAJOR, "Mechanical Engineering"})
+                        .withDemeritIncidents(
+                                new Object[] {21, 1, "Excessive noise during quiet hours"},
+                                new Object[] {25, 1, "Corridor obstruction"})
+                        .build(),
+                new PersonBuilder()
+                        .withName("Irfan Ibrahim")
+                        .withPhone("+65 92492021")
+                        .withEmail("irfan@example.com")
+                        .withStudentId("A1436528Q")
+                        .withRoomNumber("5B")
+                        .withEmergencyContact("+65 56789012")
+                        .withTags(
+                                new Object[] {TagType.YEAR, "2"},
+                                new Object[] {TagType.GENDER, "he/him"},
+                                new Object[] {TagType.MAJOR, "Information Security"})
+                        .build(),
+                new PersonBuilder()
+                        .withName("Roy Balakrishnan")
+                        .withPhone("+65 92624417")
+                        .withEmail("royb@example.com")
+                        .withStudentId("A0246835Z")
+                        .withRoomNumber("12D")
+                        .withEmergencyContact("+65 23456789")
+                        .withRemark("Allergic to shellfish")
+                        .withTags(
+                                new Object[] {TagType.YEAR, "5"},
+                                new Object[] {TagType.GENDER, "he/him"},
+                                new Object[] {TagType.MAJOR, "Law"})
+                        .withDemeritIncidents(
+                                new Object[] {26, 1, "Unauthorized appliance found"},
+                                new Object[] {26, 2, "Repeated unauthorized appliance use"})
+                        .build()
         };
     }
 
-    public static ReadOnlyAddressBook getSampleAddressBook() {
+    /**
+     * Returns a sample address book populated with the sample persons.
+     *
+     * @throws DataLoadingException if an error occurs while loading the sample data
+     */
+    public static ReadOnlyAddressBook getSampleAddressBook() throws DataLoadingException {
         AddressBook sampleAb = new AddressBook();
-        for (Person samplePerson : getSamplePersons()) {
-            sampleAb.addPerson(samplePerson);
+        try {
+            for (Person samplePerson : getSamplePersons()) {
+                sampleAb.addPerson(samplePerson);
+            }
+        } catch (IllegalArgumentException e) {
+            throw new DataLoadingException(e);
         }
         return sampleAb;
     }
-
-    /**
-     * Returns a tag set containing the list of strings given.
-     */
-    public static Set<Tag> getTagSet(String... strings) {
-        return Arrays.stream(strings)
-                .map(Tag::new)
-                .collect(Collectors.toSet());
-    }
-
 }

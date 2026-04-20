@@ -55,6 +55,7 @@ public class ArgumentMultimap {
         return new ArrayList<>(argMultimap.get(prefix));
     }
 
+
     /**
      * Returns the preamble (text before the first valid prefix). Trims any leading/trailing spaces.
      */
@@ -74,5 +75,51 @@ public class ArgumentMultimap {
         if (duplicatedPrefixes.length > 0) {
             throw new ParseException(Messages.getErrorMessageForDuplicatePrefixes(duplicatedPrefixes));
         }
+    }
+
+    /**
+     * Returns true if none of the prefixes contains empty {@code Optional} values in the given
+     * {@code ArgumentMultimap}.
+     */
+    public boolean arePrefixesPresent(Prefix... prefixes) {
+        return Stream.of(prefixes).allMatch(prefix -> this.getValue(prefix).isPresent());
+    }
+
+    /**
+     * Returns a new ArgumentMultimap with all empty string values removed, and prefixes that only have empty string
+     * values will also be removed.
+     *
+     * This is useful for commands like FindCommand where empty string values are not meaningful and should be treated
+     * as if the prefix was not provided at all.
+     *
+     * @return a new {@code ArgumentMultimap} with empty string values and empty prefixes removed
+     */
+    public ArgumentMultimap removeEmptyKeywordsAndPrefixes() {
+        ArgumentMultimap cleanedMap = new ArgumentMultimap();
+        for (Map.Entry<Prefix, List<String>> entry : argMultimap.entrySet()) {
+            List<String> nonEmptyValues = new ArrayList<>();
+            for (String value : entry.getValue()) {
+                if (!value.trim().isEmpty()) {
+                    nonEmptyValues.add(value);
+                }
+            }
+            if (!nonEmptyValues.isEmpty()) {
+                cleanedMap.argMultimap.put(entry.getKey(), nonEmptyValues);
+            }
+        }
+        return cleanedMap;
+    }
+
+    /**
+     * Returns true if the map contains no prefix-argument mappings,
+     * or only contains prefixes that all map to empty string values (after trimming).
+     */
+    public boolean hasEmptyPrefixArguments() {
+        return argMultimap
+                .entrySet().stream()
+                .filter(entry -> !entry.getKey().equals(new Prefix(""))) // Exclude the preamble
+                .map(entry -> entry.getValue())
+                .allMatch(valueList -> valueList.isEmpty()
+                        || valueList.stream().allMatch(s -> s.trim().isEmpty()));
     }
 }

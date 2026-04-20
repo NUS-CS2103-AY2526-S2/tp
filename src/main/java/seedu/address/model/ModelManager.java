@@ -4,14 +4,21 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
+import javafx.beans.property.ReadOnlyProperty;
+import javafx.beans.property.SimpleObjectProperty;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.RoomNumber;
+import seedu.address.model.person.StudentId;
+import seedu.address.model.person.exceptions.PersonNotFoundException;
 
 /**
  * Represents the in-memory model of the address book data.
@@ -22,6 +29,8 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final FilterDetails filterDetails;
+    private final SimpleObjectProperty<Person> selectedPerson = new SimpleObjectProperty<>();
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -29,10 +38,11 @@ public class ModelManager implements Model {
     public ModelManager(ReadOnlyAddressBook addressBook, ReadOnlyUserPrefs userPrefs) {
         requireAllNonNull(addressBook, userPrefs);
 
-        logger.fine("Initializing with address book: " + addressBook + " and user prefs " + userPrefs);
+        logger.fine("Initializing with hall ledger: " + addressBook + " and user prefs " + userPrefs);
 
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
+        this.filterDetails = new FilterDetails();
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
     }
 
@@ -101,7 +111,13 @@ public class ModelManager implements Model {
     @Override
     public void addPerson(Person person) {
         addressBook.addPerson(person);
-        updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+        showAllPersons();
+    }
+
+    @Override
+    public boolean hasPersonWithSameRoom(Person person) {
+        requireNonNull(person);
+        return addressBook.hasPersonWithSameRoom(person);
     }
 
     @Override
@@ -129,20 +145,67 @@ public class ModelManager implements Model {
     }
 
     @Override
+    public Optional<Person> getPersonByStudentId(StudentId studentId) {
+        requireNonNull(studentId);
+        return addressBook.getPersonList().stream()
+                .filter(p -> p.getStudentId().equals(studentId))
+                .findFirst();
+    }
+
+    @Override
+    public Optional<Person> getPersonByRoomNumber(RoomNumber roomNumber) {
+        requireNonNull(roomNumber);
+        return addressBook.getPersonList().stream()
+                .filter(p -> p.getRoomNumber().equals(roomNumber))
+                .findFirst();
+    }
+
+    @Override
+    public void showAllPersons() {
+        setFilterDetails(new FilterDetails());
+        filteredPersons.setPredicate(person -> true);
+    }
+    //=========== Filter Details Accessors =============================================================
+
+    @Override
+    public ReadOnlyFilterDetails getFilterDetails() {
+        return filterDetails;
+    }
+
+    @Override
+    public void setFilterDetails(FilterDetails filterDetails) {
+        requireNonNull(filterDetails);
+        this.filterDetails.set(filterDetails);
+    }
+
+    //=========== Equals method =============================================================
+    @Override
     public boolean equals(Object other) {
         if (other == this) {
             return true;
         }
 
         // instanceof handles nulls
-        if (!(other instanceof ModelManager)) {
+        if (!(other instanceof ModelManager otherModelManager)) {
             return false;
         }
 
-        ModelManager otherModelManager = (ModelManager) other;
+        // TODO: Add FilterDetails to equality check
         return addressBook.equals(otherModelManager.addressBook)
                 && userPrefs.equals(otherModelManager.userPrefs)
-                && filteredPersons.equals(otherModelManager.filteredPersons);
+                && new ArrayList<>(filteredPersons).equals(new ArrayList<>(otherModelManager.filteredPersons));
     }
 
+    @Override
+    public ReadOnlyProperty<Person> selectedPersonProperty() {
+        return selectedPerson;
+    }
+
+    @Override
+    public void setSelectedPerson(Person person) {
+        if (person != null && !filteredPersons.contains(person)) {
+            throw new PersonNotFoundException();
+        }
+        selectedPerson.setValue(person);
+    }
 }

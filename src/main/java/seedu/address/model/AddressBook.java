@@ -68,6 +68,14 @@ public class AddressBook implements ReadOnlyAddressBook {
     }
 
     /**
+     * Returns true if a person with the same room number as {@code person} exists in the address book.
+     */
+    public boolean hasPersonWithSameRoom(Person person) {
+        requireNonNull(person);
+        return persons.isRoomOccupied(person);
+    }
+
+    /**
      * Adds a person to the address book.
      * The person must not already exist in the address book.
      */
@@ -94,6 +102,7 @@ public class AddressBook implements ReadOnlyAddressBook {
         persons.remove(key);
     }
 
+
     //// util methods
 
     @Override
@@ -106,6 +115,10 @@ public class AddressBook implements ReadOnlyAddressBook {
     @Override
     public ObservableList<Person> getPersonList() {
         return persons.asUnmodifiableObservableList();
+    }
+
+    public int getPersonListSize() {
+        return persons.asUnmodifiableObservableList().size();
     }
 
     @Override

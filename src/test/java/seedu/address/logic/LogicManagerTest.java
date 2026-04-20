@@ -1,18 +1,26 @@
 package seedu.address.logic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static seedu.address.logic.Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX;
+import static seedu.address.logic.Messages.MESSAGE_PERSONS_LISTED_OVERVIEW;
+import static seedu.address.logic.Messages.MESSAGE_RESIDENT_NOT_FOUND;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
-import static seedu.address.logic.commands.CommandTestUtil.ADDRESS_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.EMAIL_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.EMERGENCY_CONTACT_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.ROOM_NUMBER_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.STUDENTID_DESC_AMY;
 import static seedu.address.testutil.Assert.assertThrows;
+import static seedu.address.testutil.TypicalPersons.ALICE;
 import static seedu.address.testutil.TypicalPersons.AMY;
+import static seedu.address.testutil.TypicalPersons.BOB;
 
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
 import java.nio.file.Path;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,30 +31,33 @@ import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.ListCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
 import seedu.address.logic.parser.exceptions.ParseException;
+import seedu.address.model.FilterDetails;
 import seedu.address.model.Model;
 import seedu.address.model.ModelManager;
 import seedu.address.model.ReadOnlyAddressBook;
 import seedu.address.model.UserPrefs;
 import seedu.address.model.person.Person;
+import seedu.address.model.util.PersonBuilder;
 import seedu.address.storage.JsonAddressBookStorage;
 import seedu.address.storage.JsonUserPrefsStorage;
 import seedu.address.storage.StorageManager;
-import seedu.address.testutil.PersonBuilder;
 
 public class LogicManagerTest {
     private static final IOException DUMMY_IO_EXCEPTION = new IOException("dummy IO exception");
     private static final IOException DUMMY_AD_EXCEPTION = new AccessDeniedException("dummy access denied exception");
+    private static final String MESSAGE_INVALID_PERSON_DISPLAYED_INDEX =
+            "ResidentNotFound: No resident found with student ID A0404041X.";
 
     @TempDir
     public Path temporaryFolder;
 
-    private Model model = new ModelManager();
+    private final Model model = new ModelManager();
     private Logic logic;
 
     @BeforeEach
     public void setUp() {
         JsonAddressBookStorage addressBookStorage =
-                new JsonAddressBookStorage(temporaryFolder.resolve("addressBook.json"));
+                new JsonAddressBookStorage(temporaryFolder.resolve("hall-ledger.json"));
         JsonUserPrefsStorage userPrefsStorage = new JsonUserPrefsStorage(temporaryFolder.resolve("userPrefs.json"));
         StorageManager storage = new StorageManager(addressBookStorage, userPrefsStorage);
         logic = new LogicManager(model, storage);
@@ -60,8 +71,8 @@ public class LogicManagerTest {
 
     @Test
     public void execute_commandExecutionError_throwsCommandException() {
-        String deleteCommand = "delete 9";
-        assertCommandException(deleteCommand, MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        String deleteCommand = "delete i=A0404041X";
+        assertCommandException(deleteCommand, String.format(MESSAGE_RESIDENT_NOT_FOUND, "A0404041X"));
     }
 
     @Test
@@ -85,6 +96,48 @@ public class LogicManagerTest {
     @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredPersonList().remove(0));
+    }
+
+    @Test
+    public void executeFilter_validNameKeyword_updatesFilteredListAndFilterDetails() throws Exception {
+        model.addPerson(ALICE);
+        model.addPerson(BOB);
+
+        FilterDetails filterDetails = new FilterDetails();
+        filterDetails.setNameKeywords(Set.of("Alice"));
+
+        CommandResult result = logic.executeFilter(filterDetails);
+
+        assertEquals(String.format(MESSAGE_PERSONS_LISTED_OVERVIEW, 1), result.getFeedbackToUser());
+        assertEquals(1, logic.getFilteredPersonList().size());
+        assertEquals(ALICE, logic.getFilteredPersonList().get(0));
+        assertEquals(Set.of("Alice"), logic.getFilterDetails().getNameKeywords());
+    }
+
+    @Test
+    public void executeFilter_tooManyNameKeywords_throwsCommandException() {
+        FilterDetails filterDetails = new FilterDetails();
+        Set<String> overLimit = IntStream.rangeClosed(1, FilterDetails.MAX_VALUES_PER_PREFIX + 1)
+                .mapToObj(index -> "Name" + index)
+                .collect(Collectors.toSet());
+        filterDetails.setNameKeywords(overLimit);
+
+        String expectedMessage = String.format(
+                FilterDetails.MESSAGE_TOO_MANY_PREFIX_VALUES, "[n=]", FilterDetails.MAX_VALUES_PER_PREFIX);
+
+        assertThrows(CommandException.class, expectedMessage, () -> logic.executeFilter(filterDetails));
+    }
+
+    @Test
+    public void selectedPersonProperty_noSelectedPerson_returnsNull() {
+        assertEquals(null, logic.selectedPersonProperty().getValue());
+    }
+
+    @Test
+    public void setSelectedPerson_validPerson_success() {
+        model.addPerson(ALICE);
+        logic.setSelectedPerson(ALICE);
+        assertEquals(ALICE, logic.selectedPersonProperty().getValue());
     }
 
     /**
@@ -166,8 +219,10 @@ public class LogicManagerTest {
 
         // Triggers the saveAddressBook method by executing an add command
         String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
-                + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
+                + EMAIL_DESC_AMY + STUDENTID_DESC_AMY + ROOM_NUMBER_DESC_AMY + EMERGENCY_CONTACT_DESC_AMY;
+        System.out.println(addCommand);
         Person expectedPerson = new PersonBuilder(AMY).withTags().build();
+        System.out.println("Expected" + expectedPerson);
         ModelManager expectedModel = new ModelManager();
         expectedModel.addPerson(expectedPerson);
         assertCommandFailure(addCommand, CommandException.class, expectedMessage, expectedModel);

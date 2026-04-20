@@ -1,14 +1,21 @@
 {
   "persons": [ {
     "name": "Alice Pauline",
-    "phone": "94351253",
+    "phone": "+65 94351253",
     "email": "alice@example.com",
-    "address": "123, Jurong West Ave 6, #08-111",
-    "tags": [ "friends" ]
+    "studentId": "A1234567X",
+    "roomNumber": "1A",
+    "emergencyContact": "+65 91234567",
+    "remark": "always late",
+    "tags": [{"tagType":"MAJOR","tagName":"CS"},{"tagType":"YEAR","tagName":"1"}]
   }, {
     "name": "Alice Pauline",
-    "phone": "94351253",
+    "phone": "+65 94351253",
     "email": "pauline@example.com",
-    "address": "4th street"
+    "studentId": "A1234567X",
+    "roomNumber": "1A",
+    "emergencyContact": "+65 91234567",
+    "remark": "always late",
+    "tags": [{"tagType":"MAJOR","tagName":"CS"},{"tagType":"YEAR","tagName":"1"}]
   } ]
 }

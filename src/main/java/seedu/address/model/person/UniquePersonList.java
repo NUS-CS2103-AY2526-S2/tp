@@ -37,6 +37,14 @@ public class UniquePersonList implements Iterable<Person> {
     }
 
     /**
+     * Returns true if the list contains another person with the same room.
+     */
+    public boolean isRoomOccupied(Person toCheck) {
+        requireNonNull(toCheck);
+        return internalList.stream().anyMatch(toCheck::hasSameRoom);
+    }
+
+    /**
      * Adds a person to the list.
      * The person must not already exist in the list.
      */
@@ -114,12 +122,9 @@ public class UniquePersonList implements Iterable<Person> {
         if (other == this) {
             return true;
         }
-
-        // instanceof handles nulls
         if (!(other instanceof UniquePersonList)) {
             return false;
         }
-
         UniquePersonList otherUniquePersonList = (UniquePersonList) other;
         return internalList.equals(otherUniquePersonList.internalList);
     }
@@ -148,3 +153,4 @@ public class UniquePersonList implements Iterable<Person> {
         return true;
     }
 }
+

@@ -1,75 +1,99 @@
 package seedu.address.ui;
 
+import java.awt.Desktop;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.util.logging.Logger;
 
+import javafx.event.Event;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
 import javafx.scene.control.Label;
-import javafx.scene.input.Clipboard;
-import javafx.scene.input.ClipboardContent;
+import javafx.scene.control.TextArea;
+import javafx.scene.control.TextField;
+import javafx.stage.Modality;
 import javafx.stage.Stage;
 import seedu.address.commons.core.LogsCenter;
 
 /**
- * Controller for a help page
+ * Controller for the Hall Ledger help window.
  */
 public class HelpWindow extends UiPart<Stage> {
 
-    public static final String USERGUIDE_URL = "https://se-education.org/addressbook-level3/UserGuide.html";
-    public static final String HELP_MESSAGE = "Refer to the user guide: " + USERGUIDE_URL;
+    public static final String USERGUIDE_URL = "https://ay2526s2-cs2103t-t15-1.github.io/tp/";
+
+    private static final String HELP_CONTENT =
+            "• ADD \nadd n=NAME i=STUDENT_ID r=ROOM_NUMBER p=PHONE_NUMBER "
+                    + "e=EMAIL ec=EMERGENCY_CONTACT\n\n"
+                    + "• DELETE \ndelete i=STUDENT_ID\n\n"
+                    + "• EDIT \nedit i=STUDENT_ID [n=NAME] [p=PHONE_NUMBER] [e=EMAIL] [r=ROOM_NUMBER] "
+                    + "[ec=EMERGENCY_CONTACT]\n\n"
+                    + "• FIND \nfind [n=NAME] [p=PHONE] [e=EMAIL] [r=ROOM_NUMBER] [i=STUDENT_ID] "
+                    + "[ec=EMERGENCY_CONTACT] [y=YEAR] [m=MAJOR] [g=GENDER]\n\n"
+                    + "• TAG \ntag i=STUDENT_ID [y=YEAR] [m=MAJOR] [g=GENDER]\n\n"
+                    + "• REMARK \nremark i=STUDENT_ID rm=REMARK\n\n"
+                    + "• DEMERIT \ndemerit i=STUDENT_ID di=RULE_INDEX [rm=REMARK]\n\n"
+                    + "• DEMERIT LIST\ndemeritlist \n\n"
+                    + "• LIST \nlist\n\n"
+                    + "• CLEAR \nclear\n\n"
+                    + "• HELP \nhelp\n\n"
+                    + "• EXIT \nexit";
 
     private static final Logger logger = LogsCenter.getLogger(HelpWindow.class);
     private static final String FXML = "HelpWindow.fxml";
 
     @FXML
-    private Button copyButton;
+    private TextArea helpContent;
 
     @FXML
-    private Label helpMessage;
+    private Label guideText;
+
+    @FXML
+    private TextField link;
 
     /**
-     * Creates a new HelpWindow.
+     * Creates a help window with the given owner and backing stage.
      *
-     * @param root Stage to use as the root of the HelpWindow.
+     * @param owner owner of the help window
+     * @param root stage backing the help window
      */
-    public HelpWindow(Stage root) {
+    public HelpWindow(Stage owner, Stage root) {
         super(FXML, root);
-        helpMessage.setText(HELP_MESSAGE);
+        root.initOwner(owner);
+        root.initModality(Modality.NONE);
+        root.setResizable(false);
+
+        helpContent.setText(HELP_CONTENT);
+        helpContent.setEditable(false);
+        guideText.setText("Refer to the Hall Ledger User Guide for more details:\n");
+
+        link.setText(USERGUIDE_URL);
+        link.setEditable(false);
+        link.setFocusTraversable(false);
     }
 
     /**
-     * Creates a new HelpWindow.
+     * Creates a help window owned by the given stage.
+     *
+     * @param owner owner of the help window
      */
-    public HelpWindow() {
-        this(new Stage());
+    public HelpWindow(Stage owner) {
+        this(owner, new Stage());
     }
 
     /**
-     * Shows the help window.
-     * @throws IllegalStateException
-     *     <ul>
-     *         <li>
-     *             if this method is called on a thread other than the JavaFX Application Thread.
-     *         </li>
-     *         <li>
-     *             if this method is called during animation or layout processing.
-     *         </li>
-     *         <li>
-     *             if this method is called on the primary stage.
-     *         </li>
-     *         <li>
-     *             if {@code dialogStage} is already showing.
-     *         </li>
-     *     </ul>
+     * Shows the help window and centres it on screen.
      */
     public void show() {
-        logger.fine("Showing help page about the application.");
+        logger.fine("Showing Hall Ledger help window.");
         getRoot().show();
         getRoot().centerOnScreen();
     }
 
     /**
-     * Returns true if the help window is currently being shown.
+     * Returns whether the help window is currently visible.
+     *
+     * @return true if the help window is showing
      */
     public boolean isShowing() {
         return getRoot().isShowing();
@@ -83,20 +107,24 @@ public class HelpWindow extends UiPart<Stage> {
     }
 
     /**
-     * Focuses on the help window.
+     * Requests focus for the help window.
      */
     public void focus() {
         getRoot().requestFocus();
     }
 
     /**
-     * Copies the URL to the user guide to the clipboard.
+     * Opens the user guide link in the default browser.
+     *
+     * @param event click event from the link field
      */
     @FXML
-    private void copyUrl() {
-        final Clipboard clipboard = Clipboard.getSystemClipboard();
-        final ClipboardContent url = new ClipboardContent();
-        url.putString(USERGUIDE_URL);
-        clipboard.setContent(url);
+    public void handleLinkClick(Event event) {
+        try {
+            logger.fine("Opened link in browser");
+            Desktop.getDesktop().browse(new URI(link.getText()));
+        } catch (URISyntaxException | IOException e) {
+            logger.info("The URL is not correct");
+        }
     }
 }

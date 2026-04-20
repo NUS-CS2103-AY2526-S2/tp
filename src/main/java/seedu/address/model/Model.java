@@ -1,11 +1,15 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.Optional;
 import java.util.function.Predicate;
 
+import javafx.beans.property.ReadOnlyProperty;
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.model.person.Person;
+import seedu.address.model.person.RoomNumber;
+import seedu.address.model.person.StudentId;
 
 /**
  * The API of the Model component.
@@ -76,6 +80,7 @@ public interface Model {
      */
     void setPerson(Person target, Person editedPerson);
 
+    boolean hasPersonWithSameRoom(Person person);
     /** Returns an unmodifiable view of the filtered person list */
     ObservableList<Person> getFilteredPersonList();
 
@@ -84,4 +89,47 @@ public interface Model {
      * @throws NullPointerException if {@code predicate} is null.
      */
     void updateFilteredPersonList(Predicate<Person> predicate);
+
+    /**
+     * Returns an {@link Optional} containing the {@link Person} with the specified
+     * {@link StudentId} from the address book, or an empty {@link Optional} if no such person exists.
+     */
+    Optional<Person> getPersonByStudentId(StudentId studentId);
+
+    /**
+     * Returns an Optional containing the Person with the specified RoomNumber,
+     * or an empty Optional if no such Person exists.
+     *
+     * @param roomNumber The RoomNumber to search for.
+     * @return An Optional containing the Person with the specified RoomNumber,
+     *      or an empty Optional if no such Person exists.
+     */
+    Optional<Person> getPersonByRoomNumber(RoomNumber roomNumber);
+
+    /**
+     * Clears all stored filter details and shows all persons.
+     */
+    void showAllPersons();
+
+    // ================ Filter Details Accessors ========================================================
+    /**
+     * Sets the current filter details used for filtering the person list.
+     */
+    void setFilterDetails(FilterDetails filterDetails);
+
+    /**
+     * Returns the current read-only filter details.
+     */
+    ReadOnlyFilterDetails getFilterDetails();
+
+    /**
+     * Selected person in the filtered person list.
+     * null if no person is selected.
+     */
+    ReadOnlyProperty<Person> selectedPersonProperty();
+
+    /**
+     * Sets the selected person in the filtered person list.
+     */
+    void setSelectedPerson(Person person);
 }

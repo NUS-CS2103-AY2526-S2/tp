@@ -4,10 +4,13 @@ import java.util.Comparator;
 
 import javafx.fxml.FXML;
 import javafx.scene.control.Label;
+import javafx.scene.control.TextField;
+import javafx.scene.input.MouseEvent;
 import javafx.scene.layout.FlowPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Region;
 import seedu.address.model.person.Person;
+import seedu.address.ui.util.TagFormatter;
 
 /**
  * An UI component that displays information of a {@code Person}.
@@ -16,33 +19,29 @@ public class PersonCard extends UiPart<Region> {
 
     private static final String FXML = "PersonListCard.fxml";
 
-    /**
-     * Note: Certain keywords such as "location" and "resources" are reserved keywords in JavaFX.
-     * As a consequence, UI elements' variable names cannot be set to such keywords
-     * or an exception will be thrown by JavaFX during runtime.
-     *
-     * @see <a href="https://github.com/se-edu/addressbook-level4/issues/336">The issue on AddressBook level 4</a>
-     */
-
     public final Person person;
 
     @FXML
     private HBox cardPane;
     @FXML
-    private Label name;
+    private TextField name;
     @FXML
     private Label id;
     @FXML
-    private Label phone;
+    private TextField phone;
     @FXML
-    private Label address;
+    private TextField studentId;
     @FXML
-    private Label email;
+    private TextField email;
+    @FXML
+    private TextField roomNumber;
+    @FXML
+    private TextField emergencyContact;
     @FXML
     private FlowPane tags;
 
     /**
-     * Creates a {@code PersonCode} with the given {@code Person} and index to display.
+     * Creates a {@code PersonCard} with the given {@code Person} and index to display.
      */
     public PersonCard(Person person, int displayedIndex) {
         super(FXML);
@@ -50,10 +49,33 @@ public class PersonCard extends UiPart<Region> {
         id.setText(displayedIndex + ". ");
         name.setText(person.getName().fullName);
         phone.setText(person.getPhone().value);
-        address.setText(person.getAddress().value);
+        studentId.setText(person.getStudentId().value);
         email.setText(person.getEmail().value);
-        person.getTags().stream()
-                .sorted(Comparator.comparing(tag -> tag.tagName))
-                .forEach(tag -> tags.getChildren().add(new Label(tag.tagName)));
+        roomNumber.setText(person.getRoomNumber().value);
+        emergencyContact.setText(person.getEmergencyContact().value);
+
+        handleClickOnTextField();
+
+        person.getTags().values().stream()
+                .sorted(Comparator.comparing(tag -> tag.getTagType()))
+                .forEach(tag -> tags.getChildren().add(
+                        new Label(TagFormatter.formatTagValue(tag))
+                ));
+    }
+
+    /**
+     * Handles the click event on the text fields to make it a click on the card pane instead
+     */
+    private void handleClickOnTextField() {
+        phone.addEventFilter(MouseEvent.MOUSE_PRESSED,
+                event -> cardPane.fireEvent(event.copyFor(cardPane, cardPane)));
+        studentId.addEventFilter(MouseEvent.MOUSE_PRESSED,
+                event -> cardPane.fireEvent(event.copyFor(cardPane, cardPane)));
+        email.addEventFilter(MouseEvent.MOUSE_PRESSED,
+                event -> cardPane.fireEvent(event.copyFor(cardPane, cardPane)));
+        roomNumber.addEventFilter(MouseEvent.MOUSE_PRESSED,
+                event -> cardPane.fireEvent(event.copyFor(cardPane, cardPane)));
+        emergencyContact.addEventFilter(MouseEvent.MOUSE_PRESSED,
+                event -> cardPane.fireEvent(event.copyFor(cardPane, cardPane)));
     }
 }
