@@ -1,13 +1,17 @@
 package seedu.address.testutil;
 
 import java.util.HashSet;
+import java.util.Optional;
 import java.util.Set;
 
 import seedu.address.model.person.Address;
-import seedu.address.model.person.Email;
+import seedu.address.model.person.Id;
+import seedu.address.model.person.MeetingLink;
 import seedu.address.model.person.Name;
 import seedu.address.model.person.Person;
 import seedu.address.model.person.Phone;
+import seedu.address.model.person.Remark;
+import seedu.address.model.person.Time;
 import seedu.address.model.tag.Tag;
 import seedu.address.model.util.SampleDataUtil;
 
@@ -15,38 +19,57 @@ import seedu.address.model.util.SampleDataUtil;
  * A utility class to help with building Person objects.
  */
 public class PersonBuilder {
-
+    public static final int DEFAULT_ID = 1;
     public static final String DEFAULT_NAME = "Amy Bee";
     public static final String DEFAULT_PHONE = "85355255";
-    public static final String DEFAULT_EMAIL = "amy@gmail.com";
     public static final String DEFAULT_ADDRESS = "123, Jurong West Ave 6, #08-111";
+    public static final String DEFAULT_TIME = "Monday 15:00";
+    public static final String DEFAULT_REMARK = "first student";
+    public static final String DEFAULT_MEETING_LINK = "https://zoom.com/smt";
 
+    private Id id;
     private Name name;
-    private Phone phone;
-    private Email email;
-    private Address address;
+    private Optional<Phone> phone;
+    private Optional<Address> address;
+    private Optional<Time> time;
     private Set<Tag> tags;
+    private Optional<Remark> remark;
+    private Optional<MeetingLink> meetingLink;
 
     /**
      * Creates a {@code PersonBuilder} with the default details.
      */
     public PersonBuilder() {
+        id = Id.of(DEFAULT_ID);
         name = new Name(DEFAULT_NAME);
-        phone = new Phone(DEFAULT_PHONE);
-        email = new Email(DEFAULT_EMAIL);
-        address = new Address(DEFAULT_ADDRESS);
+        phone = Optional.of(new Phone(DEFAULT_PHONE));
+        address = Optional.of(new Address(DEFAULT_ADDRESS));
+        time = Optional.of(new Time(DEFAULT_TIME));
         tags = new HashSet<>();
+        remark = Optional.of(new Remark(DEFAULT_REMARK));
+        meetingLink = Optional.of(new MeetingLink(DEFAULT_MEETING_LINK));
     }
 
     /**
      * Initializes the PersonBuilder with the data of {@code personToCopy}.
      */
     public PersonBuilder(Person personToCopy) {
+        id = personToCopy.getId();
         name = personToCopy.getName();
         phone = personToCopy.getPhone();
-        email = personToCopy.getEmail();
         address = personToCopy.getAddress();
+        time = personToCopy.getTime();
         tags = new HashSet<>(personToCopy.getTags());
+        remark = personToCopy.getRemark();
+        meetingLink = personToCopy.getMeetingLink();
+    }
+
+    /**
+     * Sets the {@code Id} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withId(int id) {
+        this.id = Id.of(id);
+        return this;
     }
 
     /**
@@ -69,7 +92,23 @@ public class PersonBuilder {
      * Sets the {@code Address} of the {@code Person} that we are building.
      */
     public PersonBuilder withAddress(String address) {
-        this.address = new Address(address);
+        this.address = Optional.of(new Address(address));
+        return this;
+    }
+
+    /**
+     * Sets the {@code Time} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withTime(String time) {
+        this.time = Optional.of(new Time(time));
+        return this;
+    }
+
+    /**
+     * Sets the {@code Time} of the {@code Person} that we are building as empty.
+     */
+    public PersonBuilder withoutTime() {
+        this.time = Optional.empty();
         return this;
     }
 
@@ -77,20 +116,60 @@ public class PersonBuilder {
      * Sets the {@code Phone} of the {@code Person} that we are building.
      */
     public PersonBuilder withPhone(String phone) {
-        this.phone = new Phone(phone);
+        this.phone = Optional.of(new Phone(phone));
         return this;
     }
 
     /**
-     * Sets the {@code Email} of the {@code Person} that we are building.
+     * Sets the {@code Phone} of the {@code Person} that we are building as empty.
      */
-    public PersonBuilder withEmail(String email) {
-        this.email = new Email(email);
+    public PersonBuilder withoutPhone() {
+        this.phone = Optional.empty();
+        return this;
+    }
+
+    /**
+     * Sets the {@code Address} of the {@code Person} that we are building as empty.
+     */
+    public PersonBuilder withoutAddress() {
+        this.address = Optional.empty();
+        return this;
+    }
+
+    /**
+     * Sets the {@code Remark} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withRemark(String remarkString) {
+        this.remark = Optional.of(new Remark(remarkString));
+        return this;
+    }
+
+    /**
+     * Sets the {@code Remark} of the {@code Person} that we are building as empty.
+     */
+    public PersonBuilder withoutRemark() {
+        this.remark = Optional.empty();
+        return this;
+    }
+
+    /**
+     * Sets the {@code MeetingLink} of the {@code Person} that we are building.
+     */
+    public PersonBuilder withMeetingLink(String meetingLink) {
+        this.meetingLink = Optional.of(new MeetingLink(meetingLink));
+        return this;
+    }
+
+    /**
+     * Sets the {@code MeetingLink} of the {@code Person} that we are building as empty.
+     */
+    public PersonBuilder withoutMeetingLink() {
+        this.meetingLink = Optional.empty();
         return this;
     }
 
     public Person build() {
-        return new Person(name, phone, email, address, tags);
+        return new Person(id, name, phone, address, time, tags, remark, meetingLink);
     }
 
 }

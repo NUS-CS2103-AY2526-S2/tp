@@ -1,10 +1,13 @@
 package seedu.address.model;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Optional;
 import java.util.function.Predicate;
 
 import javafx.collections.ObservableList;
 import seedu.address.commons.core.GuiSettings;
+import seedu.address.model.person.Id;
 import seedu.address.model.person.Person;
 
 /**
@@ -58,10 +61,22 @@ public interface Model {
     boolean hasPerson(Person person);
 
     /**
+     * Returns the person in the address book who has the specified {@code Id}.
+     */
+    Optional<Person> findPersonById(Id id);
+
+    /**
      * Deletes the given person.
      * The person must exist in the address book.
      */
     void deletePerson(Person target);
+
+    /**
+     * Deletes all persons in the given list.
+     * Each person must exist in the address book.
+     * All deleted persons are shown in the display list.
+     */
+    void deletePersons(ArrayList<Person> targets);
 
     /**
      * Adds the given person.
@@ -76,8 +91,16 @@ public interface Model {
      */
     void setPerson(Person target, Person editedPerson);
 
+    /**
+     * Returns the maximum {@code Id} found in the address book.
+     */
+    Optional<Id> findMaxId();
+
     /** Returns an unmodifiable view of the filtered person list */
     ObservableList<Person> getFilteredPersonList();
+
+    /** Returns the display person list for the UI (may include deleted persons) */
+    ObservableList<Person> getDisplayPersonList();
 
     /**
      * Updates the filter of the filtered person list to filter by the given {@code predicate}.

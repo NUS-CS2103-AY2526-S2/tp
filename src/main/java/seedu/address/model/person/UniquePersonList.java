@@ -5,6 +5,7 @@ import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.util.Iterator;
 import java.util.List;
+import java.util.Optional;
 
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -34,6 +35,27 @@ public class UniquePersonList implements Iterable<Person> {
     public boolean contains(Person toCheck) {
         requireNonNull(toCheck);
         return internalList.stream().anyMatch(toCheck::isSamePerson);
+    }
+
+    /**
+     * Returns the person in the address book who has the specified {@code Id}.
+     */
+    public Optional<Person> findPersonById(Id id) {
+        return internalList.stream()
+                .filter(person -> person.getId().equals(id))
+                .findFirst();
+    }
+
+    /**
+     * Checks whether the list contains a person with the same id as the id of the person
+     * in the given argument.
+     *
+     * @param person person to check.
+     * @return true if list contains person with same id as id of person in given argument, false otherwise.
+     */
+    public boolean containsId(Person person) {
+        requireNonNull(person);
+        return internalList.stream().anyMatch(x -> x.isSameId(person));
     }
 
     /**
@@ -95,6 +117,16 @@ public class UniquePersonList implements Iterable<Person> {
         }
 
         internalList.setAll(persons);
+    }
+
+    /**
+     * Returns the maximum {@code Id} found in the list.
+     * Returns {@code Optional.empty} if list is empty.
+     */
+    public Optional<Id> findMaxId() {
+        return internalList.stream()
+                .map(person -> person.getId())
+                .max((id1, id2) -> id1.compareTo(id2));
     }
 
     /**

@@ -14,10 +14,16 @@ box Model MODEL_COLOR_T1
 participant "m:Model" as Model MODEL_COLOR
 end box
 
-[-> LogicManager : execute("delete 1")
+[-> LogicManager : execute("del 1")
 activate LogicManager
 
-LogicManager -> AddressBookParser : parseCommand("delete 1")
+LogicManager -> Model : findMaxId()
+activate Model
+
+Model --> LogicManager : currentMaxId
+deactivate Model
+
+LogicManager -> AddressBookParser : parseCommand("del 1", currentMaxId)
 activate AddressBookParser
 
 create DeleteCommandParser
@@ -31,7 +37,7 @@ AddressBookParser -> DeleteCommandParser : parse("1")
 activate DeleteCommandParser
 
 create DeleteCommand
-DeleteCommandParser -> DeleteCommand
+DeleteCommandParser -> DeleteCommand : new DeleteCommand(id)
 activate DeleteCommand
 
 DeleteCommand --> DeleteCommandParser :
@@ -49,7 +55,13 @@ deactivate AddressBookParser
 LogicManager -> DeleteCommand : execute(m)
 activate DeleteCommand
 
-DeleteCommand -> Model : deletePerson(1)
+DeleteCommand -> Model : findPersonById(id)
+activate Model
+
+Model --> DeleteCommand : personToDelete
+deactivate Model
+
+DeleteCommand -> Model : deletePersons(personToDelete)
 activate Model
 
 Model --> DeleteCommand

@@ -1,5 +1,6 @@
 package seedu.address.model.tag;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static seedu.address.testutil.Assert.assertThrows;
 
 import org.junit.jupiter.api.Test;
@@ -18,9 +19,19 @@ public class TagTest {
     }
 
     @Test
-    public void isValidTagName() {
+    public void isValidTagName_nullTagName_throwsNullPointerException() {
         // null tag name
         assertThrows(NullPointerException.class, () -> Tag.isValidTagName(null));
+    }
+
+    @Test
+    public void getNormalizedTagName_nullTagName_throwsNullPointerException() {
+        assertThrows(NullPointerException.class, () -> Tag.getNormalizedTagName(null));
+    }
+
+    @Test
+    public void getNormalizedTagName_validTagName_returnsNormalizedTag() {
+        assertEquals("Student", Tag.getNormalizedTagName("student"));
     }
 
 }

@@ -3,16 +3,17 @@ package seedu.address.model;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_ADDRESS_BOB;
-import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_HUSBAND;
+import static seedu.address.logic.commands.CommandTestUtil.VALID_TAG_PARENT;
 import static seedu.address.testutil.Assert.assertThrows;
 import static seedu.address.testutil.TypicalPersons.ALICE;
+import static seedu.address.testutil.TypicalPersons.BOB;
 import static seedu.address.testutil.TypicalPersons.getTypicalAddressBook;
 
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 import org.junit.jupiter.api.Test;
 
@@ -45,9 +46,20 @@ public class AddressBookTest {
 
     @Test
     public void resetData_withDuplicatePersons_throwsDuplicatePersonException() {
-        // Two persons with the same identity fields
-        Person editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND)
+        // make an edited person, with the same identity fields (case-insensitive)
+        String aliceNameUppercase = ALICE.getName().fullName.toUpperCase();
+        Optional<String> aliceAddressUppercaseFound = ALICE
+                .getAddress()
+                .map(a -> a.value.toUpperCase());
+        assert aliceAddressUppercaseFound.isPresent()
+                : "Person has empty address";
+        String aliceAddressUppercase = aliceAddressUppercaseFound.get();
+        Person editedAlice = new PersonBuilder(ALICE)
+                .withName(aliceNameUppercase)
+                .withAddress(aliceAddressUppercase)
+                .withTags(VALID_TAG_PARENT)
                 .build();
+
         List<Person> newPersons = Arrays.asList(ALICE, editedAlice);
         AddressBookStub newData = new AddressBookStub(newPersons);
 
@@ -73,7 +85,7 @@ public class AddressBookTest {
     @Test
     public void hasPerson_personWithSameIdentityFieldsInAddressBook_returnsTrue() {
         addressBook.addPerson(ALICE);
-        Person editedAlice = new PersonBuilder(ALICE).withAddress(VALID_ADDRESS_BOB).withTags(VALID_TAG_HUSBAND)
+        Person editedAlice = new PersonBuilder(ALICE).withTags(VALID_TAG_PARENT)
                 .build();
         assertTrue(addressBook.hasPerson(editedAlice));
     }
@@ -87,6 +99,25 @@ public class AddressBookTest {
     public void toStringMethod() {
         String expected = AddressBook.class.getCanonicalName() + "{persons=" + addressBook.getPersonList() + "}";
         assertEquals(expected, addressBook.toString());
+    }
+
+    @Test
+    public void hasId_duplicateIdsInAddressBook_returnsTrue() {
+        addressBook.addPerson(ALICE);
+        addressBook.addPerson(BOB);
+
+        assertTrue(addressBook.hasId(ALICE));
+        assertTrue(addressBook.hasId(BOB));
+    }
+
+    @Test
+    public void hasId_noDuplicateIdsInAddressBook_returnsFalse() {
+        addressBook.addPerson(ALICE);
+        Person editedAlice = new PersonBuilder(ALICE)
+            .withId(2)
+            .build();
+
+        assertFalse(addressBook.hasId(editedAlice));
     }
 
     /**

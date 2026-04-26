@@ -10,13 +10,13 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
 public class Name {
 
     public static final String MESSAGE_CONSTRAINTS =
-            "Names should only contain alphanumeric characters and spaces, and it should not be blank";
+            "Names should not be blank, and should only contain alphabets, \"-\", \",\", \".\", \"'\", and \" \".";
 
     /*
-     * The first character of the address must not be a whitespace,
-     * otherwise " " (a blank string) becomes a valid input.
+     * Requires the name to start with an alphabetic character.
+     * This rejects blank inputs and names that begin with whitespace or punctuation.
      */
-    public static final String VALIDATION_REGEX = "[\\p{Alnum}][\\p{Alnum} ]*";
+    public static final String VALIDATION_REGEX = "[A-Za-z][A-Za-z ,.'\\-]*";
 
     public final String fullName;
 
@@ -56,7 +56,11 @@ public class Name {
         }
 
         Name otherName = (Name) other;
-        return fullName.equals(otherName.fullName);
+
+        // equality check is case-insensitive
+        String fullNameLower = fullName.toLowerCase();
+        String otherFullNameLower = otherName.fullName.toLowerCase();
+        return fullNameLower.equals(otherFullNameLower);
     }
 
     @Override

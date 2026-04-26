@@ -1,14 +1,17 @@
 package seedu.address.logic;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static seedu.address.logic.Messages.MESSAGE_INVALID_PERSON_DISPLAYED_INDEX;
 import static seedu.address.logic.Messages.MESSAGE_UNKNOWN_COMMAND;
 import static seedu.address.logic.commands.CommandTestUtil.ADDRESS_DESC_AMY;
-import static seedu.address.logic.commands.CommandTestUtil.EMAIL_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.MEETING_LINK_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.NAME_DESC_AMY;
 import static seedu.address.logic.commands.CommandTestUtil.PHONE_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.REMARK_DESC_AMY;
+import static seedu.address.logic.commands.CommandTestUtil.TIME_DESC_AMY;
 import static seedu.address.testutil.Assert.assertThrows;
+import static seedu.address.testutil.TypicalPersons.ALICE;
 import static seedu.address.testutil.TypicalPersons.AMY;
+import static seedu.address.testutil.TypicalPersons.getTypicalAddressBook;
 
 import java.io.IOException;
 import java.nio.file.AccessDeniedException;
@@ -19,6 +22,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
 import seedu.address.logic.commands.AddCommand;
+import seedu.address.logic.commands.ClearCommand;
 import seedu.address.logic.commands.CommandResult;
 import seedu.address.logic.commands.ListCommand;
 import seedu.address.logic.commands.exceptions.CommandException;
@@ -46,7 +50,7 @@ public class LogicManagerTest {
     @BeforeEach
     public void setUp() {
         JsonAddressBookStorage addressBookStorage =
-                new JsonAddressBookStorage(temporaryFolder.resolve("addressBook.json"));
+                new JsonAddressBookStorage(temporaryFolder.resolve("educonnect.json"));
         JsonUserPrefsStorage userPrefsStorage = new JsonUserPrefsStorage(temporaryFolder.resolve("userPrefs.json"));
         StorageManager storage = new StorageManager(addressBookStorage, userPrefsStorage);
         logic = new LogicManager(model, storage);
@@ -60,31 +64,102 @@ public class LogicManagerTest {
 
     @Test
     public void execute_commandExecutionError_throwsCommandException() {
-        String deleteCommand = "delete 9";
-        assertCommandException(deleteCommand, MESSAGE_INVALID_PERSON_DISPLAYED_INDEX);
+        String deleteCommand = "del 9";
+        assertCommandException(deleteCommand,
+                String.format(Messages.MESSAGE_INVALID_PERSON_ID, 9));
+    }
+
+    @Test
+    public void execute_editCreatesDuplicateWithDifferentCapitalisation_throwsCommandException() {
+        model = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        setUp();
+
+        String duplicateNameWithDifferentCapitalisation = ALICE.getName().toString().toLowerCase();
+        String duplicatePhone = ALICE.getPhone().get().toString();
+        String duplicateAddressWithDifferentCapitalisation = ALICE.getAddress().get().toString().toLowerCase();
+
+        String editCommand = "edit 2 "
+                + "n/" + duplicateNameWithDifferentCapitalisation + " "
+                + "p/" + duplicatePhone + " "
+                + "a/" + duplicateAddressWithDifferentCapitalisation;
+
+        assertCommandException(editCommand, Messages.MESSAGE_DUPLICATE_PERSON);
+    }
+
+    @Test
+    public void execute_editWithoutEditsAndInvalidId_throwsCommandException() {
+        String editCommand = "edit 9";
+        assertCommandException(editCommand,
+                String.format(Messages.MESSAGE_INVALID_PERSON_ID, 9));
     }
 
     @Test
     public void execute_validCommand_success() throws Exception {
         String listCommand = ListCommand.COMMAND_WORD;
-        assertCommandSuccess(listCommand, ListCommand.MESSAGE_SUCCESS, model);
+        assertCommandSuccess(listCommand,
+                String.format(ListCommand.MESSAGE_SUCCESS, 0),
+                model);
+    }
+
+    @Test
+    public void execute_clearRequiresSecondConfirmation_success() throws Exception {
+        model = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        setUp();
+
+        Model expectedModelAfterFirstClear = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        assertCommandSuccess(
+                ClearCommand.COMMAND_WORD, ClearCommand.MESSAGE_CONFIRMATION, expectedModelAfterFirstClear);
+
+        Model expectedModelAfterSecondClear = new ModelManager();
+        assertCommandSuccess(
+                ClearCommand.COMMAND_WORD, ClearCommand.MESSAGE_SUCCESS, expectedModelAfterSecondClear);
+    }
+
+    @Test
+    public void execute_clearConfirmationCancelledByAnotherCommand_success() throws Exception {
+        model = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        setUp();
+
+        Model expectedModelAfterFirstClear = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        assertCommandSuccess(
+                ClearCommand.COMMAND_WORD, ClearCommand.MESSAGE_CONFIRMATION, expectedModelAfterFirstClear);
+
+        Model expectedModelAfterList = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        assertCommandSuccess(ListCommand.COMMAND_WORD,
+                String.format(ListCommand.MESSAGE_SUCCESS, expectedModelAfterList.getFilteredPersonList().size()),
+                expectedModelAfterList);
+
+        Model expectedModelAfterCancelledClear = new ModelManager(getTypicalAddressBook(), new UserPrefs());
+        assertCommandSuccess(
+                ClearCommand.COMMAND_WORD, ClearCommand.MESSAGE_CONFIRMATION, expectedModelAfterCancelledClear);
     }
 
     @Test
     public void execute_storageThrowsIoException_throwsCommandException() {
-        assertCommandFailureForExceptionFromStorage(DUMMY_IO_EXCEPTION, String.format(
-                LogicManager.FILE_OPS_ERROR_FORMAT, DUMMY_IO_EXCEPTION.getMessage()));
+        String expectedMessage = String.format(LogicManager.FILE_OPS_ERROR_FORMAT, DUMMY_IO_EXCEPTION.getMessage());
+        assertCommandFailureForExceptionFromStorage(DUMMY_IO_EXCEPTION, expectedMessage);
     }
 
     @Test
     public void execute_storageThrowsAdException_throwsCommandException() {
-        assertCommandFailureForExceptionFromStorage(DUMMY_AD_EXCEPTION, String.format(
-                LogicManager.FILE_OPS_PERMISSION_ERROR_FORMAT, DUMMY_AD_EXCEPTION.getMessage()));
+        String expectedMessage = String.format(LogicManager.FILE_OPS_PERMISSION_ERROR_FORMAT,
+            DUMMY_AD_EXCEPTION.getMessage());
+        assertCommandFailureForExceptionFromStorage(DUMMY_AD_EXCEPTION, expectedMessage);
     }
 
     @Test
     public void getFilteredPersonList_modifyList_throwsUnsupportedOperationException() {
         assertThrows(UnsupportedOperationException.class, () -> logic.getFilteredPersonList().remove(0));
+    }
+
+    @Test
+    public void getDisplayPersonList_returnsEmptyListInitially() {
+        assertEquals(0, logic.getDisplayPersonList().size());
+    }
+
+    @Test
+    public void getAddressBookFilePath_returnsFilePath() {
+        assertEquals(model.getAddressBookFilePath(), logic.getAddressBookFilePath());
     }
 
     /**
@@ -166,7 +241,7 @@ public class LogicManagerTest {
 
         // Triggers the saveAddressBook method by executing an add command
         String addCommand = AddCommand.COMMAND_WORD + NAME_DESC_AMY + PHONE_DESC_AMY
-                + EMAIL_DESC_AMY + ADDRESS_DESC_AMY;
+                + ADDRESS_DESC_AMY + TIME_DESC_AMY + REMARK_DESC_AMY + MEETING_LINK_DESC_AMY;
         Person expectedPerson = new PersonBuilder(AMY).withTags().build();
         ModelManager expectedModel = new ModelManager();
         expectedModel.addPerson(expectedPerson);

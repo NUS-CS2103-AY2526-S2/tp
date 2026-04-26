@@ -5,55 +5,52 @@ title: About Us
 
 We are a team based in the [School of Computing, National University of Singapore](https://www.comp.nus.edu.sg).
 
-You can reach us at the email `seer[at]comp.nus.edu.sg`
+You can reach us at the email `e0970391@u.nus.edu`
 
-## Project team
+## Project Team
 
-### John Doe
+### Ngu Jia Hao
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/yjiahao.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/yjiahao)]
+[[portfolio](team/yjiahao.md)]
 
-* Role: Project Advisor
+* Role: Scheduling, Tracking and Documentation
+* Responsibilities: Responsible for the quality of various project documents, and defining, assigning, and tracking project tasks.
 
-### Jane Doe
+### Lim Yi Fei
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/limyifei1513.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/limyifei1513)] 
 
-* Role: Team Lead
-* Responsibilities: UI
+* Role: Deliverables and Deadlines
+* Responsibilities: Ensure project deliverables are done on time and in the right format.
 
-### Johnny Doe
+### Chia Bing Xuan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/chiabingxuan.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/chiabingxuan)]
 
-* Role: Developer
-* Responsibilities: Data
+* Role: Integration and Code Quality
+* Responsibilities: To facilitate the combination of various features, ensuring that they function together as an entire product. To also make sure that the codebase abides by the coding standard enforced.
 
-### Jean Doe
+### Supanutt Maleemongkol
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/microaugust.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/microaugust)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+* Role: Feature Developer
+* Responsibilities: Responsible for designing and implementing new features and coordinate with tester to ensure features are fully functional and error-free.
 
-### James Doe
+### Basil Kuok
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/basilkuok.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/basilkuok)]
 
-* Role: Developer
-* Responsibilities: UI
+* Role: Testing
+* Responsibilities: Ensures the testing of the project is done properly and on time.

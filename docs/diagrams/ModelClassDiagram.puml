@@ -4,7 +4,7 @@ skinparam arrowThickness 1.1
 skinparam arrowColor MODEL_COLOR
 skinparam classBackgroundColor MODEL_COLOR
 
-Package Model as ModelPackage <<Rectangle>>{
+Package Model as ModelPackage <<Rectangle>> {
 Class "<<interface>>\nReadOnlyAddressBook" as ReadOnlyAddressBook
 Class "<<interface>>\nReadOnlyUserPrefs" as ReadOnlyUserPrefs
 Class "<<interface>>\nModel" as Model
@@ -14,10 +14,13 @@ Class UserPrefs
 
 Class UniquePersonList
 Class Person
-Class Address
-Class Email
+Class Id
 Class Name
 Class Phone
+Class Address
+Class Remark
+Class Time
+Class MeetingLink
 Class Tag
 
 Class I #FFFFFF
@@ -37,18 +40,26 @@ UserPrefs .up.|> ReadOnlyUserPrefs
 
 AddressBook *--> "1" UniquePersonList
 UniquePersonList --> "~* all" Person
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
+Person *--> "1" Id
+Person *--> "1" Name
+Person *--> "0..1" Phone
+Person *--> "0..1" Address
+Person *--> "0..1" Remark
+Person *--> "0..1" Time
+Person *--> "0..1" MeetingLink
 Person *--> "*" Tag
 
 Person -[hidden]up--> I
 UniquePersonList -[hidden]right-> I
 
+Id -[hidden]right-> Name
 Name -[hidden]right-> Phone
 Phone -[hidden]right-> Address
-Address -[hidden]right-> Email
+Address -[hidden]right-> Remark
+Remark -[hidden]right-> Time
+Time -[hidden]right-> MeetingLink
+MeetingLink -[hidden]right-> Tag
 
 ModelManager --> "~* filtered" Person
+ModelManager --> "~* displayed" Person
 @enduml

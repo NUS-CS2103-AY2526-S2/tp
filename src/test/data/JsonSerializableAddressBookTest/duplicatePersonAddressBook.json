@@ -1,14 +1,21 @@
 {
   "persons": [ {
-    "name": "Alice Pauline",
-    "phone": "94351253",
-    "email": "alice@example.com",
-    "address": "123, Jurong West Ave 6, #08-111",
-    "tags": [ "friends" ]
+    "id" : 1,
+    "name" : "Alice Pauline",
+    "phone" : "94351253",
+    "address" : "123, Jurong West Ave 6, #08-111",
+    "time" : "",
+    "tags" : [ "Student" ],
+    "remark" : "Needs special arrangements",
+    "meetingLink" : ""
   }, {
-    "name": "Alice Pauline",
+    "id": 2,
+    "name": "alice paUline",
     "phone": "94351253",
-    "email": "pauline@example.com",
-    "address": "4th street"
+    "address": "123, Jurong WEST Ave 6, #08-111",
+    "time": "Saturday 10:00",
+    "tags": [ ],
+    "remark" : "",
+    "meetingLink" : "https://zoom.com/1618"
   } ]
 }

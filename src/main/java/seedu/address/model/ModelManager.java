@@ -4,13 +4,17 @@ import static java.util.Objects.requireNonNull;
 import static seedu.address.commons.util.CollectionUtil.requireAllNonNull;
 
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.logging.Logger;
 
+import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.collections.transformation.FilteredList;
 import seedu.address.commons.core.GuiSettings;
 import seedu.address.commons.core.LogsCenter;
+import seedu.address.model.person.Id;
 import seedu.address.model.person.Person;
 
 /**
@@ -22,6 +26,7 @@ public class ModelManager implements Model {
     private final AddressBook addressBook;
     private final UserPrefs userPrefs;
     private final FilteredList<Person> filteredPersons;
+    private final ObservableList<Person> displayPersons = FXCollections.observableArrayList();
 
     /**
      * Initializes a ModelManager with the given addressBook and userPrefs.
@@ -34,6 +39,7 @@ public class ModelManager implements Model {
         this.addressBook = new AddressBook(addressBook);
         this.userPrefs = new UserPrefs(userPrefs);
         filteredPersons = new FilteredList<>(this.addressBook.getPersonList());
+        displayPersons.setAll(filteredPersons);
     }
 
     public ModelManager() {
@@ -80,6 +86,7 @@ public class ModelManager implements Model {
     @Override
     public void setAddressBook(ReadOnlyAddressBook addressBook) {
         this.addressBook.resetData(addressBook);
+        displayPersons.setAll(filteredPersons);
     }
 
     @Override
@@ -94,14 +101,31 @@ public class ModelManager implements Model {
     }
 
     @Override
-    public void deletePerson(Person target) {
-        addressBook.removePerson(target);
+    public Optional<Person> findPersonById(Id id) {
+        requireNonNull(id);
+        return addressBook.findPersonById(id);
     }
 
     @Override
-    public void addPerson(Person person) {
-        addressBook.addPerson(person);
-        updateFilteredPersonList(PREDICATE_SHOW_ALL_PERSONS);
+    public void deletePerson(Person target) {
+        addressBook.removePerson(target);
+        displayPersons.setAll(target);
+    }
+
+    @Override
+    public void deletePersons(ArrayList<Person> targets) {
+        for (Person target : targets) {
+            addressBook.removePerson(target);
+        }
+        displayPersons.setAll(targets);
+    }
+
+    @Override
+    public void addPerson(Person personToAdd) {
+        addressBook.addPerson(personToAdd);
+
+        // only display the person added
+        updateFilteredPersonList(person -> person.isSamePerson(personToAdd));
     }
 
     @Override
@@ -109,6 +133,14 @@ public class ModelManager implements Model {
         requireAllNonNull(target, editedPerson);
 
         addressBook.setPerson(target, editedPerson);
+
+        // only display the person added
+        updateFilteredPersonList(person -> person.isSamePerson(editedPerson));
+    }
+
+    @Override
+    public Optional<Id> findMaxId() {
+        return addressBook.findMaxId();
     }
 
     //=========== Filtered Person List Accessors =============================================================
@@ -126,6 +158,12 @@ public class ModelManager implements Model {
     public void updateFilteredPersonList(Predicate<Person> predicate) {
         requireNonNull(predicate);
         filteredPersons.setPredicate(predicate);
+        displayPersons.setAll(filteredPersons);
+    }
+
+    @Override
+    public ObservableList<Person> getDisplayPersonList() {
+        return displayPersons;
     }
 
     @Override

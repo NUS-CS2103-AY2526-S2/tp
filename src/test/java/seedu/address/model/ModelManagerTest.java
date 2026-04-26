@@ -11,12 +11,15 @@ import static seedu.address.testutil.TypicalPersons.BENSON;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Arrays;
+import java.util.Collections;
 
 import org.junit.jupiter.api.Test;
 
 import seedu.address.commons.core.GuiSettings;
-import seedu.address.model.person.NameContainsKeywordsPredicate;
+import seedu.address.model.person.PersonContainsKeywordsPredicate;
+import seedu.address.model.person.PersonContainsKeywordsPredicate.MatchMode;
 import seedu.address.testutil.AddressBookBuilder;
+import seedu.address.testutil.PersonBuilder;
 
 public class ModelManagerTest {
 
@@ -118,7 +121,9 @@ public class ModelManagerTest {
 
         // different filteredList -> returns false
         String[] keywords = ALICE.getName().fullName.split("\\s+");
-        modelManager.updateFilteredPersonList(new NameContainsKeywordsPredicate(Arrays.asList(keywords)));
+        modelManager.updateFilteredPersonList(new PersonContainsKeywordsPredicate(Arrays.asList(keywords),
+                Collections.emptyList(), Collections.emptyList(), Collections.emptyList(),
+                Collections.emptyList(), Collections.emptyList(), MatchMode.OR));
         assertFalse(modelManager.equals(new ModelManager(addressBook, userPrefs)));
 
         // resets modelManager to initial state for upcoming tests
@@ -128,5 +133,24 @@ public class ModelManagerTest {
         UserPrefs differentUserPrefs = new UserPrefs();
         differentUserPrefs.setAddressBookFilePath(Paths.get("differentFilePath"));
         assertFalse(modelManager.equals(new ModelManager(addressBook, differentUserPrefs)));
+    }
+
+    @Test
+    public void getDisplayPersonList_afterDeletePerson_showsDeletedPerson() {
+        modelManager.addPerson(ALICE);
+        modelManager.deletePerson(ALICE);
+        assertEquals(1, modelManager.getDisplayPersonList().size());
+        assertEquals(ALICE, modelManager.getDisplayPersonList().get(0));
+    }
+
+    @Test
+    public void setPerson_updatesDisplayPersonList() {
+        modelManager.addPerson(ALICE);
+        var editedAlice = new PersonBuilder(ALICE).withTags("Student").build();
+
+        modelManager.setPerson(ALICE, editedAlice);
+
+        assertEquals(1, modelManager.getDisplayPersonList().size());
+        assertEquals(editedAlice, modelManager.getDisplayPersonList().get(0));
     }
 }

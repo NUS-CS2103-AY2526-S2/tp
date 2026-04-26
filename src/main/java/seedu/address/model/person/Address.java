@@ -9,13 +9,14 @@ import static seedu.address.commons.util.AppUtil.checkArgument;
  */
 public class Address {
 
-    public static final String MESSAGE_CONSTRAINTS = "Addresses can take any values, and it should not be blank";
+    public static final String MESSAGE_CONSTRAINTS = "Addresses should not contain forward slashes (/).";
 
-    /*
-     * The first character of the address must not be a whitespace,
-     * otherwise " " (a blank string) becomes a valid input.
+    /**
+     * Requires the address to start with a non-whitespace character
+     * and disallows forward slashes (/).
+     * This rejects blank inputs and addresses that begin with whitespace.
      */
-    public static final String VALIDATION_REGEX = "[^\\s].*";
+    public static final String VALIDATION_REGEX = "[^\\s/][^/]*";
 
     public final String value;
 
@@ -31,10 +32,25 @@ public class Address {
     }
 
     /**
-     * Returns true if a given string is a valid email.
+     * Returns true if a given string is a valid address.
      */
     public static boolean isValidAddress(String test) {
+        requireNonNull(test);
         return test.matches(VALIDATION_REGEX);
+    }
+
+    /**
+     * Checks if address is valid or an empty string.
+     * Used mainly when parsing from JSON file.
+     * As absent addresses are stored as empty strings in the JSON file,
+     * use this method to check validity when reading from a JSON file instead.
+     *
+     * @param addressString address in string.
+     * @return true if address read is valid or an empty string else false.
+     */
+    public static boolean isValidAddressOrEmptyString(String addressString) {
+        requireNonNull(addressString);
+        return addressString.isEmpty() || isValidAddress(addressString);
     }
 
     @Override
@@ -54,7 +70,11 @@ public class Address {
         }
 
         Address otherAddress = (Address) other;
-        return value.equals(otherAddress.value);
+
+        // equality check is case-insensitive
+        String addressLower = value.toLowerCase();
+        String otherAddressLower = otherAddress.value.toLowerCase();
+        return addressLower.equals(otherAddressLower);
     }
 
     @Override
