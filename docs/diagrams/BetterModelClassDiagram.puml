@@ -4,18 +4,24 @@ skinparam arrowThickness 1.1
 skinparam arrowColor MODEL_COLOR
 skinparam classBackgroundColor MODEL_COLOR
 
-AddressBook *-right-> "1" UniquePersonList
-AddressBook *-right-> "1" UniqueTagList
-UniqueTagList -[hidden]down- UniquePersonList
-UniqueTagList -[hidden]down- UniquePersonList
+HomeChef *-right-> "1" UniqueOrderList
+HomeChef *-right-> "1" UniqueTagList
+UniqueTagList -[hidden]down- UniqueOrderList
+UniqueTagList -[hidden]down- UniqueOrderList
 
-UniqueTagList -right-> "*" Tag
-UniquePersonList -right-> Person
+UniqueTagList -right-> "*" DietTag
+UniqueOrderList -right-> Order
 
-Person -up-> "*" Tag
+Order -up-> "*" DietTag
 
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
+Order *--> Food
+Order *--> Customer
+Order *--> Phone
+Order *--> Email
+Order *--> Address
+Order *--> Date
+Order *--> Price
+Order *--> PaymentInfo
+Order *--> CompletionStatus
+Order *--> PaymentStatus
 @enduml

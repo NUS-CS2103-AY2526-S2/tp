@@ -14,12 +14,19 @@ Class JsonUserPrefsStorage
 Class "<<interface>>\nStorage" as Storage
 Class StorageManager
 
-package "AddressBook Storage" #F4F6F6{
-Class "<<interface>>\nAddressBookStorage" as AddressBookStorage
-Class JsonAddressBookStorage
-Class JsonSerializableAddressBook
-Class JsonAdaptedPerson
+package "HomeChef Storage" #F4F6F6{
+Class "<<interface>>\nHomeChefStorage" as HomeChefStorage
+Class JsonHomeChefStorage
+Class JsonSerializableHomeChef
+Class JsonAdaptedOrder
 Class JsonAdaptedTag
+}
+
+package "MenuBook Storage" #F4F6F6{
+Class "<<interface>>\nMenuBookStorage" as MenuBookStorage
+Class JsonMenuBookStorage
+Class JsonSerializableMenuBook
+Class JsonAdaptedMenuItem
 }
 
 }
@@ -28,16 +35,22 @@ Class HiddenOutside #FFFFFF
 HiddenOutside ..> Storage
 
 StorageManager .up.|> Storage
-StorageManager -up-> "1" UserPrefsStorage
-StorageManager -up-> "1" AddressBookStorage
+Storage ..|> UserPrefsStorage
+Storage ..|> HomeChefStorage
+Storage ..|> MenuBookStorage
 
-Storage -left-|> UserPrefsStorage
-Storage -right-|> AddressBookStorage
+StorageManager .left.> "1" HomeChefStorage
+StorageManager .down.> "1" UserPrefsStorage
+StorageManager .right.> "1" MenuBookStorage
 
 JsonUserPrefsStorage .up.|> UserPrefsStorage
-JsonAddressBookStorage .up.|> AddressBookStorage
-JsonAddressBookStorage ..> JsonSerializableAddressBook
-JsonSerializableAddressBook --> "*" JsonAdaptedPerson
-JsonAdaptedPerson --> "*" JsonAdaptedTag
+JsonHomeChefStorage .up.|> HomeChefStorage
+JsonMenuBookStorage .up.|> MenuBookStorage
+JsonHomeChefStorage ..> JsonSerializableHomeChef
+JsonMenuBookStorage ..> JsonSerializableMenuBook
+JsonSerializableHomeChef --> "*" JsonAdaptedOrder
+JsonSerializableMenuBook --> "*" JsonAdaptedMenuItem
+JsonAdaptedOrder --> "*" JsonAdaptedTag
+
 
 @enduml

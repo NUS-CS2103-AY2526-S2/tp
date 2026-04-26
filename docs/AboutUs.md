@@ -9,51 +9,47 @@ You can reach us at the email `seer[at]comp.nus.edu.sg`
 
 ## Project team
 
-### John Doe
+### Omgeta
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/omgeta.png" width="200px">
 
-[[homepage](http://www.comp.nus.edu.sg/~damithch)]
-[[github](https://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](https://github.com/Omgeta)]
 
-* Role: Project Advisor
+- Role: Lead
+- Responsibilities: Model, Code Quality
 
-### Jane Doe
+### Shan Selvan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/shanselvan.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/shanselvan)]
 
-* Role: Team Lead
-* Responsibilities: UI
+- Role: Developer
+- Responsibilities: UI
 
-### Johnny Doe
+### Sern Yuan
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/serny-afk.png" width="200px">
 
-[[github](http://github.com/johndoe)] [[portfolio](team/johndoe.md)]
+[[github](http://github.com/serny-afk)]
 
-* Role: Developer
-* Responsibilities: Data
+- Role: Developer
+- Responsibilities: Storage, Testing
 
-### Jean Doe
+### Joshua Teo
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/joshtkx.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/JoshTKx)]
 
-* Role: Developer
-* Responsibilities: Dev Ops + Threading
+- Role: Developer
+- Responsibilities: Logic
 
-### James Doe
+### Oh Yi Xian
 
-<img src="images/johndoe.png" width="200px">
+<img src="images/yixiannya.png" width="200px">
 
-[[github](http://github.com/johndoe)]
-[[portfolio](team/johndoe.md)]
+[[github](http://github.com/Yixiannya)]
 
-* Role: Developer
-* Responsibilities: UI
+- Role: Co-Lead
+- Responsibilities: Documentation
