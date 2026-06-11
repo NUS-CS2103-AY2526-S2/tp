@@ -1,0 +1,92 @@
+{
+  "_comment": "BlockBook save file which contains the same Gamer values as in TypicalGamers#getTypicalBlockBook()",
+  "gamers": [
+    {
+      "name": "Alice Pauline",
+      "gamerTag": "Herobrine",
+      "phone": "85355255",
+      "email": "amy@gmail.com",
+      "groups": [0],
+      "server": "127.0.0.1:8080",
+      "favourite": true,
+      "country": "Singapore",
+      "region": "ASIA",
+      "note": "test_note"
+    },
+    {
+      "name": "Benson Meier",
+      "gamerTag": "Herobrine2",
+      "phone": "85355255",
+      "email": "amy@gmail.com",
+      "groups": [0],
+      "server": "127.0.0.1:8080",
+      "favourite": true,
+      "country": "Singapore",
+      "region": "ASIA",
+      "note": "test_note"
+    },
+    {
+      "name": "Carl Kurz",
+      "gamerTag": "Herobrine3",
+      "phone": "85355255",
+      "email": "amy@gmail.com",
+      "groups": [0],
+      "server": "127.0.0.1:8080",
+      "favourite": true,
+      "country": "Singapore",
+      "region": "ASIA",
+      "note": "test_note"
+    },
+    {
+      "name": "Daniel Meier",
+      "gamerTag": "Herobrine4",
+      "phone": "85355255",
+      "email": "amy@gmail.com",
+      "groups": [0],
+      "server": "127.0.0.1:8080",
+      "favourite": true,
+      "country": "Singapore",
+      "region": "ASIA",
+      "note": "test_note"
+    },
+    {
+      "name": "Elle Meyer",
+      "gamerTag": "Herobrine5",
+      "phone": "85355255",
+      "email": "amy@gmail.com",
+      "groups": [0],
+      "server": "127.0.0.1:8080",
+      "favourite": true,
+      "country": "Singapore",
+      "region": "ASIA",
+      "note": "test_note"
+    },
+    {
+      "name": "Fiona Kunz",
+      "gamerTag": "Herobrine6",
+      "phone": "85355255",
+      "email": "amy@gmail.com",
+      "groups": [0],
+      "server": "127.0.0.1:8080",
+      "favourite": true,
+      "country": "Singapore",
+      "region": "ASIA",
+      "note": "test_note"
+    },
+    {
+      "name": "George Best",
+      "gamerTag": "Herobrine7",
+      "phone": "85355255",
+      "email": "amy@gmail.com",
+      "groups": [0],
+      "server": "127.0.0.1:8080",
+      "favourite": true,
+      "country": "Singapore",
+      "region": "ASIA",
+      "note": "test_note"
+    }
+  ],
+  "blockbookgroups": [
+    "Raid Team"
+  ]
+}

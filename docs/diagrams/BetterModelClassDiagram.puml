@@ -4,18 +4,23 @@ skinparam arrowThickness 1.1
 skinparam arrowColor MODEL_COLOR
 skinparam classBackgroundColor MODEL_COLOR
 
-AddressBook *-right-> "1" UniquePersonList
-AddressBook *-right-> "1" UniqueTagList
-UniqueTagList -[hidden]down- UniquePersonList
-UniqueTagList -[hidden]down- UniquePersonList
+BlockBook *-right-> "1" UniqueGamerList
+BlockBook *-right-> "1" UniqueGroupList
+UniqueGroupList -[hidden]down- UniqueGamerList
+UniqueGroupList -[hidden]down- UniqueGamerList
 
-UniqueTagList -right-> "*" Tag
-UniquePersonList -right-> Person
+UniqueGroupList -right-> "*" Group
+UniqueGamerList -right-> "*" Gamer
 
-Person -up-> "*" Tag
+Gamer -up-> "*" Group
 
-Person *--> Name
-Person *--> Phone
-Person *--> Email
-Person *--> Address
+Gamer *--> "0..1" Name
+Gamer *--> "1" GamerTag
+Gamer *--> "0..1" Phone
+Gamer *--> "0..1" Email
+Gamer *--> "0..1" Server
+Gamer *--> "0..1" Favourite
+Gamer *--> "0..1" Country
+Gamer *--> "0..1" Region
+Gamer *--> "0..1" Note
 @enduml
